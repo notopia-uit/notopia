@@ -1,0 +1,1 @@
+import{n as e,r as t}from"./c-dist-BmE1DCd4.js";var n=n=>{let r=e(n,{removeTags:[`img`,`picture`]});return t(r)};export{n as parseHtmlDescription};

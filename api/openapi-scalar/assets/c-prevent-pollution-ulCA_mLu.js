@@ -1,0 +1,1 @@
+var e=e=>Object.entries(e);function t(e){return e.replace(/~/g,`~0`).replace(/\//g,`~1`)}var n=new Set([`__proto__`,`prototype`,`constructor`]),r=(e,t)=>{if(n.has(e)){let n=t?`Prototype pollution key detected: "${e}" in ${t}`:`Prototype pollution key detected: "${e}"`;throw Error(n)}},i=e=>n.has(e);export{e as i,r as n,t as r,i as t};
