@@ -46,6 +46,7 @@ import { nanoid } from 'nanoid';
 import { useState } from 'react';
 import { lazy, Suspense, useCallback } from 'react';
 
+import { AiUpgradeAction } from './billing/ai-upgrade-action';
 import { Alert, AlertTitle, AlertDescription } from './shadcn/alert';
 import { Button } from './shadcn/button';
 
@@ -324,6 +325,7 @@ export function AssistantView({
                 <Alert variant="destructive" className="mb-2">
                   <AlertTitle>AI request failed</AlertTitle>
                   <AlertDescription>{error.message}</AlertDescription>
+                  <AiUpgradeAction error={error} workspaceId={workspaceId} />
                   {lastPrompt && (
                     <Button
                       type="button"

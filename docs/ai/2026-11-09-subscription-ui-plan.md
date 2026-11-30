@@ -138,14 +138,32 @@ older active subscription is not treated as evidence of a completed upgrade.
 
 Verification:
 
-- UI unit suite: 23 tests passed, including action routing, lifetime/archived-price guards,
+- UI unit suite: 24 tests passed, including action routing, lifetime/archived-price guards,
   currency formatting, unlimited limits, and delayed checkout confirmation.
 - UI typecheck and web production build passed (including the web TypeScript check).
 - Scoped billing lint: no errors or warnings.
-- Full UI lint remains blocked by 17 existing `require-await` errors in editor/assistant
-  files. Web lint has existing warnings but no errors.
-- Web test command remains blocked by a stale local Vitest binary path, even after a frozen
-  dependency install. No web test files currently exist.
+- Full UI and web lint pass with existing warnings and no errors.
+- Web test command passes with no test files currently present.
 - Browser visual review and authenticated sandbox payment smoke tests were not performed:
   the desktop browser is disconnected and local identity-provider discovery failed during
   the build. Successful compilation does not establish real Checkout/webhook behavior.
+
+## AI upgrade entry points
+
+Assistant chat and the workspace note editor now offer **Explore workspace plans** on an AI
+HTTP 402 quota error. The action opens the existing workspace-scoped plan dialog; its billing
+hook retains owner-only purchase actions and explanatory messaging for members. Other errors
+do not offer an upgrade. Editor consumers without an explicit workspace ID omit the action.
+The dialog is loaded on demand, and opening it keeps the failed prompt available for editing.
+
+The transport test uses a real AI SDK Chat instance to establish that quota errors retain
+their typed HTTP status and the submitted prompt. UI/web tests, typechecks, lint, and the web
+production build passed after this integration.
+
+## Remaining acceptance checks
+
+- Authenticated desktop/mobile review of the dialog, focus handling, and owner/member states.
+- Sandbox Checkout followed by webhook-confirmed entitlements and a successful AI retry.
+- Portal changes, payer transfer, scheduled cancellation, immediate cancellation/refund, and
+  delayed-webhook recovery using real sandbox subscriptions rather than fixture provider IDs.
+- A remaining-credit counter requires an AI usage API; the current UI displays plan allowances.

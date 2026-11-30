@@ -4,10 +4,11 @@ import type { MyEditor } from '@blocknote/core';
 import { AIExtension } from '@blocknote/xl-ai';
 import { useCallback, useSyncExternalStore } from 'react';
 
+import { AiUpgradeAction } from './billing/ai-upgrade-action';
 import { Alert, AlertDescription, AlertTitle } from './shadcn/alert';
 import { Button } from './shadcn/button';
 
-export function EditorAiError({ editor }: { editor: MyEditor }) {
+export function EditorAiError({ editor, workspaceId }: { editor: MyEditor; workspaceId?: string }) {
   const ai = editor.getExtension(AIExtension);
   const subscribe = useCallback(
     (listener: () => void) => ai?.store.subscribe(listener) ?? (() => {}),
@@ -22,6 +23,7 @@ export function EditorAiError({ editor }: { editor: MyEditor }) {
     <Alert variant="destructive" className="my-2">
       <AlertTitle>AI request failed</AlertTitle>
       <AlertDescription>{message}</AlertDescription>
+      <AiUpgradeAction error={state.error} workspaceId={workspaceId} />
       <Button
         type="button"
         variant="outline"

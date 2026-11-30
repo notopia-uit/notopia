@@ -50,6 +50,7 @@ interface EditorCoreProps {
     avatar: string;
   };
   noteId: string;
+  workspaceId?: string;
   isViewer?: boolean;
   apiUrl: string;
   onEditorReady?: (editor: MyEditor) => void;
@@ -131,7 +132,7 @@ function EditorStatusBar() {
 }
 
 export const EditorCore = forwardRef<BlockNoteEditor | null, EditorCoreProps>(function EditorCore(
-  { sessionUser, noteId, isViewer, apiUrl, onEditorReady, assistantChat },
+  { sessionUser, noteId, workspaceId, isViewer, apiUrl, onEditorReady, assistantChat },
   ref
 ) {
   const { resolvedTheme } = useTheme();
@@ -262,7 +263,7 @@ export const EditorCore = forwardRef<BlockNoteEditor | null, EditorCoreProps>(fu
   return (
     <>
       <EditorStatusBar />
-      <EditorAiError editor={editor} />
+      <EditorAiError editor={editor} workspaceId={workspaceId} />
       <BlockNoteView editor={editor} theme={resolvedTheme as 'light' | 'dark'} editable={!isViewer}>
         {!assistantChat && <AIMenuController />}
 

@@ -78,6 +78,7 @@ export default function Editor({
           ref={editorRef}
           sessionUser={sessionUser}
           noteId={noteId}
+          workspaceId={workspaceId}
           isViewer={isViewer}
           apiUrl={apiUrl}
           onEditorReady={setEditorInstance}
