@@ -8,10 +8,14 @@ and apps Kustomizations are enabled; Meilisearch, the CNPG clusters, authorizati
 search-worker, billing, note, document and AI are running. The authorization and worker external seeds and
 chart seed hooks completed. Authorization's HelmRelease is suspended after
 installation to prevent unattended upgrades; suspension does not stop its pods.
-Valkey for note, billing, document and AI is enabled. Web has its own route on
-the shared gateway. The API edge Kustomization remains suspended, so API-backed
-features are unavailable. Check live status
-before operating; Git and cluster state can change.
+Valkey for note, billing, document and AI is enabled. Web and the API have
+separate routes on the shared gateway. Check live status before operating;
+Git and cluster state can change.
+
+For this homelab, the operator has deferred end-to-end feature verification and
+backup and restore setup. These are not deployment tasks currently requested;
+application behavior remains unverified and data can be lost without backups.
+The API identity-header boundary remains required before exposing the edge.
 
 Git-backed application and edge charts use Flux's `Revision` reconciliation strategy.
 New source revisions can update chart artifacts without a chart version bump, including
@@ -33,17 +37,43 @@ remained reachable. Recheck enforcement and legitimate service calls after
 policy, service-account, port, or mesh changes. These policies do not secure the
 front gateway or establish the complete edge boundary.
 
-An isolated two-gateway test in December 2026 confirmed that the front route
-removes the five forged headers. A policy selecting the edge gateway pods by
-label blocked an unrelated pod, but a pod with a spoofed front-gateway label
-reached the edge directly and delivered all five headers. NetworkPolicy labels
-are therefore not an authenticated boundary. An Istio principal allow policy
-and strict peer authentication on the edge gateway also denied the intended
-front gateway in that test; do not assume the shared gateway originates
-authenticated traffic to the edge. A different authenticated design and the
-full adversarial suite remain necessary. The test gateways needed reduced CPU
-requests to fit on the single node; production resource sizing remains to be
-verified.
+### API edge identity boundary
+
+The homelab edge manifests route API requests from the shared gateway to
+`notopia-edge-proxy`. The proxy removes all five client-supplied identity
+headers, then uses mutual TLS to connect to the private Istio edge on port 8443. Only the proxy mounts the client private key. The edge verifies it
+against a dedicated cert-manager CA; the proxy verifies the edge server name
+against the same CA. Istio verifies the Authentik JWT and populates identity
+headers after the TLS handshake. The edge-to-app hop still uses ambient Istio
+service identities. The edge NetworkPolicy limits network reachability to the
+proxy Pods; the client certificate is the authentication control.
+
+Keep certificate issuance, access to the CA and client Secrets, and mutation
+of routes, Pods, service accounts, gateways, and policies restricted to trusted
+operators and controllers. Do not grant other namespaces access to the edge
+or proxy Services via a `ReferenceGrant`. cert-manager renews the leaf
+certificates; NGINX reloads the client certificate from the mounted Secret
+when its cache expires. Plan a coordinated CA rotation and proxy restart
+before replacing the trust root.
+
+In December 2026, an isolated test on the homelab cluster returned HTTP 200
+through an isolated front gateway and the proxy to an ambient backend that
+allowed only the edge principal. A direct connection without a client
+certificate was rejected during TLS, and a separate front route without access
+to the client certificate failed to reach the edge.
+With the rendered edge policies and a test signing key, the proxy removed
+identity headers for anonymous requests, a token with missing claims populated
+only the subject header, and the admin path denied the ordinary token and
+accepted the admin token. A second isolated run used real Authentik access
+tokens: both accounts got HTTP 200 on the protected route; the ordinary
+account got 403 on the admin route and the `notopia-admins` member got 200.
+The production Authentik callback is
+`https://notopia.kevinnitro.id.vn/api/auth/callback/authentik`.
+
+Earlier tests found label-based NetworkPolicy insufficient, and enrolling the
+managed gateways in ambient mode caused the intended path to fail with nested
+HBONE connections. The private HTTPS listener does not rely on either behavior
+to authenticate the proxy.
 
 ## Application release prerequisites
 

@@ -1,0 +1,92 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: notopia-edge-proxy
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: notopia-edge-proxy
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: notopia-edge-proxy
+        istio.io/dataplane-mode: none
+    spec:
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 101
+        runAsGroup: 101
+        fsGroup: 101
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+      - name: nginx
+        image: nginxinc/nginx-unprivileged@sha256:f5116ed4606f3eb015dd4a8e28cb9b351476dc0ad4bc6e9f93b19cec130cdf03
+        ports:
+        - name: http
+          containerPort: 8080
+        readinessProbe:
+          tcpSocket:
+            port: http
+        securityContext:
+          allowPrivilegeEscalation: false
+          readOnlyRootFilesystem: true
+          capabilities:
+            drop: [ALL]
+        resources:
+          requests:
+            cpu: 10m
+            memory: 32Mi
+          limits:
+            memory: 128Mi
+        volumeMounts:
+        - name: config
+          mountPath: /etc/nginx/conf.d
+          readOnly: true
+        - name: client
+          mountPath: /etc/boundary
+          readOnly: true
+        - name: tmp
+          mountPath: /tmp
+      volumes:
+      - name: config
+        configMap:
+          name: notopia-edge-proxy
+      - name: client
+        secret:
+          secretName: notopia-edge-proxy-tls
+          defaultMode: 0440
+      - name: tmp
+        emptyDir: {}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: notopia-edge-proxy
+spec:
+  selector:
+    app.kubernetes.io/name: notopia-edge-proxy
+  ports:
+  - name: http
+    port: 8080
+    targetPort: http
+---
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: notopia-edge-front
+spec:
+  parentRefs:
+  - name: default
+    namespace: istio-system
+    sectionName: https-wildcard
+  hostnames:
+  - notopia-api.${PUBLIC_DOMAIN}
+  rules:
+  - backendRefs:
+    - name: notopia-edge-proxy
+      port: 8080
+    timeouts:
+      request: 180s

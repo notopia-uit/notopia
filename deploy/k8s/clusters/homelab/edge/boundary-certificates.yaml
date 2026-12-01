@@ -1,0 +1,51 @@
+apiVersion: cert-manager.io/v1
+kind: Issuer
+metadata:
+  name: notopia-edge-bootstrap
+spec:
+  selfSigned: {}
+---
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: notopia-edge-ca
+spec:
+  secretName: notopia-edge-ca
+  commonName: notopia-edge-ca
+  isCA: true
+  duration: 43800h
+  privateKey:
+    rotationPolicy: Never
+  issuerRef:
+    name: notopia-edge-bootstrap
+---
+apiVersion: cert-manager.io/v1
+kind: Issuer
+metadata:
+  name: notopia-edge-ca
+spec:
+  ca:
+    secretName: notopia-edge-ca
+---
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: notopia-edge-server
+spec:
+  secretName: notopia-edge-server-tls
+  dnsNames:
+  - notopia-api.${PUBLIC_DOMAIN}
+  usages: [digital signature, key encipherment, server auth]
+  issuerRef:
+    name: notopia-edge-ca
+---
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: notopia-edge-proxy
+spec:
+  secretName: notopia-edge-proxy-tls
+  commonName: notopia-edge-proxy
+  usages: [digital signature, client auth]
+  issuerRef:
+    name: notopia-edge-ca

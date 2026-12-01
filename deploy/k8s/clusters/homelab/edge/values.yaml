@@ -1,21 +1,14 @@
 # yaml-language-server: $schema=../../../charts/notopia-edge/values.schema.json
 security:
-  externalBoundaryAcknowledged: false
+  externalBoundaryAcknowledged: true
 gateway:
   className: istio
   annotations:
     networking.istio.io/service-type: ClusterIP
   hostname: notopia-api.${PUBLIC_DOMAIN}
+  listenerPort: 8443
 frontRoute:
-  parentRefs:
-  - name: default
-    namespace: istio-system
-    kind: Gateway
-    sectionName: https-wildcard
-  trustedNamespace: istio-system
-  trustedGateway: default
-  hostnames:
-  - notopia-api.${PUBLIC_DOMAIN}
+  enabled: false
 istio:
   jwt:
     issuer: https://authentik.${PUBLIC_DOMAIN}/application/o/notopia-web/

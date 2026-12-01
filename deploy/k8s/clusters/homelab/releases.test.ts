@@ -146,7 +146,7 @@ test('only the edge principal can reach identity-header HTTP ports', () => {
   }
 });
 
-test('rendered public rules and header removal', () => {
+test('rendered public API rules', () => {
   const docs = edgeRender();
   const rules = docs.find((d) => d.kind === 'AuthorizationPolicy').spec.rules;
   const publicRules = rules
@@ -169,9 +169,28 @@ test('rendered public rules and header removal', () => {
   ].map((p) => JSON.stringify([p, []]));
   expected.push(JSON.stringify(['/billing/plans', ['GET']]));
   assert.deepEqual(set(publicRules), set(expected));
-  const filters = docs.find((d) => d.kind === 'HTTPRoute').spec.rules[0].filters;
+  assert.ok(!docs.some((d) => d.kind === 'HTTPRoute'));
+});
+
+test('homelab routes public API traffic through the mutual TLS header proxy', () => {
+  const docs = build(join(root, 'edge'));
+  const route = docs.find((d) => d.kind === 'HTTPRoute');
+  const config = docs.find((d) => d.kind === 'ConfigMap' && d.data['default.conf']);
+  const deployment = docs.find((d) => d.kind === 'Deployment');
+  const release = docs.find((d) => d.kind === 'HelmRelease');
+  const patches = release.spec.postRenderers[0].kustomize.patches;
+  const gatewayPatch = parse(patches.find((p: any) => p.target.kind === 'Gateway').patch);
+  assert.deepEqual(route.spec.rules[0].backendRefs, [{ name: 'notopia-edge-proxy', port: 8080 }]);
+  assert.equal(deployment.spec.template.spec.volumes[0].configMap.name, config.metadata.name);
+  assert.equal(gatewayPatch[0].value, 'HTTPS');
+  assert.equal(gatewayPatch[1].value.options['gateway.istio.io/tls-terminate-mode'], 'MUTUAL');
   assert.deepEqual(
-    set(filters.find((f: any) => f.type === 'RequestHeaderModifier').requestHeaderModifier.remove),
+    set(
+      Array.from(
+        (config.data['default.conf'] as string).matchAll(/proxy_set_header (X-Forwarded-\w+) "";/g),
+        (match) => match[1]
+      )
+    ),
     set([
       'X-Forwarded-ID',
       'X-Forwarded-Email',
@@ -195,10 +214,7 @@ test('releases and hashed values', () => {
     assert.deepEqual(set(releases.map((r) => r.metadata.name)), set([...names]));
     for (const { metadata, spec } of releases) {
       const name = metadata.name;
-      assert.equal(
-        spec.suspend,
-        !['search-worker', 'billing', 'note', 'document', 'ai', 'web'].includes(name)
-      );
+      assert.equal(spec.suspend, name === 'authorization');
       assert.equal(spec.interval, '12h');
       assert.equal(spec.timeout, '10m');
       assert.equal(spec.install.remediation.retries, 0);
@@ -321,7 +337,7 @@ test('service wiring', () => {
         values[name].istio.allowedPrincipals.includes(`cluster.local/ns/notopia/sa/${caller}`)
       );
   const edge = readYaml(join(root, 'edge/values.yaml'));
-  assert.equal(edge.security.externalBoundaryAcknowledged, false);
+  assert.equal(edge.security.externalBoundaryAcknowledged, true);
   assert.equal(edge.istio.adminGroup, 'notopia-admins');
   assert.equal(
     edge.istio.jwt.issuer,
