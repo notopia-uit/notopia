@@ -197,7 +197,7 @@ test('releases and hashed values', () => {
       const name = metadata.name;
       assert.equal(
         spec.suspend,
-        !['search-worker', 'billing', 'note', 'document', 'ai'].includes(name)
+        !['search-worker', 'billing', 'note', 'document', 'ai', 'web'].includes(name)
       );
       assert.equal(spec.interval, '12h');
       assert.equal(spec.timeout, '10m');
@@ -222,6 +222,15 @@ test('releases and hashed values', () => {
       );
     }
   }
+});
+
+test('staged web uses an immutable image and has no public route', () => {
+  const docs = render('web');
+  const deployment = docs.find((doc) => doc.kind === 'Deployment');
+  assert.match(deployment.spec.template.spec.containers[0].image, /@sha256:[a-f0-9]{64}$/);
+  const service = docs.find((doc) => doc.kind === 'Service');
+  assert.equal(service.spec.type ?? 'ClusterIP', 'ClusterIP');
+  assert.ok(!docs.some((doc) => doc.kind === 'HTTPRoute'));
 });
 
 test('service wiring', () => {
