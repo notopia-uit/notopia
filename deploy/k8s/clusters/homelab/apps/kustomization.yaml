@@ -11,6 +11,7 @@ resources:
 - search-worker/helmrelease.yaml
 - ai/helmrelease.yaml
 - ai/grpc-authorizationpolicies.yaml
+- identity-http-deny.yaml
 configurations:
 - kustomizeconfig.yaml
 configMapGenerator:

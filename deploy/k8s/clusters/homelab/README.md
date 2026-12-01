@@ -23,6 +23,15 @@ remain suspended.
 Do not expose the edge until the independent identity-header boundary checks in
 `deploy/k8s/AGENTS.md` have passed.
 
+The note and billing HTTP ports trust gateway identity headers. Their homelab
+`identity-http-deny.yaml` policies deny those ports to every principal except
+the edge service account; gRPC and health ports are unaffected. On initial
+verification, a forged billing admin request from the document workload returned
+200 before these policies and was denied after them; billing's health port
+remained reachable. Recheck enforcement and legitimate service calls after
+policy, service-account, port, or mesh changes. These policies do not secure the
+front gateway or establish the complete edge boundary.
+
 ## Application release prerequisites
 
 AI and its dedicated `valkey-ai` and `ai` Secrets are provisioned.

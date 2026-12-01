@@ -126,6 +126,26 @@ test('additive policies grant AI only each service gRPC port', () => {
   }
 });
 
+test('only the edge principal can reach identity-header HTTP ports', () => {
+  const policies = build(join(root, 'apps')).filter(
+    (doc) => doc.kind === 'AuthorizationPolicy' && doc.spec.action === 'DENY'
+  );
+  for (const [service, port] of Object.entries({ note: '8081', billing: '8084' })) {
+    const policy = policies.find(
+      (doc) =>
+        doc.spec.selector?.matchLabels?.['app.kubernetes.io/name'] === service &&
+        doc.spec.selector?.matchLabels?.['app.kubernetes.io/instance'] === service
+    );
+    assert.ok(policy, `missing HTTP deny policy for ${service}`);
+    assert.deepEqual(policy.spec.rules, [
+      {
+        from: [{ source: { notPrincipals: ['cluster.local/ns/notopia/sa/notopia-edge-istio'] } }],
+        to: [{ operation: { ports: [port] } }],
+      },
+    ]);
+  }
+});
+
 test('rendered public rules and header removal', () => {
   const docs = edgeRender();
   const rules = docs.find((d) => d.kind === 'AuthorizationPolicy').spec.rules;
