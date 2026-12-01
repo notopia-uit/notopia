@@ -53,6 +53,34 @@ memberships are loaded separately with `just fixtures-authorization`. At startup
 policy drift is logged and fails the policy health check; the running enforcer does not
 watch the database, so restart it after correcting the seed.
 
+## Development policy UI
+
+Casdoor is an optional local-only policy editor. Start it with:
+
+```sh
+docker compose -f deploy/compose/compose.yaml --profile ui up -d authorization_casdoor
+```
+
+Open <http://localhost:8001> (or set `AUTHORIZATION_CASDOOR_PORT`). On first startup,
+set the built-in administrator password when prompted. Casdoor stores its own data in a
+separate PostgreSQL database.
+
+In Casdoor, create an adapter in the built-in organization using database type `postgres`,
+host `authorization_postgresql`, port `5432`, database `authorization`, user `notopiauit`,
+password `notopiauit`, and table `casbin_rule`. Use the `AUTHORIZATION_POSTGRESQL_*`
+values instead if you changed the authorization database credentials or name. Sync the
+adapter to inspect its policies. The authorization database and its Casbin table must
+already exist; initialize the service and run `just seed-authorization` first.
+
+Memberships are `g` rows: `v0` is `user:<user-id>`, `v1` is `owner`, `editor`, or
+`viewer`, and `v2` is `workspace:<workspace-uuid>`. Do not edit `p` or `g2` rows: the
+shared permission matrix is managed in `internal/authorization/policy/policy.csv`.
+
+Direct edits bypass service validation and membership events, and the running
+authorization service does not automatically reload them. Restart the authorization
+service after edits; existing document sessions will not receive membership-change
+events. Use this editor only with disposable development data.
+
 ## Architecture
 
 ```d2

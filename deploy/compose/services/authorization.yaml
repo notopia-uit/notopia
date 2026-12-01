@@ -20,5 +20,41 @@ services:
       start_interval: 1s
     restart: unless-stopped
 
+  authorization_casdoor_postgresql:
+    image: postgres:18.7-alpine3.23
+    environment:
+      POSTGRES_DB: casdoor
+      POSTGRES_USER: casdoor
+      POSTGRES_PASSWORD: casdoor
+    volumes:
+      - authorization_casdoor_postgresql_data:/var/lib/postgresql
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - pg_isready -d $${POSTGRES_DB} -U $${POSTGRES_USER}
+      start_period: 10s
+      start_interval: 1s
+    profiles:
+      - ui
+    restart: unless-stopped
+
+  authorization_casdoor:
+    image: casbin/casdoor:v4.32.0
+    environment:
+      driverName: postgres
+      dataSourceName: "user=casdoor password=casdoor host=authorization_casdoor_postgresql port=5432 sslmode=disable dbname=casdoor"
+      dbName: casdoor
+    ports:
+      - 127.0.0.1:${AUTHORIZATION_CASDOOR_PORT:-8001}:8000
+    depends_on:
+      authorization_casdoor_postgresql:
+        condition: service_healthy
+      authorization_postgresql:
+        condition: service_healthy
+    profiles:
+      - ui
+    restart: unless-stopped
+
 volumes:
   authorization_postgresql_data:
+  authorization_casdoor_postgresql_data:
