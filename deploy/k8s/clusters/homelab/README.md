@@ -8,8 +8,8 @@ and apps Kustomizations are enabled; Meilisearch, the CNPG clusters, authorizati
 and search-worker are running. The authorization and worker external seeds and
 chart seed hooks completed. Authorization's HelmRelease is suspended after
 installation to prevent unattended upgrades; suspension does not stop its pods.
-Valkey for note is also running; the edge Kustomization, other application
-releases and remaining Valkey releases remain suspended. Check live status
+Valkey for note and billing are also running; the edge Kustomization, other
+application releases and remaining Valkey releases remain suspended. Check live status
 before operating; Git and cluster state can change.
 
 Do not resume a release until its encrypted Secret is provisioned, committed,
@@ -102,7 +102,8 @@ prove that values are valid or appropriately scoped: verify each credential and
 replace placeholders before including its Secret or enabling a dependent release.
 
 Keep the existing centralized layout: application and infrastructure Secrets
-remain together. The Meilisearch, search-worker and valkey-note Secrets are included; add
+remain together. The Meilisearch, search-worker, valkey-note and valkey-billing
+Secrets are included; add
 other Secrets only when ready.
 CNPG manages its own Secrets and remains unchanged; applications read its generated
 connection fields, including passwords, rather than these drafts.
@@ -405,6 +406,8 @@ connectivity. Stop on failure; investigate and recover before moving on. See
    verify Valkey, then verify the billing image and database. Enable billing
    alone and inspect its migration and chart seed Jobs and readiness. Do not
    launch a second billing seeder without establishing that it is required.
+   Initial bootstrap verified an authenticated Valkey `PING`; Stripe credentials
+   and image compatibility still need verification.
 6. **AI:** Provision dedicated Valkey and appropriately scoped Meilisearch
    credentials, LLM credentials and working model configuration. Verify Valkey
    persistence and recovery, then enable AI alone and check its dependencies
