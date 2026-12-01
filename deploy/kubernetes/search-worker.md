@@ -4,13 +4,13 @@ url: /notopia/deploy/kubernetes/search-worker.md
 
 # search-worker
 
-![Version: 0.1.0](https://img.shields.io/badge/Version-0.1.0-informational?style=flat-square)
+![Version: 0.0.0](https://img.shields.io/badge/Version-0.0.0-informational?style=flat-square)
 
 ## Requirements
 
 | Repository | Name | Version |
 |------------|------|---------|
-| file://../notopia-common-chart | notopia-common-chart | 0.1.0 |
+| file://../notopia-common-chart | notopia-common-chart | 0.0.0 |
 
 ## Values
 
@@ -58,7 +58,7 @@ url: /notopia/deploy/kubernetes/search-worker.md
 | redis.urlSecret | object | `{"key":"url","name":""}` | Existing Redis URL secret for shared tombstones |
 | replicaCount | int | `1` | Number of replicas |
 | resources.limits | object | `{"memory":"256Mi"}` | Container resource limits; memory must be an integer quantity (e.g. 256Mi or 2Gi), not fractional |
-| resources.requests | object | `{"cpu":"50m","memory":"64Mi"}` | Container resource requests |
+| resources.requests | object | `{"cpu":"50m","memory":"128Mi"}` | Container resource requests |
 | route.enabled | bool | `false` | Create HTTPRoute |
 | route.exposeHealth | bool | `true` | Expose health endpoints |
 | route.hostnames | list | `[]` | Route hostnames |
