@@ -4795,34 +4795,69 @@ rc admin policy attach homelab notopiaDocumentUpload --user notopia-document
 rc admin user info homelab notopia-document
 ```
 
-Generate a separate service-account key pair and create it under the parent.
-`--user` requires an administrator permitted to create a service account for
-another user; if the server denies it, do not omit `--user` while using the
-administrator alias, because that would use the wrong parent.
+RustFS may reject a non-root administrator creating a key for another user
+with `service account parent is outside requester scope`. Create the key as
+`notopia-document` instead. Temporarily attach the built-in `consoleAdmin`
+policy:
+
+> \[!WARNING]
+> `consoleAdmin` grants broad administrative access. Detach it immediately
+> after creating the key, including if creation fails. The child key inherits
+> the parent's permissions while the policy is attached.
 
 ```sh
-NOTOPIA_S3_ACCESS_KEY="$(openssl rand -hex 10)"
+rc admin policy attach homelab consoleAdmin --user notopia-document
+rc alias set notopia-document https://<s3-api-host> --region <region>
+```
+
+When prompted, enter `notopia-document` as the access key and the parent user
+secret created above. This alias is separate from the administrator alias.
+Generate a separate service-account key pair and create it using the parent alias.
+
+> \[!NOTE]
+> The access key must start with a letter. The `n` prefix ensures this.
+
+```sh
+NOTOPIA_S3_ACCESS_KEY="n$(openssl rand -hex 10)"
 NOTOPIA_S3_SECRET_KEY="$(openssl rand -hex 32)"
-rc admin service-account create homelab "$NOTOPIA_S3_ACCESS_KEY" "$NOTOPIA_S3_SECRET_KEY" --user notopia-document
+rc admin service-account create notopia-document "$NOTOPIA_S3_ACCESS_KEY" "$NOTOPIA_S3_SECRET_KEY"
 rc admin service-account info homelab "$NOTOPIA_S3_ACCESS_KEY"
 ```
 
-Confirm that the parent is `notopia-document`. Without an additional session
-policy, the service account inherits the parent's upload policy. Save the
-service-account key pair in a protected secret manager for step 6; do not use
-the parent credential for the application.
+Remove the temporary permission immediately after creation, then inspect the
+parent and remove its local alias:
+
+```sh
+rc admin policy detach homelab consoleAdmin --user notopia-document
+rc admin user info homelab notopia-document
+rc admin service-account info homelab "$NOTOPIA_S3_ACCESS_KEY"
+rc alias remove notopia-document
+```
+
+> \[!WARNING]
+> If creation fails, still detach the temporary policy and remove the alias.
+> Do not omit `--user` while using the administrator alias: the key would
+> belong to the administrator instead.
+
+Confirm that the parent is `notopia-document` and that both the parent and the
+service account no longer have administrative permissions. Without an additional
+session policy, the service account inherits the parent's current upload policy.
+Save the service-account key pair in a protected secret manager for step 6; do
+not use the parent credential for the application.
 
 \== Console
 
 1. Under **Identity**, create the policy `notopiaDocumentUpload` with the JSON
    above. Create the IAM user `notopia-document` with a unique strong secret,
    then attach that policy to the user.
-2. Sign in as `notopia-document`. Open **Access Keys**, select **Add Access
-   Key**, and submit the form. Save the generated access key and secret in a
-   protected secret manager for step 6.
-3. Confirm the key belongs to `notopia-document` and inherits its policy. Do not
-   use the parent user credential for the application. Return to the
-   administrator session for the next step.
+2. Temporarily attach the built-in `consoleAdmin` policy. Sign in as
+   `notopia-document`. Open **Access Keys**, select
+   **Add Access Key**, and submit the form. Save the generated access key and
+   secret in a protected secret manager for step 6.
+3. Return to the administrator session and detach the temporary policy, even
+   if creation failed. Confirm the key belongs to `notopia-document` and
+   inherits its remaining upload policy. Do not use the parent credential for
+   the application.
 
 Console menus and parent-selection support vary by version. If you cannot
 verify the parent or create the policy, stop and consult
