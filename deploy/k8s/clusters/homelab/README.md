@@ -8,8 +8,9 @@ and apps Kustomizations are enabled; Meilisearch, the CNPG clusters, authorizati
 and search-worker are running. The authorization and worker external seeds and
 chart seed hooks completed. Authorization's HelmRelease is suspended after
 installation to prevent unattended upgrades; suspension does not stop its pods.
-The edge Kustomization, other application releases and Valkey releases remain
-suspended. Check live status before operating; Git and cluster state can change.
+Valkey for note is also running; the edge Kustomization, other application
+releases and remaining Valkey releases remain suspended. Check live status
+before operating; Git and cluster state can change.
 
 Do not resume a release until its encrypted Secret is provisioned, committed,
 included in `infra/secrets/kustomization.yaml`, and Flux has the matching age
@@ -101,7 +102,7 @@ prove that values are valid or appropriately scoped: verify each credential and
 replace placeholders before including its Secret or enabling a dependent release.
 
 Keep the existing centralized layout: application and infrastructure Secrets
-remain together. The Meilisearch and search-worker Secrets are included; add
+remain together. The Meilisearch, search-worker and valkey-note Secrets are included; add
 other Secrets only when ready.
 CNPG manages its own Secrets and remains unchanged; applications read its generated
 connection fields, including passwords, rather than these drafts.
@@ -365,12 +366,14 @@ Stop at any failed gate; do not expose an incomplete deployment.
    verify the full graph is Ready. Suspending or a failed upgrade does not remove
    or secure an existing release; do not rely on suspension as traffic control.
 
-### Resume the current rollout one release at a time
+### Resume the current rollout in dependency order
 
-Do not unsuspend every release together. `wait: false` means a Ready Flux
+Independent provisioning and checks may be batched or run concurrently; do not
+unsuspend dependent releases before their prerequisites are verified.
+`wait: false` means a Ready Flux
 Kustomization does not prove that its suspended or failing HelmReleases are
-healthy. At each step, inspect live state first, commit and reconcile only the
-intended change, then check its HelmRelease, pods, relevant Jobs and service
+healthy. For each release, inspect live state first, commit and reconcile the
+intended changes, then check its HelmRelease, pods, relevant Jobs and service
 connectivity. Stop on failure; investigate and recover before moving on. See
 [`operations/README.md`](./operations/README.md) for manual seed Job instructions.
 
@@ -390,7 +393,8 @@ connectivity. Stop on failure; investigate and recover before moving on. See
    seed completed and its deployment became Ready; its HelmRelease is suspended
    again to require supervised upgrades.
 3. **Note:** Provision and verify `valkey-note` credentials, enable that release
-   and verify it is healthy. Once authorization, the search key, Authentik
+   and verify it is healthy. Initial bootstrap verified an authenticated `PING`.
+   Once authorization, the search key, Authentik
    settings, image and database are ready, enable note alone. Inspect migration
    Jobs, readiness and internal authorization/search connectivity.
 4. **Document:** Provision and verify its RustFS bucket and scoped credentials,
