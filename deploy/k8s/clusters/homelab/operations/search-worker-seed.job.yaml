@@ -1,0 +1,37 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  generateName: search-worker-manual-seed-
+  namespace: notopia
+spec:
+  backoffLimit: 0
+  template:
+    spec:
+      restartPolicy: Never
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        runAsGroup: 1000
+      containers:
+        - name: seed
+          image: ghcr.io/notopia-uit/search-worker@sha256:a661ca8af4fed7fd84d31203aa2619aae4e7247c3cefafbe0205518bda333a8d
+          command: ["node", "seed.cjs"]
+          securityContext:
+            readOnlyRootFilesystem: true
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop: ["ALL"]
+          envFrom:
+            - secretRef:
+                name: search-worker
+          env:
+            - name: NODE_ENV
+              value: production
+            - name: NOTOPIA_SEARCH_WORKER_MEILI_HOST
+              value: http://meilisearch:7700
+            - name: NOTOPIA_SEARCH_WORKER_MEILI_NOTE_SEARCH_KEY_UID
+              value: 00000000-0000-4000-8000-000000000001
+            - name: OTEL_EXPORTER_OTLP_ENDPOINT
+              value: http://alloy-alloy.monitoring.svc:4317
+            - name: OTEL_EXPORTER_OTLP_PROTOCOL
+              value: grpc

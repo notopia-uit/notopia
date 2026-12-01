@@ -1,10 +1,12 @@
 # Homelab infrastructure provisioning
 
-This is an operator runbook, not authorization to deploy. The homelab Flux
-Kustomizations, Receiver, and every HelmRelease are checked in suspended; the
-Receiver token is absent. No live verification or deployment has been performed
-by this runbook. Obtain explicit authorization before cluster access, credential
-creation, or deployment.
+Manual bootstrap Job specifications and operational instructions are in
+[`operations/README.md`](./operations/README.md).
+
+This is an operator runbook. The Receiver and infra Kustomization are enabled;
+Meilisearch and the CNPG clusters are running. The edge and apps Kustomizations,
+application releases and Valkey releases remain suspended. Check live status
+before operating: this document includes historical bootstrap assumptions.
 
 The Valkey and Meilisearch HelmReleases are suspended because no credentials have
 been supplied. Do not resume a release until its encrypted Secret is committed,
@@ -91,18 +93,13 @@ reconciliation must not wait for all releases before the worker can run.
 
 ## Secrets
 
-The Secret manifests in `infra/secrets/` are temporarily **plaintext review
-drafts**, explicitly requested by the operator. Their `.sops.yaml` filenames
-reserve the existing paths for later encryption; the suffix does not mean the
-contents are encrypted. They use public Compose/app development defaults where
-available and `REPLACE_WITH_*` placeholders for provider credentials.
-Compose Redis has no password; the Valkey drafts instead use `notopiauit` while
-retaining Kubernetes authentication. AI's Redis URL uses that same password.
-Do not use these public development credentials in production.
+The Secret manifests in `infra/secrets/` are SOPS-encrypted. Encryption does not
+prove that values are valid or appropriately scoped: verify each credential and
+replace placeholders before including its Secret or enabling a dependent release.
 
-Keep the existing centralized layout for now: application and infrastructure
-Secrets remain together, and all are intentionally absent from the Kustomization
-(`resources: []`). No relocation or partial deployment wiring change is required.
+Keep the existing centralized layout: application and infrastructure Secrets
+remain together. The Meilisearch and search-worker Secrets are included; add
+other Secrets only when ready.
 CNPG manages its own Secrets and remains unchanged; applications read its generated
 connection fields, including passwords, rather than these drafts.
 

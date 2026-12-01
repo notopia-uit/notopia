@@ -1,0 +1,35 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  generateName: authorization-manual-seed-
+  namespace: notopia
+spec:
+  backoffLimit: 0
+  template:
+    spec:
+      restartPolicy: Never
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        runAsGroup: 1000
+      containers:
+        - name: seed
+          image: ghcr.io/notopia-uit/authorization:dev-2611.21.0712
+          command: ["./authorization", "seed"]
+          securityContext:
+            readOnlyRootFilesystem: true
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop: ["ALL"]
+          env:
+            - name: NOTOPIA_AUTHORIZATION_DATABASE_URL
+              valueFrom:
+                secretKeyRef:
+                  name: cnpg-authorization-app
+                  key: uri
+            - name: NOTOPIA_AUTHORIZATION_KAFKA_BROKERS
+              value: redpanda.redpanda.svc.cluster.local:9093
+            - name: OTEL_EXPORTER_OTLP_ENDPOINT
+              value: http://alloy-alloy.monitoring.svc:4317
+            - name: OTEL_EXPORTER_OTLP_PROTOCOL
+              value: grpc
