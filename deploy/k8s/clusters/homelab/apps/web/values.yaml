@@ -5,6 +5,8 @@ image:
 otel:
   endpoint: http://alloy-alloy.monitoring.svc:4318
   protocol: http/protobuf
+podLabels:
+  alloy.kevinnitro/scrape: "1"
 istio:
   allowedPrincipals:
     - cluster.local/ns/istio-system/sa/default-istio

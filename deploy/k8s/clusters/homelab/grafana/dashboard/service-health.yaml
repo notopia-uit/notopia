@@ -1,0 +1,348 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/controlplaneio-fluxcd/schema-catalog/main/catalog/grafana.integreatly.org/grafanadashboard_v1beta1.json
+apiVersion: grafana.integreatly.org/v1beta1
+kind: GrafanaDashboard
+metadata:
+  name: notopia-service-health
+  annotations:
+    kustomize.toolkit.fluxcd.io/substitute: disabled
+spec:
+  uid: notopia-service-health
+  folderRef: notopia
+  instanceSelector:
+    matchLabels:
+      grafana.internal/instance: grafana
+  json: |
+    {
+      "title": "Notopia · Service Health",
+      "description": "Kubernetes workload health and observed HTTP/gRPC and Kafka spans. Click a chart point to investigate that service with five minutes of logs and traces on either side.",
+      "tags": ["notopia", "services"],
+      "schemaVersion": 41,
+      "editable": false,
+      "timezone": "browser",
+      "graphTooltip": 1,
+      "refresh": "1m",
+      "time": { "from": "now-2h", "to": "now" },
+      "links": [
+        {
+          "title": "Investigate selected range",
+          "type": "link",
+          "icon": "search",
+          "url": "/d/notopia-logs-traces?from=${__from}&to=${__to}&${service:queryparam}"
+        }
+      ],
+      "templating": {
+        "list": [
+          {
+            "name": "service",
+            "label": "Service",
+            "type": "custom",
+            "query": "web,note,authorization,billing,document,search-worker,ai",
+            "includeAll": true,
+            "allValue": "web|note|authorization|billing|document|search-worker|ai",
+            "current": { "text": "All", "value": "$__all" }
+          }
+        ]
+      },
+      "panels": [
+        {
+          "id": 1,
+          "type": "row",
+          "title": "Kubernetes workload health",
+          "collapsed": false,
+          "gridPos": { "x": 0, "y": 0, "w": 24, "h": 1 }
+        },
+        {
+          "id": 2,
+          "type": "timeseries",
+          "title": "Available vs. desired replicas",
+          "description": "Available and desired replicas per Deployment. If a Deployment does not exist, it has no series.",
+          "gridPos": { "x": 0, "y": 1, "w": 12, "h": 7 },
+          "datasource": { "type": "prometheus", "uid": "prometheus" },
+          "fieldConfig": {
+            "defaults": {
+              "min": 0,
+              "decimals": 0,
+              "links": [
+                {
+                  "title": "Investigate ${__field.labels.deployment} at this point",
+                  "url": "/d/notopia-logs-traces?var-service=${__field.labels.deployment}&time=${__value.time}&time.window=600000"
+                }
+              ]
+            }
+          },
+          "targets": [
+            {
+              "refId": "A",
+              "expr": "max by (deployment) (kube_deployment_status_replicas_available{namespace=\"notopia\",deployment=~\"${service:regex}\"})",
+              "legendFormat": "{{deployment}} available"
+            },
+            {
+              "refId": "B",
+              "expr": "max by (deployment) (kube_deployment_spec_replicas{namespace=\"notopia\",deployment=~\"${service:regex}\"})",
+              "legendFormat": "{{deployment}} desired"
+            }
+          ]
+        },
+        {
+          "id": 3,
+          "type": "timeseries",
+          "title": "Container restarts · last 15m",
+          "description": "Estimated increase over a rolling 15-minute window, summed across each service's Deployment pods. Jobs are excluded.",
+          "gridPos": { "x": 12, "y": 1, "w": 12, "h": 7 },
+          "datasource": { "type": "prometheus", "uid": "prometheus" },
+          "fieldConfig": {
+            "defaults": {
+              "min": 0,
+              "decimals": 0,
+              "links": [
+                {
+                  "title": "Investigate ${__field.labels.container} at this point",
+                  "url": "/d/notopia-logs-traces?var-service=${__field.labels.container}&time=${__value.time}&time.window=600000"
+                }
+              ]
+            }
+          },
+          "targets": [
+            {
+              "refId": "A",
+              "expr": "sum by (container) (\n  increase(kube_pod_container_status_restarts_total{namespace=\"notopia\",container=~\"${service:regex}\"}[15m])\n  and on (namespace, pod) kube_pod_owner{namespace=\"notopia\",owner_kind=\"ReplicaSet\",owner_is_controller=\"true\"}\n)",
+              "legendFormat": "{{container}}"
+            }
+          ]
+        },
+        {
+          "id": 4,
+          "type": "timeseries",
+          "title": "CPU usage",
+          "description": "CPU cores used by the application containers, summed across replicas.",
+          "gridPos": { "x": 0, "y": 8, "w": 12, "h": 7 },
+          "datasource": { "type": "prometheus", "uid": "prometheus" },
+          "fieldConfig": {
+            "defaults": {
+              "unit": "suffix: cores",
+              "min": 0,
+              "links": [
+                {
+                  "title": "Investigate ${__field.labels.container} at this point",
+                  "url": "/d/notopia-logs-traces?var-service=${__field.labels.container}&time=${__value.time}&time.window=600000"
+                }
+              ]
+            }
+          },
+          "targets": [
+            {
+              "refId": "A",
+              "expr": "sum by (container) (\n  rate(container_cpu_usage_seconds_total{namespace=\"notopia\",metrics_path=\"/metrics/cadvisor\",container=~\"${service:regex}\"}[$__rate_interval])\n  and on (namespace, pod) kube_pod_owner{namespace=\"notopia\",owner_kind=\"ReplicaSet\",owner_is_controller=\"true\"}\n)",
+              "legendFormat": "{{container}}"
+            }
+          ]
+        },
+        {
+          "id": 5,
+          "type": "timeseries",
+          "title": "Memory working set",
+          "description": "Application container working set, summed across replicas.",
+          "gridPos": { "x": 12, "y": 8, "w": 12, "h": 7 },
+          "datasource": { "type": "prometheus", "uid": "prometheus" },
+          "fieldConfig": {
+            "defaults": {
+              "unit": "bytes",
+              "min": 0,
+              "links": [
+                {
+                  "title": "Investigate ${__field.labels.container} at this point",
+                  "url": "/d/notopia-logs-traces?var-service=${__field.labels.container}&time=${__value.time}&time.window=600000"
+                }
+              ]
+            }
+          },
+          "targets": [
+            {
+              "refId": "A",
+              "expr": "sum by (container) (\n  container_memory_working_set_bytes{namespace=\"notopia\",metrics_path=\"/metrics/cadvisor\",container=~\"${service:regex}\"}\n  and on (namespace, pod) kube_pod_owner{namespace=\"notopia\",owner_kind=\"ReplicaSet\",owner_is_controller=\"true\"}\n)",
+              "legendFormat": "{{container}}"
+            }
+          ]
+        },
+        {
+          "id": 6,
+          "type": "row",
+          "title": "Observed HTTP / gRPC · server spans",
+          "collapsed": false,
+          "gridPos": { "x": 0, "y": 15, "w": 24, "h": 1 }
+        },
+        {
+          "id": 7,
+          "type": "timeseries",
+          "title": "Request rate",
+          "description": "Incoming HTTP and gRPC server spans received by Tempo. Counts reflect instrumentation and sampling; probes may be included.",
+          "gridPos": { "x": 0, "y": 16, "w": 8, "h": 8 },
+          "datasource": { "type": "prometheus", "uid": "prometheus" },
+          "fieldConfig": {
+            "defaults": {
+              "unit": "suffix: req/s",
+              "min": 0,
+              "links": [
+                {
+                  "title": "Investigate ${__field.labels.service} at this point",
+                  "url": "/d/notopia-logs-traces?var-service=${__field.labels.service}&time=${__value.time}&time.window=600000"
+                }
+              ]
+            }
+          },
+          "targets": [
+            {
+              "refId": "A",
+              "expr": "sum by (service) (rate(traces_spanmetrics_calls_total{service=~\"${service:regex}\",span_kind=\"SPAN_KIND_SERVER\"}[$__rate_interval]))",
+              "legendFormat": "{{service}}"
+            }
+          ]
+        },
+        {
+          "id": 8,
+          "type": "timeseries",
+          "title": "Request error ratio",
+          "description": "Share of observed server spans marked error. Zero requires observed traffic; idle or missing telemetry is left blank.",
+          "gridPos": { "x": 8, "y": 16, "w": 8, "h": 8 },
+          "datasource": { "type": "prometheus", "uid": "prometheus" },
+          "fieldConfig": {
+            "defaults": {
+              "unit": "percentunit",
+              "min": 0,
+              "max": 1,
+              "links": [
+                {
+                  "title": "Investigate ${__field.labels.service} at this point",
+                  "url": "/d/notopia-logs-traces?var-service=${__field.labels.service}&time=${__value.time}&time.window=600000"
+                }
+              ]
+            }
+          },
+          "targets": [
+            {
+              "refId": "A",
+              "expr": "(\n  sum by (service) (rate(traces_spanmetrics_calls_total{service=~\"${service:regex}\",span_kind=\"SPAN_KIND_SERVER\",status_code=\"STATUS_CODE_ERROR\"}[$__rate_interval]))\n  or on (service)\n  0 * sum by (service) (rate(traces_spanmetrics_calls_total{service=~\"${service:regex}\",span_kind=\"SPAN_KIND_SERVER\"}[$__rate_interval]))\n) / (sum by (service) (rate(traces_spanmetrics_calls_total{service=~\"${service:regex}\",span_kind=\"SPAN_KIND_SERVER\"}[$__rate_interval])) > 0)",
+              "legendFormat": "{{service}}"
+            }
+          ]
+        },
+        {
+          "id": 9,
+          "type": "timeseries",
+          "title": "Request duration · p95",
+          "description": "Histogram estimate across observed server spans. Click an exemplar to open a contributing trace, or click the series for logs and traces around that time.",
+          "gridPos": { "x": 16, "y": 16, "w": 8, "h": 8 },
+          "datasource": { "type": "prometheus", "uid": "prometheus" },
+          "fieldConfig": {
+            "defaults": {
+              "unit": "s",
+              "min": 0,
+              "links": [
+                {
+                  "title": "Investigate ${__field.labels.service} at this point",
+                  "url": "/d/notopia-logs-traces?var-service=${__field.labels.service}&time=${__value.time}&time.window=600000"
+                }
+              ]
+            }
+          },
+          "targets": [
+            {
+              "refId": "A",
+              "expr": "histogram_quantile(0.95, sum by (service, le) (rate(traces_spanmetrics_latency_bucket{service=~\"${service:regex}\",span_kind=\"SPAN_KIND_SERVER\"}[$__rate_interval])))",
+              "legendFormat": "{{service}}",
+              "exemplar": true
+            }
+          ]
+        },
+        {
+          "id": 10,
+          "type": "row",
+          "title": "Search worker · Kafka consumer spans",
+          "collapsed": false,
+          "gridPos": { "x": 0, "y": 24, "w": 24, "h": 1 }
+        },
+        {
+          "id": 11,
+          "type": "timeseries",
+          "title": "Consumer span rate",
+          "description": "Observed Kafka consumer spans per second. Consumer instrumentation may measure batches; this is not message throughput or consumer lag.",
+          "gridPos": { "x": 0, "y": 25, "w": 8, "h": 8 },
+          "datasource": { "type": "prometheus", "uid": "prometheus" },
+          "fieldConfig": {
+            "defaults": {
+              "unit": "suffix: spans/s",
+              "min": 0,
+              "links": [
+                {
+                  "title": "Investigate search-worker at this point",
+                  "url": "/d/notopia-logs-traces?var-service=search-worker&time=${__value.time}&time.window=600000"
+                }
+              ]
+            }
+          },
+          "targets": [
+            {
+              "refId": "A",
+              "expr": "sum(rate(traces_spanmetrics_calls_total{service=\"search-worker\",service=~\"${service:regex}\",span_kind=\"SPAN_KIND_CONSUMER\"}[$__rate_interval]))",
+              "legendFormat": "search-worker"
+            }
+          ]
+        },
+        {
+          "id": 12,
+          "type": "timeseries",
+          "title": "Consumer error ratio",
+          "description": "Share of observed consumer spans marked error. Idle or missing telemetry is left blank.",
+          "gridPos": { "x": 8, "y": 25, "w": 8, "h": 8 },
+          "datasource": { "type": "prometheus", "uid": "prometheus" },
+          "fieldConfig": {
+            "defaults": {
+              "unit": "percentunit",
+              "min": 0,
+              "max": 1,
+              "links": [
+                {
+                  "title": "Investigate search-worker at this point",
+                  "url": "/d/notopia-logs-traces?var-service=search-worker&time=${__value.time}&time.window=600000"
+                }
+              ]
+            }
+          },
+          "targets": [
+            {
+              "refId": "A",
+              "expr": "(\n  sum(rate(traces_spanmetrics_calls_total{service=\"search-worker\",service=~\"${service:regex}\",span_kind=\"SPAN_KIND_CONSUMER\",status_code=\"STATUS_CODE_ERROR\"}[$__rate_interval]))\n  or\n  0 * sum(rate(traces_spanmetrics_calls_total{service=\"search-worker\",service=~\"${service:regex}\",span_kind=\"SPAN_KIND_CONSUMER\"}[$__rate_interval]))\n) / (sum(rate(traces_spanmetrics_calls_total{service=\"search-worker\",service=~\"${service:regex}\",span_kind=\"SPAN_KIND_CONSUMER\"}[$__rate_interval])) > 0)",
+              "legendFormat": "search-worker"
+            }
+          ]
+        },
+        {
+          "id": 13,
+          "type": "timeseries",
+          "title": "Consumer span duration · p95",
+          "description": "Histogram estimate across observed Kafka consumer spans. Exemplars open individual contributing traces.",
+          "gridPos": { "x": 16, "y": 25, "w": 8, "h": 8 },
+          "datasource": { "type": "prometheus", "uid": "prometheus" },
+          "fieldConfig": {
+            "defaults": {
+              "unit": "s",
+              "min": 0,
+              "links": [
+                {
+                  "title": "Investigate search-worker at this point",
+                  "url": "/d/notopia-logs-traces?var-service=search-worker&time=${__value.time}&time.window=600000"
+                }
+              ]
+            }
+          },
+          "targets": [
+            {
+              "refId": "A",
+              "expr": "histogram_quantile(0.95, sum by (le) (rate(traces_spanmetrics_latency_bucket{service=\"search-worker\",service=~\"${service:regex}\",span_kind=\"SPAN_KIND_CONSUMER\"}[$__rate_interval])))",
+              "legendFormat": "search-worker",
+              "exemplar": true
+            }
+          ]
+        }
+      ]
+    }

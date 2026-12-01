@@ -1,0 +1,205 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/controlplaneio-fluxcd/schema-catalog/main/catalog/grafana.integreatly.org/grafanadashboard_v1beta1.json
+apiVersion: grafana.integreatly.org/v1beta1
+kind: GrafanaDashboard
+metadata:
+  name: notopia-logs-traces
+  annotations:
+    kustomize.toolkit.fluxcd.io/substitute: disabled
+spec:
+  uid: notopia-logs-traces
+  folderRef: notopia
+  instanceSelector:
+    matchLabels:
+      grafana.internal/instance: grafana
+  json: |
+    {
+      "title": "Notopia · Logs & Traces",
+      "description": "Investigate Notopia for the same service and time range as Service Health. Log events with trace IDs link to Tempo. Tempo retains traces for 24 hours.",
+      "tags": ["notopia", "logs", "traces"],
+      "schemaVersion": 41,
+      "editable": false,
+      "timezone": "browser",
+      "graphTooltip": 1,
+      "refresh": "",
+      "time": { "from": "now-30m", "to": "now" },
+      "links": [
+        {
+          "title": "Back to Service Health",
+          "type": "link",
+          "icon": "dashboard",
+          "url": "/d/notopia-service-health?from=${__from}&to=${__to}&${service:queryparam}"
+        }
+      ],
+      "templating": {
+        "list": [
+          {
+            "name": "service",
+            "label": "Service",
+            "type": "custom",
+            "query": "web,note,authorization,billing,document,search-worker,ai",
+            "includeAll": true,
+            "allValue": "web|note|authorization|billing|document|search-worker|ai",
+            "current": { "text": "All", "value": "$__all" }
+          },
+          {
+            "name": "severity",
+            "label": "Log severity",
+            "type": "custom",
+            "query": "trace,debug,info,warn,error,fatal,unknown",
+            "includeAll": true,
+            "allValue": ".*",
+            "current": { "text": "All", "value": "$__all" }
+          },
+          {
+            "name": "search",
+            "label": "Log text",
+            "description": "Case-sensitive substring of the collected log line.",
+            "type": "textbox",
+            "query": "",
+            "current": { "text": "", "value": "" }
+          },
+          {
+            "name": "trace_id",
+            "label": "Trace ID",
+            "description": "Paste a 32-character trace ID or use a trace row's data link to filter the logs.",
+            "type": "textbox",
+            "query": "",
+            "current": { "text": "", "value": "" }
+          }
+        ]
+      },
+      "panels": [
+        {
+          "id": 1,
+          "type": "timeseries",
+          "title": "Log events / min",
+          "description": "Counts matching events over the preceding minute. Web stdout and OTLP are shown separately to avoid combining potentially duplicated output.",
+          "gridPos": { "x": 0, "y": 0, "w": 12, "h": 7 },
+          "datasource": { "type": "loki", "uid": "loki" },
+          "fieldConfig": { "defaults": { "min": 0, "decimals": 0, "unit": "suffix: logs/min" } },
+          "targets": [
+            {
+              "refId": "A",
+              "queryType": "range",
+              "expr": "sum by (job) (count_over_time({exporter=\"OTLP\",job=~\"${service:regex}\",level=~\"(?i)${severity:regex}\"} |= ${search:doublequote} |= ${trace_id:doublequote} | json k8s_namespace=`resources[\"k8s.namespace.name\"]` | k8s_namespace=\"notopia\" | __error__=\"\" [1m]))",
+              "legendFormat": "{{job}} · OTLP"
+            },
+            {
+              "refId": "B",
+              "queryType": "range",
+              "expr": "sum by (pod_container_name) (count_over_time({namespace=\"notopia\",pod_label_app_kubernetes_io_name=\"web\",pod_container_name=~\"${service:regex}\"} |= ${search:doublequote} |= ${trace_id:doublequote} | detected_level=~\"(?i)${severity:regex}\" [1m]))",
+              "legendFormat": "{{pod_container_name}} · stdout"
+            }
+          ]
+        },
+        {
+          "id": 2,
+          "type": "timeseries",
+          "title": "Error log events / min",
+          "description": "Counts error, fatal, and critical entries over the preceding minute, regardless of the severity dropdown. Loki detects severity for web stdout.",
+          "gridPos": { "x": 12, "y": 0, "w": 12, "h": 7 },
+          "datasource": { "type": "loki", "uid": "loki" },
+          "fieldConfig": { "defaults": { "min": 0, "decimals": 0, "unit": "suffix: logs/min" } },
+          "targets": [
+            {
+              "refId": "A",
+              "queryType": "range",
+              "expr": "sum by (job) (count_over_time({exporter=\"OTLP\",job=~\"${service:regex}\",level=~\"(?i)(error|fatal|critical)\"} |= ${search:doublequote} |= ${trace_id:doublequote} | json k8s_namespace=`resources[\"k8s.namespace.name\"]` | k8s_namespace=\"notopia\" | __error__=\"\" [1m]))",
+              "legendFormat": "{{job}} · OTLP"
+            },
+            {
+              "refId": "B",
+              "queryType": "range",
+              "expr": "sum by (pod_container_name) (count_over_time({namespace=\"notopia\",pod_label_app_kubernetes_io_name=\"web\",pod_container_name=~\"${service:regex}\"} |= ${search:doublequote} |= ${trace_id:doublequote} | detected_level=~\"(?i)(error|fatal|critical)\" [1m]))",
+              "legendFormat": "{{pod_container_name}} · stdout"
+            }
+          ]
+        },
+        {
+          "id": 3,
+          "type": "logs",
+          "title": "Application logs",
+          "description": "Expand a log entry and choose View trace in Tempo when a trace ID is present. Web startup and stdout messages may not have a trace ID.",
+          "gridPos": { "x": 0, "y": 7, "w": 24, "h": 12 },
+          "datasource": { "type": "loki", "uid": "loki" },
+          "options": {
+            "sortOrder": "Descending",
+            "showTime": true,
+            "showLabels": false,
+            "showCommonLabels": true,
+            "wrapLogMessage": true,
+            "enableLogDetails": true
+          },
+          "targets": [
+            {
+              "refId": "A",
+              "queryType": "range",
+              "maxLines": 250,
+              "expr": "{exporter=\"OTLP\",job=~\"${service:regex}\",level=~\"(?i)${severity:regex}\"} |= ${search:doublequote} | json k8s_namespace=`resources[\"k8s.namespace.name\"]`, otel_body=\"body\", otel_trace_id=\"traceid\" | k8s_namespace=\"notopia\" | otel_trace_id=~\"(?i)(${trace_id:regex})[a-f0-9]*\" | __error__=\"\" | line_format \"{{.otel_body}}{{if .otel_trace_id}} trace_id={{.otel_trace_id}}{{end}}\""
+            },
+            {
+              "refId": "B",
+              "queryType": "range",
+              "maxLines": 250,
+              "expr": "{namespace=\"notopia\",pod_label_app_kubernetes_io_name=\"web\",pod_container_name=~\"${service:regex}\"} |= ${search:doublequote} |= ${trace_id:doublequote} | detected_level=~\"(?i)${severity:regex}\""
+            }
+          ]
+        },
+        {
+          "id": 4,
+          "type": "table",
+          "title": "Recent traces",
+          "description": "Up to 30 traces with spans from the selected service and time range. Click a trace ID to open Tempo, or use the row's data link to filter the logs by that exact ID.",
+          "gridPos": { "x": 0, "y": 19, "w": 12, "h": 10 },
+          "datasource": { "type": "tempo", "uid": "tempo" },
+          "fieldConfig": {
+            "defaults": {
+              "links": [
+                {
+                  "title": "Filter logs to this trace",
+                  "url": "/d/notopia-logs-traces?from=${__from}&to=${__to}&${service:queryparam}&var-trace_id=${__data.fields.traceID}"
+                }
+              ]
+            }
+          },
+          "targets": [
+            {
+              "refId": "A",
+              "queryType": "traceql",
+              "tableType": "traces",
+              "limit": 30,
+              "filters": [],
+              "query": "{ resource.k8s.namespace.name = \"notopia\" && resource.service.name =~ \"${service:regex}\" && (trace:id = ${trace_id:doublequote} || ${trace_id:doublequote} = \"\") }"
+            }
+          ]
+        },
+        {
+          "id": 5,
+          "type": "table",
+          "title": "Slow or failed traces",
+          "description": "Up to 30 traces whose matching service recorded an error span or a server or consumer span lasting at least 500 ms. The table's duration is for the whole trace.",
+          "gridPos": { "x": 12, "y": 19, "w": 12, "h": 10 },
+          "datasource": { "type": "tempo", "uid": "tempo" },
+          "fieldConfig": {
+            "defaults": {
+              "links": [
+                {
+                  "title": "Filter logs to this trace",
+                  "url": "/d/notopia-logs-traces?from=${__from}&to=${__to}&${service:queryparam}&var-trace_id=${__data.fields.traceID}"
+                }
+              ]
+            }
+          },
+          "targets": [
+            {
+              "refId": "A",
+              "queryType": "traceql",
+              "tableType": "traces",
+              "limit": 30,
+              "filters": [],
+              "query": "{ resource.k8s.namespace.name = \"notopia\" && resource.service.name =~ \"${service:regex}\" && (trace:id = ${trace_id:doublequote} || ${trace_id:doublequote} = \"\") && (span:status = error || (span:duration >= 500ms && (span:kind = server || span:kind = consumer))) }"
+            }
+          ]
+        }
+      ]
+    }
