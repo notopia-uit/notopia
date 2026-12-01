@@ -699,7 +699,6 @@ git commit -m "feat(lib-server): add nestjs locks setup with redis store"
 
 ```yaml
 # api/common/components/schemas/PaymentRequiredError.yaml
-# vim: ft=yaml.openapi
 allOf:
   - $ref: ./Error.yaml
   - type: object
@@ -750,7 +749,6 @@ git commit -m "feat(api): add PaymentRequired error contract"
 
 ```yaml
 # api/share/components/schemas/SubscriptionChangedEvent.yaml
-# vim: ft=yaml.openapi
 type: object
 description: Best-effort notification that a workspace's billing state changed.
 properties:

@@ -467,7 +467,6 @@ git commit -m "fix(note): emit note deleted events for notes removed with folder
 
 ```yaml
 # api/share/components/schemas/WorkspaceDeletedIntegrationEvent.yaml
-# vim: ft=yaml.openapi
 type: object
 
 properties:

@@ -1,4 +1,3 @@
-# vim: ft=yaml.openapi
 allOf:
   - $ref: ../../../document/components/schemas/Document.yaml
   - properties:

@@ -1,4 +1,3 @@
-# vim: ft=yaml.openapi
 type: object
 description: Best-effort notification that a workspace's billing state changed.
 properties:

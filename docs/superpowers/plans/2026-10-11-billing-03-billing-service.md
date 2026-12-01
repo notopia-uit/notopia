@@ -164,7 +164,6 @@ Run: `nx run proto:gen`. Check the generated Go package path (same `pkg/pb` pack
 
 ```yaml
 ## yaml-language-server: $schema=https://www.schemastore.org/openapi-3.X.json
-# vim: ft=yaml.openapi
 openapi: 3.0.4
 
 servers:
@@ -235,7 +234,6 @@ Parameters (`components/parameters/`):
 
 ```yaml
 # workspaceIdPath.yaml
-# vim: ft=yaml.openapi
 name: workspaceId
 in: path
 required: true
@@ -246,7 +244,6 @@ schema:
 
 ```yaml
 # priceIdPath.yaml
-# vim: ft=yaml.openapi
 name: priceId
 in: path
 required: true
@@ -257,7 +254,6 @@ schema:
 
 ```yaml
 # tierPath.yaml
-# vim: ft=yaml.openapi
 name: tier
 in: path
 required: true
@@ -664,7 +660,6 @@ Path files (`paths/`). Authenticated operations use the same `security` block as
 Example (`workspaces_{workspaceId}_checkout-session.yaml`):
 
 ```yaml
-# vim: ft=yaml.openapi
 post:
   security:
     - Oauth2:
@@ -711,7 +706,6 @@ post:
 Webhook (`webhooks_stripe.yaml`):
 
 ```yaml
-# vim: ft=yaml.openapi
 post:
   security: []
   tags:
