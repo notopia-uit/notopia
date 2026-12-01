@@ -288,6 +288,14 @@ test('service wiring', () => {
   const edge = readYaml(join(root, 'edge/values.yaml'));
   assert.equal(edge.security.externalBoundaryAcknowledged, false);
   assert.equal(edge.istio.adminGroup, 'notopia-admins');
+  assert.equal(
+    edge.istio.jwt.issuer,
+    'https://authentik.${PUBLIC_DOMAIN}/application/o/notopia-web/'
+  );
+  assert.equal(
+    edge.istio.jwt.jwksUri,
+    'http://authentik-server.authentik/application/o/notopia-web/jwks/'
+  );
   for (const rule of edge.istio.publicRules)
     for (const path of rule.paths) {
       assert.ok(!path.slice(0, -1).includes('*'));

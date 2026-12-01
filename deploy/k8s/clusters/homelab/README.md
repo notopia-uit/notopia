@@ -77,7 +77,7 @@ the note Authentik token in its Secret. Use the exact environment names from the
 services, not local development credentials. Document's database fields are
 provided from the CNPG Secret, and document must remain at one replica.
 
-Before enabling the edge, check the `app-web` provider's OpenID discovery
+Before enabling the edge, check the `notopia-web` provider's OpenID discovery
 document and confirm that its `issuer` exactly matches `istio.jwt.issuer` in
 `edge/values.yaml`. Authentik's issuer mode determines the value; update the
 configuration if needed and verify authenticated requests at runtime.
@@ -184,7 +184,7 @@ Confirm current service configuration before provisioning. Sources:
 `apps/document/src/config/env.validation.ts`, `apps/search-worker/seed/seed.ts`,
 and `apps/web/lib/auth.ts`.
 
-Provision Authentik application/provider `app-web`
+Provision Authentik application/provider `notopia-web`
 as confidential, with callback `https://notopia.${PUBLIC_DOMAIN}/api/auth/callback/authentik`,
 the `notopia` scope mapping, `notopia-admins` group, and cron service accounts.
 Provision the RustFS bucket and scoped key, and a Stripe webhook at
@@ -302,7 +302,7 @@ Stop at any failed gate; do not expose an incomplete deployment.
    the webhook path routing and existing shared gateway applications. Do not
    assume local identities or service account names are production identities.
 3. **Provision identities and secrets.** Configure Authentik's confidential
-   `app-web` provider and callback, attach the `notopia` scope mapping from the
+   `notopia-web` provider and callback, attach the `notopia` scope mapping from the
    design's referenced identity contract, create `notopia-admins`, and provision
    distinct cron service-account users. Configure their actual user IDs and a
    least-privilege Authentik API token for note; never substitute a human or local

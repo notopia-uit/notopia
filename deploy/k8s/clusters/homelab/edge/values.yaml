@@ -18,8 +18,8 @@ frontRoute:
   - notopia-api.${PUBLIC_DOMAIN}
 istio:
   jwt:
-    issuer: https://authentik.${PUBLIC_DOMAIN}/
-    jwksUri: http://authentik-server.authentik/application/o/app-web/jwks/
+    issuer: https://authentik.${PUBLIC_DOMAIN}/application/o/notopia-web/
+    jwksUri: http://authentik-server.authentik/application/o/notopia-web/jwks/
   adminGroup: notopia-admins
   publicRules:
   - paths:
