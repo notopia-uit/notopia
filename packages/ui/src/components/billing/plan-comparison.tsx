@@ -1,7 +1,7 @@
 'use client';
 
 import { ArrowUpRight, Check, LockKeyhole, Sparkles } from 'lucide-react';
-import { useState } from 'react';
+import { useId, useState } from 'react';
 
 import type { WorkspaceBillingState } from '../../hooks/use-workspace-billing';
 import {
@@ -16,6 +16,7 @@ import { Badge } from '../shadcn/badge';
 import { Button } from '../shadcn/button';
 
 export function PlanComparison({ state }: { state: WorkspaceBillingState }) {
+  const descriptionId = useId();
   const [interval, setInterval] = useState<'month' | 'year'>('month');
   const current = state.entitlements?.plan;
   return (
@@ -58,6 +59,22 @@ export function PlanComparison({ state }: { state: WorkspaceBillingState }) {
             const action = price
               ? purchaseAction(state.billing?.subscription, price)
               : 'unavailable';
+            const disabledReason = !state.isOwner
+              ? 'Only workspace owners can change the plan. Ask an owner to upgrade.'
+              : state.pending
+                ? 'A billing action is in progress. Please wait.'
+                : plan.tier === 'free'
+                  ? current === 'free'
+                    ? 'Your workspace is already on the Free plan.'
+                    : 'To return to Free, manage or cancel your paid subscription in billing settings.'
+                  : state.billing?.subscription?.interval === 'lifetime'
+                    ? 'Your workspace already has lifetime access. Another subscription is not needed.'
+                    : action === 'current'
+                      ? 'Your workspace already has this plan and billing interval.'
+                      : !price || action === 'unavailable'
+                        ? 'This billing option is not currently available.'
+                        : null;
+            const reasonId = `${descriptionId}-${plan.tier}`;
             return (
               <article
                 key={plan.tier}
@@ -139,13 +156,8 @@ export function PlanComparison({ state }: { state: WorkspaceBillingState }) {
                 </ul>
                 <Button
                   variant={plan.tier === 'pro' ? 'default' : 'outline'}
-                  disabled={
-                    !state.isOwner ||
-                    state.pending ||
-                    !price ||
-                    action === 'current' ||
-                    action === 'unavailable'
-                  }
+                  disabled={disabledReason !== null}
+                  aria-describedby={disabledReason ? reasonId : undefined}
                   onClick={() =>
                     price &&
                     void state.redirect(action === 'portal' ? 'portal' : 'checkout', price.id)
@@ -167,6 +179,11 @@ export function PlanComparison({ state }: { state: WorkspaceBillingState }) {
                               ? 'Opening secure checkout…'
                               : `Upgrade to ${plan.tier}`}
                 </Button>
+                {disabledReason && (
+                  <p id={reasonId} className="text-muted-foreground text-xs">
+                    {disabledReason}
+                  </p>
+                )}
               </article>
             );
           })}
@@ -179,35 +196,51 @@ export function PlanComparison({ state }: { state: WorkspaceBillingState }) {
         .flatMap((plan) =>
           plan.prices.filter((price) => price.active && price.interval === 'lifetime')
         )
-        .map((price) => (
-          <article
-            key={price.id}
-            className="bg-muted/40 flex flex-wrap items-center justify-between gap-4 rounded-xl border p-6"
-          >
-            <div className="space-y-1">
-              <h3 className="flex items-center gap-2 font-semibold">
-                <Sparkles className="size-4" />
-                {price.plan === 'pro' ? 'Pro' : price.plan} lifetime
-              </h3>
-              <p className="text-muted-foreground text-sm">
-                {formatMoney(price.amount, price.currency)} once. No recurring subscription.
-              </p>
-            </div>
-            <Button
-              variant="outline"
-              disabled={
-                !state.isOwner ||
-                state.pending ||
-                purchaseAction(state.billing?.subscription, price) !== 'checkout'
-              }
-              onClick={() => void state.redirect('checkout', price.id)}
+        .map((price) => {
+          const disabledReason = !state.isOwner
+            ? 'Only workspace owners can purchase lifetime access.'
+            : state.pending
+              ? 'A billing action is in progress. Please wait.'
+              : state.billing?.subscription?.interval === 'lifetime'
+                ? 'Lifetime access is already active. No additional purchase is needed.'
+                : purchaseAction(state.billing?.subscription, price) !== 'checkout'
+                  ? 'This lifetime offer is not currently available.'
+                  : null;
+          const reasonId = `${descriptionId}-${price.id}`;
+          return (
+            <article
+              key={price.id}
+              className="bg-muted/40 flex flex-wrap items-center justify-between gap-4 rounded-xl border p-6"
             >
-              {state.billing?.subscription?.interval === 'lifetime'
-                ? 'Lifetime plan active'
-                : 'Get lifetime access'}
-            </Button>
-          </article>
-        ))}
+              <div className="space-y-1">
+                <h3 className="flex items-center gap-2 font-semibold">
+                  <Sparkles className="size-4" />
+                  {price.plan === 'pro' ? 'Pro' : price.plan} lifetime
+                </h3>
+                <p className="text-muted-foreground text-sm">
+                  {formatMoney(price.amount, price.currency)} once. No recurring subscription.
+                </p>
+              </div>
+              <div className="space-y-2">
+                <Button
+                  variant="outline"
+                  disabled={disabledReason !== null}
+                  aria-describedby={disabledReason ? reasonId : undefined}
+                  onClick={() => void state.redirect('checkout', price.id)}
+                >
+                  {state.billing?.subscription?.interval === 'lifetime'
+                    ? 'Lifetime plan active'
+                    : 'Get lifetime access'}
+                </Button>
+                {disabledReason && (
+                  <p id={reasonId} className="text-muted-foreground max-w-xs text-xs">
+                    {disabledReason}
+                  </p>
+                )}
+              </div>
+            </article>
+          );
+        })}
     </section>
   );
 }

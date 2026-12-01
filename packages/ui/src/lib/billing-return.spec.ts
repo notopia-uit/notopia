@@ -3,6 +3,7 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
 
 import { CheckoutReturn } from '../components/billing/checkout-return';
+import { PlanComparison } from '../components/billing/plan-comparison';
 import type { WorkspaceBillingState } from '../hooks/use-workspace-billing';
 
 const state = {
@@ -56,5 +57,66 @@ describe('checkout welcome screen', () => {
     );
     expect(html).toContain('href="/workspace/workspace-1"');
     expect(html).not.toContain('Back to assistant');
+  });
+});
+
+describe('disabled plan actions', () => {
+  const comparison = {
+    ...state,
+    isOwner: true,
+    plans: [
+      {
+        tier: 'pro',
+        features: {},
+        limits: {},
+        prices: [
+          {
+            id: 'lifetime-offer',
+            plan: 'pro',
+            interval: 'lifetime',
+            active: true,
+            amount: 2490000n,
+            currency: 'vnd',
+            lookupKey: 'pro_lifetime',
+            createdAt: new Date(),
+          },
+        ],
+      },
+    ],
+  } as WorkspaceBillingState;
+
+  it('explains owner-only actions for both recurring and lifetime offers', () => {
+    const html = renderToStaticMarkup(
+      createElement(PlanComparison, {
+        state: { ...comparison, isOwner: false },
+      })
+    );
+    expect(html).toContain('Only workspace owners can change the plan');
+    expect(html).toContain('Only workspace owners can purchase lifetime access');
+    expect(html).toContain('aria-describedby=');
+  });
+
+  it('explains existing lifetime access rather than suggesting another purchase', () => {
+    const html = renderToStaticMarkup(
+      createElement(PlanComparison, {
+        state: {
+          ...comparison,
+          billing: { subscription: { interval: 'lifetime' } } as WorkspaceBillingState['billing'],
+        },
+      })
+    );
+    expect(html).toContain('Another subscription is not needed');
+    expect(html).toContain('Lifetime access is already active');
+  });
+
+  it('explains missing prices and actions already in progress', () => {
+    const html = renderToStaticMarkup(createElement(PlanComparison, { state: comparison }));
+    expect(html).toContain('This billing option is not currently available');
+    const pending = renderToStaticMarkup(
+      createElement(PlanComparison, {
+        state: { ...comparison, pending: true },
+      })
+    );
+    expect(pending).toContain('A billing action is in progress');
   });
 });

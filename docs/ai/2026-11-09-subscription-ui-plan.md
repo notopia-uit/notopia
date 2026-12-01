@@ -176,6 +176,9 @@ and yearly offers show calculated savings only when active monthly/yearly prices
 plans and currencies. The full annual charge stays visible; prices are still supplied by billing.
 Yearly plan cards also show an approximate monthly equivalent (annual price divided by 12),
 alongside an explicit reminder that the full amount is billed yearly.
+Disabled plan actions include visible, accessible explanations for owner-only purchases,
+existing subscriptions/lifetime access, unavailable prices, Free-plan transitions, and billing
+actions already in progress. These explanations do not depend on hovering over a disabled button.
 
 Checkout references retain whether the purchase started from AI or general billing. The return
 page shows a pending state until the existing subscription/entitlement confirmation checks pass,
