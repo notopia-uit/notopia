@@ -1,0 +1,7 @@
+# Default config environment for local development. CI overrides it with MISE_ENV=ci.
+env = ["dev"]
+
+# .tool-versions only feeds actions/setup-go and golangci-lint-action in CI
+# NOTE: mise WARN  ~/projects/notopia/notopia/.miserc.toml: ignoring override filename "none": a name in a project .miserc.toml must end in `tool-versions`; set it in ~/.config/mise/miserc.toml instead
+# So we have to end with `.tool-versions`
+override_tool_versions_filenames = ["none.tool-versions"]

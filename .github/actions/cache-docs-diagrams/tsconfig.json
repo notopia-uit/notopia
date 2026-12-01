@@ -1,0 +1,16 @@
+{
+  "extends": "../../../tsconfig.base.json",
+  "compilerOptions": {
+    "module": "NodeNext",
+    "moduleResolution": "NodeNext",
+    "allowImportingTsExtensions": true,
+    "noEmit": true,
+    "composite": false,
+    "incremental": false,
+    "erasableSyntaxOnly": true,
+    "verbatimModuleSyntax": true,
+    "customConditions": [],
+    "types": ["node"]
+  },
+  "include": ["src/**/*.ts"]
+}

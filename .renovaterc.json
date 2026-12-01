@@ -3,6 +3,12 @@
   "extends": ["github>notopia-uit/renovate-config", ":automergeBranch", ":automergePatch"],
   "packageRules": [
     {
+      "description": "Notopia Kubernetes image tags are owned by the release workflow",
+      "matchFileNames": ["deploy/k8s/**"],
+      "matchPackageNames": ["ghcr.io/notopia-uit/**"],
+      "enabled": false
+    },
+    {
       "groupName": "Nx Monorepo Toolkit",
       "matchPackageNames": ["nx", "/^@nx//", "/^nx$/", "/^npm:nx$/"],
       "automerge": false,
@@ -13,20 +19,11 @@
       "matchPackageNames": [
         "@hey-api/openapi-ts",
         "github.com/oapi-codegen/runtime",
-        "go:github.com/oapi-codegen/oapi-codegen/v2/cmd/oapi-codegen"
+        "go:github.com/oapi-codegen/oapi-codegen/v2/cmd/oapi-codegen",
+        "npm:ts-proto",
+        "protoc-gen-*"
       ],
-      "automerge": true,
-      "matchUpdateTypes": ["patch", "minor"]
-    },
-    {
-      "matchPackageNames": ["/^.*@typescript/native-preview$/"],
-      "automerge": true,
-      "versioning": "loose"
-    },
-    {
-      "matchPackageNames": ["rustfs/rustfs"],
-      "automerge": true,
-      "versioning": "loose"
+      "automerge": false
     },
     {
       "groupName": "blocknote",
@@ -37,23 +34,31 @@
       "matchPackageNames": ["/^@suites/"]
     },
     {
-      "groupName": "go",
-      "matchPackageNames": ["/^golang$/"],
-      "automerge": false
-    },
-    {
-      "groupName": "github",
-      "matchPackageNames": ["/^github\\.com\\/.*$/"],
-      "automerge": false
-    },
-    {
       "groupName": "wire",
       "matchPackageNames": ["go:github.com/goforj/wire/cmd/wire", "github.com/goforj/wire"]
+    },
+    {
+      "matchPackageNames": ["typescript"],
+      "followTag": "beta"
+    },
+    {
+      "matchPackageNames": ["@vue/content-mapper"],
+      "respectLatest": false,
+      "ignoreUnstable": false
     }
   ],
   "docker-compose": {
     "managerFilePatterns": ["/^deploy\\/compose\\/.+\\/.+\\.ya?ml$/"]
   },
+  "flux": {
+    "enabled": true,
+    "managerFilePatterns": ["/^deploy\\/k8s\\/clusters\\/.+\\.ya?ml$/"]
+  },
+  "helm-values": {
+    "enabled": true,
+    "managerFilePatterns": ["/^deploy\\/k8s\\/clusters\\/.+\\/values\\.ya?ml$/"]
+  },
+  "ignorePaths": ["**/.mise/locks/**"],
   "schedule": ["* 1-18 * * 3,0"],
   "toolSettings": {
     "nodeMaxMemory": 2048

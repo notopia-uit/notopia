@@ -7,7 +7,8 @@ post:
         - openid
   tags:
     - BillingAdmin
-  summary: Archive a price (admin)
+  summary: Archive price
+  description: Requires billing administrator access. Archived prices are no longer available for new checkouts.
   operationId: adminArchivePrice
   parameters:
     - $ref: ../components/parameters/priceIdPath.yaml
@@ -18,6 +19,9 @@ post:
         application/json:
           schema:
             $ref: ../components/schemas/Price.yaml
+          examples:
+            archivedPlusMonthlyPrice:
+              $ref: ../examples/adminArchivePriceArchivedPlusMonthlyPrice.yaml
     400:
       $ref: ../../common/components/responses/BadRequestError.yaml
     401:

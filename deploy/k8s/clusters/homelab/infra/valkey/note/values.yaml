@@ -1,11 +1,12 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/valkey-io/valkey-helm/main/valkey/values.schema.json
 fullnameOverride: valkey-note
 deploymentStrategy: Recreate
 replica:
   enabled: false
-dataStorage:
+persistence:
   enabled: true
-  requestedSize: 1Gi
-valkeyConfig: |
+  size: 1Gi
+extraConfig: |
   maxmemory-policy noeviction
   appendonly yes
 auth:

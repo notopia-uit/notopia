@@ -7,7 +7,8 @@ get:
         - openid
   tags:
     - WorkspaceBilling
-  summary: Get workspace entitlements (member)
+  summary: Get workspace entitlements
+  description: Available to workspace members. Returns the entitlements granted to the workspace by its current plan.
   operationId: getWorkspaceEntitlements
   parameters:
     - $ref: ../components/parameters/workspaceIdPath.yaml
@@ -18,6 +19,11 @@ get:
         application/json:
           schema:
             $ref: ../components/schemas/Entitlements.yaml
+          examples:
+            freeWorkspace:
+              $ref: ../examples/getWorkspaceEntitlementsFreeWorkspace.yaml
+            plusWorkspace:
+              $ref: ../examples/getWorkspaceEntitlementsPlusWorkspace.yaml
     400:
       $ref: ../../common/components/responses/BadRequestError.yaml
     401:

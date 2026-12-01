@@ -7,7 +7,8 @@ get:
         - openid
   tags:
     - BillingAdmin
-  summary: List all prices including archived (admin)
+  summary: List prices
+  description: Requires billing administrator access. Returns all prices, including archived prices, newest first.
   operationId: adminListPrices
   responses:
     200:
@@ -18,6 +19,9 @@ get:
             type: array
             items:
               $ref: ../components/schemas/Price.yaml
+          examples:
+            priceList:
+              $ref: ../examples/adminListPricesPriceList.yaml
     400:
       $ref: ../../common/components/responses/BadRequestError.yaml
     401:
@@ -34,14 +38,18 @@ post:
         - openid
   tags:
     - BillingAdmin
-  summary: Create a price, replacing the active one for the same plan and interval (admin)
+  summary: Create price
+  description: Requires billing administrator access. Replaces the active price for the same plan, billing interval, and currency; the previous price is archived.
   operationId: adminCreatePrice
   requestBody:
     required: true
     content:
       application/json:
-        schema:
-          $ref: ../components/schemas/CreatePriceRequest.yaml
+          schema:
+            $ref: ../components/schemas/CreatePriceRequest.yaml
+          examples:
+            newPlusMonthlyPrice:
+              $ref: ../examples/adminCreatePriceNewPlusMonthlyPrice.yaml
   responses:
     201:
       description: Created price
@@ -49,6 +57,9 @@ post:
         application/json:
           schema:
             $ref: ../components/schemas/Price.yaml
+          examples:
+            createdPlusMonthlyPrice:
+              $ref: ../examples/adminCreatePriceCreatedPlusMonthlyPrice.yaml
     400:
       $ref: ../../common/components/responses/BadRequestError.yaml
     401:

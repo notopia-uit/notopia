@@ -1,20 +1,45 @@
 # Homelab infrastructure provisioning
 
-This is an operator runbook, not authorization to deploy. The homelab Flux
-Kustomizations, Receiver, and every HelmRelease are checked in suspended; the
-Receiver token is absent. No live verification or deployment has been performed
-by this runbook. Obtain explicit authorization before cluster access, credential
-creation, or deployment.
+Manual bootstrap Job specifications and operational instructions are in
+[`operations/README.md`](./operations/README.md).
 
-The Valkey and Meilisearch HelmReleases are suspended because no credentials have
-been supplied. Do not resume a release until its encrypted Secret is committed,
+This is an operator runbook. As of the initial bootstrap, the Receiver, infra
+and apps Kustomizations are enabled; Meilisearch, the CNPG clusters, authorization
+and search-worker are running. The authorization and worker external seeds and
+chart seed hooks completed. Authorization's HelmRelease is suspended after
+installation to prevent unattended upgrades; suspension does not stop its pods.
+Valkey for note, billing, document and AI is enabled; the edge Kustomization and other
+application releases remain suspended. Check live status
+before operating; Git and cluster state can change.
+
+Do not resume a release until its encrypted Secret is provisioned, committed,
 included in `infra/secrets/kustomization.yaml`, and Flux has the matching age
 private key. Application releases that depend on missing credentials must also
-remain suspended. All application and edge releases are also suspended.
+remain suspended.
 Do not expose the edge until the independent identity-header boundary checks in
 `deploy/k8s/AGENTS.md` have passed.
 
 ## Application release prerequisites
+
+AI is suspended. Its dedicated `valkey-ai` Secret is provisioned. Provision the
+`ai` Secret with `NOTOPIA_AI_REDIS_URL`, `NOTOPIA_AI_LLM_API_KEY`, and
+`NOTOPIA_AI_MEILI_API_KEY` before resuming AI. The Redis URL must contain credentials for `valkey-ai:6379`
+(properly URL-encoded); its password must match the Valkey Secret. The AI
+Meilisearch key must have the required note search/read permissions. Configure
+the model base URL and model in `apps/ai/values.yaml`; the checked-in values
+are nonfunctional placeholders. Do not use local development credentials.
+Add provisioned, SOPS-encrypted Secrets to `infra/secrets/kustomization.yaml`
+only after replacing every placeholder. The encrypted `infra/secrets/ai.secret.sops.yaml`
+is not fully provisioned and is not included in the Kustomization. Replace the AI Meilisearch credential with a dedicated
+scoped key, not the master key.
+
+AI accounting requires standalone persistent Valkey with no eviction, AOF and
+operational backups; loss of state can lose usage history. Validate restore,
+storage and credentials before resuming. AI has no database or Kafka dependency.
+Its route request timeout is 150 seconds for the default 120-second AI deadline;
+increase it if the application timeout increases. Verify all front gateway and
+upstream request and idle timeouts and incremental SSE delivery in a
+representative cluster. Helm rendering alone does not verify streaming.
 
 The empty `image.tag` values are intentionally not deployable image selections:
 the chart falls back to its default app version, which has not been verified.
@@ -22,16 +47,16 @@ Publish or independently verify an immutable image for each service and set its
 tag before resuming that release. Verify image access and migration compatibility.
 Before releasing each service, validate its image and migration or seed hooks with
 the configured UID, GID, filesystem mode, writable paths, and startup dependencies.
-No chart-compatible application images or credentials have been verified.
+The search-worker image is pinned by digest and was verified for the current
+bootstrap; validate each remaining service separately.
 
 Anonymous GHCR inspection found `2603.07.1311` for web, note, and document,
 but those images were built from revision `5e62e887` before the current chart
 contracts. In particular that revision's note executable does not implement the
 chart's migration command, and its document image does not contain the current
 migration entrypoint. Do not use those old images merely because their tags
-exist. Authorization exposed only a build-cache tag; anonymous access to billing
-and search-worker was denied. Publish current compatible images or verify
-authorized registry access and compatibility before setting each tag.
+exist. Publish current compatible images or verify registry access and
+compatibility before setting each remaining release's image.
 
 The Kafka broker is `redpanda.redpanda.svc.cluster.local:9093`, derived by
 rendering the homelab's pinned Redpanda chart 26.2.5 with its checked-in values.
@@ -70,13 +95,22 @@ reconciliation must not wait for all releases before the worker can run.
 
 ## Secrets
 
-Create production credentials through the relevant provider or a secure local
-process. Never put plaintext in Git, shell history, command-line arguments, or
-unprotected temporary files. The Secret manifests in `infra/secrets/` are SOPS
-encrypted with the root `.sops.yaml` rule, but contain only the placeholder
-`REPLACE_BEFORE_USE`, not credentials. They are intentionally absent from the
-Kustomization: encryption alone does not make a Secret ready to apply. CNPG
-manages its own Secrets and has no manifest here.
+The Secret manifests in `infra/secrets/` are SOPS-encrypted. Encryption does not
+prove that values are valid or appropriately scoped: verify each credential and
+replace placeholders before including its Secret or enabling a dependent release.
+
+Keep the existing centralized layout: application and infrastructure Secrets
+remain together. The Meilisearch, search-worker and all four Valkey
+Secrets are included; add
+other Secrets only when ready.
+CNPG manages its own Secrets and remains unchanged; applications read its generated
+connection fields, including passwords, rather than these drafts.
+
+Before enabling additional releases,
+provision real credentials through the relevant provider or a secure local
+process, replace every placeholder, encrypt with the root `.sops.yaml` rule,
+and verify decryption. Never put real production plaintext in Git, shell history,
+command-line arguments, or unprotected temporary files.
 
 ### Provisioning with Neovim
 
@@ -93,7 +127,8 @@ nvim deploy/k8s/clusters/homelab/infra/secrets/valkey-note.secret.sops.yaml
    Use a trusted machine and terminal; disable terminal recording, clipboard
    managers and other capture, and protect against memory/swap exposure. Do not
    write, autosave, or copy a plaintext file at any point.
-2. Use `\d` to decrypt in the buffer. Replace every placeholder in `stringData`
+2. Use `\d` to decrypt the encrypted file in the buffer. Replace development defaults
+   and every placeholder in `stringData`
    with the actual credential as a YAML string, using proper quoting. The
    worker's key is the Meilisearch master
    key; note's search key is obtained only after the worker seed succeeds as
@@ -112,11 +147,11 @@ nvim deploy/k8s/clusters/homelab/infra/secrets/valkey-note.secret.sops.yaml
    `infra/secrets/kustomization.yaml`. Keep affected releases suspended until
    their credentials and all other prerequisites are ready.
 
-For the Receiver, `receiver.secret.sops.yaml` is an encrypted placeholder
-reference for `notopia-webhook-token` in `flux-system`, not a resource for this
-repository's infra Kustomization. Provision it using a secure SOPS editing
-workflow **in the homelab repository**, using its destination path, SOPS creation
-rule and Flux recipient after verifying them there. The Notopia Neovim shortcuts
+For the Receiver, the encrypted `receiver.secret.sops.yaml` in this repository is
+an unused placeholder, not a resource for this repository's infra Kustomization.
+The active `notopia-webhook-token` Secret is managed **in the homelab repository**.
+Use its destination path, SOPS creation rule and Flux recipient when rotating it.
+The Notopia Neovim shortcuts
 above do not apply to that repository. Add the resulting encrypted file to that
 repository's webhook kustomization, not this one. Do not assume this repository's
 SOPS rule or recipient applies to the other repository.
@@ -255,10 +290,10 @@ Stop at any failed gate; do not expose an incomplete deployment.
    images for every release; empty tags are not verified versions.
 2. **Verify the platform.** Confirm the Flux source, `sops-age` decryption,
    `clustersetting` substitutions, Gateway API CORS support, DNS, TLS, storage,
-   CNPG, Istio service accounts, ambient enrollment and mTLS. The namespace's
-   ambient label is intentionally omitted: determine the actual enrollment
-   mechanism before adding any label; verify capture and policy enforcement
-   with an independently provisioned test workload before enabling pointers.
+   CNPG, Istio service accounts, ambient enrollment and mTLS. The homelab
+   namespace is labeled for ambient enrollment. A separate test namespace
+   demonstrated strict mTLS and allowed/denied service-account policy behavior;
+   repeat applicable checks after platform changes and verify actual workloads.
    Verify the checked-in Redpanda address,
    advertised listeners and network access against the live deployment. Confirm
    the webhook path routing and existing shared gateway applications. Do not
@@ -277,20 +312,15 @@ Stop at any failed gate; do not expose an incomplete deployment.
    Commit only encrypted Secrets and their kustomization entries; confirm Flux can
    decrypt them without printing values. Use provider-supported rotation and
    revoke superseded credentials only after all consumers have switched.
-4. **Stage Flux in Git.** The homelab `notopia-infra`, `notopia-edge`, and
-   `notopia-apps` Kustomizations are suspended. `notopia-apps` depends on both
-   infra and edge; both infra and edge use `wait: true`. A suspended HelmRelease
-   may prevent a waiting Kustomization from becoming Ready. Do not assume the
-   dependency chain allows the worker to start. For bootstrap, make a reviewed,
-   temporary homelab Git change removing only `notopia-edge` from the apps
-   `dependsOn`; if suspended infra releases block readiness, temporarily set
-   infra `wait: false`. Keep the edge Kustomization and HelmRelease suspended,
-   and all app releases except the worker suspended. Resume infra and apps by
-   changing their homelab `spec.suspend` to `false`, and reconcile the homelab
-   source using the normal Flux process. This staging bypass is not approval to
-   expose edge; restore both dependency and original `wait` after the edge has
+4. **Stage Flux in Git.** The current bootstrap has infra and apps enabled,
+   infra `wait: false`, and apps depending on infra but not edge. These are
+   temporary staging changes: suspended HelmReleases can prevent a waiting
+   Kustomization from becoming Ready. The edge Kustomization and HelmRelease
+   remain suspended. This staging bypass is not approval to expose edge; restore
+   apps' edge dependency and infra's original `wait: true` after the edge has
    been independently secured and is Ready. Confirm each stage's status rather
-   than assuming suspended resources are healthy.
+   than assuming suspended resources are healthy. Enable other app releases only
+   after their own prerequisites have been verified.
 5. **Start infrastructure and worker.** In this repository change the relevant
    infrastructure HelmRelease `spec.suspend` to `false` in Git after its Secret
    and prerequisites are ready. Reconcile source and infra and verify CNPG,
@@ -335,13 +365,67 @@ Stop at any failed gate; do not expose an incomplete deployment.
    verify the full graph is Ready. Suspending or a failed upgrade does not remove
    or secure an existing release; do not rely on suspension as traffic control.
 
+### Resume the current rollout in dependency order
+
+Independent provisioning and checks may be batched or run concurrently; do not
+unsuspend dependent releases before their prerequisites are verified.
+`wait: false` means a Ready Flux
+Kustomization does not prove that its suspended or failing HelmReleases are
+healthy. For each release, inspect live state first, commit and reconcile the
+intended changes, then check its HelmRelease, pods, relevant Jobs and service
+connectivity. Stop on failure; investigate and recover before moving on. See
+[`operations/README.md`](./operations/README.md) for manual seed Job instructions.
+
+1. **Search:** Confirm Meilisearch and search-worker remain Ready and the worker
+   seed hook completed. Check Redpanda connectivity and consumption. Verify the
+   seeded search key's scope and expiry over authenticated, verified TLS and
+   securely place the key in the note Secret alongside its Authentik token.
+   Seed completion alone does not validate an existing key or backfill notes.
+   During initial bootstrap the key was verified as `search`-only for `notes`,
+   with no expiry, and stored in the encrypted note Secret. The Authentik token
+   remains to be provisioned before that Secret is included in Flux.
+2. **Authorization:** Verify its immutable image, database and the supervised
+   upgrade controls below. Run the exclusive external seed using that same image
+   and database, wait for success, then enable authorization alone. Inspect its
+   chart seed Job and verify pods and policy before proceeding. If the controls
+   cannot be verified, keep it suspended. The initial external seed and chart
+   seed completed and its deployment became Ready; its HelmRelease is suspended
+   again to require supervised upgrades.
+3. **Note:** Provision and verify `valkey-note` credentials, enable that release
+   and verify it is healthy. Initial bootstrap verified an authenticated `PING`.
+   Once authorization, the search key, Authentik
+   settings, image and database are ready, enable note alone. Inspect migration
+   Jobs, readiness and internal authorization/search connectivity.
+4. **Document:** Provision and verify its RustFS bucket and scoped credentials,
+   database and image. Enable any required Valkey instance only after verifying
+   it is actually configured as a dependency. Enable document alone, keep one
+   replica, and inspect migrations, readiness and storage access.
+5. **Billing:** Provision Stripe and `valkey-billing` credentials, enable and
+   verify Valkey, then verify the billing image and database. Enable billing
+   alone and inspect its migration and chart seed Jobs and readiness. Do not
+   launch a second billing seeder without establishing that it is required.
+   Initial bootstrap verified an authenticated Valkey `PING`; Stripe credentials
+   and image compatibility still need verification.
+6. **AI:** Provision dedicated Valkey and appropriately scoped Meilisearch
+   credentials, LLM credentials and working model configuration. Verify Valkey
+   persistence and recovery, then enable AI alone and check its dependencies
+   and streaming as described above. Do not use the Meilisearch master key.
+7. **Web and edge:** Verify the web image and Authentik configuration before
+   enabling web. Keep edge suspended until its independent identity-header
+   boundary and adversarial checks have passed; then follow step 8 above and
+   verify login, routing and end-to-end behavior.
+
+This is an operational order, not permission to bypass a service's prerequisites.
+If a service is blocked, leave it suspended and proceed with another only when
+its own dependencies are independently ready.
+
 ## GitHub Receiver
 
-In the homelab repository securely create and SOPS-encrypt the missing
-`notopia-webhook-token` Secret in `flux-system` with key `token`, include it in
-the webhook kustomization, confirm
-Flux can decrypt it, then set Receiver `spec.suspend: false` and reconcile.
-Configure a GitHub JSON webhook for `ping` and `push` using the same secret.
+The homelab repository manages the encrypted `notopia-webhook-token` Secret in
+`flux-system` and the enabled Receiver. A GitHub JSON webhook for `ping` and
+`push` has been configured and both deliveries were verified during bootstrap.
+When recreating or rotating it, use the same secret on both sides and verify
+Flux can decrypt it.
 After the Receiver becomes Ready, obtain its actual `.status.webhookPath` and
 append it directly to `https://flux-webhook.${PUBLIC_DOMAIN}`. The status path
 already starts with `/hook/`; **do not** prepend another `/hook/`. Verify a ping
@@ -390,7 +474,7 @@ traffic. If Flux or Helm state prevents that sequence, remain stopped and resolv
 it before proceeding. This is a proposed operational alternative, not a
 live-validated rollback guarantee.
 
-## Live verification (pending authorization)
+## Live verification
 
 Record actual timestamps and results, without tokens or sensitive response bodies:
 
@@ -408,7 +492,8 @@ is allowed. Run the full edge adversarial suite, including all five spoofed
 headers and bypass paths, before exposure. Verify web login, `wss` editing,
 tenant-token search, webhook-triggered reconciliation, Tempo edge → note →
 authorization and migrate Job spans, and unchanged Kite and Authentik operation.
-All of these cluster and external checks remain pending until authorized and run.
+The full edge and end-to-end checks remain pending; the successful bootstrap
+checks above do not establish edge security or application readiness.
 
 ## Failure and rollback
 

@@ -3,6 +3,14 @@
   "name": "api-web",
   "projectType": "application",
   "targets": {
+    "build": {
+      "dependsOn": [{ "projects": ["api"], "target": "join" }],
+      "inputs": [
+        "default",
+        { "dependentTasksOutputFiles": "api/bundled/openapi.json" },
+        { "env": "DOCS_BASE" }
+      ]
+    },
     "dev": {
       "dependsOn": [
         {

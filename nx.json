@@ -69,6 +69,7 @@
     ],
     "chart": [
       "{projectRoot}/**/*",
+      { "externalDependencies": ["node-test-junit-reporter"] },
       "{workspaceRoot}/deploy/k8s/charts/notopia-common-chart/**/*",
       "{workspaceRoot}/deploy/k8s/charts/notopia-common-chart/.helmignore",
       {
@@ -108,6 +109,33 @@
         "doctor": {}
       }
     },
+    "build": [
+      {
+        "inputs": ["default", "^default"],
+        "dependsOn": ["^build*"],
+        "defaultConfiguration": "development",
+        "cache": true,
+        "configurations": {
+          "development": {},
+          "production": {},
+          "doctor": {}
+        }
+      },
+      {
+        "filter": { "plugin": "@nx/js/typescript" },
+        "options": {
+          "args": ["--runExternalCode"]
+        }
+      }
+    ],
+    "typecheck": [
+      {
+        "filter": { "plugin": "@nx/js/typescript" },
+        "options": {
+          "args": ["--runExternalCode"]
+        }
+      }
+    ],
     "run": {
       "configurations": {
         "mon": {}
@@ -150,41 +178,20 @@
       "plugin": "@nx/js/typescript",
       "exclude": ["packages/api-gen/**"],
       "options": {
-        "typecheck": {
-          "targetName": "typecheck"
-        },
+        "build": true
+      }
+    },
+    {
+      "plugin": "@nx/js/typescript",
+      "include": ["packages/api-gen/**"],
+      "options": {
         "build": {
-          "targetName": "build",
-          "configName": "tsconfig.lib.json",
-          "buildDepsName": "build-deps",
-          "watchDepsName": "watch-deps"
+          "skipBuildCheck": true
         }
       }
     },
-    {
-      "plugin": "@nx/vite/plugin",
-      "options": {
-        "buildTargetName": "build",
-        "serveTargetName": "serve",
-        "devTargetName": "dev",
-        "previewTargetName": "preview",
-        "serveStaticTargetName": "serve-static",
-        "typecheckTargetName": "typecheck",
-        "buildDepsTargetName": "build-deps",
-        "watchDepsTargetName": "watch-deps"
-      }
-    },
-    {
-      "plugin": "@nx/next/plugin",
-      "options": {
-        "startTargetName": "start",
-        "buildTargetName": "build",
-        "devTargetName": "dev",
-        "serveStaticTargetName": "serve-static",
-        "buildDepsTargetName": "build-deps",
-        "watchDepsTargetName": "watch-deps"
-      }
-    },
+    "@nx/vite/plugin",
+    "@nx/next/plugin",
     {
       "plugin": "@nx/docker",
       "options": {
@@ -235,17 +242,7 @@
         }
       }
     },
-    {
-      "plugin": "@nx/rspack/plugin",
-      "options": {
-        "buildTargetName": "build",
-        "serveTargetName": "serve",
-        "serveStaticTargetName": "serve-static",
-        "previewTargetName": "preview",
-        "buildDepsTargetName": "build-deps",
-        "watchDepsTargetName": "watch-deps"
-      }
-    },
+    "@nx/rspack/plugin",
     {
       "plugin": "@nx/oxlint",
       "options": {}
@@ -276,7 +273,8 @@
     "groups": {
       "npm": {
         "releaseTag": {
-          "pattern": "notopia-packages@{version}"
+          "pattern": "notopia-packages@{version}",
+          "requireSemver": true
         },
         "projects": ["packages/*"],
         "projectsRelationship": "fixed",
@@ -284,19 +282,19 @@
           "conventionalCommits": true,
           "fallbackCurrentVersionResolver": "disk"
         },
-        "releaseTagPatternRequireSemver": true,
         "changelog": {
           "createRelease": "github",
           "file": false
         }
       },
-      "docker-go": {
-        "projects": ["note", "authorization", "document", "search-worker", "web"],
+      "docker": {
+        "projects": ["web", "note", "authorization", "billing", "document", "search-worker", "ai"],
         "releaseTag": {
-          "pattern": "{projectName}@{version}"
+          "pattern": "{projectName}@{version}",
+          "requireSemver": false
         },
         "changelog": {
-          "createRelease": "github",
+          "createRelease": false,
           "file": false
         },
         "docker": {
@@ -310,8 +308,7 @@
         "projectsRelationship": "independent",
         "version": {
           "conventionalCommits": false
-        },
-        "releaseTagPatternRequireSemver": false
+        }
       }
     }
   },

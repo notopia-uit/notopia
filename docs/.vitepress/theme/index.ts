@@ -3,6 +3,7 @@ import type { Theme } from 'vitepress';
 import { useData } from 'vitepress';
 import { createMermaidRenderer } from 'vitepress-mermaid-renderer';
 import { theme } from 'vitepress-openapi/client';
+import { enhanceAppWithTabs } from 'vitepress-plugin-tabs/client';
 
 import 'vitepress-openapi/dist/style.css';
 import DefaultTheme from 'vitepress/theme';
@@ -19,14 +20,22 @@ export default {
     const { isDark } = useData();
     const initMermaid = () => {
       const mermaidRenderer = createMermaidRenderer({
-        theme: isDark.value ? 'dark' : 'null',
+        theme: isDark.value ? 'redux-dark-color' : 'redux-color',
         startOnLoad: false,
         sequence: {
+          showSequenceNumbers: true,
           useMaxWidth: true,
         },
       });
       mermaidRenderer.setToolbar({
         showLanguageLabel: false,
+        downloadFormat: 'svg',
+        desktop: {
+          download: 'enabled',
+        },
+        mobile: {
+          download: 'enabled',
+        },
       });
     };
     nextTick(initMermaid);
@@ -38,5 +47,6 @@ export default {
   },
   async enhanceApp(ctx) {
     await theme.enhanceApp(ctx);
+    enhanceAppWithTabs(ctx.app);
   },
 } satisfies Theme;

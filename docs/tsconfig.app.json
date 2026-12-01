@@ -6,6 +6,20 @@
     "types": ["node"],
     "outDir": "out-tsc/app"
   },
-  "include": [".vitepress/config.mts", ".vitepress/theme/authorship.ts"],
+  "contentMappers": [
+    {
+      "package": "@vue/content-mapper",
+      "extensions": [".vue"],
+      "options": {}
+    }
+  ],
+  "include": [
+    ".vitepress/*.mts",
+    ".vitepress/*.ts",
+    ".vitepress/theme/*.ts",
+    ".vitepress/**/*.vue",
+    "src/**/*.data.ts",
+    "src/**/*.paths.ts"
+  ],
   "exclude": [".vitepress/**/*.spec.ts"]
 }

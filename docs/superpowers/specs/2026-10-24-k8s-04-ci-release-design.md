@@ -52,10 +52,11 @@ job).
 
 ### 3. Chart version check
 
-`scripts/check-chart-versions.sh`, run in `main` after `Nx all`:
+`node scripts/check-chart-versions.ts`, run in `main` after `Nx all`:
 
 - for each `deploy/k8s/charts/<chart>/` changed against the base SHA (from `nx-set-shas`),
   `Chart.yaml` `version` must differ from the base and be a higher semver
+- chart-root `project.json` changes are excluded because they configure Nx, not chart behavior
 - if `notopia-common` changed, every chart depending on it must also be bumped
 - generated files (`README.md`, `values.schema.json`) count as changes. They only change when
   `values.yaml` does.

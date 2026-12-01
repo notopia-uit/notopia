@@ -12,9 +12,9 @@ properties:
   accessUntil:
     type: [string, "null"]
     format: date-time
-    examples: [2026-11-11T00:00:00Z]
+    examples: [2026-12-22T08:50:14Z]
   features:
     $ref: ./Features.yaml
   limits:
     $ref: ./Limits.yaml
-required: [workspaceId, plan, status, features, limits]
+required: [workspaceId, plan, status, accessUntil, features, limits]

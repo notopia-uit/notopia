@@ -165,6 +165,46 @@ export const zDocumentRevisionWithContent = zDocumentRevision.and(z.object({
     content: zDocumentDocumentContent
 }));
 
+export const zNoteName = z.string().min(1).max(255);
+
+export const zNoteIcon = z.string().nullable();
+
+export const zNoteParentId = z.uuid().nullable();
+
+export const zNoteWorkspaceId = z.uuid();
+
+export const zNoteCreateFolderRequest = z.object({
+    name: zNoteName,
+    icon: zNoteIcon,
+    parentId: zNoteParentId,
+    workspaceId: zNoteWorkspaceId
+});
+
+export const zNoteId = z.uuid().readonly();
+
+export const zNoteError = z.object({
+    code: z.string(),
+    message: z.string(),
+    more_info: z.string().optional()
+});
+
+/**
+ * Can be empty string when creating but will be set to "Untitled Note" internally
+ */
+export const zNoteName2 = z.string().min(1).max(255);
+
+export const zNoteIcon2 = z.string().nullable();
+
+export const zNoteFolderId = z.uuid();
+
+export const zNoteCreateNoteRequest = z.object({
+    name: zNoteName2,
+    icon: zNoteIcon2,
+    folderId: zNoteFolderId
+});
+
+export const zNoteId2 = z.uuid().readonly();
+
 export const zNoteTrashedBy = z.enum(['purpose', 'parent']);
 
 export const zNoteFolder = z.object({
@@ -180,16 +220,6 @@ export const zNoteFolder = z.object({
     }).readonly().nullable()
 });
 
-export const zNoteId = z.uuid().readonly();
-
-export const zNoteError = z.object({
-    code: z.string(),
-    message: z.string(),
-    more_info: z.string().optional()
-});
-
-export const zNoteName = z.string().min(1).max(255);
-
 export const zNoteNote = z.object({
     id: z.uuid().readonly(),
     name: z.string().min(1).max(255),
@@ -202,8 +232,6 @@ export const zNoteNote = z.object({
         at: z.iso.datetime()
     }).readonly().nullable()
 });
-
-export const zNoteId2 = z.uuid().readonly();
 
 export const zNoteGraph = z.object({
     nodes: z.array(z.object({
@@ -218,17 +246,10 @@ export const zNoteGraph = z.object({
     }))
 });
 
-/**
- * Can be empty string when creating but will be set to "Untitled Note" internally
- */
-export const zNoteName2 = z.string().min(1).max(255);
-
-export const zNoteIcon = z.string().nullable();
-
 export const zNoteNoteLink = z.object({
     id: zNoteId2,
     name: zNoteName2,
-    icon: zNoteIcon
+    icon: zNoteIcon2
 });
 
 export const zNoteSlug = z.string();
@@ -237,6 +258,13 @@ export const zNoteWorkspace = z.object({
     id: z.uuid().readonly(),
     slug: z.string(),
     name: z.string().min(1).max(255)
+});
+
+export const zNoteName3 = z.string().min(1).max(255);
+
+export const zNoteCreateWorkspaceRequest = z.object({
+    name: zNoteName3,
+    slug: zNoteSlug
 });
 
 export const zNoteId3 = z.uuid().readonly();
@@ -289,8 +317,6 @@ export const zNoteWorkspaceMembersUpdatedEvent = z.object({
         workspaceId: zNoteId3
     })
 });
-
-export const zNoteName3 = z.string().min(1).max(255);
 
 export const zNoteWorkspaceRenamedEvent = z.object({
     id: z.uuid(),
@@ -364,14 +390,12 @@ export const zNoteTrashedFolder = z.object({
     trashed: zNoteTrashed
 });
 
-export const zNoteIcon2 = z.string().nullable();
-
 export const zNoteUpdatedAt = z.iso.datetime().readonly();
 
 export const zNoteWorkspaceTreeNote = z.object({
     id: zNoteId2,
     name: zNoteName2,
-    icon: zNoteIcon,
+    icon: zNoteIcon2,
     updatedAt: zNoteUpdatedAt
 });
 
@@ -380,7 +404,7 @@ export const zNoteUpdatedAt2 = z.iso.datetime().readonly();
 export const zNoteWorkspaceTreeFolder = z.object({
     id: zNoteId,
     name: zNoteName,
-    icon: zNoteIcon2,
+    icon: zNoteIcon,
     notes: z.array(zNoteWorkspaceTreeNote),
     children: z.array(z.lazy((): any => zNoteWorkspaceTreeFolder)),
     updatedAt: zNoteUpdatedAt2
@@ -400,14 +424,25 @@ export const zBillingPlanTier = z.enum([
 ]);
 
 /**
- * Feature flags by key (auto_commit, workspace_graph).
+ * Feature flags available to a plan.
  */
-export const zBillingFeatures = z.record(z.string(), z.boolean());
+export const zBillingFeatures = z.object({
+    auto_commit: z.boolean().optional(),
+    workspace_graph: z.boolean().optional()
+});
 
 /**
  * Limits by key. -1 means unlimited.
  */
-export const zBillingLimits = z.record(z.string(), z.coerce.bigint().min(BigInt('-9223372036854775808'), { error: 'Invalid value: Expected int64 to be >= -9223372036854775808' }).max(BigInt('9223372036854775807'), { error: 'Invalid value: Expected int64 to be <= 9223372036854775807' }));
+export const zBillingLimits = z.object({
+    members: z.coerce.bigint().gte(BigInt(-1)).max(BigInt('9223372036854775807'), { error: 'Invalid value: Expected int64 to be <= 9223372036854775807' }).optional(),
+    published_notes: z.coerce.bigint().gte(BigInt(-1)).max(BigInt('9223372036854775807'), { error: 'Invalid value: Expected int64 to be <= 9223372036854775807' }).optional(),
+    note_graph_max_depth: z.coerce.bigint().gte(BigInt(-1)).max(BigInt('9223372036854775807'), { error: 'Invalid value: Expected int64 to be <= 9223372036854775807' }).optional(),
+    auto_commit_min_interval_seconds: z.coerce.bigint().gte(BigInt(-1)).max(BigInt('9223372036854775807'), { error: 'Invalid value: Expected int64 to be <= 9223372036854775807' }).optional(),
+    revision_history_days: z.coerce.bigint().gte(BigInt(-1)).max(BigInt('9223372036854775807'), { error: 'Invalid value: Expected int64 to be <= 9223372036854775807' }).optional(),
+    trash_retention_days: z.coerce.bigint().gte(BigInt(-1)).max(BigInt('9223372036854775807'), { error: 'Invalid value: Expected int64 to be <= 9223372036854775807' }).optional(),
+    ai_credits_monthly: z.coerce.bigint().gte(BigInt(-1)).max(BigInt('9223372036854775807'), { error: 'Invalid value: Expected int64 to be <= 9223372036854775807' }).optional()
+});
 
 export const zBillingBillingInterval = z.enum([
     'month',
@@ -424,7 +459,7 @@ export const zBillingPrice = z.object({
     lookupKey: z.string(),
     active: z.boolean(),
     createdAt: z.iso.datetime(),
-    archivedAt: z.iso.datetime().nullish()
+    archivedAt: z.iso.datetime().nullable()
 });
 
 export const zBillingPlan = z.object({
@@ -457,7 +492,7 @@ export const zBillingEntitlements = z.object({
     workspaceId: z.uuid(),
     plan: zBillingPlanTier,
     status: zBillingSubscriptionStatus,
-    accessUntil: z.iso.datetime().nullish(),
+    accessUntil: z.iso.datetime().nullable(),
     features: zBillingFeatures,
     limits: zBillingLimits
 });
@@ -488,11 +523,11 @@ export const zBillingSubscription = z.object({
     plan: zBillingPlanTier,
     interval: zBillingBillingInterval,
     status: zBillingSubscriptionStatus,
-    currentPeriodStart: z.iso.datetime().nullish(),
-    currentPeriodEnd: z.iso.datetime().nullish(),
+    currentPeriodStart: z.iso.datetime().nullable(),
+    currentPeriodEnd: z.iso.datetime().nullable(),
     cancelAtPeriodEnd: z.boolean(),
-    canceledAt: z.iso.datetime().nullish(),
-    accessUntil: z.iso.datetime().nullish(),
+    canceledAt: z.iso.datetime().nullable(),
+    accessUntil: z.iso.datetime().nullable(),
     refunds: z.array(zBillingRefund)
 });
 
@@ -500,12 +535,12 @@ export const zBillingPayer = z.object({
     id: z.string(),
     email: z.string(),
     name: z.string(),
-    missingSince: z.iso.datetime().nullish()
+    missingSince: z.iso.datetime().nullable()
 });
 
 export const zBillingWorkspaceBilling = z.object({
-    subscription: zBillingSubscription.nullish(),
-    payer: zBillingPayer.nullish()
+    subscription: zBillingSubscription.nullable(),
+    payer: zBillingPayer.nullable()
 });
 
 export const zBillingCheckoutSessionRequest = z.object({
@@ -604,7 +639,7 @@ export const zNoteNoteWritable = z.object({
 
 export const zNoteNoteLinkWritable = z.object({
     name: zNoteName2,
-    icon: zNoteIcon
+    icon: zNoteIcon2
 });
 
 export const zNoteWorkspaceWritable = z.object({
@@ -673,12 +708,12 @@ export const zNoteTrashedFolderWritable = z.object({
 
 export const zNoteWorkspaceTreeNoteWritable = z.object({
     name: zNoteName2,
-    icon: zNoteIcon
+    icon: zNoteIcon2
 });
 
 export const zNoteWorkspaceTreeFolderWritable = z.object({
     name: zNoteName,
-    icon: zNoteIcon2,
+    icon: zNoteIcon,
     notes: z.array(zNoteWorkspaceTreeNoteWritable),
     children: z.array(z.lazy((): any => zNoteWorkspaceTreeFolderWritable))
 });
@@ -797,7 +832,7 @@ export const zRenameRevisionPath = z.object({
  */
 export const zRenameRevisionResponse = z.void();
 
-export const zCreateFolderBody = zNoteFolderWritable;
+export const zCreateFolderBody = zNoteCreateFolderRequest;
 
 /**
  * Folder successfully created
@@ -828,7 +863,7 @@ export const zRenameFolderPath = z.object({
  */
 export const zRenameFolderResponse = z.void();
 
-export const zCreateNoteBody = zNoteNoteWritable;
+export const zCreateNoteBody = zNoteCreateNoteRequest;
 
 /**
  * Note successfully created
@@ -933,7 +968,7 @@ export const zCheckWorkspaceSlugExistsPath = z.object({
     workspaceSlug: zNoteSlug
 });
 
-export const zCreateWorkspaceBody = zNoteWorkspaceWritable;
+export const zCreateWorkspaceBody = zNoteCreateWorkspaceRequest;
 
 /**
  * Workspace successfully created
@@ -1208,7 +1243,7 @@ export const zCreateCheckoutSessionPath = z.object({
 });
 
 /**
- * Redirect the browser to this URL
+ * Checkout session URL. Redirect the browser to this URL to complete the purchase.
  */
 export const zCreateCheckoutSessionResponse = zBillingRedirectUrl;
 
@@ -1217,7 +1252,7 @@ export const zCreatePortalSessionPath = z.object({
 });
 
 /**
- * Redirect the browser to this URL
+ * Customer Portal session URL. Redirect the browser to this URL to manage existing billing.
  */
 export const zCreatePortalSessionResponse = zBillingRedirectUrl;
 
@@ -1244,7 +1279,7 @@ export const zClaimPayerPath = z.object({
 });
 
 /**
- * Redirect the browser to this URL
+ * Checkout session URL. Redirect the browser to this URL to set up a payment method.
  */
 export const zClaimPayerResponse = zBillingRedirectUrl;
 

@@ -30,7 +30,7 @@ packages/                       # JS packages
   pb/                           # Protobuf generated code, use grpc, protovalidate
   ui/                           # React UI components, using shadcn/ui (@notopia-uit/ui)
 docs/                           # VitePress docs in src/; agent guidance and non-rendered AI materials outside src/
-  src/stories/                  # Engineering stories and project write-ups
+  src/developer/story/          # Engineering stories and project write-ups
 cmd/                            # Go services (entrypoint only: main.go + wire)
   note/                         # Note service (nx: note)
   authorization/                # Authorization service (nx: authorization)
@@ -66,6 +66,13 @@ pkg/                            # Go packages
 - oapi-codegen generate Go server code (gin, strict server)
 - API/Contract change should come from API spec in `api` and `proto`, run `nx gen api` and `nx gen proto` to generate code
 
+### Docs
+
+- Code first, docs later
+- Use cases, architecture, class, diagrams and explanation
+- Logic, api (openai, grpc), helm chart
+- Update docs when change code, or add new feature
+
 ### Frontend
 
 - Use shadcn component as much as possible, install in `packages/ui`, the package name is `@notopia-uit/ui`
@@ -80,7 +87,7 @@ pkg/                            # Go packages
 - Wiring is google/wire: edit `wire.go`, run `nx run {service}:gen:wire`, never hand-edit `wire_gen.go`.
   Each package exposes `var ProvideX = NewX`
 - Services are DDD + CQRS: layering, command/query rules, domain vs app models, sqlc split are in
-  [`docs/src/conventions/go-clean-architecture.md`](./docs/src/conventions/go-clean-architecture.md) (read before writing Go service code);
+  [`docs/src/developer/conventions/go-clean-architecture.md`](./docs/src/developer/conventions/go-clean-architecture.md) (read before writing Go service code);
   concrete layout in [`internal/note/AGENTS.md`](./internal/note/AGENTS.md)
 - Shared building blocks (config, `Cmd`/`Query`, gin, otel) are in [`pkg/`](./pkg/AGENTS.md)
 - Go 1.26: `new(value)` / `new(fn(...))` returns a pointer; Go 1.27 supports generic methods on structs
@@ -161,7 +168,7 @@ pkg/                            # Go packages
 
 ### Superpowers
 
-- Only use the skill when human ask for superpowers workflow
+- By default, no use `brainstorm`, `writing-plans`, … by superpowers if human not ask for
 - Skip unnecessary, not worth, obvious cases testing for faster, resources CI savings
 - Not need to write full code, can use `…`, skip imports, mapper code, or write comments to note expand the code more while writing;
   agents later can fill in the details, but should not skip important logic
@@ -171,6 +178,5 @@ pkg/                            # Go packages
 Before commit, make sure to:
 
 - Use conventional commit
-- Should run `oxfmt {pathChanged}` after writing JS code
-- Run `nx lint {projectName} --fix` to apply eslint/golangcilint fix
-- If introduce deps, should run `go mod tidy` for go, and use pnpm workspace catalog `pnpm install` for Javascript
+- Run `nx lint {projectName} --fix` to apply oxlint/golangcilint fix
+- If introduce JS dependencies, use pnpm workspace catalog

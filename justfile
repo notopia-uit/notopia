@@ -37,7 +37,7 @@ shadcnadd component:
 helm-setup:
     set -e; if ! helm plugin list | grep -qE '^unittest[[:space:]]+1\.2\.1([[:space:]]|$)'; then \
       if helm plugin list | grep -qE '^unittest[[:space:]]'; then helm plugin uninstall unittest; fi; \
-      helm plugin install https://github.com/helm-unittest/helm-unittest --version 1.2.1; \
+      helm plugin install oci://ghcr.io/helm-unittest/helm-unittest/unittest:1.2.1 --verify=false; \
     fi
 
 seed: seed-authorization seed-search seed-billing
@@ -48,8 +48,13 @@ seed-authorization:
 seed-search:
     nx run search-worker:seed
 
-seed-billing:
+migrate-note:
+    nx run note:goose:up
+
+migrate-billing:
     nx run billing:migrate
+
+seed-billing: migrate-billing
     nx run billing:seed
 
 fixtures: seed fixtures-authorization fixtures-note fixtures-document fixtures-search fixtures-billing
@@ -59,8 +64,7 @@ fixtures-note db-connection=note-db-connection: prepare-fixtures-note
       -f ./internal/notefixturegen/fixtures.sql \
       -f ./internal/notefixturegen/fixtures.gen.sql
 
-prepare-fixtures-note:
-    nx run note:goose:up
+prepare-fixtures-note: migrate-note
     go run ./cmd/notefixturegen/...
 
 fixtures-document: prepare-fixtures-document
@@ -84,5 +88,6 @@ fixtures-authorization:
 
 stripe-listen:
     stripe listen \
-      --all-snapshot \
+      --events checkout.session.completed,customer.subscription.created,customer.subscription.updated,customer.subscription.deleted,invoice.paid,invoice.payment_failed,refund.created,refund.updated,refund.failed \
+      --events-from @self \
       --forward-to http://api.notopia.localhost/billing/webhooks/stripe
