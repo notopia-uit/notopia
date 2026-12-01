@@ -4,6 +4,16 @@ The `notopia-grafana` Flux Kustomization in the homelab repository loads this
 directory into `monitoring` after `monitoring-grafana` is ready. It imports into
 the Grafana instance labeled `grafana.internal/instance: grafana`.
 
+Dashboards use the Grafana Operator `GrafanaManifest` CRD and Grafana's v2
+dashboard API. They require an operator with `GrafanaManifest` support and a
+Grafana instance serving `dashboard.grafana.app/v2` (tested locally with
+Grafana 13.0.1). The folder must exist before the dashboards reconcile.
+
+When replacing previously deployed `GrafanaDashboard` resources, their deletion
+can delete the dashboards with the same UIDs after the new manifests have
+reconciled. Allow the old resources to finish deletion before reconciling the
+new manifests, then verify both dashboards are present in the Notopia folder.
+
 - **Service Health** uses Kubernetes workload metrics and Tempo-generated span
   metrics in Prometheus. Request rate, errors and p95 reflect observed server
   spans. The Kafka panels measure consumer spans, which may cover batches.

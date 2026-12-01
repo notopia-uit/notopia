@@ -185,29 +185,41 @@ vim.api.nvim_create_autocmd("LspAttach", {
 	end,
 })
 
--- lsp.config("yamlls", {
---   ---@module 'lspconfig'
---   ---@type lsp.yamlls
---   settings = {
---     yaml = {
---       customTags = {
---         "!Condition sequence",
---         "!Context scalar",
---         "!Enumerate sequence",
---         "!Env scalar",
---         "!File scalar",
---         "!File sequence",
---         "!Find sequence",
---         "!Format sequence",
---         "!If sequence",
---         "!Index scalar",
---         "!KeyOf scalar",
---         "!Value scalar",
---         "!AtIndex scalar",
---       },
---     },
---   },
--- } --[[@as vim.lsp.Config]])
+lsp.config("yamlls", {
+	---@module 'lspconfig'
+	---@type lspconfig.settings.yamlls
+	settings = {
+		yaml = {
+			schemas = {
+				kubernetes = {
+					"deploy/k8s/**/*.yaml",
+				},
+			},
+			kubernetesCRDStore = {
+				enable = true,
+				url = "https://schemas.fluxoperator.dev/catalog",
+			},
+			-- kubernetesVersion = "1.36.1",
+			--[[
+      customTags = {
+        "!Condition sequence",
+        "!Context scalar",
+        "!Enumerate sequence",
+        "!Env scalar",
+        "!File scalar",
+        "!File sequence",
+        "!Find sequence",
+        "!Format sequence",
+        "!If sequence",
+        "!Index scalar",
+        "!KeyOf scalar",
+        "!Value scalar",
+        "!AtIndex scalar",
+      },
+		--]]
+		},
+	},
+} --[[@as vim.lsp.Config]])
 
 lsp.config("gopls", {
 	---@module 'lspconfig'
