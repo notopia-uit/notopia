@@ -102,7 +102,7 @@ resources:
   #       - type: number
   # @schema
   # -- Container resource requests
-  requests: { cpu: 50m, memory: 64Mi }
+  requests: { cpu: 50m, memory: 128Mi }
   # @schema
   # type: object
   # additionalProperties:
