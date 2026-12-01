@@ -4,12 +4,12 @@ Manual bootstrap Job specifications and operational instructions are in
 [`operations/README.md`](./operations/README.md).
 
 This is an operator runbook. As of the initial bootstrap, the Receiver, infra
-and apps Kustomizations are enabled; Meilisearch, the CNPG clusters, authorization
-and search-worker are running. The authorization and worker external seeds and
+and apps Kustomizations are enabled; Meilisearch, the CNPG clusters, authorization,
+search-worker, billing, note, document and AI are running. The authorization and worker external seeds and
 chart seed hooks completed. Authorization's HelmRelease is suspended after
 installation to prevent unattended upgrades; suspension does not stop its pods.
-Valkey for note, billing, document and AI is enabled; the edge Kustomization and other
-application releases remain suspended. Check live status
+Valkey for note, billing, document and AI is enabled; web and the edge Kustomization
+remain suspended. Check live status
 before operating; Git and cluster state can change.
 
 Git-backed application and edge charts use Flux's `Revision` reconciliation strategy.
@@ -25,8 +25,8 @@ Do not expose the edge until the independent identity-header boundary checks in
 
 ## Application release prerequisites
 
-AI is suspended. Its dedicated `valkey-ai` and `ai` Secrets are provisioned.
-Before resuming AI, verify the provider credential and model, and the Redis URL
+AI and its dedicated `valkey-ai` and `ai` Secrets are provisioned.
+For future deployments, verify the provider credential and model, and the Redis URL
 credentials for `valkey-ai:6379`
 (properly URL-encoded); its password must match the Valkey Secret. The AI
 Meilisearch key must have the required note search/read permissions. Configure
@@ -38,20 +38,21 @@ not the master key. Add other SOPS-encrypted Secrets to
 
 AI accounting requires standalone persistent Valkey with no eviction, AOF and
 operational backups; loss of state can lose usage history. Validate restore,
-storage and credentials before resuming. AI has no database or Kafka dependency.
+storage and credentials. AI has no database or Kafka dependency.
 Its route request timeout is 150 seconds for the default 120-second AI deadline;
 increase it if the application timeout increases. Verify all front gateway and
 upstream request and idle timeouts and incremental SSE delivery in a
 representative cluster. Helm rendering alone does not verify streaming.
 
-The empty `image.tag` values are intentionally not deployable image selections:
+Empty `image.tag` values are not deployable image selections:
 the chart falls back to its default app version, which has not been verified.
 Publish or independently verify an immutable image for each service and set its
 tag before resuming that release. Verify image access and migration compatibility.
 Before releasing each service, validate its image and migration or seed hooks with
 the configured UID, GID, filesystem mode, writable paths, and startup dependencies.
-The search-worker image is pinned by digest and was verified for the current
-bootstrap; validate each remaining service separately.
+Current billing, note, document, AI and search-worker images are pinned by digest;
+validate each future image separately. Authorization remains pinned to its previously
+seeded image until its exclusive upgrade procedure is performed.
 
 Anonymous GHCR inspection found `2603.07.1311` for web, note, and document,
 but those images were built from revision `5e62e887` before the current chart
@@ -103,9 +104,8 @@ prove that values are valid or appropriately scoped: verify each credential and
 replace placeholders before including its Secret or enabling a dependent release.
 
 Keep the existing centralized layout: application and infrastructure Secrets
-remain together. The Meilisearch, search-worker, AI and all four Valkey
-Secrets are included; add
-other Secrets only when ready.
+remain together. The Meilisearch, search-worker, note, billing, document, AI and
+all four Valkey Secrets are included; add other Secrets only when ready.
 CNPG manages its own Secrets and remains unchanged; applications read its generated
 connection fields, including passwords, rather than these drafts.
 
