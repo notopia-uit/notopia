@@ -25,17 +25,16 @@ Do not expose the edge until the independent identity-header boundary checks in
 
 ## Application release prerequisites
 
-AI is suspended. Its dedicated `valkey-ai` Secret is provisioned. Provision the
-`ai` Secret with `NOTOPIA_AI_REDIS_URL`, `NOTOPIA_AI_LLM_API_KEY`, and
-`NOTOPIA_AI_MEILI_API_KEY` before resuming AI. The Redis URL must contain credentials for `valkey-ai:6379`
+AI is suspended. Its dedicated `valkey-ai` and `ai` Secrets are provisioned.
+Before resuming AI, verify the provider credential and model, and the Redis URL
+credentials for `valkey-ai:6379`
 (properly URL-encoded); its password must match the Valkey Secret. The AI
 Meilisearch key must have the required note search/read permissions. Configure
-the model base URL and model in `apps/ai/values.yaml`; the checked-in values
-are nonfunctional placeholders. Do not use local development credentials.
-Add provisioned, SOPS-encrypted Secrets to `infra/secrets/kustomization.yaml`
-only after replacing every placeholder. The encrypted `infra/secrets/ai.secret.sops.yaml`
-is not fully provisioned and is not included in the Kustomization. Replace the AI Meilisearch credential with a dedicated
-scoped key, not the master key.
+the model base URL and model in `apps/ai/values.yaml` and verify the chosen model
+is available to the provider account. Do not use local development credentials.
+The AI Meilisearch key is scoped to search and document reads on the notes index,
+not the master key. Add other SOPS-encrypted Secrets to
+`infra/secrets/kustomization.yaml` only after replacing every placeholder.
 
 AI accounting requires standalone persistent Valkey with no eviction, AOF and
 operational backups; loss of state can lose usage history. Validate restore,
@@ -104,7 +103,7 @@ prove that values are valid or appropriately scoped: verify each credential and
 replace placeholders before including its Secret or enabling a dependent release.
 
 Keep the existing centralized layout: application and infrastructure Secrets
-remain together. The Meilisearch, search-worker and all four Valkey
+remain together. The Meilisearch, search-worker, AI and all four Valkey
 Secrets are included; add
 other Secrets only when ready.
 CNPG manages its own Secrets and remains unchanged; applications read its generated
