@@ -1,6 +1,6 @@
 # yaml-language-server: $schema=../../../../charts/authorization/values.schema.json
 image:
-  tag: 'dev-2611.21.0712'
+  tag: 'dev-2612.01.0422'
   digest: sha256:fda30b8e59e402c315fdea938f7578b7a70d49533c03dfb2443787db5beb26ea
 otel:
   endpoint: http://alloy-alloy.monitoring.svc:4317
