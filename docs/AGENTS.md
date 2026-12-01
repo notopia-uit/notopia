@@ -32,4 +32,4 @@ Do not use `custom VitePress config` as an authorship value; configuration belon
 - Preserve technical accuracy and existing authorship context.
 - Update links when moving pages; use VitePress routes for links between rendered pages.
 - Keep AI/superpowers process notes outside `src/`.
-- Run the docs build for structural changes and check for broken links.
+- Run the docs build for structural changes and check for broken links. Skip building when only editing content.
