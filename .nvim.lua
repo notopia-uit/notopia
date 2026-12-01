@@ -33,11 +33,13 @@ vim.api.nvim_create_autocmd({ "BufReadPost", "BufNewFile" }, {
 		vim.bo[buffer].undofile = false
 
 		local function run_sops(args, input)
-			local result = vim.system(args, {
-				stdin = input,
-				text = true,
-				env = { SOPS_AGE_KEY_FILE = sops_keyfile },
-			}):wait()
+			local result = vim
+				.system(args, {
+					stdin = input,
+					text = true,
+					env = { SOPS_AGE_KEY_FILE = sops_keyfile },
+				})
+				:wait()
 			if result.code ~= 0 then
 				error("SOPS failed: " .. (result.stderr or "unknown error"))
 			end
@@ -75,8 +77,16 @@ vim.api.nvim_create_autocmd({ "BufReadPost", "BufNewFile" }, {
 					error("Decrypt the SOPS buffer before editing or saving")
 				end
 				local ciphertext = run_sops({
-					"sops", "--config", project_root .. "/.sops.yaml", "encrypt",
-					"--filename-override", filename, "--input-type", "yaml", "--output-type", "yaml",
+					"sops",
+					"--config",
+					project_root .. "/.sops.yaml",
+					"encrypt",
+					"--filename-override",
+					filename,
+					"--input-type",
+					"yaml",
+					"--output-type",
+					"yaml",
 				}, contents())
 				local uv = vim.uv
 				local file, temporary = assert(uv.fs_mkstemp(filename .. ".XXXXXX"))
@@ -91,7 +101,9 @@ vim.api.nvim_create_autocmd({ "BufReadPost", "BufNewFile" }, {
 					file = nil
 					assert(uv.fs_rename(temporary, filename))
 				end)
-				if file then uv.fs_close(file) end
+				if file then
+					uv.fs_close(file)
+				end
 				if not ok then
 					uv.fs_unlink(temporary)
 					error(err)
@@ -624,71 +636,85 @@ vim.g.snack_exclude_find = {
 	"coverage/",
 }
 
---[[
+vim.filetype.add({
+	pattern = {
+		["api/billing/components/.*%.yaml"] = "yaml.openapi",
+		["api/billing/paths/.*%.yaml"] = "yaml.openapi",
+		["api/document/components/.*%.yaml"] = "yaml.openapi",
+		["api/document/paths/.*%.yaml"] = "yaml.openapi",
+		["api/note/components/.*%.yaml"] = "yaml.openapi",
+		["api/note/paths/.*%.yaml"] = "yaml.openapi",
+		["api/common/components/.*%.yaml"] = "yaml.openapi",
+		["api/share/components/.*%.yaml"] = "yaml.openapi",
+		["api/.*/openapi%.yaml"] = "yaml.openapi",
+		["api/openapi%.yaml"] = "yaml.openapi",
+	},
+})
+
 local function track_may_progress()
-  local start_date = os.time({ year = 2026, month = 5, day = 8, hour = 0 })
-  local end_date = os.time({ year = 2026, month = 5, day = 31, hour = 23, min = 59 })
-  local now = os.time()
+	local start_date = os.time({ year = 2026, month = 9, day = 1, hour = 0 })
+	local end_date = os.time({ year = 2026, month = 12, day = 28, hour = 23, min = 59 })
+	local now = os.time()
 
-  local total_duration = os.difftime(end_date, start_date)
-  local seconds_in_day = 24 * 60 * 60
+	local total_duration = os.difftime(end_date, start_date)
+	local seconds_in_day = 24 * 60 * 60
 
-  local elapsed_sec = os.difftime(now, start_date)
-  local remaining_sec = os.difftime(end_date, now)
+	local elapsed_sec = os.difftime(now, start_date)
+	local remaining_sec = os.difftime(end_date, now)
 
-  if elapsed_sec < 0 then
-    elapsed_sec = 0
-  end
-  if remaining_sec < 0 then
-    remaining_sec = 0
-  end
+	if elapsed_sec < 0 then
+		elapsed_sec = 0
+	end
+	if remaining_sec < 0 then
+		remaining_sec = 0
+	end
 
-  local days_elapsed = math.floor(elapsed_sec / seconds_in_day)
-  local days_remaining = math.ceil(remaining_sec / seconds_in_day)
-  local percentage = math.min(100, math.max(0, (elapsed_sec / total_duration) * 100))
+	local days_elapsed = math.floor(elapsed_sec / seconds_in_day)
+	local days_remaining = math.ceil(remaining_sec / seconds_in_day)
+	local percentage = math.min(100, math.max(0, (elapsed_sec / total_duration) * 100))
 
-  local msg =
-    string.format("Passed: %d day(s)\nLeft: %d day(s)\nProgress: %.1f%%", days_elapsed, days_remaining, percentage)
+	local msg =
+		string.format("Passed: %d day(s)\nLeft: %d day(s)\nProgress: %.1f%%", days_elapsed, days_remaining, percentage)
 
-  local level = vim.log.levels.INFO
-  if percentage >= 99 then
-    level = vim.log.levels.ERROR
-    msg = msg .. "\nIt's the final countdown! We have to submit this right now"
-  elseif percentage >= 98 then
-    level = vim.log.levels.ERROR
-    msg = msg .. "\nThe deadline is upon us! We have to submit this immediately"
-  elseif percentage >= 97 then
-    level = vim.log.levels.ERROR
-    msg = msg .. "\nIt's the last minute! We have to submit this right now!"
-  elseif percentage >= 95 then
-    level = vim.log.levels.ERROR
-    msg = msg .. "\nThe deadline is here! We have to submit this immediately!"
-  elseif percentage >= 90 then
-    level = vim.log.levels.ERROR
-    msg = msg .. "\nThis is the final stretch! We have to finish this right now!"
-  elseif percentage >= 85 then
-    level = vim.log.levels.ERROR
-    msg = msg .. "\nThe clock is ticking! We have to finish this immediately!"
-  elseif percentage >= 80 then
-    level = vim.log.levels.ERROR
-    msg = msg .. "\nTime's running out! May is ending soon!"
-  elseif percentage >= 75 then
-    level = vim.log.levels.ERROR
-    msg = msg .. "\nWe really need to move quickly to meet the 5 p.m. cutoff"
-  elseif percentage >= 70 then
-    level = vim.log.levels.ERROR
-    msg = msg .. "\nWe're in the eleventh hour, so it’s crunch time to finish this"
-  elseif percentage >= 60 then
-    level = vim.log.levels.WARN
-    msg = msg .. "\nWith the deadline looming, we have to accelerate our submission process"
-  elseif percentage >= 50 then
-    level = vim.log.levels.WARN
-    msg = msg .. "\nWe are down to the wire on this project, so we need to wrap it up immediately"
-  elseif percentage >= 40 then
-    level = vim.log.levels.WARN
-    msg = msg .. "\nHurry up! May is almost over!"
-  end
-  vim.notify(msg, level, { title = "Progress" })
+	local level = vim.log.levels.INFO
+	if percentage >= 99 then
+		level = vim.log.levels.ERROR
+		msg = msg .. "\nIt's the final countdown! We have to submit this right now"
+	elseif percentage >= 98 then
+		level = vim.log.levels.ERROR
+		msg = msg .. "\nThe deadline is upon us! We have to submit this immediately"
+	elseif percentage >= 97 then
+		level = vim.log.levels.ERROR
+		msg = msg .. "\nIt's the last minute! We have to submit this right now!"
+	elseif percentage >= 95 then
+		level = vim.log.levels.ERROR
+		msg = msg .. "\nThe deadline is here! We have to submit this immediately!"
+	elseif percentage >= 90 then
+		level = vim.log.levels.ERROR
+		msg = msg .. "\nThis is the final stretch! We have to finish this right now!"
+	elseif percentage >= 85 then
+		level = vim.log.levels.ERROR
+		msg = msg .. "\nThe clock is ticking! We have to finish this immediately!"
+	elseif percentage >= 80 then
+		level = vim.log.levels.ERROR
+		msg = msg .. "\nTime's running out! May is ending soon!"
+	elseif percentage >= 75 then
+		level = vim.log.levels.ERROR
+		msg = msg .. "\nWe really need to move quickly to meet the 5 p.m. cutoff"
+	elseif percentage >= 70 then
+		level = vim.log.levels.ERROR
+		msg = msg .. "\nWe're in the eleventh hour, so it’s crunch time to finish this"
+	elseif percentage >= 60 then
+		level = vim.log.levels.WARN
+		msg = msg .. "\nWith the deadline looming, we have to accelerate our submission process"
+	elseif percentage >= 50 then
+		level = vim.log.levels.WARN
+		msg = msg .. "\nWe are down to the wire on this project, so we need to wrap it up immediately"
+	elseif percentage >= 40 then
+		level = vim.log.levels.WARN
+		msg = msg .. "\nHurry up! May is almost over!"
+	end
+	vim.notify(msg, level, { title = "Progress" })
 end
 
 local progress_augroup = vim.api.nvim_create_augroup("MayProgress", { clear = true })
@@ -697,10 +723,9 @@ local progress_augroup = vim.api.nvim_create_augroup("MayProgress", { clear = tr
 local progress_ev
 
 progress_ev = vim.api.nvim_create_autocmd("VimEnter", {
-  group = progress_augroup,
-  callback = function()
-    vim.schedule(track_may_progress)
-    vim.api.nvim_del_autocmd(progress_ev)
-  end,
+	group = progress_augroup,
+	callback = function()
+		vim.schedule(track_may_progress)
+		vim.api.nvim_del_autocmd(progress_ev)
+	end,
 })
---]]
