@@ -32,6 +32,18 @@ remained reachable. Recheck enforcement and legitimate service calls after
 policy, service-account, port, or mesh changes. These policies do not secure the
 front gateway or establish the complete edge boundary.
 
+An isolated two-gateway test in December 2026 confirmed that the front route
+removes the five forged headers. A policy selecting the edge gateway pods by
+label blocked an unrelated pod, but a pod with a spoofed front-gateway label
+reached the edge directly and delivered all five headers. NetworkPolicy labels
+are therefore not an authenticated boundary. An Istio principal allow policy
+and strict peer authentication on the edge gateway also denied the intended
+front gateway in that test; do not assume the shared gateway originates
+authenticated traffic to the edge. A different authenticated design and the
+full adversarial suite remain necessary. The test gateways needed reduced CPU
+requests to fit on the single node; production resource sizing remains to be
+verified.
+
 ## Application release prerequisites
 
 AI and its dedicated `valkey-ai` and `ai` Secrets are provisioned.
@@ -113,8 +125,8 @@ prove that values are valid or appropriately scoped: verify each credential and
 replace placeholders before including its Secret or enabling a dependent release.
 
 Keep the existing centralized layout: application and infrastructure Secrets
-remain together. The Meilisearch, search-worker, note, billing, document, AI and
-all four Valkey Secrets are included; add other Secrets only when ready.
+remain together. The Meilisearch, search-worker, note, billing, document, AI,
+web and all four Valkey Secrets are included; add other Secrets only when ready.
 CNPG manages its own Secrets and remains unchanged; applications read its generated
 connection fields, including passwords, rather than these drafts.
 

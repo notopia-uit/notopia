@@ -1,6 +1,7 @@
 # yaml-language-server: $schema=../../../../charts/web/values.schema.json
 image:
   tag: 'dev-2612.01.0422'
+  digest: sha256:d2f725f1db4e2999860ffd2d5755312ae29895296540293464e1bec69fc2caa1
 otel:
   endpoint: http://alloy-alloy.monitoring.svc:4318
   protocol: http/protobuf
@@ -11,6 +12,7 @@ envFrom:
   - secretRef:
       name: web
 route:
+  enabled: false
   parentRefs:
     - name: default
       namespace: istio-system
