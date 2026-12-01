@@ -18,9 +18,10 @@ key, but failed while shutting down telemetry; do not treat that Job as successf
 
 ## Authorization
 
-`authorization-seed.job.yaml` is a starting template, not yet verified against
-the live image. Before each install, upgrade, or rollback, pin the **same
-verified image digest** and configuration as the intended release and follow
+`authorization-seed.job.yaml` is a starting template, not yet verified as a
+live seed. Its image digest matches the current release values; before each
+install, upgrade, or rollback, verify the **same image digest** and configuration
+as the intended release and follow
 the exclusive external seeding procedure in
 [`authorization/README.md`](../../../charts/authorization/README.md).
 Stop existing authorization pods and concurrent seeders, block traffic, and
