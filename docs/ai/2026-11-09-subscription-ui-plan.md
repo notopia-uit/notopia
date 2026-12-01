@@ -167,3 +167,21 @@ production build passed after this integration.
 - Portal changes, payer transfer, scheduled cancellation, immediate cancellation/refund, and
   delayed-webhook recovery using real sandbox subscriptions rather than fixture provider IDs.
 - A remaining-credit counter requires an AI usage API; the current UI displays plan allowances.
+
+## Guided upgrade experience
+
+The upgrade dialog now adapts its heading for AI credit-limit entry points. Plan cards highlight
+improvements over the workspace's effective allowances/features, including unlimited values,
+and yearly offers show calculated savings only when active monthly/yearly prices have matching
+plans and currencies. The full annual charge stays visible; prices are still supplied by billing.
+
+Checkout references retain whether the purchase started from AI or general billing. The return
+page shows a pending state until the existing subscription/entitlement confirmation checks pass,
+then reveals an animated activation panel, included allowances, and a workspace-scoped return
+link. AI purchases return to the assistant without automatically rerunning a prompt. Missing or
+invalid local references fail closed, retaining a refresh action instead of claiming success.
+Automatic polling stops on confirmation or after its bounded attempt budget.
+
+Verification: 30 UI tests passed, including pricing/benefit calculations and server-rendered
+pending/activated return screens. UI/web typechecks, lint, and the web production build passed.
+No browser visual review or real Stripe purchase was performed for this change.

@@ -26,7 +26,7 @@ export function AiUpgradeAction({ error, workspaceId }: { error: unknown; worksp
       </Button>
       {open && (
         <Suspense fallback={<p className="text-muted-foreground mt-2 text-sm">Loading plans…</p>}>
-          <UpgradeDialog workspaceId={workspaceId} open={open} onOpenChange={setOpen} />
+          <UpgradeDialog workspaceId={workspaceId} open={open} onOpenChange={setOpen} source="ai" />
         </Suspense>
       )}
     </>

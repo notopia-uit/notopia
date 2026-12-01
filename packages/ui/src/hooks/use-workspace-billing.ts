@@ -14,7 +14,7 @@ import { useCallback, useRef, useState } from 'react';
 
 import { billingError } from '../lib/billing';
 
-export function useWorkspaceBilling(workspaceId: string) {
+export function useWorkspaceBilling(workspaceId: string, source: 'ai' | 'billing' = 'billing') {
   const client = useQueryClient();
   const membership = useQuery(getMyWorkspacesOptions());
   const workspace = membership.data?.find((item) => item.workspace.id === workspaceId);
@@ -70,6 +70,7 @@ export function useWorkspaceBilling(workspaceId: string) {
                 plan: selected.plan,
                 interval: selected.interval,
                 previousId: billing.data?.subscription?.id ?? null,
+                source,
               })
             );
           } catch (cause) {

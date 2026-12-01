@@ -10,23 +10,27 @@ import {
   formatBillingDate,
   formatMoney,
   isCheckoutConfirmed,
+  parseCheckoutIntent,
   type CheckoutIntent,
 } from '../../lib/billing';
 import { Badge } from '../shadcn/badge';
 import { Button } from '../shadcn/button';
 import { CancelSubscriptionDialog } from './cancel-subscription-dialog';
+import { CheckoutReturn } from './checkout-return';
 import { PlanComparison } from './plan-comparison';
 
 export function BillingSettings({
   workspaceId,
   comparisonOnly = false,
   returnType = null,
+  source = 'billing',
 }: {
   workspaceId: string;
   comparisonOnly?: boolean;
   returnType?: string | null;
+  source?: 'ai' | 'billing';
 }) {
-  const state = useWorkspaceBilling(workspaceId);
+  const state = useWorkspaceBilling(workspaceId, source);
   const { data: session } = getAuthClient().useSession();
   const [cancelOpen, setCancelOpen] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
@@ -34,7 +38,9 @@ export function BillingSettings({
   const [checkoutIntent] = useState<CheckoutIntent | null>(() => {
     if (typeof window === 'undefined') return null;
     try {
-      return JSON.parse(sessionStorage.getItem(`billing-checkout:${workspaceId}`) ?? 'null');
+      return parseCheckoutIntent(
+        JSON.parse(sessionStorage.getItem(`billing-checkout:${workspaceId}`) ?? 'null')
+      );
     } catch (error) {
       console.warn('Unable to read the local checkout reference', error);
       return null;
@@ -42,9 +48,17 @@ export function BillingSettings({
   });
   const refresh = state.refresh;
   const hasWorkspace = !!state.workspace;
+  const sub = state.billing?.subscription;
+  const payer = state.billing?.payer;
+  const returnConfirmed =
+    returnType === 'success'
+      ? isCheckoutConfirmed(checkoutIntent, sub, state.entitlements?.plan)
+      : returnType === 'payer'
+        ? payer?.id === session?.user.id && !payer?.missingSince
+        : false;
   // Poll both views for a bounded time; a redirect parameter is never proof of payment.
   useEffect(() => {
-    if (!hasWorkspace || !returnType || returnType === 'cancel') return;
+    if (!hasWorkspace || !returnType || returnType === 'cancel' || returnConfirmed) return;
     let stopped = false;
     let timer: ReturnType<typeof setTimeout>;
     let attempts = 0;
@@ -60,7 +74,7 @@ export function BillingSettings({
       stopped = true;
       clearTimeout(timer);
     };
-  }, [workspaceId, returnType, hasWorkspace, refresh]);
+  }, [workspaceId, returnType, hasWorkspace, refresh, returnConfirmed]);
 
   if (state.loading)
     return (
@@ -77,15 +91,7 @@ export function BillingSettings({
         </Button>
       </div>
     );
-  const sub = state.billing?.subscription;
-  const payer = state.billing?.payer;
   const accessEnd = formatBillingDate(sub?.accessUntil ?? state.entitlements?.accessUntil);
-  const returnConfirmed =
-    returnType === 'success'
-      ? isCheckoutConfirmed(checkoutIntent, sub, state.entitlements?.plan)
-      : returnType === 'payer'
-        ? payer?.id === session?.user.id && !payer?.missingSince
-        : false;
 
   return (
     <div className="space-y-8">
@@ -104,7 +110,15 @@ export function BillingSettings({
         <ShieldCheck className="size-4 shrink-0" />
         Sandbox payments · No live charges
       </div>
-      {returnType && !comparisonOnly && (
+      {returnType === 'success' && !comparisonOnly && (
+        <CheckoutReturn
+          state={state}
+          intent={checkoutIntent}
+          confirmed={returnConfirmed}
+          polling={polling}
+        />
+      )}
+      {returnType && returnType !== 'success' && !comparisonOnly && (
         <div className="bg-muted/40 rounded-lg border p-4 text-sm" aria-live="polite">
           {returnType === 'cancel'
             ? 'Checkout was canceled. Your plan has not been changed by this checkout.'

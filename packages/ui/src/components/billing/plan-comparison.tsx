@@ -1,21 +1,19 @@
 'use client';
 
-import { Check, Sparkles } from 'lucide-react';
+import { ArrowUpRight, Check, LockKeyhole, Sparkles } from 'lucide-react';
 import { useState } from 'react';
 
 import type { WorkspaceBillingState } from '../../hooks/use-workspace-billing';
-import { formatAllowance, formatMoney, purchaseAction } from '../../lib/billing';
+import {
+  annualSavings,
+  formatAllowance,
+  formatMoney,
+  planAllowances,
+  planImprovements,
+  purchaseAction,
+} from '../../lib/billing';
 import { Badge } from '../shadcn/badge';
 import { Button } from '../shadcn/button';
-
-const allowances = [
-  ['members', 'members'],
-  ['published_notes', 'published notes'],
-  ['ai_credits_monthly', 'AI credits / month'],
-  ['revision_history_days', 'days of revision history'],
-  ['trash_retention_days', 'days of trash retention'],
-  ['note_graph_max_depth', 'graph depth'],
-] as const;
 
 export function PlanComparison({ state }: { state: WorkspaceBillingState }) {
   const [interval, setInterval] = useState<'month' | 'year'>('month');
@@ -25,7 +23,10 @@ export function PlanComparison({ state }: { state: WorkspaceBillingState }) {
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
           <h2 className="text-xl font-semibold">More room for your ideas</h2>
-          <p className="text-muted-foreground text-sm">Choose the right plan for this workspace.</p>
+          <p className="text-muted-foreground text-sm">
+            Currently on <span className="font-medium capitalize">{current}</span>. Compare what
+            changes for your workspace.
+          </p>
         </div>
         <div className="inline-flex rounded-lg border p-1" aria-label="Billing interval">
           {(['month', 'year'] as const).map((value) => (
@@ -49,13 +50,18 @@ export function PlanComparison({ state }: { state: WorkspaceBillingState }) {
           )
           .map((plan) => {
             const price = plan.prices.find((item) => item.active && item.interval === interval);
+            const savings = annualSavings(
+              plan.prices.find((item) => item.active && item.interval === 'month'),
+              price
+            );
+            const gains = planImprovements(state.entitlements, plan);
             const action = price
               ? purchaseAction(state.billing?.subscription, price)
               : 'unavailable';
             return (
               <article
                 key={plan.tier}
-                className={`flex flex-col gap-5 rounded-xl border p-6 ${plan.tier === 'pro' ? 'border-primary bg-primary/5' : 'bg-card'}`}
+                className={`flex flex-col gap-5 rounded-xl border p-6 transition-shadow motion-safe:hover:shadow-md ${plan.tier === 'pro' ? 'border-primary bg-primary/5' : 'bg-card'}`}
               >
                 <div className="flex items-center justify-between">
                   <h3 className="text-lg font-semibold capitalize">{plan.tier}</h3>
@@ -76,9 +82,31 @@ export function PlanComparison({ state }: { state: WorkspaceBillingState }) {
                         ? 'Billed yearly, per workspace'
                         : 'Per month, per workspace'}
                   </p>
+                  {savings && price && (
+                    <div className="mt-3 space-y-1">
+                      <Badge variant="secondary">Save {savings.percent}% yearly</Badge>
+                      <p className="text-muted-foreground text-xs">
+                        {formatMoney(savings.amount, price.currency)} less per year than 12 monthly
+                        payments.
+                      </p>
+                    </div>
+                  )}
                 </div>
+                {gains.length > 0 && (
+                  <div className="bg-primary/5 rounded-lg border p-3">
+                    <p className="mb-2 flex items-center gap-1 text-sm font-medium">
+                      <ArrowUpRight className="size-4" aria-hidden="true" />
+                      What you gain
+                    </p>
+                    <ul className="space-y-1 text-sm">
+                      {gains.map((gain) => (
+                        <li key={gain}>{gain}</li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
                 <ul className="flex-1 space-y-3 text-sm">
-                  {allowances.map(([key, label]) => {
+                  {planAllowances.map(([key, label]) => {
                     const text = formatAllowance(plan.limits[key], label);
                     return text ? (
                       <li key={key} className="flex gap-2">
@@ -129,12 +157,18 @@ export function PlanComparison({ state }: { state: WorkspaceBillingState }) {
                           ? 'Change in billing portal'
                           : action === 'unavailable'
                             ? 'Unavailable'
-                            : `Choose ${plan.tier}`}
+                            : state.pending
+                              ? 'Opening secure checkout…'
+                              : `Upgrade to ${plan.tier}`}
                 </Button>
               </article>
             );
           })}
       </div>
+      <p className="text-muted-foreground flex items-center justify-center gap-2 text-center text-xs">
+        <LockKeyhole className="size-3.5 shrink-0" aria-hidden="true" />
+        Payments are handled securely by Stripe. Your card details never pass through Notopia.
+      </p>
       {state.plans
         .flatMap((plan) =>
           plan.prices.filter((price) => price.active && price.interval === 'lifetime')
