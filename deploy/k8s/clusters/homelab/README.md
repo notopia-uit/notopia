@@ -8,9 +8,9 @@ and apps Kustomizations are enabled; Meilisearch, the CNPG clusters, authorizati
 search-worker, billing, note, document and AI are running. The authorization and worker external seeds and
 chart seed hooks completed. Authorization's HelmRelease is suspended after
 installation to prevent unattended upgrades; suspension does not stop its pods.
-Valkey for note, billing, document and AI is enabled. Web is staged as a
-ClusterIP service with its public route disabled. The edge Kustomization
-remains suspended. Check live status
+Valkey for note, billing, document and AI is enabled. Web has its own route on
+the shared gateway. The API edge Kustomization remains suspended, so API-backed
+features are unavailable. Check live status
 before operating; Git and cluster state can change.
 
 Git-backed application and edge charts use Flux's `Revision` reconciliation strategy.
@@ -436,12 +436,11 @@ connectivity. Stop on failure; investigate and recover before moving on. See
    persistence and recovery, then enable AI alone and check its dependencies
    and streaming as described above. Do not use the Meilisearch master key.
 7. **Web and edge:** Verify the web image and Authentik configuration, reconcile
-   the encrypted web Secret, then start web with its HTTPRoute disabled.
-   Use `kubectl -n notopia port-forward svc/web 3000:3000` for a local startup
-   check. The production OAuth callback and API are not reachable through that
-   port-forward. Keep edge suspended until its independent identity-header
-   boundary and adversarial checks have passed; then follow step 8 above, enable
-   web's route, and verify login, routing and end-to-end behavior.
+   the encrypted web Secret, then start web and verify its route through the
+   shared gateway. Web can be reached independently of the API edge, but
+   API-backed features require the edge. Keep edge suspended until its
+   independent identity-header boundary and adversarial checks have passed;
+   then follow step 8 above and verify login, routing and end-to-end behavior.
 
 This is an operational order, not permission to bypass a service's prerequisites.
 If a service is blocked, leave it suspended and proceed with another only when

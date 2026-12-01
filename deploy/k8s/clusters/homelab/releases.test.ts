@@ -224,13 +224,19 @@ test('releases and hashed values', () => {
   }
 });
 
-test('staged web uses an immutable image and has no public route', () => {
+test('web uses an immutable image and routes through the shared gateway', () => {
   const docs = render('web');
   const deployment = docs.find((doc) => doc.kind === 'Deployment');
   assert.match(deployment.spec.template.spec.containers[0].image, /@sha256:[a-f0-9]{64}$/);
   const service = docs.find((doc) => doc.kind === 'Service');
   assert.equal(service.spec.type ?? 'ClusterIP', 'ClusterIP');
-  assert.ok(!docs.some((doc) => doc.kind === 'HTTPRoute'));
+  const route = docs.find((doc) => doc.kind === 'HTTPRoute');
+  assert.ok(route.spec.hostnames.includes('notopia.${PUBLIC_DOMAIN}'));
+  assert.ok(
+    route.spec.parentRefs.some(
+      (parent: any) => parent.name === 'default' && parent.namespace === 'istio-system'
+    )
+  );
 });
 
 test('service wiring', () => {
