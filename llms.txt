@@ -4,11 +4,6 @@
 
 ## Table of Contents
 
-### Course progress reports
-
-- [2026-11-24 Detail](/notopia/reports/2026-11-24-detail.md)
-- [2026-11-24](/notopia/reports/2026-11-24.md)
-
 ### Architecture
 
 - [Overview](/notopia/architecture/overview.md)
@@ -113,6 +108,11 @@
 
 - [Kubernetes deployment limitations](/developer/limitations/kubernetes-deployment.md)
 - [Document replica event delivery](/developer/limitations/document-replica-events.md)
+
+### Course progress reports
+
+- [2026-11-24 Detail](/notopia/reports/2026-11-24-detail.md)
+- [2026-11-24](/notopia/reports/2026-11-24.md)
 
 
 
