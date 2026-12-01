@@ -1,6 +1,7 @@
 # yaml-language-server: $schema=../../../../charts/ai/values.schema.json
 image:
   tag: 'dev-2612.01.0422'
+  digest: sha256:49f26a77ab874f6f7df49056611a8b266895ba7374a2ba18e7b309a29ededacd
 otel:
   endpoint: http://alloy-alloy.monitoring.svc:4317
 istio:
