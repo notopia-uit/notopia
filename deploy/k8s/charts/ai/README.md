@@ -4,7 +4,7 @@
 
 | Repository | Name | Version |
 |------------|------|---------|
-| file://../notopia-common-chart | notopia-common-chart | 0.1.0 |
+| file://../notopia-common-chart | notopia-common-chart | 0.0.0 |
 
 ## Deployment safety
 
@@ -53,7 +53,7 @@ The service trusts gateway-injected identity headers. Restrict direct access and
 | podSecurityContext.runAsUser | int | `1000` | Numeric user ID; image files must be readable and executable by this user |
 | replicaCount | int | `1` | Number of replicas |
 | resources.limits | object | `{"memory":"256Mi"}` | Container resource limits; memory must be an integer quantity (e.g. 256Mi or 2Gi), not fractional |
-| resources.requests | object | `{"cpu":"50m","memory":"64Mi"}` | Container resource requests |
+| resources.requests | object | `{"cpu":"50m","memory":"128Mi"}` | Container resource requests |
 | route.enabled | bool | `true` | Create HTTPRoute |
 | route.exposeHealth | bool | `true` | Forward health endpoints; false matches health without a backend, returning a gateway error |
 | route.hostnames | list | `[]` | Route hostnames |

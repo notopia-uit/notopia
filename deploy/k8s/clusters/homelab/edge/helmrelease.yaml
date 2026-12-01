@@ -10,6 +10,7 @@ spec:
   chart:
     spec:
       chart: ./deploy/k8s/charts/notopia-edge
+      reconcileStrategy: Revision
       sourceRef:
         kind: GitRepository
         name: notopia

@@ -36,6 +36,17 @@ const edgeRender = () =>
   render('notopia-edge', ['--set', 'security.externalBoundaryAcknowledged=true']);
 const set = (values: string[]) => new Set(values);
 
+test('Git-backed releases reconcile on source revisions', () => {
+  for (const path of [
+    ...services.map((name) => join(root, 'apps', name, 'helmrelease.yaml')),
+    join(root, 'edge', 'helmrelease.yaml'),
+  ]) {
+    const release = readYaml(path);
+    assert.equal(release.spec.chart.spec.sourceRef.kind, 'GitRepository', path);
+    assert.equal(release.spec.chart.spec.reconcileStrategy, 'Revision', path);
+  }
+});
+
 test('broker values', () => {
   for (const name of services.filter((s) => s !== 'web' && s !== 'ai')) {
     const values = readYaml(join(root, 'apps', name, 'values.yaml'));

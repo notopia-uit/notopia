@@ -12,6 +12,10 @@ Valkey for note, billing, document and AI is enabled; the edge Kustomization and
 application releases remain suspended. Check live status
 before operating; Git and cluster state can change.
 
+Git-backed application and edge charts use Flux's `Revision` reconciliation strategy.
+New source revisions can update chart artifacts without a chart version bump, including
+when the commit changes unrelated files.
+
 Do not resume a release until its encrypted Secret is provisioned, committed,
 included in `infra/secrets/kustomization.yaml`, and Flux has the matching age
 private key. Application releases that depend on missing credentials must also
