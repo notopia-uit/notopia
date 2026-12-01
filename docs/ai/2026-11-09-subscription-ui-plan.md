@@ -174,6 +174,8 @@ The upgrade dialog now adapts its heading for AI credit-limit entry points. Plan
 improvements over the workspace's effective allowances/features, including unlimited values,
 and yearly offers show calculated savings only when active monthly/yearly prices have matching
 plans and currencies. The full annual charge stays visible; prices are still supplied by billing.
+Yearly plan cards also show an approximate monthly equivalent (annual price divided by 12),
+alongside an explicit reminder that the full amount is billed yearly.
 
 Checkout references retain whether the purchase started from AI or general billing. The return
 page shows a pending state until the existing subscription/entitlement confirmation checks pass,

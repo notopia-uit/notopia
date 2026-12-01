@@ -82,6 +82,12 @@ export function PlanComparison({ state }: { state: WorkspaceBillingState }) {
                         ? 'Billed yearly, per workspace'
                         : 'Per month, per workspace'}
                   </p>
+                  {plan.tier !== 'free' && price?.interval === 'year' && (
+                    <p className="text-muted-foreground mt-1 text-sm">
+                      About {formatMoney(Number(price.amount) / 12, price.currency)}/month
+                      equivalent. Billed as {formatMoney(price.amount, price.currency)} yearly.
+                    </p>
+                  )}
                   {savings && price && (
                     <div className="mt-3 space-y-1">
                       <Badge variant="secondary">Save {savings.percent}% yearly</Badge>
