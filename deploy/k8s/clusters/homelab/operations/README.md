@@ -18,8 +18,8 @@ key, but failed while shutting down telemetry; do not treat that Job as successf
 
 ## Authorization
 
-`authorization-seed.job.yaml` is a starting template, not yet verified as a
-live seed. Its image digest matches the current release values; before each
+`authorization-seed.job.yaml` completed for the initial deployment. Its image
+digest matches the current release values; before each
 install, upgrade, or rollback, verify the **same image digest** and configuration
 as the intended release and follow
 the exclusive external seeding procedure in

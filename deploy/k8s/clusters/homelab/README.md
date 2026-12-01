@@ -4,8 +4,10 @@ Manual bootstrap Job specifications and operational instructions are in
 [`operations/README.md`](./operations/README.md).
 
 This is an operator runbook. As of the initial bootstrap, the Receiver, infra
-and apps Kustomizations are enabled; Meilisearch, the CNPG clusters and the
-search-worker are running. The worker's manual seed and chart seed hook completed.
+and apps Kustomizations are enabled; Meilisearch, the CNPG clusters, authorization
+and search-worker are running. The authorization and worker external seeds and
+chart seed hooks completed. Authorization's HelmRelease is suspended after
+installation to prevent unattended upgrades; suspension does not stop its pods.
 The edge Kustomization, other application releases and Valkey releases remain
 suspended. Check live status before operating; Git and cluster state can change.
 
@@ -384,7 +386,9 @@ connectivity. Stop on failure; investigate and recover before moving on. See
    upgrade controls below. Run the exclusive external seed using that same image
    and database, wait for success, then enable authorization alone. Inspect its
    chart seed Job and verify pods and policy before proceeding. If the controls
-   cannot be verified, keep it suspended.
+   cannot be verified, keep it suspended. The initial external seed and chart
+   seed completed and its deployment became Ready; its HelmRelease is suspended
+   again to require supervised upgrades.
 3. **Note:** Provision and verify `valkey-note` credentials, enable that release
    and verify it is healthy. Once authorization, the search key, Authentik
    settings, image and database are ready, enable note alone. Inspect migration

@@ -4,7 +4,7 @@ kind: HelmRelease
 metadata:
   name: authorization
 spec:
-  suspend: false
+  suspend: true
   interval: 12h
   timeout: 10m
   chart:
