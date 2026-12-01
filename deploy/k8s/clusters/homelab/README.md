@@ -8,8 +8,8 @@ and apps Kustomizations are enabled; Meilisearch, the CNPG clusters, authorizati
 and search-worker are running. The authorization and worker external seeds and
 chart seed hooks completed. Authorization's HelmRelease is suspended after
 installation to prevent unattended upgrades; suspension does not stop its pods.
-Valkey for note and billing are also running; the edge Kustomization, other
-application releases and remaining Valkey releases remain suspended. Check live status
+Valkey for note, billing, document and AI is enabled; the edge Kustomization and other
+application releases remain suspended. Check live status
 before operating; Git and cluster state can change.
 
 Do not resume a release until its encrypted Secret is provisioned, committed,
@@ -21,18 +21,16 @@ Do not expose the edge until the independent identity-header boundary checks in
 
 ## Application release prerequisites
 
-AI and `valkey-ai` are suspended. Provision a dedicated `valkey-ai` Secret with
-`password` and an `ai` Secret with `NOTOPIA_AI_REDIS_URL`,
-`NOTOPIA_AI_LLM_API_KEY`, and `NOTOPIA_AI_MEILI_API_KEY` before resuming either
-dependent release. The Redis URL must contain credentials for `valkey-ai:6379`
+AI is suspended. Its dedicated `valkey-ai` Secret is provisioned. Provision the
+`ai` Secret with `NOTOPIA_AI_REDIS_URL`, `NOTOPIA_AI_LLM_API_KEY`, and
+`NOTOPIA_AI_MEILI_API_KEY` before resuming AI. The Redis URL must contain credentials for `valkey-ai:6379`
 (properly URL-encoded); its password must match the Valkey Secret. The AI
 Meilisearch key must have the required note search/read permissions. Configure
 the model base URL and model in `apps/ai/values.yaml`; the checked-in values
 are nonfunctional placeholders. Do not use local development credentials.
 Add provisioned, SOPS-encrypted Secrets to `infra/secrets/kustomization.yaml`
 only after replacing every placeholder. The encrypted `infra/secrets/ai.secret.sops.yaml`
-and `valkey-ai.secret.sops.yaml` are not fully provisioned and are not included
-in the Kustomization. Replace the AI Meilisearch credential with a dedicated
+is not fully provisioned and is not included in the Kustomization. Replace the AI Meilisearch credential with a dedicated
 scoped key, not the master key.
 
 AI accounting requires standalone persistent Valkey with no eviction, AOF and
@@ -102,7 +100,7 @@ prove that values are valid or appropriately scoped: verify each credential and
 replace placeholders before including its Secret or enabling a dependent release.
 
 Keep the existing centralized layout: application and infrastructure Secrets
-remain together. The Meilisearch, search-worker, valkey-note and valkey-billing
+remain together. The Meilisearch, search-worker and all four Valkey
 Secrets are included; add
 other Secrets only when ready.
 CNPG manages its own Secrets and remains unchanged; applications read its generated
