@@ -3,7 +3,7 @@ import * as fs from 'fs/promises';
 import * as path from 'path';
 
 import { NoteSearch } from '@notopia-uit/api-share-gen';
-import markdownToTxt from 'markdown-to-txt';
+import { markdownToTxt } from 'markdown-to-txt';
 import { v5 as uuidv5 } from 'uuid';
 
 // Constants
@@ -83,11 +83,9 @@ async function run() {
   console.log('Transformation completed.');
 }
 
-if (require.main === module) {
-  try {
-    void run();
-  } catch (error) {
+if (import.meta.main) {
+  run().catch((error) => {
     console.error('Error during transformation:', error);
     process.exit(1);
-  }
+  });
 }
