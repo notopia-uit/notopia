@@ -13,6 +13,7 @@ import { useQuery } from '@tanstack/react-query';
 import { useEffect, useMemo, useRef, useState } from 'react';
 
 import { getDeterministicColor } from './../lib/utils/color';
+import { WorkspacePlanInfo } from './billing/plan-access-notice';
 import { EditorCore } from './editor-core';
 import { EditorToolbar } from './editor-toolbar';
 import { Icons } from './icons';
@@ -73,6 +74,7 @@ export default function Editor({
         currentEditor={editorRef.current}
         onNavigate={onNavigate}
       />
+      {!isViewer && <WorkspacePlanInfo workspaceId={workspaceId} area="auto-commit" />}
       <NavigationProvider workspaceId={workspaceId ?? ''} onNavigate={onNavigate}>
         <EditorCore
           ref={editorRef}
