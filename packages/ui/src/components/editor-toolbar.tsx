@@ -2,10 +2,10 @@
 
 import { Network } from 'lucide-react';
 
-import { Button } from './shadcn/button';
-import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from './shadcn/tooltip';
 import { NoteLinksModal } from './note-links-modal';
 import { RevisionModal } from './revision-modal';
+import { Button } from './shadcn/button';
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from './shadcn/tooltip';
 
 interface EditorToolbarProps {
   noteId: string;
@@ -14,7 +14,12 @@ interface EditorToolbarProps {
   onNavigate: (href: string) => void;
 }
 
-export function EditorToolbar({ noteId, workspaceId, currentEditor, onNavigate }: EditorToolbarProps) {
+export function EditorToolbar({
+  noteId,
+  workspaceId,
+  currentEditor,
+  onNavigate,
+}: EditorToolbarProps) {
   const handleGraphOpen = () => {
     onNavigate(`/workspace/${workspaceId}/note/${noteId}/graph`);
   };
@@ -22,7 +27,7 @@ export function EditorToolbar({ noteId, workspaceId, currentEditor, onNavigate }
   return (
     <TooltipProvider>
       <div className="bg-background/95 supports-backdrop-filter:bg-background/60 sticky top-14 z-40 flex gap-2 border-b px-4 py-2 backdrop-blur-sm">
-        <RevisionModal noteId={noteId} currentEditor={currentEditor} />
+        <RevisionModal noteId={noteId} workspaceId={workspaceId} currentEditor={currentEditor} />
         <Tooltip>
           <TooltipTrigger asChild>
             <Button

@@ -1,8 +1,11 @@
 'use client';
 
 import { AlertCircleIcon, RefreshCcw } from 'lucide-react';
-import { Button } from '../components/shadcn/button';
+
+import { PlanAccessNotice } from '../components/billing/plan-access-notice';
 import { Alert, AlertDescription, AlertTitle } from '../components/shadcn/alert';
+import { Button } from '../components/shadcn/button';
+import { planRestriction } from '../lib/plan-access';
 
 interface QueryErrorFallbackProps {
   error: unknown;
@@ -10,6 +13,7 @@ interface QueryErrorFallbackProps {
   title?: string;
   description?: string;
   compact?: boolean;
+  workspaceId?: string;
 }
 
 export function QueryErrorFallback({
@@ -18,7 +22,9 @@ export function QueryErrorFallback({
   title = 'Failed to Load',
   description,
   compact = false,
+  workspaceId,
 }: QueryErrorFallbackProps) {
+  if (planRestriction(error)) return <PlanAccessNotice error={error} workspaceId={workspaceId} />;
   const getErrorMessage = (err: unknown): string => {
     if (err instanceof Error) {
       return err.message;

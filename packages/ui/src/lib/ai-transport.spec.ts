@@ -1,6 +1,7 @@
+import { Chat } from '@ai-sdk/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { createAiTransport, fetchAi } from './ai-transport';
+import { AiRequestError, createAiTransport, fetchAi } from './ai-transport';
 
 vi.mock('./get-access-token-client-side', () => ({
   fetchAccessTokenClientSide: () => Promise.resolve('test-token'),
@@ -8,6 +9,19 @@ vi.mock('./get-access-token-client-side', () => ({
 afterEach(() => vi.unstubAllGlobals());
 
 describe('AI transport', () => {
+  it('preserves quota errors and the prompt in Chat so users can explore plans and retry', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn().mockResolvedValue(Response.json({ code: 'planLimitExceeded' }, { status: 402 }))
+    );
+    const chat = new Chat({
+      transport: createAiTransport('/ai', { workspaceId: 'selected-workspace' }),
+    });
+    await chat.sendMessage({ text: 'Summarize my notes' });
+    expect(chat.error).toBeInstanceOf(AiRequestError);
+    expect(chat.error).toMatchObject({ statusCode: 402 });
+    expect(chat.messages[0].parts).toEqual([{ type: 'text', text: 'Summarize my notes' }]);
+  });
   it('preserves the stream and merges workspace context with BlockNote tool definitions', async () => {
     const response = new Response('data: [DONE]\n\n', {
       headers: { 'Content-Type': 'text/event-stream' },

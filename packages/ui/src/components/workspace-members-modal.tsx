@@ -19,6 +19,8 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Search, Trash2, UserPlus, Users } from 'lucide-react';
 import { useState, useMemo, useRef, useEffect } from 'react';
 
+import { planRestriction } from '../lib/plan-access';
+import { PlanAccessNotice, WorkspacePlanInfo } from './billing/plan-access-notice';
 import { RoleSelectItems } from './role-select-items';
 import {
   Dialog,
@@ -68,12 +70,15 @@ function WorkspaceMembersModal({ workspaceId }: { workspaceId: string }) {
   const { showAlert } = useAlert();
 
   const [isOpen, setIsOpen] = useState(false);
+  const [planError, setPlanError] = useState<unknown>(null);
   const [searchQuery, setSearchQuery] = useState('');
   const [addUserSearch, setAddUserSearch] = useState('');
   const debouncedAddUserSearch = useDebouncedValue(addUserSearch, 300);
   const [showSearchResults, setShowSearchResults] = useState(false);
   const [selectedPendingUser, setSelectedPendingUser] = useState<SearchUserMember | null>(null);
-  const [selectedPendingRole, setSelectedPendingRole] = useState<UserRole>(NoteWorkspaceRole.VIEWER);
+  const [selectedPendingRole, setSelectedPendingRole] = useState<UserRole>(
+    NoteWorkspaceRole.VIEWER
+  );
   const searchResultsRef = useRef<HTMLDivElement>(null);
   const searchInputRef = useRef<HTMLInputElement>(null);
   const [editingMemberId, setEditingMemberId] = useState<string | null>(null);
@@ -119,6 +124,7 @@ function WorkspaceMembersModal({ workspaceId }: { workspaceId: string }) {
 
   const { mutate: updateMembers, isPending: isUpdating } = useUpdateWorkspaceMembersMutation({
     onSuccess: async () => {
+      setPlanError(null);
       await Promise.all([
         queryClient.invalidateQueries({
           queryKey: getWorkspaceMembersOptions({
@@ -140,6 +146,11 @@ function WorkspaceMembersModal({ workspaceId }: { workspaceId: string }) {
       setEditingRole(null);
     },
     onError: (error) => {
+      if (planRestriction(error)) {
+        setPlanError(error);
+        return;
+      }
+      setPlanError(null);
       showAlert({
         type: 'error',
         title: 'Update Failed',
@@ -179,10 +190,7 @@ function WorkspaceMembersModal({ workspaceId }: { workspaceId: string }) {
   };
 
   const handleAddMember = (userId: string, role: UserRole = NoteWorkspaceRole.VIEWER) => {
-    const allMembers = [
-      ...members.map((m) => ({ id: m.id, role: m.role })),
-      { id: userId, role },
-    ];
+    const allMembers = [...members.map((m) => ({ id: m.id, role: m.role })), { id: userId, role }];
 
     updateMembers(
       {
@@ -200,12 +208,18 @@ function WorkspaceMembersModal({ workspaceId }: { workspaceId: string }) {
             message: 'The user has been added to the workspace.',
           });
         },
-      },
+      }
     );
   };
 
   return (
-    <Dialog open={isOpen} onOpenChange={setIsOpen}>
+    <Dialog
+      open={isOpen}
+      onOpenChange={(open) => {
+        setIsOpen(open);
+        setPlanError(null);
+      }}
+    >
       <DialogTrigger asChild>
         <Button variant="ghost" size="sm" className="gap-2">
           <Users className="size-4" />
@@ -219,6 +233,11 @@ function WorkspaceMembersModal({ workspaceId }: { workspaceId: string }) {
             Manage member roles and permissions for this workspace
           </DialogDescription>
         </DialogHeader>
+        {planError ? (
+          <PlanAccessNotice error={planError} workspaceId={workspaceId} />
+        ) : (
+          <WorkspacePlanInfo workspaceId={workspaceId} area="members" enabled={isOpen} />
+        )}
 
         <div className="min-w-0 space-y-4">
           <div className="relative">
@@ -294,18 +313,12 @@ function WorkspaceMembersModal({ workspaceId }: { workspaceId: string }) {
               </Select>
               <Button
                 size="sm"
-                onClick={() =>
-                  handleAddMember(selectedPendingUser.id, selectedPendingRole)
-                }
+                onClick={() => handleAddMember(selectedPendingUser.id, selectedPendingRole)}
                 disabled={isUpdating}
               >
                 Add
               </Button>
-              <Button
-                variant="ghost"
-                size="sm"
-                onClick={() => setSelectedPendingUser(null)}
-              >
+              <Button variant="ghost" size="sm" onClick={() => setSelectedPendingUser(null)}>
                 Cancel
               </Button>
             </div>

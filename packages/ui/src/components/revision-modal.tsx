@@ -3,21 +3,22 @@
 import { Block, BlockNoteEditor } from '@blocknote/core';
 import { useCreateBlockNote } from '@blocknote/react';
 import { BlockNoteView } from '@blocknote/shadcn';
-import { useTheme } from 'next-themes';
 import {
   getRevisionWithContentOptions,
   getRevisionsOptions,
   type DocumentRevisionWithContent,
 } from '@notopia-uit/api-gen';
-import { useAlert } from '@notopia-uit/ui/hooks/use-alert';
-import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { QueryErrorFallback } from '@notopia-uit/ui/hooks/query-error-fallback';
-import { useQueryErrorHandler } from '@notopia-uit/ui/hooks/use-query-error-handler';
+import { useAlert } from '@notopia-uit/ui/hooks/use-alert';
 import { useDebouncedValue } from '@notopia-uit/ui/hooks/use-debounced-value';
+import { useQueryErrorHandler } from '@notopia-uit/ui/hooks/use-query-error-handler';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { formatDistanceToNow } from 'date-fns';
 import { History, RotateCcw, Search } from 'lucide-react';
+import { useTheme } from 'next-themes';
 import { useState, useMemo, useCallback } from 'react';
 
+import { WorkspacePlanInfo } from './billing/plan-access-notice';
 import {
   AlertDialog,
   AlertDialogAction,
@@ -46,15 +47,18 @@ function ReadOnlyRevisionEditor({ initialContent }: { initialContent: Block[] })
     initialContent: initialContent,
   });
 
-  return <BlockNoteView editor={editor} theme={resolvedTheme as 'light' | 'dark'} editable={false} />;
+  return (
+    <BlockNoteView editor={editor} theme={resolvedTheme as 'light' | 'dark'} editable={false} />
+  );
 }
 
 interface RevisionModalProps {
   noteId: string;
+  workspaceId?: string;
   currentEditor: BlockNoteEditor | null;
 }
 
-export function RevisionModal({ noteId, currentEditor }: RevisionModalProps) {
+export function RevisionModal({ noteId, workspaceId, currentEditor }: RevisionModalProps) {
   const [open, setOpen] = useState(false);
   const [selectedRevisionId, setSelectedRevisionId] = useState<string | null>(null);
   const [searchQuery, setSearchQuery] = useState('');
@@ -66,7 +70,7 @@ export function RevisionModal({ noteId, currentEditor }: RevisionModalProps) {
 
   const revisionsQueryKey = useMemo(
     () => getRevisionsOptions({ query: { documentId: noteId } }).queryKey,
-    [noteId],
+    [noteId]
   );
   const { retry: retryRevisions } = useQueryErrorHandler({ queryKey: revisionsQueryKey });
 
@@ -116,7 +120,7 @@ export function RevisionModal({ noteId, currentEditor }: RevisionModalProps) {
   const filteredRevisions = useMemo(() => {
     if (!revisions) return [];
     return revisions.filter((rev) =>
-      rev.name.toLowerCase().includes(debouncedSearch.toLowerCase()),
+      rev.name.toLowerCase().includes(debouncedSearch.toLowerCase())
     );
   }, [revisions, debouncedSearch]);
 
@@ -145,7 +149,7 @@ export function RevisionModal({ noteId, currentEditor }: RevisionModalProps) {
       const blocks = selectedRevisionData.content;
       currentEditor.replaceBlocks(
         currentEditor.document.map((block) => block.id),
-        blocks,
+        blocks
       );
 
       showAlert({
@@ -300,10 +304,11 @@ export function RevisionModal({ noteId, currentEditor }: RevisionModalProps) {
           </Button>
         </DialogTrigger>
 
-        <DialogContent className="flex h-[90vh] w-[95vw] max-w-[1600px] sm:max-w-[1600px] flex-col overflow-hidden p-0">
+        <DialogContent className="flex h-[90vh] w-[95vw] max-w-[1600px] flex-col overflow-hidden p-0 sm:max-w-[1600px]">
           <DialogHeader className="border-b px-6 py-4">
             <DialogTitle>Version History</DialogTitle>
           </DialogHeader>
+          <WorkspacePlanInfo workspaceId={workspaceId} area="history" enabled={open} />
           {renderContent()}
         </DialogContent>
       </Dialog>
@@ -319,7 +324,12 @@ export function RevisionModal({ noteId, currentEditor }: RevisionModalProps) {
           </AlertDialogHeader>
           <AlertDialogFooter>
             <AlertDialogCancel>Cancel</AlertDialogCancel>
-            <AlertDialogAction onClick={() => { setConfirmApply(false); handleApplyRevision(); }}>
+            <AlertDialogAction
+              onClick={() => {
+                setConfirmApply(false);
+                handleApplyRevision();
+              }}
+            >
               Apply
             </AlertDialogAction>
           </AlertDialogFooter>

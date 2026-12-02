@@ -39,7 +39,7 @@ async function run() {
 
 export { run as FixturesMeilisearch };
 
-if (require.main === module) {
+if (import.meta.main) {
   import('../seed/seed')
     .then(({ ConfigMeilisearch }) => {
       return ConfigMeilisearch();

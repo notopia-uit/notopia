@@ -10,6 +10,8 @@ import { useQueryErrorHandler } from '@notopia-uit/ui/hooks/use-query-error-hand
 import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 
+import { planRestriction } from '../lib/plan-access';
+
 const defaultGlobalGraphSettings: Partial<D3Config> = {
   drag: true,
   zoom: true,
@@ -28,20 +30,16 @@ const defaultGlobalGraphSettings: Partial<D3Config> = {
 
 export function mapDtoNoteData(dto: NoteGraph): GraphData {
   return {
-    nodes: dto.nodes.map(
-      (node): GraphNode => ({
-        id: node.id,
-        name: node.name,
-        type: node.type,
-        ...(node.weight !== undefined ? { weight: node.weight } : {}),
-      })
-    ),
-    links: dto.links.map(
-      (link): GraphLink => ({
-        source: link.source,
-        target: link.target,
-      })
-    ),
+    nodes: dto.nodes.map((node): GraphNode => ({
+      id: node.id,
+      name: node.name,
+      type: node.type,
+      ...(node.weight !== undefined ? { weight: node.weight } : {}),
+    })),
+    links: dto.links.map((link): GraphLink => ({
+      source: link.source,
+      target: link.target,
+    })),
   };
 }
 
@@ -62,6 +60,7 @@ export default function GraphView({ workspaceId }: { workspaceId: string }) {
       query: { includeOrphans: showOrphansOnly },
     }),
     select: (dto: NoteGraph) => mapDtoNoteData(dto),
+    retry: (count, error) => !planRestriction(error) && count < 3,
   });
 
   const handleSettingsChange = (settings: Partial<D3Config>) => {
@@ -77,6 +76,7 @@ export default function GraphView({ workspaceId }: { workspaceId: string }) {
       <div className="flex h-100 items-center justify-center">
         <QueryErrorFallback
           error={error}
+          workspaceId={workspaceId}
           onRetry={retry}
           title="Failed to Load Graph"
           description="Unable to load the workspace graph. Please try again."

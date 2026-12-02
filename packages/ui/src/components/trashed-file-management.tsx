@@ -31,6 +31,8 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { FileText, Folder, MoreVertical, RotateCcw, Trash2 } from 'lucide-react';
 import React, { useMemo, useState, useRef } from 'react';
 
+import { WorkspacePlanInfo } from './billing/plan-access-notice';
+
 interface TrashedBy {
   by: 'purpose' | 'parent';
   at: string;
@@ -261,6 +263,7 @@ export default function TrashedFileManager({ workspaceId }: { workspaceId: strin
     <Spinner />
   ) : (
     <div className="w-full font-sans">
+      <WorkspacePlanInfo workspaceId={workspaceId} area="trash" />
       <div className="w-full">
         {/* Header Actions */}
         <div className="flex items-center justify-end pr-6 pb-6">
