@@ -90,6 +90,9 @@ Before response headers, errors are JSON `{ code, message, ... }` with 400/401/4
 AI SDK stream error parts with a safe message; server tool failures are sanitized before
 AI SDK serializes them. The shared UI transport normalizes HTTP JSON into readable errors for workspace chat and BlockNote. Remote file parts are rejected to avoid server-side URL fetches.
 
+Pino HTTP wraps errors before custom serialization. `common/error-serializer.ts` unwraps
+`err.raw` to retain the original message, stack and HTTP status; do not stringify the wrapper.
+
 ## Configuration and checks
 
 AI uses service digit **6**: HTTP and health share port `8086`; dedicated Redis is
