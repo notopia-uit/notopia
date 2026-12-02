@@ -1,4 +1,3 @@
-# vim: ft=yaml.openapi
 type: oauth2
 description: OAuth2 Security Scheme
 x-default-scopes:

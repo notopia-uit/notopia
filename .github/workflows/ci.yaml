@@ -251,8 +251,9 @@ jobs:
             --configuration 'production' \
             ${{ github.event.inputs.skipNxCache == 'true' && '--skipNxCache' || '' }}
 
-      - name: Check chart versions
-        run: node scripts/check-chart-versions.ts "$NX_BASE" "$NX_HEAD"
+      # Re-enable when chart releases require version increments.
+      # - name: Check chart versions
+      #   run: node scripts/check-chart-versions.ts "$NX_BASE" "$NX_HEAD"
 
       - name: Convert Kubernetes Test Reports
         if: always() && hashFiles('coverage/charts/**/*.xml') != ''

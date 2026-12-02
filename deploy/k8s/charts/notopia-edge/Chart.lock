@@ -1,6 +1,6 @@
 dependencies:
 - name: notopia-common-chart
   repository: file://../notopia-common-chart
-  version: 0.1.0
-digest: sha256:8704d5aec238122bfe865d89c8e8edc979c29387a9bd65da5486090d047fedde
-generated: "2026-11-04T21:10:01.773611647+07:00"
+  version: 0.0.0
+digest: sha256:8b89d36ceb5694e676ec58fb0aa0848969bd8bfda6ecf5f75b8f954d1d88efde
+generated: "2026-12-01T11:02:27.496261586+07:00"

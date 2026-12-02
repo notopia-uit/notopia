@@ -835,7 +835,6 @@ git commit -m "feat(note): plan-aware trash purge cron"
 
 ```yaml
 # api/note/components/schemas/WorkspaceBillingChangedEvent.yaml
-# vim: ft=yaml.openapi
 type: object
 
 properties:

@@ -1,4 +1,3 @@
-# vim: ft=yaml.openapi
 description: Not Found Error response
 content:
   application/json:

@@ -4,12 +4,13 @@ kind: HelmRelease
 metadata:
   name: notopia-edge
 spec:
-  suspend: true
+  suspend: false
   interval: 12h
   timeout: 10m
   chart:
     spec:
       chart: ./deploy/k8s/charts/notopia-edge
+      reconcileStrategy: Revision
       sourceRef:
         kind: GitRepository
         name: notopia
@@ -25,3 +26,37 @@ spec:
   valuesFrom:
   - kind: ConfigMap
     name: notopia-edge-helm-values
+  postRenderers:
+  - kustomize:
+      patches:
+      - target:
+          group: gateway.networking.k8s.io
+          kind: Gateway
+          name: notopia-edge
+        patch: |
+          - op: replace
+            path: /spec/listeners/0/protocol
+            value: HTTPS
+          - op: add
+            path: /spec/listeners/0/tls
+            value:
+              mode: Terminate
+              options:
+                gateway.istio.io/tls-terminate-mode: MUTUAL
+              certificateRefs:
+              - name: notopia-edge-server-tls
+      - target:
+          group: networking.k8s.io
+          kind: NetworkPolicy
+          name: notopia-edge-front-only
+        patch: |
+          - op: replace
+            path: /spec/ingress
+            value:
+            - from:
+              - podSelector:
+                  matchLabels:
+                    app.kubernetes.io/name: notopia-edge-proxy
+              ports:
+              - protocol: TCP
+                port: 8443

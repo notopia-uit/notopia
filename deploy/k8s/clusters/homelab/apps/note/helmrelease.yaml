@@ -4,12 +4,13 @@ kind: HelmRelease
 metadata:
   name: note
 spec:
-  suspend: true
+  suspend: false
   interval: 12h
   timeout: 10m
   chart:
     spec:
       chart: ./deploy/k8s/charts/note
+      reconcileStrategy: Revision
       sourceRef:
         kind: GitRepository
         name: notopia

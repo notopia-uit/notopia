@@ -3,6 +3,8 @@ apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
 namespace: notopia
 resources:
+- boundary-certificates.yaml
+- boundary-proxy.yaml
 - helmrelease.yaml
 configurations:
 - kustomizeconfig.yaml
@@ -10,3 +12,6 @@ configMapGenerator:
 - name: notopia-edge-helm-values
   files:
   - values.yaml
+- name: notopia-edge-proxy
+  files:
+  - default.conf=proxy.conf

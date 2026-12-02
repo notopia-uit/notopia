@@ -11,9 +11,10 @@ See each chart's `project.json` for exact targets.
   common library dependents. Targets build locked dependencies, run Helm lint,
   kubeconform, helm-unittest, and Node tests. Kubeconform CRD schemas need network
   access. Render and unit tests do not validate live-cluster security or upgrades.
-- Before release, bump SemVer `Chart.yaml` version for every changed chart. Common
-  library changes also require bumping every dependent chart and updating its dependency version
-  and lockfile. Flux ChartVersion reconciliation depends on version changes.
+- Chart version checking is disabled until chart releases are introduced. Keep versions at
+  `0.0.0` for now. Git-backed homelab releases use Flux Revision reconciliation to pick up
+  source changes without chart version bumps. Before enabling releases, restore the CI check;
+  common library version changes also require updating dependent charts and lockfiles.
 
 ## Safety
 

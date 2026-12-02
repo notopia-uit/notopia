@@ -108,7 +108,6 @@ Run `nx gen api` and `nx gen proto` before any handler work.
 `api/note/paths/workspaces_{workspaceId}_publish.yaml`
 
 ```yaml
-# vim: ft=yaml.openapi
 post:
   security:
     - Oauth2:
@@ -173,7 +172,6 @@ and add `publishedAt` to `required`. Returned by `getWorkspace` (by slug) and an
 `WorkspaceRenamedEvent.yaml`:
 
 ```yaml
-# vim: ft=yaml.openapi
 type: object
 
 properties:
@@ -222,7 +220,6 @@ New tag `Published` ("Public read-only access to published workspaces").
 `api/note/paths/published_workspaces_{workspaceSlug}.yaml`
 
 ```yaml
-# vim: ft=yaml.openapi
 get:
   security: []
   tags:
@@ -265,7 +262,6 @@ root and all descendants.
 `api/note/components/schemas/PublishedWorkspace.yaml`
 
 ```yaml
-# vim: ft=yaml.openapi
 type: object
 description: Public view of a workspace. No members, billing or internal ids beyond the workspace id.
 properties:
@@ -294,7 +290,6 @@ New tag `Published`.
 `api/document/paths/published_{documentId}.yaml`
 
 ```yaml
-# vim: ft=yaml.openapi
 get:
   security: []
   tags:
@@ -330,7 +325,6 @@ get:
 `api/document/components/schemas/PublishedDocument.yaml`
 
 ```yaml
-# vim: ft=yaml.openapi
 type: object
 description: Content of the latest revision. Author and contributor ids are deliberately omitted.
 properties:

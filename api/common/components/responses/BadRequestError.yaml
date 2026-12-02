@@ -1,4 +1,3 @@
-# vim: ft=yaml.openapi
 description: Bad Request Error response
 content:
   application/json:

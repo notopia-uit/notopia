@@ -1,0 +1,35 @@
+apiVersion: security.istio.io/v1
+kind: AuthorizationPolicy
+metadata:
+  name: note-identity-http-deny
+spec:
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: note
+      app.kubernetes.io/instance: note
+  action: DENY
+  rules:
+  - from:
+    - source:
+        notPrincipals: [cluster.local/ns/notopia/sa/notopia-edge-istio]
+    to:
+    - operation:
+        ports: ['8081']
+---
+apiVersion: security.istio.io/v1
+kind: AuthorizationPolicy
+metadata:
+  name: billing-identity-http-deny
+spec:
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: billing
+      app.kubernetes.io/instance: billing
+  action: DENY
+  rules:
+  - from:
+    - source:
+        notPrincipals: [cluster.local/ns/notopia/sa/notopia-edge-istio]
+    to:
+    - operation:
+        ports: ['8084']

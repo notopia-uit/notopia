@@ -1,4 +1,3 @@
-# vim: ft=yaml.openapi
 name: documentId
 in: path
 required: true

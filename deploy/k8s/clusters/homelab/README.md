@@ -4,13 +4,22 @@ Manual bootstrap Job specifications and operational instructions are in
 [`operations/README.md`](./operations/README.md).
 
 This is an operator runbook. As of the initial bootstrap, the Receiver, infra
-and apps Kustomizations are enabled; Meilisearch, the CNPG clusters, authorization
-and search-worker are running. The authorization and worker external seeds and
+and apps Kustomizations are enabled; Meilisearch, the CNPG clusters, authorization,
+search-worker, billing, note, document and AI are running. The authorization and worker external seeds and
 chart seed hooks completed. Authorization's HelmRelease is suspended after
 installation to prevent unattended upgrades; suspension does not stop its pods.
-Valkey for note, billing, document and AI is enabled; the edge Kustomization and other
-application releases remain suspended. Check live status
-before operating; Git and cluster state can change.
+Valkey for note, billing, document and AI is enabled. Web and the API have
+separate routes on the shared gateway. Check live status before operating;
+Git and cluster state can change.
+
+For this homelab, the operator has deferred end-to-end feature verification and
+backup and restore setup. These are not deployment tasks currently requested;
+application behavior remains unverified and data can be lost without backups.
+The API identity-header boundary remains required before exposing the edge.
+
+Git-backed application and edge charts use Flux's `Revision` reconciliation strategy.
+New source revisions can update chart artifacts without a chart version bump, including
+when the commit changes unrelated files.
 
 Do not resume a release until its encrypted Secret is provisioned, committed,
 included in `infra/secrets/kustomization.yaml`, and Flux has the matching age
@@ -19,36 +28,83 @@ remain suspended.
 Do not expose the edge until the independent identity-header boundary checks in
 `deploy/k8s/AGENTS.md` have passed.
 
+The note and billing HTTP ports trust gateway identity headers. Their homelab
+`identity-http-deny.yaml` policies deny those ports to every principal except
+the edge service account; gRPC and health ports are unaffected. On initial
+verification, a forged billing admin request from the document workload returned
+200 before these policies and was denied after them; billing's health port
+remained reachable. Recheck enforcement and legitimate service calls after
+policy, service-account, port, or mesh changes. These policies do not secure the
+front gateway or establish the complete edge boundary.
+
+### API edge identity boundary
+
+The homelab edge manifests route API requests from the shared gateway to
+`notopia-edge-proxy`. The proxy removes all five client-supplied identity
+headers, then uses mutual TLS to connect to the private Istio edge on port 8443. Only the proxy mounts the client private key. The edge verifies it
+against a dedicated cert-manager CA; the proxy verifies the edge server name
+against the same CA. Istio verifies the Authentik JWT and populates identity
+headers after the TLS handshake. The edge-to-app hop still uses ambient Istio
+service identities. The edge NetworkPolicy limits network reachability to the
+proxy Pods; the client certificate is the authentication control.
+
+Keep certificate issuance, access to the CA and client Secrets, and mutation
+of routes, Pods, service accounts, gateways, and policies restricted to trusted
+operators and controllers. Do not grant other namespaces access to the edge
+or proxy Services via a `ReferenceGrant`. cert-manager renews the leaf
+certificates; NGINX reloads the client certificate from the mounted Secret
+when its cache expires. Plan a coordinated CA rotation and proxy restart
+before replacing the trust root.
+
+In December 2026, an isolated test on the homelab cluster returned HTTP 200
+through an isolated front gateway and the proxy to an ambient backend that
+allowed only the edge principal. A direct connection without a client
+certificate was rejected during TLS, and a separate front route without access
+to the client certificate failed to reach the edge.
+With the rendered edge policies and a test signing key, the proxy removed
+identity headers for anonymous requests, a token with missing claims populated
+only the subject header, and the admin path denied the ordinary token and
+accepted the admin token. A second isolated run used real Authentik access
+tokens: both accounts got HTTP 200 on the protected route; the ordinary
+account got 403 on the admin route and the `notopia-admins` member got 200.
+The production Authentik callback is
+`https://notopia.kevinnitro.id.vn/api/auth/callback/authentik`.
+
+Earlier tests found label-based NetworkPolicy insufficient, and enrolling the
+managed gateways in ambient mode caused the intended path to fail with nested
+HBONE connections. The private HTTPS listener does not rely on either behavior
+to authenticate the proxy.
+
 ## Application release prerequisites
 
-AI is suspended. Its dedicated `valkey-ai` Secret is provisioned. Provision the
-`ai` Secret with `NOTOPIA_AI_REDIS_URL`, `NOTOPIA_AI_LLM_API_KEY`, and
-`NOTOPIA_AI_MEILI_API_KEY` before resuming AI. The Redis URL must contain credentials for `valkey-ai:6379`
+AI and its dedicated `valkey-ai` and `ai` Secrets are provisioned.
+For future deployments, verify the provider credential and model, and the Redis URL
+credentials for `valkey-ai:6379`
 (properly URL-encoded); its password must match the Valkey Secret. The AI
 Meilisearch key must have the required note search/read permissions. Configure
-the model base URL and model in `apps/ai/values.yaml`; the checked-in values
-are nonfunctional placeholders. Do not use local development credentials.
-Add provisioned, SOPS-encrypted Secrets to `infra/secrets/kustomization.yaml`
-only after replacing every placeholder. The encrypted `infra/secrets/ai.secret.sops.yaml`
-is not fully provisioned and is not included in the Kustomization. Replace the AI Meilisearch credential with a dedicated
-scoped key, not the master key.
+the model base URL and model in `apps/ai/values.yaml` and verify the chosen model
+is available to the provider account. Do not use local development credentials.
+The AI Meilisearch key is scoped to search and document reads on the notes index,
+not the master key. Add other SOPS-encrypted Secrets to
+`infra/secrets/kustomization.yaml` only after replacing every placeholder.
 
 AI accounting requires standalone persistent Valkey with no eviction, AOF and
 operational backups; loss of state can lose usage history. Validate restore,
-storage and credentials before resuming. AI has no database or Kafka dependency.
+storage and credentials. AI has no database or Kafka dependency.
 Its route request timeout is 150 seconds for the default 120-second AI deadline;
 increase it if the application timeout increases. Verify all front gateway and
 upstream request and idle timeouts and incremental SSE delivery in a
 representative cluster. Helm rendering alone does not verify streaming.
 
-The empty `image.tag` values are intentionally not deployable image selections:
+Empty `image.tag` values are not deployable image selections:
 the chart falls back to its default app version, which has not been verified.
 Publish or independently verify an immutable image for each service and set its
 tag before resuming that release. Verify image access and migration compatibility.
 Before releasing each service, validate its image and migration or seed hooks with
 the configured UID, GID, filesystem mode, writable paths, and startup dependencies.
-The search-worker image is pinned by digest and was verified for the current
-bootstrap; validate each remaining service separately.
+Current billing, note, document, AI and search-worker images are pinned by digest;
+validate each future image separately. Authorization remains pinned to its previously
+seeded image until its exclusive upgrade procedure is performed.
 
 Anonymous GHCR inspection found `2603.07.1311` for web, note, and document,
 but those images were built from revision `5e62e887` before the current chart
@@ -73,7 +129,7 @@ the note Authentik token in its Secret. Use the exact environment names from the
 services, not local development credentials. Document's database fields are
 provided from the CNPG Secret, and document must remain at one replica.
 
-Before enabling the edge, check the `app-web` provider's OpenID discovery
+Before enabling the edge, check the `notopia-web` provider's OpenID discovery
 document and confirm that its `issuer` exactly matches `istio.jwt.issuer` in
 `edge/values.yaml`. Authentik's issuer mode determines the value; update the
 configuration if needed and verify authenticated requests at runtime.
@@ -100,9 +156,8 @@ prove that values are valid or appropriately scoped: verify each credential and
 replace placeholders before including its Secret or enabling a dependent release.
 
 Keep the existing centralized layout: application and infrastructure Secrets
-remain together. The Meilisearch, search-worker and all four Valkey
-Secrets are included; add
-other Secrets only when ready.
+remain together. The Meilisearch, search-worker, note, billing, document, AI,
+web and all four Valkey Secrets are included; add other Secrets only when ready.
 CNPG manages its own Secrets and remains unchanged; applications read its generated
 connection fields, including passwords, rather than these drafts.
 
@@ -181,7 +236,7 @@ Confirm current service configuration before provisioning. Sources:
 `apps/document/src/config/env.validation.ts`, `apps/search-worker/seed/seed.ts`,
 and `apps/web/lib/auth.ts`.
 
-Provision Authentik application/provider `app-web`
+Provision Authentik application/provider `notopia-web`
 as confidential, with callback `https://notopia.${PUBLIC_DOMAIN}/api/auth/callback/authentik`,
 the `notopia` scope mapping, `notopia-admins` group, and cron service accounts.
 Provision the RustFS bucket and scoped key, and a Stripe webhook at
@@ -299,7 +354,7 @@ Stop at any failed gate; do not expose an incomplete deployment.
    the webhook path routing and existing shared gateway applications. Do not
    assume local identities or service account names are production identities.
 3. **Provision identities and secrets.** Configure Authentik's confidential
-   `app-web` provider and callback, attach the `notopia` scope mapping from the
+   `notopia-web` provider and callback, attach the `notopia` scope mapping from the
    design's referenced identity contract, create `notopia-admins`, and provision
    distinct cron service-account users. Configure their actual user IDs and a
    least-privilege Authentik API token for note; never substitute a human or local
@@ -410,10 +465,12 @@ connectivity. Stop on failure; investigate and recover before moving on. See
    credentials, LLM credentials and working model configuration. Verify Valkey
    persistence and recovery, then enable AI alone and check its dependencies
    and streaming as described above. Do not use the Meilisearch master key.
-7. **Web and edge:** Verify the web image and Authentik configuration before
-   enabling web. Keep edge suspended until its independent identity-header
-   boundary and adversarial checks have passed; then follow step 8 above and
-   verify login, routing and end-to-end behavior.
+7. **Web and edge:** Verify the web image and Authentik configuration, reconcile
+   the encrypted web Secret, then start web and verify its route through the
+   shared gateway. Web can be reached independently of the API edge, but
+   API-backed features require the edge. Keep edge suspended until its
+   independent identity-header boundary and adversarial checks have passed;
+   then follow step 8 above and verify login, routing and end-to-end behavior.
 
 This is an operational order, not permission to bypass a service's prerequisites.
 If a service is blocked, leave it suspended and proceed with another only when

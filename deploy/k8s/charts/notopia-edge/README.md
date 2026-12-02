@@ -4,7 +4,7 @@
 
 | Repository | Name | Version |
 |------------|------|---------|
-| file://../notopia-common-chart | notopia-common-chart | 0.1.0 |
+| file://../notopia-common-chart | notopia-common-chart | 0.0.0 |
 
 ## Security and deployment
 

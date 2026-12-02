@@ -1,4 +1,3 @@
-# vim: ft=yaml.openapi
 type: object
 properties:
   id:

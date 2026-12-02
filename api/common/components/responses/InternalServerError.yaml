@@ -1,4 +1,3 @@
-# vim: ft=yaml.openapi
 description: Internal Server Error response
 content:
   application/json:

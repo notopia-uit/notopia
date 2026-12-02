@@ -1,4 +1,3 @@
-# vim: ft=yaml.openapi
 description: |
   Error for a request blocked by the workspace plan. `code` is one of:
   - `featureNotInPlan` (details.kind=feature): the feature is not included in the plan
