@@ -1,6 +1,7 @@
 import QueryClientProvider from '@notopia-uit/ui/components/client-query-provider';
 import { ThemeProvider } from '@notopia-uit/ui/components/theme-provider';
 import { ApiProvider } from '@notopia-uit/ui/components/token-provider';
+import { connection } from 'next/server'
 
 import './globals.css';
 import { cn } from '@notopia-uit/ui/lib/shadcn/utils';
@@ -24,6 +25,7 @@ interface RootLayoutProps {
 }
 
 export default function RootLayout({ children }: RootLayoutProps) {
+  await connection();
   const betterAuthUrl = process.env.BETTER_AUTH_URL;
   if (!betterAuthUrl) {
     throw new Error('BETTER_AUTH_URL is not set');
