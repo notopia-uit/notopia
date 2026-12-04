@@ -33,18 +33,18 @@ specifiers = ["11.2.8"]
 uv = { path = ".mise/locks/mise.ci/pipx-codecov-cli/11.2.8", digest = "sha256:fe997053072c4a3b8a618beea2edcd4b3a75ec460240137d964e2cd2194231bc" }
 
 [[tools.python]]
-version = "3.13.18"
+version = "3.15.2"
 backend = "core:python"
-specifiers = ["3.13.18"]
+specifiers = ["3.15.2"]
 
 [tools.python."platforms.linux-x64"]
-checksum = "sha256:f2d2199eb25880e07863b391cf7124e7ffa1338b0d65600dfcec117c4223a7fb"
-url = "https://github.com/astral-sh/python-build-standalone/releases/download/20261110/cpython-3.13.18+20261110-x86_64-unknown-linux-gnu-install_only_stripped.tar.gz"
+checksum = "sha256:45b4e4173efa8ffffa57af181517e4d62fed031c26e6dcff7962b356a0e34e21"
+url = "https://github.com/astral-sh/python-build-standalone/releases/download/20261201/cpython-3.15.2+20261201-x86_64-unknown-linux-gnu-install_only_stripped.tar.gz"
 provenance = "github-attestations"
 
 [tools.python."platforms.macos-arm64"]
-checksum = "sha256:7a2384641584ab9984221fcb0fc9265df465922af71be71410529e2a9c3f0540"
-url = "https://github.com/astral-sh/python-build-standalone/releases/download/20261110/cpython-3.13.18+20261110-aarch64-apple-darwin-install_only_stripped.tar.gz"
+checksum = "sha256:ac90c9e182067ede2a0d1d7009002a10863d3c3ae2ed1a6bf89335c5b055455c"
+url = "https://github.com/astral-sh/python-build-standalone/releases/download/20261201/cpython-3.15.2+20261201-aarch64-apple-darwin-install_only_stripped.tar.gz"
 provenance = "github-attestations"
 
 [[tools.uv]]
