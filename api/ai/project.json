@@ -1,0 +1,35 @@
+{
+  "$schema": "../../node_modules/nx/schemas/project-schema.json",
+  "name": "api/ai",
+  "projectType": "application",
+  "tags": ["scope:api", "type:openapi"],
+  "targets": {
+    "bundle:json": {
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "redocly bundle ai --component-renaming-conflicts-severity off --config ../redocly.yaml",
+        "cwd": "{projectRoot}"
+      },
+      "outputs": ["{projectRoot}/../bundled/ai.json"],
+      "inputs": ["openapiFilesWithCommon", { "externalDependencies": ["@redocly/cli"] }]
+    },
+    "build": { "dependsOn": ["bundle:json"] },
+    "watch-bundle:json": {
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "pnpm nx watch --projects=api/ai -- pnpm nx bundle:json \\$NX_PROJECT_NAME",
+        "forwardAllArgs": false,
+        "cwd": "{projectRoot}"
+      },
+      "continuous": true
+    },
+    "lint": {
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "redocly lint ai --config ../redocly.yaml",
+        "cwd": "{projectRoot}"
+      },
+      "inputs": ["openapiFilesWithCommon"]
+    }
+  }
+}

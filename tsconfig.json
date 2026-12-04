@@ -23,6 +23,9 @@
       "path": "./packages/api-document-nestjs-server"
     },
     {
+      "path": "./packages/api-ai-nestjs-server"
+    },
+    {
       "path": "./packages/lib"
     },
     {

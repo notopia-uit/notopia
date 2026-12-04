@@ -1,0 +1,8 @@
+name: sessionId
+in: path
+required: true
+description: Conversation belonging to the path workspace
+schema:
+  type: string
+  format: uuid
+example: 00000000-0000-4000-8000-000000000111

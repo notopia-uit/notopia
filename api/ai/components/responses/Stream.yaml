@@ -1,0 +1,24 @@
+description: >-
+  AI SDK v6 UIMessage SSE stream, not a JSON message list. Use specialized AI SDK
+  transport, not the generated JSON SDK, for consumption. Events are data JSON
+  chunks ending with data [DONE]. Task/continuation data are transient and private
+  to the initiating browser; never expose credentials through history. A disconnect
+  aborts generation, not a resumable stream. Errors after headers use stream error
+  parts; persisted partial output records the terminal outcome.
+headers:
+  x-vercel-ai-ui-message-stream:
+    description: AI SDK UIMessage protocol version
+    schema:
+      type: string
+      enum: [v1]
+      examples: [v1]
+  Cache-Control:
+    description: Do not cache or transform the stream
+    schema:
+      type: string
+      examples: [no-cache]
+content:
+  text/event-stream:
+    schema:
+      type: string
+      examples: ["data: {\"type\":\"start\",\"messageId\":\"reply-123\"}\n\ndata: {\"type\":\"finish\"}\n\ndata: [DONE]\n\n"]

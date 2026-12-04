@@ -1,0 +1,19 @@
+description: >-
+  Conflict: activeRunConflict, duplicateMessageId, staleSessionVersion, or
+  invalidTaskState. No generation or additional charge is admitted. An active run
+  blocks both new sends and deletion. Continuation replay/expiry is rejected.
+content:
+  application/json:
+    schema:
+      type: object
+      properties:
+        code:
+          type: string
+          enum: [activeRunConflict, duplicateMessageId, staleSessionVersion, invalidTaskState]
+          examples: [activeRunConflict]
+        message:
+          type: string
+          examples: [A generation is already active in this conversation.]
+        activeRun:
+          $ref: ../schemas/AiRun.yaml
+      required: [code, message]

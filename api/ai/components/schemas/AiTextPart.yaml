@@ -1,0 +1,13 @@
+type: object
+additionalProperties: false
+properties:
+  type:
+    type: string
+    enum: [text]
+    examples: [text]
+  text:
+    type: string
+    minLength: 1
+    maxLength: 100000
+    examples: [Summarize these notes]
+required: [type, text]

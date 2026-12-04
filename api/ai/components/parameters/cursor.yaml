@@ -1,0 +1,10 @@
+name: cursor
+in: query
+description: >-
+  Opaque cursor from the previous page, bound to workspace, resource and ordering.
+  Invalid or mismatched cursors return 400. Omit for the first page.
+schema:
+  type: string
+  minLength: 1
+  maxLength: 2000
+example: eyJzZXF1ZW5jZSI6MjB9

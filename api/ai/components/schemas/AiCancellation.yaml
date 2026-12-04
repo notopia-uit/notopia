@@ -1,0 +1,23 @@
+type: object
+additionalProperties: false
+dependentRequired:
+  sessionId: [runId]
+  runId: [sessionId]
+description: >-
+  Only the initiating user may cancel. Durable runs require sessionId and runId
+  together, matching the server-side workspace/session/task/user binding.
+  Stateless tasks omit both. Delete permission alone does not authorize cancellation.
+properties:
+  workspaceId:
+    $ref: ./AiContinuation.yaml#/properties/workspaceId
+  taskId:
+    $ref: ./AiContinuation.yaml#/properties/taskId
+  sessionId:
+    $ref: ./AiContinuation.yaml#/properties/sessionId
+  runId:
+    $ref: ./AiContinuation.yaml#/properties/runId
+  action:
+    type: string
+    enum: [cancel]
+    examples: [cancel]
+required: [workspaceId, taskId, action]

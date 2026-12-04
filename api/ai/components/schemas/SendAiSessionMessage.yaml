@@ -1,0 +1,47 @@
+type: object
+additionalProperties: false
+description: >-
+  At most 512000 UTF-8 JSON bytes for the entire request. Only one new user message
+  is accepted; messages/history, author IDs, workspace IDs and role overrides are
+  rejected. The server loads authoritative history. A message ID is unique per
+  session; duplicate IDs return 409, never debit or generate again. File parts,
+  model/tool output and arbitrary custom parts are rejected.
+properties:
+  message:
+    type: object
+    additionalProperties: false
+    properties:
+      id:
+        type: string
+        minLength: 1
+        maxLength: 200
+        examples: [prompt-123]
+      role:
+        type: string
+        enum: [user]
+        examples: [user]
+      parts:
+        type: array
+        minItems: 1
+        maxItems: 200
+        description: Must contain at least one nonblank text part
+        items:
+          oneOf:
+            - $ref: ./AiTextPart.yaml
+            - $ref: ./AiAttachedNotePart.yaml
+        contains:
+          allOf:
+            - $ref: ./AiTextPart.yaml
+            - properties:
+                text:
+                  pattern: '\S'
+        minContains: 1
+    required: [id, role, parts]
+  noteId:
+    type: string
+    format: uuid
+    description: Optional editor target, reauthorized by server; never establishes workspace access
+    examples: [00000000-0000-4000-8000-000000000113]
+  toolDefinitions:
+    $ref: ./AiToolDefinitions.yaml
+required: [message]

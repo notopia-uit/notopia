@@ -1,0 +1,44 @@
+openapi: 3.1.2
+info:
+  title: Notopia AI API
+  version: 0.0.0
+  description: >-
+    Shared workspace assistant conversations. Gateway identity determines authorship.
+    Workspace item read permits listing and reading; write permits creation, rename
+    and sending. Delete permits deletion but never takeover of another user's run.
+    Continue and cancel require write plus the original initiating user. Every lookup
+    is scoped to workspace and session; inaccessible or cross-workspace IDs are not found.
+    New durable routes are contracts for implementation, not currently deployed endpoints.
+  license:
+    name: MIT
+    url: https://github.com/notopia-uit/notopia/blob/main/LICENSE
+  contact:
+    name: Notopia Support
+    email: kevinnitro@duck.com
+  x-apiName: ai
+servers:
+  - url: http://api.notopia.localhost
+tags:
+  - name: AiSession
+    description: Shared workspace assistant history and generation
+  - name: Ai
+    description: Existing stateless AI and assistant task transport
+  - name: AiSessionStream
+    description: Durable message streaming through specialized AI SDK transport
+paths:
+  /ai:
+    $ref: ./paths/ai.yaml
+  /ai/workspaces/{workspaceId}/sessions:
+    $ref: ./paths/workspaces_{workspaceId}_sessions.yaml
+  /ai/workspaces/{workspaceId}/sessions/{sessionId}:
+    $ref: ./paths/workspaces_{workspaceId}_sessions_{sessionId}.yaml
+  /ai/workspaces/{workspaceId}/sessions/{sessionId}/messages:
+    $ref: ./paths/workspaces_{workspaceId}_sessions_{sessionId}_messages.yaml
+components:
+  securitySchemes:
+    OIDC:
+      $ref: ../common/components/securitySchemes/OIDC.yaml
+    Oauth2:
+      $ref: ../common/components/securitySchemes/Oauth2.yaml
+externalDocs:
+  url: https://notopia-uit.github.io/notopia

@@ -1,0 +1,15 @@
+type: object
+additionalProperties: false
+properties:
+  data:
+    type: array
+    maxItems: 100
+    items:
+      $ref: ./AiSession.yaml
+  nextCursor:
+    type: string
+    minLength: 1
+    maxLength: 2000
+    description: Absent when no more results
+    examples: [eyJsYXN0QWN0aXZpdHlBdCI6IjIwMjYtMTItMDQifQ]
+required: [data]

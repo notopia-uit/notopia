@@ -1,7 +1,7 @@
 # Shared Workspace AI Sessions Implementation Plan
 
-Status: planning only. Product direction and permissions approved; no application
-implementation has begun. Obtain implementation authorization before executing.
+Status: Task 1 authorized and completed (contracts and code generation only).
+Tasks 2–7 remain unimplemented and require further authorization.
 
 **Goal:** durable, shared workspace assistant conversations with safe concurrent
 generation and no replay of restored editing tools.
@@ -30,20 +30,32 @@ generated OpenAPI clients, shadcn/AI Elements, Vitest, Nx.
 **Files:** new `api/ai/`; API pipeline configuration in `api/`; generated AI server
 package and `packages/api-gen`; applicable API-web registration.
 
-- [ ] Inspect document surface generation, normalized common errors, and the
+- [x] Inspect document surface generation, normalized common errors, and the
       current SSE transport before defining operation IDs.
-- [ ] Define session/message/run summaries, cursor pages, author IDs, title/version
+- [x] Define session/message/run summaries, cursor pages, author IDs, title/version
       mutation, active-run conflict, safe interrupted outcomes, and input size limits.
-- [ ] Specify the new-message SSE route and session-bound continuation/cancellation
+- [x] Specify the new-message SSE route and session-bound continuation/cancellation
       variants, preserving stateless `POST /ai`.
-- [ ] Map read/write/delete to existing authorization item capabilities; no new
+- [x] Map read/write/delete to existing authorization item capabilities; no new
       role-name checks or proto changes unless an actual missing capability is found.
-- [ ] Register bundling/join/server generation and Scalar dependencies.
-- [ ] Run `nx gen api`, `nx lint api`, and inspect generated signatures/client
+- [x] Register bundling/join/server generation and Scalar dependencies.
+- [x] Run `nx gen api`, `nx lint api`, and inspect generated signatures/client
       output. Never hand-edit generated output.
 
 **Gate:** contract expresses attribution, active-run conflicts, and untrusted
 history rejection without exposing tokens.
+
+**Evidence:** `nx gen api` and `nx lint api` pass. Both generated TypeScript
+packages pass `tsc --noEmit`. Generated CRUD signatures and SSE client output
+were inspected. An ad hoc JSON Schema check passed 17 request-validation cases
+and verified the SSE response media type; UUID formats and runtime authorization
+were excluded. Permission cases and runtime validation requirements are recorded
+in `api/ai/README.md`; runtime enforcement is not implemented by this task.
+The installed client generator fails when producing SSE mutation hooks, so a
+narrow operation-classification hook excludes only the two SSE operations from
+React Query generation. Stream types/SDK methods remain generated; the existing
+specialized AI SDK transport remains required. Named message-part schemas avoid
+the NestJS generator's broken imports for nested inline `oneOf` models.
 
 ## Task 2 — Add AI database and migrations
 

@@ -1,0 +1,60 @@
+type: object
+additionalProperties: false
+description: >-
+  Persisted display history, not executable client instructions. Server validates
+  versioned AI SDK UIMessage parts before model conversion. Credentials, continuation
+  tokens and live document snapshots are excluded. Partial output remains visible
+  with its run outcome; displaying history must not execute tools.
+properties:
+  id:
+    type: string
+    format: uuid
+    description: Internal durable row ID, distinct from the opaque AI SDK messageId
+    examples: [00000000-0000-4000-8000-000000000114]
+  messageId:
+    type: string
+    minLength: 1
+    maxLength: 200
+    examples: [prompt-123]
+  sessionId:
+    type: string
+    format: uuid
+    examples: [00000000-0000-4000-8000-000000000111]
+  runId:
+    type: string
+    format: uuid
+    examples: [00000000-0000-4000-8000-000000000112]
+  run:
+    $ref: ./AiRun.yaml
+  sequence:
+    type: integer
+    minimum: 1
+    maximum: 9007199254740991
+    description: Unique monotonic per-session ordering, not a timestamp
+    examples: [1]
+  role:
+    type: string
+    enum: [user, assistant]
+    examples: [user]
+  authorUserId:
+    type: string
+    minLength: 1
+    maxLength: 200
+    description: Required for user messages, derived from gateway identity; absent for assistant
+    examples: [user-123]
+  parts:
+    type: array
+    description: Sanitized, versioned UIMessage parts, including text, tools and attached-note data
+    items:
+      type: object
+      additionalProperties: true
+    examples: [[{type: text, text: Summarize the project notes}]]
+  schemaVersion:
+    type: integer
+    enum: [1]
+    examples: [1]
+  createdAt:
+    type: string
+    format: date-time
+    examples: ['2026-12-04T09:00:00Z']
+required: [id, messageId, sessionId, runId, run, sequence, role, parts, schemaVersion, createdAt]

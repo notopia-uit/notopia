@@ -1,0 +1,8 @@
+type: object
+additionalProperties: false
+properties:
+  title:
+    $ref: ./AiSession.yaml#/properties/title
+  version:
+    $ref: ./AiSession.yaml#/properties/version
+required: [title, version]

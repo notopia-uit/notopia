@@ -3,6 +3,22 @@ import { defineConfig } from '@hey-api/openapi-ts';
 export default defineConfig({
   input: ['./bundled/openapi.json'],
   output: '../packages/api-gen/src/',
+  parser: {
+    hooks: {
+      operations: {
+        getKind: (operation) => {
+          if (
+            operation.method === 'post' &&
+            (operation.path === '/ai' ||
+              operation.path === '/ai/workspaces/{workspaceId}/sessions/{sessionId}/messages')
+          ) {
+            return [];
+          }
+          return undefined;
+        },
+      },
+    },
+  },
   plugins: [
     {
       name: '@hey-api/client-next',

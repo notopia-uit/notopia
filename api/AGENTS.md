@@ -8,6 +8,7 @@ Contract: change yaml, run codegen, implement. Never hand-edit generated servers
 | --- | --- | --- |
 | `note/` | Go gin strict server + models (oapi-codegen) → `pkg/api/note` | `internal/note/controller/http` |
 | `document/` | NestJS abstract API classes (openapi-generator) → `packages/api-document-nestjs-server` | `apps/document` |
+| `ai/` | NestJS abstract API classes → `packages/api-ai-nestjs-server`; shared frontend client | `apps/ai` (durable routes pending implementation) |
 | `share/` | TS types (+ Go) for cross-service **Kafka event payloads** → `packages/api-share-gen`, `pkg/api/share` | `apps/document`, `apps/search-worker` |
 | `common/` | — | `$ref` target: shared error responses and `securitySchemes` (OIDC, Oauth2) |
 | `bundled/` | Redocly output, **generated — do not edit** | `api-web`, all codegen |

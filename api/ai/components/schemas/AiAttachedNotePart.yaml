@@ -1,0 +1,22 @@
+type: object
+additionalProperties: false
+properties:
+  type:
+    type: string
+    enum: [data-attached-note]
+    examples: [data-attached-note]
+  data:
+    type: object
+    additionalProperties: false
+    properties:
+      noteId:
+        type: string
+        format: uuid
+        examples: [00000000-0000-4000-8000-000000000113]
+      name:
+        type: string
+        minLength: 1
+        maxLength: 255
+        examples: [Project notes]
+    required: [noteId, name]
+required: [type, data]

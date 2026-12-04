@@ -1,0 +1,46 @@
+type: object
+additionalProperties: true
+description: >-
+  Existing POST /ai compatibility contract, including BlockNote editor context.
+  Maximum request size 512000 UTF-8 JSON bytes. Messages are validated AI SDK v6
+  UIMessages, limited to 100 messages and 200 parts each, without remote file parts.
+  Last message must be a user message containing nonblank text. This route does
+  not accept session history replacement or create durable conversations.
+properties:
+  assistantMode:
+    type: boolean
+    examples: [false]
+  workspaceId:
+    type: string
+    format: uuid
+    examples: [00000000-0000-4000-8000-000000000110]
+  noteId:
+    type: string
+    format: uuid
+    examples: [00000000-0000-4000-8000-000000000113]
+  messages:
+    type: array
+    minItems: 1
+    maxItems: 100
+    items:
+      type: object
+      additionalProperties: true
+      properties:
+        id:
+          type: string
+          minLength: 1
+          maxLength: 200
+          examples: [prompt-123]
+        role:
+          type: string
+          enum: [user, assistant]
+          examples: [user]
+        parts:
+          type: array
+          minItems: 1
+          maxItems: 200
+          items: {}
+      required: [id, role, parts]
+  toolDefinitions:
+    $ref: ./AiToolDefinitions.yaml
+required: [messages]
