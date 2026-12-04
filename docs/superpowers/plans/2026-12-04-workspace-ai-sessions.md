@@ -1,0 +1,224 @@
+# Shared Workspace AI Sessions Implementation Plan
+
+Status: planning only. Product direction and permissions approved; no application
+implementation has begun. Obtain implementation authorization before executing.
+
+**Goal:** durable, shared workspace assistant conversations with safe concurrent
+generation and no replay of restored editing tools.
+
+**Design:** [approved direction and detailed design](../specs/2026-12-04-workspace-ai-sessions-design.md).
+
+**Stack:** existing NestJS, PostgreSQL/TypeORM, Redis, AI SDK v6, React/Next.js,
+generated OpenAPI clients, shadcn/AI Elements, Vitest, Nx.
+
+## Constraints and execution gates
+
+- Preserve unrelated user changes, including the existing `docs/AGENTS.md` change.
+- Inspect current nested guidance before editing each area.
+- Do not migrate/synchronize a database, install new testing dependencies, deploy,
+  or commit changes without applicable authorization.
+- Use catalog dependencies; mirror document patterns without extracting a generic
+  database framework or copying unrelated document features.
+- Keep ordinary BlockNote AI requests, authorization, billing, deadlines,
+  continuation ownership, Accept/Discard, and Commit semantics intact.
+- Do not introduce delegated agents solely because older plans used them.
+- Stop at a blocked evidence gate and report its limitation instead of marking it
+  passed. Do not use production databases or Redis for tests.
+
+## Task 1 — Lock down contracts and permission cases
+
+**Files:** new `api/ai/`; API pipeline configuration in `api/`; generated AI server
+package and `packages/api-gen`; applicable API-web registration.
+
+- [ ] Inspect document surface generation, normalized common errors, and the
+      current SSE transport before defining operation IDs.
+- [ ] Define session/message/run summaries, cursor pages, author IDs, title/version
+      mutation, active-run conflict, safe interrupted outcomes, and input size limits.
+- [ ] Specify the new-message SSE route and session-bound continuation/cancellation
+      variants, preserving stateless `POST /ai`.
+- [ ] Map read/write/delete to existing authorization item capabilities; no new
+      role-name checks or proto changes unless an actual missing capability is found.
+- [ ] Register bundling/join/server generation and Scalar dependencies.
+- [ ] Run `nx gen api`, `nx lint api`, and inspect generated signatures/client
+      output. Never hand-edit generated output.
+
+**Gate:** contract expresses attribution, active-run conflicts, and untrusted
+history rejection without exposing tokens.
+
+## Task 2 — Add AI database and migrations
+
+**Reference:** `apps/document/src/database/`, `apps/document/database/`,
+`apps/document/package.json`, `apps/document/rspack.config.ts`.
+
+**Files:** new `apps/ai/src/database/`, `apps/ai/database/`; AI config/environment
+validation, module, package scripts/catalog deps, database build configuration,
+compiled migration runner, and health checks.
+
+- [ ] Add PostgreSQL/TypeORM setup with explicit entities, `synchronize: false`,
+      explicit migrations, and separate migration execution.
+- [ ] Implement the three tables, indexes, bounded fields, FK deletion, message
+      uniqueness, and partial unique active-run constraint from the design.
+- [ ] Define same-session message/run association and transactional sequence
+      allocation; do not depend on timestamp ordering.
+- [ ] Add Nx-exposed migrate/revert/status/generate/create commands using document
+      conventions; do not run schema sync against an existing developer database.
+- [ ] Test initial migration against an isolated empty database, inspect constraints,
+      revert it, and apply again.
+- [ ] Test two parallel admissions across independent database connections: one
+      succeeds, one conflicts; no duplicate sequence/message rows.
+- [ ] Build AI and verify the compiled migration artifact can load its datasource,
+      entities, and migrations independently of the service.
+
+**Gate:** actual PostgreSQL proves constraints/races; mocked repositories are not
+accepted as evidence for database atomicity.
+
+## Task 3 — Implement authorized session CRUD and lifecycle
+
+**Files:** new `apps/ai/src/sessions/` controller/service/entities/tests; AI app
+module, authorization adapter; workspace-deletion consumer/configuration.
+
+- [ ] Implement generated CRUD handlers, cursor pagination, bounded deterministic
+      title, optimistic rename, and hard deletion.
+- [ ] Authorize every operation; scope every lookup by path workspace and session.
+      Derive authorship from gateway user identity.
+- [ ] Return safe active-run metadata and reject deletion of a live run with 409.
+- [ ] Consume existing generated workspace-deleted payload with idempotent cleanup;
+      prevent late task checkpoints from recreating purged sessions.
+- [ ] Test reader/writer/deleter permissions, lost membership, authorization outage,
+      unknown/cross-workspace IDs, stale rename, stable pagination, and cascade cleanup.
+- [ ] Test workspace-deletion delivery racing a checkpoint and continuation.
+
+**Gate:** two users with workspace access see the same history; a different
+workspace cannot read or mutate it. Delete does not grant cancellation takeover.
+
+## Task 4 — Integrate durable generation with existing Redis tasks
+
+**Files:** `apps/ai/src/ai/{ai.controller,ai.service,chat-request.dto,assistant-stream,assistant-task.types}.ts`,
+`apps/ai/src/usage/assistant-task.*`, and new session run/transcript persistence.
+Recheck current tests under `apps/ai/tests/` before adding cases.
+
+- [ ] Introduce durable session/run binding to existing Redis task ownership.
+- [ ] Admit a prompt and run atomically, load authoritative history, validate
+      persisted tools/custom parts, and derive bounded model context.
+- [ ] Reject client history replacement, author spoofing, and a concurrent prompt;
+      continue/cancel must match workspace/session/run/initiating user.
+- [ ] Preserve one accepted-generation debit, original deadline/step budget,
+      duplicate-ID conflict, and existing pre-start refund rules.
+- [ ] Add persistence callbacks/checkpoints for partial output, completed server
+      tools, browser handoff/results, errors, cancellation, and terminal outcomes.
+- [ ] Keep persisted parts sanitized and avoid live-document snapshot retention.
+      Do not depend only on a successful stream `onFinish` callback for durability.
+- [ ] Implement revision/fencing checks and expired-run reconciliation on access
+      plus bounded multi-replica-safe periodic cleanup.
+- [ ] Inject failures between database admission, Redis reservation/start, handoff
+      persistence, and terminal write; assert no permanent lock or false saved success.
+- [ ] Test two senders, replayed/wrong-user continuations, disconnect, expiry,
+      delayed checkpoint after cancellation, partial output, and unresolved tool history.
+- [ ] Re-run existing stateless BlockNote, credit, and continuation regressions.
+
+**Gate:** a saved conversation never replaces Redis authorization of client tool
+execution; a crash cannot leave a conversation locked beyond its lease.
+
+## Task 5 — Add shared history UI and session-scoped controllers
+
+**Files:** `packages/ui/src/components/assistant-view.tsx`, new session list/header
+components, `hooks/use-assistant-chat.ts`, session query hooks, `lib/assistant-transport.ts`,
+`lib/assistant-runner.ts`, and associated tests.
+
+- [ ] Use generated React Query helpers for CRUD and the specialized AI SDK
+      transport for SSE. Keep URLs/configuration passed through props/context.
+- [ ] Hydrate a session-keyed Chat from saved UI messages without dispatching tools.
+      Map persisted authors to visible attribution without inventing display names.
+- [ ] Add New conversation, rename, delete confirmation, title/history ordering,
+      pagination, shared-visibility notice, and capability-based controls.
+- [ ] Add loading/empty/error/interrupted states and remote-run composer lock.
+      Local polling/focus refresh must not overwrite an active initiating Chat.
+- [ ] Guard session switching with Stop and Accept/Discard; dispose old callbacks,
+      subscriptions, and editor state before binding a new session.
+- [ ] Add responsive history sheet, keyboard navigation, focus restoration, labeled
+      actions, and existing semantic theme tokens.
+- [ ] Test hydration without execution, stale responses after switching, access-loss
+      cache clearing, remote run completion, retry with a new message ID, and API errors.
+
+**Gate:** displaying a stored editing call produces no document write. Current
+fork-based review and separate Commit remain functional.
+
+## Task 6 — Wire web deep links
+
+**Files:** `apps/web/app/(workspace)/workspace/[workspaceId]/assistant/` and new
+`[sessionId]/` route, boundaries and navigation integration.
+
+- [ ] Keep the base assistant route for discovery/new conversations and add a
+      session-detail route with error/not-found handling.
+- [ ] Pass workspace/session IDs, service URLs, and routing callbacks into UI.
+- [ ] Follow existing guarded server-prefetch/authentication patterns if prefetch
+      is used; do not introduce a web AI proxy.
+- [ ] Verify direct-link loading, reload, browser Back/Forward, cross-workspace
+      navigation, missing sessions, and blocked active-review navigation.
+
+**Gate:** a reload restores shared history, not an executable editor task.
+
+## Task 7 — Infrastructure, operational docs, and final checks
+
+**Files:** `deploy/compose/services/ai.yaml`; existing AI Helm/Kubernetes configuration
+and encrypted secret references located during execution; AI Docker/build packaging,
+`apps/ai/AGENTS.md`, and relevant `docs/src/services/ai/` pages.
+
+- [ ] Read deployment guidance, add an AI-owned PostgreSQL dependency/configuration,
+      explicit migration step, and Kafka workspace-deletion consumer connectivity.
+- [ ] Include database readiness without changing independent liveness.
+- [ ] Verify migration sequencing for multiple replicas; do not let each pod race
+      migrations automatically. Verify an image contains the runner and required deps.
+- [ ] Document local migration/testing setup, backup/retention expectations, shared
+      visibility, interruption/review limits, and deletion behavior.
+- [ ] Update the outdated AI guidance stating it has no database or Kafka.
+- [ ] Run affected lint/typecheck/tests and AI/web builds. Render affected deployment
+      manifests; a render alone is not proof of working database connectivity/migrations.
+
+## Evidence budget and acceptance scenario
+
+The implementer owns evidence collection. Reuse focused fixtures; do not duplicate
+every assertion in unit, integration, and browser suites.
+
+| Claim                                       | Minimum evidence                                                          |
+| ------------------------------------------- | ------------------------------------------------------------------------- |
+| Migrations and single active run            | Isolated PostgreSQL migration round trip and independent-connection race  |
+| Permissions and shared scope                | CRUD integration cases with controlled gRPC identities                    |
+| Accounting and one-shot execution unchanged | Existing real-Redis suite plus session-binding cases                      |
+| Durable stream outcomes/failure handling    | Deterministic mock-model SSE with injected storage/admission failures     |
+| Safe history/editor lifecycle               | Deterministic real-editor browser scenario, not mocked editor state alone |
+| Shippable runtime wiring                    | AI build/migration artifact smoke, web build, affected manifest render    |
+
+Two-user browser scenario:
+
+1. Writer A creates a conversation, sends a prompt, and receives a saved response.
+2. Member B sees the same conversation and attributed prompt; a read-only B cannot send.
+3. Two writers attempt a prompt concurrently; only one generation is admitted.
+4. A opens/edits a note; B may read history but cannot execute A's continuation.
+5. A resolves Accept/Discard; existing collaborator edits remain intact. Commit is
+   still separate and is not inferred from a completed tool call.
+6. Reload restores history without editing tools executing. Disconnect/crash exposes
+   an interrupted/cancelled run, and the conversation becomes usable after cleanup.
+7. A different workspace is denied, removed members lose access, and workspace
+   deletion purges history without a late checkpoint recreating it.
+
+Required commands, after confirming current targets:
+
+```sh
+nx lint api
+nx typecheck ai
+nx lint ai --fix
+nx test ai
+nx test packages/ui
+nx lint packages/ui --fix
+nx lint web --fix
+nx build ai
+nx build web
+```
+
+Run UI/web typecheck targets if present, and the real-Redis suite with
+`AI_TEST_REDIS_URL` pointing only to an isolated test instance. Select/document the
+PostgreSQL test URL and isolated cleanup convention before writing DB tests.
+Run docs build if rendered documentation structure changes; skip it for these
+internal content-only planning files. Report live-stack checks as blocked when
+credentials/services are unavailable, not passed.
