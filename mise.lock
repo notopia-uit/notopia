@@ -82,19 +82,21 @@ url = "https://github.com/norwoodj/helm-docs/releases/download/v1.14.2/helm-docs
 url_api = "https://api.github.com/repos/norwoodj/helm-docs/releases/assets/178327215"
 
 [[tools."github:pressly/goose"]]
-version = "3.30.1"
+version = "3.30.2"
 backend = "github:pressly/goose"
-specifiers = ["3.30.1"]
+specifiers = ["v3.30.2"]
 
 [tools."github:pressly/goose"."platforms.linux-x64"]
-checksum = "sha256:18e32a18f6b49c45c2ea9ce75445c4d34a0a5f110d1a58e05e464d62a03b15e6"
-url = "https://github.com/pressly/goose/releases/download/v3.30.1/goose_linux_x86_64"
-url_api = "https://api.github.com/repos/pressly/goose/releases/assets/739708413"
+checksum = "sha256:82d5818c1f33a28396822ce6bbaa18d05ee1c4591ed4b2257a2395743f2d12b5"
+checksum_source = "mise-versions"
+url = "https://github.com/pressly/goose/releases/download/v3.30.2/goose_linux_x86_64"
+url_api = "https://api.github.com/repos/pressly/goose/releases/assets/792805464"
 
 [tools."github:pressly/goose"."platforms.macos-arm64"]
-checksum = "sha256:3b04aa96c7f519c933969b8befd66da6124c9a6a7f05c3cb3ace5b2f40042aab"
-url = "https://github.com/pressly/goose/releases/download/v3.30.1/goose_darwin_arm64"
-url_api = "https://api.github.com/repos/pressly/goose/releases/assets/739708411"
+checksum = "sha256:3254eac36eb103683f097594974af043033fc2e63553c745678b327fbf26e892"
+checksum_source = "mise-versions"
+url = "https://github.com/pressly/goose/releases/download/v3.30.2/goose_darwin_arm64"
+url_api = "https://api.github.com/repos/pressly/goose/releases/assets/792805466"
 
 [[tools."github:pseudomuto/protoc-gen-doc"]]
 version = "1.5.1"
