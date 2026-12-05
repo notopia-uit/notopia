@@ -1,7 +1,9 @@
 # AI Service (nx: `ai`)
 
-NestJS HTTP backend for BlockNote AI and workspace assistant chat. No database or Kafka;
-uses note, authorization and billing gRPC, Meilisearch, and Redis for shared accounting.
+NestJS HTTP backend for BlockNote AI and workspace assistant chat. AI-owned PostgreSQL
+stores the workspace-session foundation; runtime history handlers are not implemented yet.
+Uses note, authorization and billing gRPC, Meilisearch, and Redis for shared accounting.
+No Kafka consumer yet.
 
 Service overview and local setup: [`docs/src/services/ai/index.md`](../../docs/src/services/ai/index.md).
 OpenRouter and OpenCode model configuration:
@@ -18,6 +20,32 @@ OpenRouter and OpenCode model configuration:
 | `search/` | Workspace-filtered committed content search and bounded indexed content reads |
 | `usage/` | Redis Lua: per-user throttle/stream leases, workspace monthly credits, duplicate requests |
 | `common/` | Gateway user guard, normalized HTTP errors |
+| `database/` | Explicit PostgreSQL entities and transactional message-sequence locking |
+
+## Database
+
+`NOTOPIA_AI_DB_{HOST,PORT,USER,PASSWORD,NAME}` are required. Passwords belong in
+`.env.local`, not checked-in environment files. AI owns its database and has no foreign
+keys to another service's tables. `ai_sessions`, `ai_runs`, and `ai_messages` use local
+cascades; every message belongs to a run in the same session.
+
+`synchronize` and `migrationsRun` must remain false. Use the document service's explicit
+CLI pattern: `nx run ai:db:migrate|db:revert|db:status|db:generate|db:create`.
+Pass a migration path to generate/create and register the resulting class explicitly in
+`database/migrations/index.ts`. There is deliberately no schema-sync command.
+The build emits `dist/migrate.cjs` separately from `main.cjs`; operators run the former
+once before application startup with only database configuration. Infrastructure wiring
+is still pending; application startup never applies migrations.
+
+`lockSessionForAppend` requires an active transaction, locks the workspace-scoped session,
+and allocates the next sequence from existing messages. Append under that same lock;
+never hold the transaction over model, Redis, gRPC or browser calls. The partial unique
+index admits one running/awaiting-client run per session. Generation admission and lease
+reconciliation will be integrated separately.
+
+Readiness checks PostgreSQL and Redis. Startup reads applied migration names without
+creating tables; a missing or pending migration fails closed. Liveness is dependency-free
+after the application has bootstrapped.
 
 ## Request flow and context
 
@@ -108,6 +136,11 @@ Defaults: `NOTOPIA_AI_REQUESTS_PER_MINUTE=20`, `NOTOPIA_AI_CONCURRENT_STREAMS=2`
 - Real Redis integration tests: `AI_TEST_REDIS_URL=redis://localhost:16385 nx test ai --skip-nx-cache`.
   Tests use a random key namespace and remove only their own keys. Without the URL, Redis
   integration cases are skipped. Do not point tests at production.
+- Real PostgreSQL tests: set `AI_TEST_POSTGRES_URL` to a disposable PostgreSQL server
+  login with `CREATEDB`, then run `nx test ai --skip-nx-cache`. The suite creates a random
+  `ai_test_*` database, migrates/reverts/reapplies it, tests independent-connection races,
+  and drops only that database after closing its connections. Never use production.
+  Without the URL, the database integration cases are skipped, not established.
 
 Keep `@ai-sdk/openai-compatible` on v2 while BlockNote pins AI SDK v6. Config tokens are
 Symbols: `ConfigService.get(SERVICES_CONFIG)` versus `@Inject(servicesConfig.KEY)`.

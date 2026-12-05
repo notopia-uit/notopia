@@ -7,6 +7,15 @@ export const appConfigSchema = z.object({
 });
 export type AppConfig = z.infer<typeof appConfigSchema>;
 
+export const databaseConfigSchema = z.object({
+  host: z.string().min(1),
+  port: z.number().int().min(1).max(65535),
+  username: z.string().min(1),
+  password: z.string(),
+  database: z.string().min(1),
+});
+export type DatabaseConfig = z.infer<typeof databaseConfigSchema>;
+
 export const llmConfigSchema = z.object({
   baseUrl: z.string().url('baseUrl must be a full URL including http:// or https://'),
   apiKey: z.string(),

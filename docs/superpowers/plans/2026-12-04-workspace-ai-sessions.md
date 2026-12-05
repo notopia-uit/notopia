@@ -1,7 +1,8 @@
 # Shared Workspace AI Sessions Implementation Plan
 
-Status: Task 1 authorized and completed (contracts and code generation only).
-Tasks 2–7 remain unimplemented and require further authorization.
+Status: Task 1 completed. Task 2 authorized and implemented, but its real-PostgreSQL
+evidence gate is blocked by unavailable test infrastructure.
+Tasks 3–7 remain unimplemented and require further authorization.
 
 **Goal:** durable, shared workspace assistant conversations with safe concurrent
 generation and no replay of restored editing tools.
@@ -66,23 +67,45 @@ the NestJS generator's broken imports for nested inline `oneOf` models.
 validation, module, package scripts/catalog deps, database build configuration,
 compiled migration runner, and health checks.
 
-- [ ] Add PostgreSQL/TypeORM setup with explicit entities, `synchronize: false`,
+- [x] Add PostgreSQL/TypeORM setup with explicit entities, `synchronize: false`,
       explicit migrations, and separate migration execution.
-- [ ] Implement the three tables, indexes, bounded fields, FK deletion, message
+- [x] Implement the three tables, indexes, bounded fields, FK deletion, message
       uniqueness, and partial unique active-run constraint from the design.
-- [ ] Define same-session message/run association and transactional sequence
+- [x] Define same-session message/run association and transactional sequence
       allocation; do not depend on timestamp ordering.
-- [ ] Add Nx-exposed migrate/revert/status/generate/create commands using document
+- [x] Add Nx-exposed migrate/revert/status/generate/create commands using document
       conventions; do not run schema sync against an existing developer database.
 - [ ] Test initial migration against an isolated empty database, inspect constraints,
       revert it, and apply again.
 - [ ] Test two parallel admissions across independent database connections: one
       succeeds, one conflicts; no duplicate sequence/message rows.
-- [ ] Build AI and verify the compiled migration artifact can load its datasource,
+- [x] Build AI and verify the compiled migration artifact can load its datasource,
       entities, and migrations independently of the service.
 
 **Gate:** actual PostgreSQL proves constraints/races; mocked repositories are not
 accepted as evidence for database atomicity.
+
+**Implementation:** AI-owned PostgreSQL configuration, explicit entities and initial
+migration, CLI scripts, separate `migrate.cjs`, Redis/PostgreSQL readiness, and a read-only
+applied-migration startup probe are in place. `ai_messages.runId` is non-null (stronger
+than the original optional field), matching the generated history contract: accepted
+messages must belong to a run in the same session. Transactional sequence allocation
+locks the workspace-scoped session. Runtime CRUD and generation integration remain later
+tasks. Deployment does not yet provision the AI database or invoke its runner.
+
+**Evidence and blocker:** AI build, application typecheck, lint and unit tests passed
+during Task 2 verification: 75 tests passed and 23 were skipped (five PostgreSQL cases
+and 18 Redis cases). The compiled runner and Nx CLI status command loaded the
+datasource/entities/migrations and reached an intentionally closed local port, returning
+a nonzero connection error without requiring model/Redis credentials. This is a
+load/failure smoke, not successful migration evidence.
+
+Five real-PostgreSQL cases are added for migration up/down/up, entity/schema agreement,
+independent-connection admission/sequence races, invariants and local cascades, but were
+skipped without `AI_TEST_POSTGRES_URL`. At verification time the Docker client could not
+reach its daemon, and no local server binaries were found. No existing developer database
+was migrated or synchronized. Resume this gate with a disposable PostgreSQL server login
+with `CREATEDB`; the suite creates and removes only its own random `ai_test_*` database.
 
 ## Task 3 — Implement authorized session CRUD and lifecycle
 

@@ -1,6 +1,8 @@
 import { Controller, Get, Res } from '@nestjs/common';
 import type { Response } from 'express';
+import { DataSource } from 'typeorm';
 
+import { migrations } from '../database/migrations';
 import { UsageService } from './usage/usage.service';
 
 interface HealthResponse {
@@ -10,7 +12,10 @@ interface HealthResponse {
 
 @Controller('ai/health')
 export class HealthController {
-  constructor(private readonly usage: UsageService) {}
+  constructor(
+    private readonly usage: UsageService,
+    private readonly dataSource: DataSource
+  ) {}
 
   @Get()
   health(): HealthResponse {
@@ -23,18 +28,40 @@ export class HealthController {
   }
 
   @Get('startup')
-  startup(): HealthResponse {
-    return { status: 'up' };
+  async startup(@Res({ passthrough: true }) response: Response): Promise<HealthResponse> {
+    try {
+      const applied = await this.dataSource.query<{ name: string }[]>(
+        'SELECT "name" FROM "migrations"'
+      );
+      if (
+        migrations.every((migration) => applied.some((row) => row.name === new migration().name))
+      ) {
+        return { status: 'up', details: { migrations: { status: 'up' } } };
+      }
+    } catch {
+      response.status(503);
+      return { status: 'down', details: { migrations: { status: 'down' } } };
+    }
+    response.status(503);
+    return { status: 'down', details: { migrations: { status: 'down' } } };
   }
 
   @Get('ready')
   async ready(@Res({ passthrough: true }) response: Response): Promise<HealthResponse> {
-    try {
-      await this.usage.pingRedis();
-      return { status: 'up', details: { redis: { status: 'up' } } };
-    } catch {
+    const [redis, postgres] = await Promise.allSettled([
+      this.usage.pingRedis(),
+      this.dataSource.query('SELECT 1'),
+    ]);
+    const down = redis.status === 'rejected' || postgres.status === 'rejected';
+    if (down) {
       response.status(503);
-      return { status: 'down', details: { redis: { status: 'down' } } };
     }
+    return {
+      status: down ? 'down' : 'up',
+      details: {
+        redis: { status: redis.status === 'fulfilled' ? 'up' : 'down' },
+        postgres: { status: postgres.status === 'fulfilled' ? 'up' : 'down' },
+      },
+    };
   }
 }

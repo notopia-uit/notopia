@@ -6,6 +6,11 @@ export const envSchema = z.object({
     .enum(['trace', 'debug', 'info', 'warn', 'error', 'fatal'])
     .default('warn'),
   NOTOPIA_AI_PORT: z.coerce.number().default(8086),
+  NOTOPIA_AI_DB_HOST: z.string().min(1),
+  NOTOPIA_AI_DB_PORT: z.coerce.number().int().min(1).max(65535),
+  NOTOPIA_AI_DB_USER: z.string().min(1),
+  NOTOPIA_AI_DB_PASSWORD: z.string(),
+  NOTOPIA_AI_DB_NAME: z.string().min(1),
   NOTOPIA_AI_LLM_BASE_URL: z.string().default(''),
   NOTOPIA_AI_LLM_API_KEY: z.string().default(''),
   NOTOPIA_AI_LLM_MODEL: z.string().default('default'),

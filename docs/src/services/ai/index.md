@@ -9,7 +9,8 @@ authorship:
 The AI service powers Notopia's workspace assistant and the AI commands inside the note
 editor. It runs as the NestJS application `apps/ai` (Nx project `ai`, local port `8086`).
 AI uses service digit **6**: HTTP and health share `8086`, and its Redis host port is `6376`.
-AI has no PostgreSQL database. Container-internal Redis still listens on its standard `6379`.
+AI now requires its own PostgreSQL database (local default port `5436`).
+Container-internal Redis still listens on its standard `6379`.
 It connects a language model to Notopia's authorized note tools. The model provider supplies
 text generation; Notopia supplies workspace permissions, note access, editing and usage limits.
 
@@ -25,7 +26,7 @@ examples, see [OpenRouter and OpenCode](./model-providers).
 | Edit a note from chat              | A member asks the assistant to open one existing note, generate changes against its live editor state, and review them. | The target is authorized before opening and rechecked on continuation; a task cannot switch targets.     |
 | Discover workspaces                | General chat can list the user's accessible workspaces.                                                                 | Other tools remain scoped to the validated request workspace; discovery does not change billing context. |
 | Resume or cancel an assistant task | The browser returns the expected client-tool results to continue, or cancels the task between streams.                  | Continuation tokens are one-shot; the deadline and step budget do not reset.                             |
-| Operate the service                | An operator configures the provider and persistent Redis and checks service readiness.                                  | Readiness only checks Redis, not the model, gRPC dependencies, or editing session.                       |
+| Operate the service                | An operator applies AI database migrations, configures the provider and persistent Redis, and checks readiness.         | Readiness checks PostgreSQL and Redis, not the model, gRPC dependencies, or editing session.             |
 
 Each initial generation requires workspace read access and an available billing allowance.
 The [flows](./flows) describe authorization, accounting, and the handoff to the editor.
@@ -40,24 +41,28 @@ Browser assistant / BlockNote editor
         -> note + authorization + billing (gRPC)
         -> Meilisearch (committed note content)
         -> Redis (usage, stream leases, continuation state)
+        -> AI PostgreSQL (workspace-session storage foundation)
     <- AI SDK UI-message stream (SSE)
 
 Editing tool -> browser BlockNote editor -> Hocuspocus document session
              -> Accept / Discard -> Commit
 ```
 
-The service has no application database or Kafka consumer. Redis is shared state, not an
-optional cache. It must be persistent, standalone Redis 6.2+ with `noeviction`; the multi-key
+AI owns the PostgreSQL session, run and message tables; it never joins another service's
+database. This storage foundation does not yet enable saved-history HTTP handlers or UI.
+There is no Kafka consumer yet. Redis is shared state, not an optional cache.
+It must be persistent, standalone Redis 6.2+ with `noeviction`; the multi-key
 Lua operations do not support Redis Cluster.
 
-| Dependency          | Responsibility                                                                               |
-| ------------------- | -------------------------------------------------------------------------------------------- |
-| Note gRPC           | Resolve note metadata and its workspace using the requesting user                            |
-| Authorization gRPC  | Discover workspaces and check current read/write access                                      |
-| Billing gRPC        | Resolve the workspace's `ai_credits_monthly` allowance                                       |
-| Meilisearch         | Search and read bounded, indexed content from committed notes                                |
-| AI Redis            | Atomically reserve credits, deduplicate prompts, throttle requests and store assistant tasks |
-| Document/Hocuspocus | Authorize and synchronize the browser's live editing session                                 |
+| Dependency          | Responsibility                                                                                 |
+| ------------------- | ---------------------------------------------------------------------------------------------- |
+| Note gRPC           | Resolve note metadata and its workspace using the requesting user                              |
+| Authorization gRPC  | Discover workspaces and check current read/write access                                        |
+| Billing gRPC        | Resolve the workspace's `ai_credits_monthly` allowance                                         |
+| Meilisearch         | Search and read bounded, indexed content from committed notes                                  |
+| AI Redis            | Atomically reserve credits, deduplicate prompts, throttle requests and store assistant tasks   |
+| AI PostgreSQL       | Own workspace sessions, same-session messages/runs, sequence and single-active-run constraints |
+| Document/Hocuspocus | Authorize and synchronize the browser's live editing session                                   |
 
 ### Search, editing and persistence
 
@@ -145,7 +150,27 @@ docker compose -f deploy/compose/compose.yaml up -d --wait ai_redis
 
 Choose a [model provider](./model-providers) and put overrides in `apps/ai/.env.local`.
 Nx loads the project environment files. Restart AI after changing them. The checked-in
-`apps/ai/.env` also defines these local dependencies:
+`apps/ai/.env` also defines local dependencies.
+
+Provide a dedicated AI database and set `NOTOPIA_AI_DB_PASSWORD` in `apps/ai/.env.local`.
+The checked-in connection defaults are host `127.0.0.1`, port `5436`, user/database `ai`;
+override `NOTOPIA_AI_DB_{HOST,PORT,USER,NAME}` there as needed. The current Compose setup
+does **not** provision AI PostgreSQL yet; database deployment wiring is a later step.
+
+Apply migrations explicitly before starting AI:
+
+```sh
+nx run ai:db:migrate
+nx run ai:db:status
+```
+
+`db:revert`, `db:generate`, and `db:create` follow the document service's commands.
+For generate/create, pass a path such as
+`nx run ai:db:generate -- database/migrations/DescribeChange`; register the generated class
+in `apps/ai/database/migrations/index.ts`. There is no schema-sync command or automatic
+startup migration. `nx build ai` emits `apps/ai/dist/migrate.cjs` independently of the
+application; operators may run it with `node apps/ai/dist/migrate.cjs` and the five database
+variables exported. That runner needs neither model credentials nor Redis.
 
 | Variable                                     | Local value                            |
 | -------------------------------------------- | -------------------------------------- |
@@ -183,9 +208,12 @@ suggestions, Accept or Discard, and Commit accepted changes. Test the editor's i
 curl -f http://api.notopia.localhost/ai/health/ready
 ```
 
-`/ai/health/live` (also `/ai/health`) and `/ai/health/startup` report that the HTTP service
-is running; `/ai/health/ready` pings Redis. Readiness does not prove that model credentials, other gRPC
-services or browser document editing work.
+`/ai/health/live` (also `/ai/health`) is dependency-independent after bootstrap.
+`/ai/health/startup` checks applied migration names without writing schema, and fails with
+503 for a missing migration table, pending migrations, or a database error.
+`/ai/health/ready` checks PostgreSQL and Redis; either dependency failing returns 503.
+Readiness does not prove that model credentials, other gRPC services or browser document
+editing work. Initial database connection failure can prevent HTTP bootstrap entirely.
 
 | Symptom                                         | Check                                                               |
 | ----------------------------------------------- | ------------------------------------------------------------------- |
@@ -219,6 +247,13 @@ credits. Without the variable below, those integration cases are skipped:
 ```sh
 AI_TEST_REDIS_URL=redis://127.0.0.1:16385 nx test ai --skip-nx-cache
 ```
+
+For real database tests, set `AI_TEST_POSTGRES_URL` to a disposable PostgreSQL server
+login with `CREATEDB` and run `nx test ai --skip-nx-cache`. The suite creates a random
+`ai_test_*` database, tests the migration up/down/up cycle, metadata agreement, local
+cascades and constraints, and races independent connections. It drops only that generated
+database after closing its connections. Do not use production. Without this URL, database
+integration tests are skipped; unit tests cannot establish database atomicity.
 
 Implementation guidance lives in `apps/ai/AGENTS.md` and `apps/ai/HOW_TO_ADD_TOOLS.md`.
 The internal walkthrough `docs/ai/ASSISTANT_NOTE_EDITING.md` covers the continuation protocol,

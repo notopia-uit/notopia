@@ -8,13 +8,13 @@
     "experimentalDecorators": true,
     "emitDecoratorMetadata": true,
     "target": "esnext",
-    "rootDir": "src",
+    "rootDir": ".",
     "outDir": "out-tsc/app",
     "paths": {
       "#/*": ["./src/*"]
     }
   },
-  "include": ["src/**/*"],
+  "include": ["src/**/*", "database/**/*"],
   "references": [
     {
       "path": "../../packages/pb/tsconfig.lib.json"

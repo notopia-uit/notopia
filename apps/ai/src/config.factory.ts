@@ -3,6 +3,7 @@ import { registerAs } from '@nestjs/config';
 import {
   AppConfig,
   appConfigSchema,
+  databaseConfigSchema,
   LlmConfig,
   llmConfigSchema,
   ServicesConfig,
@@ -27,6 +28,19 @@ export const appConfig = registerAs(APP_CONFIG, () =>
     port: parseInt(process.env.NOTOPIA_AI_PORT ?? '8086', 10),
   } satisfies AppConfig)
 );
+
+export const DATABASE_CONFIG = Symbol('DATABASE_CONFIG');
+
+export const getDatabaseConfig = () =>
+  databaseConfigSchema.parse({
+    host: process.env.NOTOPIA_AI_DB_HOST,
+    port: Number(process.env.NOTOPIA_AI_DB_PORT),
+    username: process.env.NOTOPIA_AI_DB_USER,
+    password: process.env.NOTOPIA_AI_DB_PASSWORD,
+    database: process.env.NOTOPIA_AI_DB_NAME,
+  });
+
+export const databaseConfig = registerAs(DATABASE_CONFIG, getDatabaseConfig);
 
 export const llmConfig = registerAs(LLM_CONFIG, () =>
   llmConfigSchema.parse({
