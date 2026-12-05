@@ -15,10 +15,10 @@ catalogs:
     "@typescript/native": &typescript-native "npm:typescript@7.1.0-beta"
     typescript: *typescript-native
   web-otel:
-    "@opentelemetry/api": "1.9.1"
+    "@opentelemetry/api": "1.10.0"
     "@opentelemetry/api-logs": "0.223.2"
-    "@opentelemetry/exporter-logs-otlp-proto": "0.223.2"
-    "@opentelemetry/instrumentation": "0.223.2"
+    "@opentelemetry/exporter-logs-otlp-proto": "0.302.0"
+    "@opentelemetry/instrumentation": "0.302.0"
     "@opentelemetry/resources": "2.12.1"
     "@opentelemetry/sdk-logs": "0.223.2"
     "@opentelemetry/sdk-metrics": "2.12.1"
@@ -68,7 +68,7 @@ catalog:
   "@openapitools/openapi-generator-cli": "2.42.2"
   "@opentelemetry/api": "~1.10.0"
   "@opentelemetry/auto-instrumentations-node": "~0.83.0"
-  "@opentelemetry/sdk-node": "0.301.2"
+  "@opentelemetry/sdk-node": "0.302.0"
   "@redocly/cli": "~2.82.0"
   "@rsdoctor/rspack-plugin": "^1.6.4"
   "@rspack/cli": "^2.2.8"
