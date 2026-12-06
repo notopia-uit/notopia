@@ -521,7 +521,7 @@ catalogs:
       version: 7.8.2
     shadcn:
       specifier: ^4.21.0
-      version: 4.23.1
+      version: 4.24.1
     streamdown:
       specifier: ^2.7.0
       version: 2.7.1
@@ -786,7 +786,7 @@ importers:
         version: 8.5.34
       shadcn:
         specifier: 'catalog:'
-        version: 4.23.1(babel-plugin-macros@3.1.0)(supports-color@8.1.1)
+        version: 4.24.1(babel-plugin-macros@3.1.0)(supports-color@8.1.1)
       swc-loader:
         specifier: ^0.2.7
         version: 0.2.7(@swc/core@1.16.22(@swc/helpers@0.5.24))(webpack@5.111.0(@swc/core@1.16.22(@swc/helpers@0.5.24))(esbuild@0.28.2)(lightningcss@1.33.0)(postcss@8.5.34)(sharp@0.35.5(@types/node@26.6.11))(uglify-js@3.19.3))
@@ -1374,7 +1374,7 @@ importers:
         version: 19.3.1(react@19.3.1)
       shadcn:
         specifier: 'catalog:'
-        version: 4.23.1(babel-plugin-macros@3.1.0)(supports-color@8.1.1)
+        version: 4.24.1(babel-plugin-macros@3.1.0)(supports-color@8.1.1)
       tailwindcss:
         specifier: 'catalog:'
         version: 4.3.5
@@ -1693,7 +1693,7 @@ importers:
         version: 3.8.1(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react-is@19.3.1)(react@19.3.1)(redux@5.0.1)
       shadcn:
         specifier: 'catalog:'
-        version: 4.23.1(babel-plugin-macros@3.1.0)(supports-color@8.1.1)
+        version: 4.24.1(babel-plugin-macros@3.1.0)(supports-color@8.1.1)
       sonner:
         specifier: ^2.0.8
         version: 2.0.8(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
@@ -7106,8 +7106,8 @@ packages:
       react:
         optional: true
 
-  '@shadcn/registry@0.2.2':
-    resolution: {integrity: sha512-7J5mSuvxtmuJ/UcZk6/Bt/i2K/7YZap/b19VBFdlmg7XbfKVRORkuMZxJCv2HYqowJ+PAdSHDDMLQIbcpoYTRA==}
+  '@shadcn/registry@0.3.1':
+    resolution: {integrity: sha512-qxnhhXyx96qmxOmfyTThT26Cpk9HbHZPwpwKDPKG5NFVXXyTKmr07xNT42UYl2oRQa6eLNIo0978zyjAAY36rw==}
     engines: {node: '>=20.18.1'}
 
   '@shikijs/core@4.6.0':
@@ -14046,8 +14046,8 @@ packages:
   setprototypeof@1.2.0:
     resolution: {integrity: sha512-E5LDX7Wrp85Kil5bhZv46j8jOeboKq5JMmYM3gVGdGH8xFpPWXUMsNrlODCrkoxMEeNi/XZIwuRvY4XNwYMJpw==}
 
-  shadcn@4.23.1:
-    resolution: {integrity: sha512-ijHmN8Ji9ff2aTlI2dgOl2ZBrnmgNMv5B0wNAViWFgwCHnFAgsebHUN70fx06fe4poyqKQ6UUy5hJvj+fA986w==}
+  shadcn@4.24.1:
+    resolution: {integrity: sha512-5IRU24q2tnvgbdSq8ETiubSkOUci+HmcnRSWrOa1e1pXeiFdSbYbHNMF6/6/lgJeX6EK5matRuWUSv2LwqIFcA==}
     engines: {node: '>=20.18.1'}
     hasBin: true
 
@@ -22254,7 +22254,7 @@ snapshots:
       '@types/react': 19.3.3
       react: 19.3.1
 
-  '@shadcn/registry@0.2.2(supports-color@8.1.1)':
+  '@shadcn/registry@0.3.1(supports-color@8.1.1)':
     dependencies:
       '@babel/core': 7.29.13(supports-color@8.1.1)
       '@babel/parser': 7.29.13
@@ -30538,7 +30538,7 @@ snapshots:
 
   setprototypeof@1.2.0: {}
 
-  shadcn@4.23.1(babel-plugin-macros@3.1.0)(supports-color@8.1.1):
+  shadcn@4.24.1(babel-plugin-macros@3.1.0)(supports-color@8.1.1):
     dependencies:
       '@babel/core': 7.29.13(supports-color@8.1.1)
       '@babel/parser': 7.29.13
@@ -30546,7 +30546,7 @@ snapshots:
       '@babel/preset-typescript': 7.29.7(@babel/core@7.29.13(supports-color@8.1.1))(supports-color@8.1.1)
       '@dotenvx/dotenvx': 1.75.1
       '@modelcontextprotocol/server': 2.4.0
-      '@shadcn/registry': 0.2.2(supports-color@8.1.1)
+      '@shadcn/registry': 0.3.1(supports-color@8.1.1)
       '@types/validate-npm-package-name': 4.0.2
       browserslist: 4.29.5
       cn: 0.2.6
