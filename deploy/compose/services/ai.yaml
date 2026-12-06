@@ -3,7 +3,7 @@
 services:
   ai_redis:
     container_name: notopia-ai_redis
-    image: redis:8.4.8-alpine3.22
+    image: redis:8.4.9-alpine3.22
     command: ["redis-server", "--appendonly", "yes", "--maxmemory-policy", "noeviction"]
     ports:
       - 6376:6379
