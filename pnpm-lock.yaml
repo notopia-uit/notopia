@@ -1416,8 +1416,8 @@ importers:
         specifier: 1.2.3
         version: 1.2.3(mermaid@11.17.2)(vue@3.5.46(typescript@7.1.0-beta))
       vitepress-openapi:
-        specifier: 0.2.21
-        version: 0.2.21(vitepress@2.0.0-alpha.21(@types/node@26.6.11)(axios@1.21.0(debug@4.4.3(supports-color@8.1.1))(supports-color@8.1.1))(esbuild@0.28.2)(fuse.js@7.5.0)(jiti@2.7.0)(jwt-decode@4.0.0)(less@4.9.1(supports-color@8.1.1))(postcss@8.5.34)(sass-embedded@1.108.1)(sass@1.108.1)(terser@5.51.2)(tsx@4.23.15)(typescript@7.1.0-beta)(yaml@2.9.1))(vue@3.5.46(typescript@7.1.0-beta))
+        specifier: 0.2.23
+        version: 0.2.23(vitepress@2.0.0-alpha.21(@types/node@26.6.11)(axios@1.21.0(debug@4.4.3(supports-color@8.1.1))(supports-color@8.1.1))(esbuild@0.28.2)(fuse.js@7.5.0)(jiti@2.7.0)(jwt-decode@4.0.0)(less@4.9.1(supports-color@8.1.1))(postcss@8.5.34)(sass-embedded@1.108.1)(sass@1.108.1)(terser@5.51.2)(tsx@4.23.15)(typescript@7.1.0-beta)(yaml@2.9.1))(vue@3.5.46(typescript@7.1.0-beta))
       vitepress-plugin-pagefind:
         specifier: 0.4.27
         version: 0.4.27(pagefind@1.6.0)(vitepress@2.0.0-alpha.21(@types/node@26.6.11)(axios@1.21.0(debug@4.4.3(supports-color@8.1.1))(supports-color@8.1.1))(esbuild@0.28.2)(fuse.js@7.5.0)(jiti@2.7.0)(jwt-decode@4.0.0)(less@4.9.1(supports-color@8.1.1))(postcss@8.5.34)(sass-embedded@1.108.1)(sass@1.108.1)(terser@5.51.2)(tsx@4.23.15)(typescript@7.1.0-beta)(yaml@2.9.1))(vue@3.5.46(typescript@7.1.0-beta))
@@ -15160,8 +15160,8 @@ packages:
       '@mermaid-js/mermaid-zenuml':
         optional: true
 
-  vitepress-openapi@0.2.21:
-    resolution: {integrity: sha512-oHDm9YFcjvjRj4+E7kn6JOqPnaBQLpNyOgTemXecMaKcTng3TRnnOGx8iZR1Isi1/esrtEi4UqvGZSF8fCz/OA==}
+  vitepress-openapi@0.2.23:
+    resolution: {integrity: sha512-2N9e8gb1/U9t+QonX5j+fNtLKGrKHv8sCI1f9SoMFdthjEF+iSqySGTdbSbkNKNIPjfbDlCXLlzwIU0HZYdutg==}
     engines: {node: ^22.13.0 || >=24.0.0}
     hasBin: true
     peerDependencies:
@@ -26116,7 +26116,7 @@ snapshots:
   flat-cache@6.1.23:
     dependencies:
       cacheable: 2.5.0
-      flatted: 3.4.4
+      flatted: 3.6.1
       hookified: 1.15.1
 
   flat@5.0.2: {}
@@ -31648,7 +31648,7 @@ snapshots:
       mermaid: 11.17.2
       vue: 3.5.46(typescript@7.1.0-beta)
 
-  vitepress-openapi@0.2.21(vitepress@2.0.0-alpha.21(@types/node@26.6.11)(axios@1.21.0(debug@4.4.3(supports-color@8.1.1))(supports-color@8.1.1))(esbuild@0.28.2)(fuse.js@7.5.0)(jiti@2.7.0)(jwt-decode@4.0.0)(less@4.9.1(supports-color@8.1.1))(postcss@8.5.34)(sass-embedded@1.108.1)(sass@1.108.1)(terser@5.51.2)(tsx@4.23.15)(typescript@7.1.0-beta)(yaml@2.9.1))(vue@3.5.46(typescript@7.1.0-beta)):
+  vitepress-openapi@0.2.23(vitepress@2.0.0-alpha.21(@types/node@26.6.11)(axios@1.21.0(debug@4.4.3(supports-color@8.1.1))(supports-color@8.1.1))(esbuild@0.28.2)(fuse.js@7.5.0)(jiti@2.7.0)(jwt-decode@4.0.0)(less@4.9.1(supports-color@8.1.1))(postcss@8.5.34)(sass-embedded@1.108.1)(sass@1.108.1)(terser@5.51.2)(tsx@4.23.15)(typescript@7.1.0-beta)(yaml@2.9.1))(vue@3.5.46(typescript@7.1.0-beta)):
     dependencies:
       '@lucide/vue': 1.82.0(vue@3.5.46(typescript@7.1.0-beta))
       '@vueuse/core': 15.1.0(vue@3.5.46(typescript@7.1.0-beta))
