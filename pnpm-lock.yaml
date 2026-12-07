@@ -843,7 +843,7 @@ importers:
         version: 2.0.96(zod@4.6.7)
       '@blocknote/xl-ai':
         specifier: 'catalog:'
-        version: 0.55.0(@floating-ui/dom@1.8.0)(@lezer/common@1.5.5)(@lezer/highlight@1.2.5)(@tiptap/pm@3.33.0)(@types/hast@3.0.5)(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(highlight.js@11.12.0)(lowlight@3.3.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(y-prosemirror@1.3.7(prosemirror-model@1.25.13)(prosemirror-state@1.4.4)(prosemirror-view@1.42.9)(y-protocols@1.0.7(yjs@13.6.33))(yjs@13.6.33))(y-protocols@1.0.7(yjs@13.6.33))(yjs@13.6.33)(zod@4.6.7)
+        version: 0.55.0(@floating-ui/dom@1.8.0)(@lezer/common@1.5.7)(@lezer/highlight@1.2.5)(@tiptap/pm@3.33.0)(@types/hast@3.0.5)(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(highlight.js@11.12.0)(lowlight@3.3.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(y-prosemirror@1.3.7(prosemirror-model@1.25.13)(prosemirror-state@1.4.4)(prosemirror-view@1.42.9)(y-protocols@1.0.7(yjs@13.6.33))(yjs@13.6.33))(y-protocols@1.0.7(yjs@13.6.33))(yjs@13.6.33)(zod@4.6.7)
       '@grpc/grpc-js':
         specifier: 'catalog:'
         version: 1.14.7
@@ -939,8 +939,8 @@ importers:
         specifier: 'workspace:'
         version: link:../../api
       '@scalar/api-reference-react':
-        specifier: 0.9.98
-        version: 0.9.98(@oxc-project/types@0.156.0)(@rspack/core@2.3.6(@swc/helpers@0.5.24))(axios@1.21.0(debug@4.4.3(supports-color@8.1.1))(supports-color@8.1.1))(esbuild@0.28.2)(jwt-decode@4.0.0)(lightningcss@1.33.0)(react@19.3.1)(rolldown@1.2.18)(rollup@2.80.0)(supports-color@8.1.1)(tailwindcss@4.3.5)(typescript@6.0.3)(vite@8.3.8(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(less@4.9.1(supports-color@8.1.1))(sass-embedded@1.108.1)(sass@1.108.1)(terser@5.51.2)(tsx@4.23.15)(yaml@2.9.1))(webpack@5.111.0(@swc/core@1.16.30(@swc/helpers@0.5.24))(esbuild@0.28.2)(lightningcss@1.33.0)(postcss@8.5.34)(sharp@0.35.5(@types/node@26.6.11))(uglify-js@3.19.3))(zod@4.6.7)
+        specifier: 0.9.102
+        version: 0.9.102(@oxc-project/types@0.156.0)(@rspack/core@2.3.6(@swc/helpers@0.5.24))(esbuild@0.28.2)(lightningcss@1.33.0)(react@19.3.1)(rolldown@1.2.18)(rollup@2.80.0)(supports-color@8.1.1)(tailwindcss@4.3.5)(typescript@6.0.3)(vite@8.3.8(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(less@4.9.1(supports-color@8.1.1))(sass-embedded@1.108.1)(sass@1.108.1)(terser@5.51.2)(tsx@4.23.15)(yaml@2.9.1))(webpack@5.111.0(@swc/core@1.16.30(@swc/helpers@0.5.24))(esbuild@0.28.2)(lightningcss@1.33.0)(postcss@8.5.34)(sharp@0.35.5(@types/node@26.6.11))(uglify-js@3.19.3))(zod@4.6.7)
 
   apps/document:
     dependencies:
@@ -952,10 +952,10 @@ importers:
         version: 3.1164.0
       '@blocknote/core':
         specifier: 'catalog:'
-        version: 0.55.0(@lezer/common@1.5.5)(@lezer/highlight@1.2.5)(@types/hast@3.0.5)(highlight.js@11.12.0)(lowlight@3.3.0)(y-prosemirror@1.3.7(prosemirror-model@1.25.13)(prosemirror-state@1.4.4)(prosemirror-view@1.42.9)(y-protocols@1.0.7(yjs@13.6.33))(yjs@13.6.33))(y-protocols@1.0.7(yjs@13.6.33))(yjs@13.6.33)
+        version: 0.55.0(@lezer/common@1.5.7)(@lezer/highlight@1.2.5)(@types/hast@3.0.5)(highlight.js@11.12.0)(lowlight@3.3.0)(y-prosemirror@1.3.7(prosemirror-model@1.25.13)(prosemirror-state@1.4.4)(prosemirror-view@1.42.9)(y-protocols@1.0.7(yjs@13.6.33))(yjs@13.6.33))(y-protocols@1.0.7(yjs@13.6.33))(yjs@13.6.33)
       '@blocknote/server-util':
         specifier: 'catalog:'
-        version: 0.55.0(@floating-ui/dom@1.8.0)(@lezer/common@1.5.5)(@lezer/highlight@1.2.5)(@noble/hashes@2.4.0)(@types/hast@3.0.5)(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(highlight.js@11.12.0)(lowlight@3.3.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(y-prosemirror@1.3.7(prosemirror-model@1.25.13)(prosemirror-state@1.4.4)(prosemirror-view@1.42.9)(y-protocols@1.0.7(yjs@13.6.33))(yjs@13.6.33))(y-protocols@1.0.7(yjs@13.6.33))
+        version: 0.55.0(@floating-ui/dom@1.8.0)(@lezer/common@1.5.7)(@lezer/highlight@1.2.5)(@noble/hashes@2.4.0)(@types/hast@3.0.5)(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(highlight.js@11.12.0)(lowlight@3.3.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(y-prosemirror@1.3.7(prosemirror-model@1.25.13)(prosemirror-state@1.4.4)(prosemirror-view@1.42.9)(y-protocols@1.0.7(yjs@13.6.33))(yjs@13.6.33))(y-protocols@1.0.7(yjs@13.6.33))
       '@bufbuild/protobuf':
         specifier: 'catalog:'
         version: 2.17.0
@@ -1151,10 +1151,10 @@ importers:
     dependencies:
       '@blocknote/core':
         specifier: 'catalog:'
-        version: 0.55.0(@lezer/common@1.5.5)(@lezer/highlight@1.2.5)(@types/hast@3.0.5)(highlight.js@11.12.0)(lowlight@3.3.0)(y-prosemirror@1.3.7(prosemirror-model@1.25.13)(prosemirror-state@1.4.4)(prosemirror-view@1.42.9)(y-protocols@1.0.7(yjs@13.6.33))(yjs@13.6.33))(y-protocols@1.0.7(yjs@13.6.33))(yjs@13.6.33)
+        version: 0.55.0(@lezer/common@1.5.7)(@lezer/highlight@1.2.5)(@types/hast@3.0.5)(highlight.js@11.12.0)(lowlight@3.3.0)(y-prosemirror@1.3.7(prosemirror-model@1.25.13)(prosemirror-state@1.4.4)(prosemirror-view@1.42.9)(y-protocols@1.0.7(yjs@13.6.33))(yjs@13.6.33))(y-protocols@1.0.7(yjs@13.6.33))(yjs@13.6.33)
       '@blocknote/server-util':
         specifier: 'catalog:'
-        version: 0.55.0(@floating-ui/dom@1.8.0)(@lezer/common@1.5.5)(@lezer/highlight@1.2.5)(@noble/hashes@2.4.0)(@types/hast@3.0.5)(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(highlight.js@11.12.0)(lowlight@3.3.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(y-prosemirror@1.3.7(prosemirror-model@1.25.13)(prosemirror-state@1.4.4)(prosemirror-view@1.42.9)(y-protocols@1.0.7(yjs@13.6.33))(yjs@13.6.33))(y-protocols@1.0.7(yjs@13.6.33))
+        version: 0.55.0(@floating-ui/dom@1.8.0)(@lezer/common@1.5.7)(@lezer/highlight@1.2.5)(@noble/hashes@2.4.0)(@types/hast@3.0.5)(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(highlight.js@11.12.0)(lowlight@3.3.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(y-prosemirror@1.3.7(prosemirror-model@1.25.13)(prosemirror-state@1.4.4)(prosemirror-view@1.42.9)(y-protocols@1.0.7(yjs@13.6.33))(yjs@13.6.33))(y-protocols@1.0.7(yjs@13.6.33))
       '@floating-ui/dom':
         specifier: 'catalog:'
         version: 1.8.0
@@ -1266,13 +1266,13 @@ importers:
     dependencies:
       '@blocknote/core':
         specifier: 'catalog:'
-        version: 0.55.0(@lezer/common@1.5.5)(@lezer/highlight@1.2.5)(@types/hast@3.0.5)(highlight.js@11.12.0)(lowlight@3.3.0)(y-prosemirror@1.3.7(prosemirror-model@1.25.13)(prosemirror-state@1.4.4)(prosemirror-view@1.42.9)(y-protocols@1.0.7(yjs@13.6.33))(yjs@13.6.33))(y-protocols@1.0.7(yjs@13.6.33))(yjs@13.6.33)
+        version: 0.55.0(@lezer/common@1.5.7)(@lezer/highlight@1.2.5)(@types/hast@3.0.5)(highlight.js@11.12.0)(lowlight@3.3.0)(y-prosemirror@1.3.7(prosemirror-model@1.25.13)(prosemirror-state@1.4.4)(prosemirror-view@1.42.9)(y-protocols@1.0.7(yjs@13.6.33))(yjs@13.6.33))(y-protocols@1.0.7(yjs@13.6.33))(yjs@13.6.33)
       '@blocknote/react':
         specifier: 'catalog:'
-        version: 0.55.0(@floating-ui/dom@1.8.0)(@lezer/common@1.5.5)(@lezer/highlight@1.2.5)(@types/hast@3.0.5)(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(highlight.js@11.12.0)(lowlight@3.3.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(y-prosemirror@1.3.7(prosemirror-model@1.25.13)(prosemirror-state@1.4.4)(prosemirror-view@1.42.9)(y-protocols@1.0.7(yjs@13.6.33))(yjs@13.6.33))(y-protocols@1.0.7(yjs@13.6.33))(yjs@13.6.33)
+        version: 0.55.0(@floating-ui/dom@1.8.0)(@lezer/common@1.5.7)(@lezer/highlight@1.2.5)(@types/hast@3.0.5)(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(highlight.js@11.12.0)(lowlight@3.3.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(y-prosemirror@1.3.7(prosemirror-model@1.25.13)(prosemirror-state@1.4.4)(prosemirror-view@1.42.9)(y-protocols@1.0.7(yjs@13.6.33))(yjs@13.6.33))(y-protocols@1.0.7(yjs@13.6.33))(yjs@13.6.33)
       '@blocknote/shadcn':
         specifier: 'catalog:'
-        version: 0.55.0(@date-fns/tz@1.5.0)(@floating-ui/dom@1.8.0)(@lezer/common@1.5.5)(@lezer/highlight@1.2.5)(@types/hast@3.0.5)(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(date-fns@4.4.0)(highlight.js@11.12.0)(lowlight@3.3.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(tailwindcss@4.3.5)(y-prosemirror@1.3.7(prosemirror-model@1.25.13)(prosemirror-state@1.4.4)(prosemirror-view@1.42.9)(y-protocols@1.0.7(yjs@13.6.33))(yjs@13.6.33))(y-protocols@1.0.7(yjs@13.6.33))(yjs@13.6.33)
+        version: 0.55.0(@date-fns/tz@1.5.0)(@floating-ui/dom@1.8.0)(@lezer/common@1.5.7)(@lezer/highlight@1.2.5)(@types/hast@3.0.5)(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(date-fns@4.4.0)(highlight.js@11.12.0)(lowlight@3.3.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(tailwindcss@4.3.5)(y-prosemirror@1.3.7(prosemirror-model@1.25.13)(prosemirror-state@1.4.4)(prosemirror-view@1.42.9)(y-protocols@1.0.7(yjs@13.6.33))(yjs@13.6.33))(y-protocols@1.0.7(yjs@13.6.33))(yjs@13.6.33)
       '@hocuspocus/provider-react':
         specifier: 'catalog:'
         version: 4.8.0(@hocuspocus/provider@4.8.0(y-protocols@1.0.7(yjs@13.6.33))(yjs@13.6.33))(react@19.3.1)(yjs@13.6.33)
@@ -1299,7 +1299,7 @@ importers:
     dependencies:
       '@blocknote/shadcn':
         specifier: 'catalog:'
-        version: 0.55.0(@date-fns/tz@1.5.0)(@floating-ui/dom@1.8.0)(@lezer/common@1.5.5)(@lezer/highlight@1.2.5)(@types/hast@3.0.5)(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(date-fns@4.4.0)(highlight.js@11.12.0)(lowlight@3.3.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(tailwindcss@4.3.5)(y-prosemirror@1.3.7(prosemirror-model@1.25.13)(prosemirror-state@1.4.4)(prosemirror-view@1.42.9)(y-protocols@1.0.7(yjs@13.6.33))(yjs@13.6.33))(y-protocols@1.0.7(yjs@13.6.33))(yjs@13.6.33)
+        version: 0.55.0(@date-fns/tz@1.5.0)(@floating-ui/dom@1.8.0)(@lezer/common@1.5.7)(@lezer/highlight@1.2.5)(@types/hast@3.0.5)(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(date-fns@4.4.0)(highlight.js@11.12.0)(lowlight@3.3.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(tailwindcss@4.3.5)(y-prosemirror@1.3.7(prosemirror-model@1.25.13)(prosemirror-state@1.4.4)(prosemirror-view@1.42.9)(y-protocols@1.0.7(yjs@13.6.33))(yjs@13.6.33))(y-protocols@1.0.7(yjs@13.6.33))(yjs@13.6.33)
       '@floating-ui/dom':
         specifier: 'catalog:'
         version: 1.8.0
@@ -1503,10 +1503,10 @@ importers:
     dependencies:
       '@blocknote/core':
         specifier: 'catalog:'
-        version: 0.55.0(@lezer/common@1.5.5)(@lezer/highlight@1.2.5)(@types/hast@3.0.5)(highlight.js@11.12.0)(lowlight@3.3.0)(y-prosemirror@1.3.7(prosemirror-model@1.25.13)(prosemirror-state@1.4.4)(prosemirror-view@1.42.9)(y-protocols@1.0.7(yjs@13.6.33))(yjs@13.6.33))(y-protocols@1.0.7(yjs@13.6.33))(yjs@13.6.33)
+        version: 0.55.0(@lezer/common@1.5.7)(@lezer/highlight@1.2.5)(@types/hast@3.0.5)(highlight.js@11.12.0)(lowlight@3.3.0)(y-prosemirror@1.3.7(prosemirror-model@1.25.13)(prosemirror-state@1.4.4)(prosemirror-view@1.42.9)(y-protocols@1.0.7(yjs@13.6.33))(yjs@13.6.33))(y-protocols@1.0.7(yjs@13.6.33))(yjs@13.6.33)
       '@blocknote/react':
         specifier: 'catalog:'
-        version: 0.55.0(@floating-ui/dom@1.8.0)(@lezer/common@1.5.5)(@lezer/highlight@1.2.5)(@types/hast@3.0.5)(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(highlight.js@11.12.0)(lowlight@3.3.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(y-prosemirror@1.3.7(prosemirror-model@1.25.13)(prosemirror-state@1.4.4)(prosemirror-view@1.42.9)(y-protocols@1.0.7(yjs@13.6.33))(yjs@13.6.33))(y-protocols@1.0.7(yjs@13.6.33))(yjs@13.6.33)
+        version: 0.55.0(@floating-ui/dom@1.8.0)(@lezer/common@1.5.7)(@lezer/highlight@1.2.5)(@types/hast@3.0.5)(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(highlight.js@11.12.0)(lowlight@3.3.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(y-prosemirror@1.3.7(prosemirror-model@1.25.13)(prosemirror-state@1.4.4)(prosemirror-view@1.42.9)(y-protocols@1.0.7(yjs@13.6.33))(yjs@13.6.33))(y-protocols@1.0.7(yjs@13.6.33))(yjs@13.6.33)
       '@hocuspocus/provider':
         specifier: 'catalog:'
         version: 4.8.0(y-protocols@1.0.7(yjs@13.6.33))(yjs@13.6.33)
@@ -1521,10 +1521,10 @@ importers:
     dependencies:
       '@blocknote/core':
         specifier: 'catalog:'
-        version: 0.55.0(@lezer/common@1.5.5)(@lezer/highlight@1.2.5)(@types/hast@3.0.5)(highlight.js@11.12.0)(lowlight@3.3.0)(y-prosemirror@1.3.7(prosemirror-model@1.25.13)(prosemirror-state@1.4.4)(prosemirror-view@1.42.9)(y-protocols@1.0.7(yjs@13.6.33))(yjs@13.6.33))(y-protocols@1.0.7(yjs@13.6.33))(yjs@13.6.33)
+        version: 0.55.0(@lezer/common@1.5.7)(@lezer/highlight@1.2.5)(@types/hast@3.0.5)(highlight.js@11.12.0)(lowlight@3.3.0)(y-prosemirror@1.3.7(prosemirror-model@1.25.13)(prosemirror-state@1.4.4)(prosemirror-view@1.42.9)(y-protocols@1.0.7(yjs@13.6.33))(yjs@13.6.33))(y-protocols@1.0.7(yjs@13.6.33))(yjs@13.6.33)
       '@blocknote/server-util':
         specifier: 'catalog:'
-        version: 0.55.0(@floating-ui/dom@1.8.0)(@lezer/common@1.5.5)(@lezer/highlight@1.2.5)(@noble/hashes@2.4.0)(@types/hast@3.0.5)(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(highlight.js@11.12.0)(lowlight@3.3.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(y-prosemirror@1.3.7(prosemirror-model@1.25.13)(prosemirror-state@1.4.4)(prosemirror-view@1.42.9)(y-protocols@1.0.7(yjs@13.6.33))(yjs@13.6.33))(y-protocols@1.0.7(yjs@13.6.33))
+        version: 0.55.0(@floating-ui/dom@1.8.0)(@lezer/common@1.5.7)(@lezer/highlight@1.2.5)(@noble/hashes@2.4.0)(@types/hast@3.0.5)(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(highlight.js@11.12.0)(lowlight@3.3.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(y-prosemirror@1.3.7(prosemirror-model@1.25.13)(prosemirror-state@1.4.4)(prosemirror-view@1.42.9)(y-protocols@1.0.7(yjs@13.6.33))(yjs@13.6.33))(y-protocols@1.0.7(yjs@13.6.33))
       '@floating-ui/dom':
         specifier: 'catalog:'
         version: 1.8.0
@@ -1585,13 +1585,13 @@ importers:
         version: 1.9.0(@date-fns/tz@1.5.0)(@types/react@19.3.3)(date-fns@4.4.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@blocknote/core':
         specifier: 'catalog:'
-        version: 0.55.0(@lezer/common@1.5.5)(@lezer/highlight@1.2.5)(@types/hast@3.0.5)(highlight.js@11.12.0)(lowlight@3.3.0)(y-prosemirror@1.3.7(prosemirror-model@1.25.13)(prosemirror-state@1.4.4)(prosemirror-view@1.42.9)(y-protocols@1.0.7(yjs@13.6.33))(yjs@13.6.33))(y-protocols@1.0.7(yjs@13.6.33))(yjs@13.6.33)
+        version: 0.55.0(@lezer/common@1.5.7)(@lezer/highlight@1.2.5)(@types/hast@3.0.5)(highlight.js@11.12.0)(lowlight@3.3.0)(y-prosemirror@1.3.7(prosemirror-model@1.25.13)(prosemirror-state@1.4.4)(prosemirror-view@1.42.9)(y-protocols@1.0.7(yjs@13.6.33))(yjs@13.6.33))(y-protocols@1.0.7(yjs@13.6.33))(yjs@13.6.33)
       '@blocknote/react':
         specifier: 'catalog:'
-        version: 0.55.0(@floating-ui/dom@1.8.0)(@lezer/common@1.5.5)(@lezer/highlight@1.2.5)(@types/hast@3.0.5)(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(highlight.js@11.12.0)(lowlight@3.3.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(y-prosemirror@1.3.7(prosemirror-model@1.25.13)(prosemirror-state@1.4.4)(prosemirror-view@1.42.9)(y-protocols@1.0.7(yjs@13.6.33))(yjs@13.6.33))(y-protocols@1.0.7(yjs@13.6.33))(yjs@13.6.33)
+        version: 0.55.0(@floating-ui/dom@1.8.0)(@lezer/common@1.5.7)(@lezer/highlight@1.2.5)(@types/hast@3.0.5)(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(highlight.js@11.12.0)(lowlight@3.3.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(y-prosemirror@1.3.7(prosemirror-model@1.25.13)(prosemirror-state@1.4.4)(prosemirror-view@1.42.9)(y-protocols@1.0.7(yjs@13.6.33))(yjs@13.6.33))(y-protocols@1.0.7(yjs@13.6.33))(yjs@13.6.33)
       '@blocknote/xl-ai':
         specifier: 'catalog:'
-        version: 0.55.0(@floating-ui/dom@1.8.0)(@lezer/common@1.5.5)(@lezer/highlight@1.2.5)(@tiptap/pm@3.33.0)(@types/hast@3.0.5)(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(highlight.js@11.12.0)(lowlight@3.3.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(y-prosemirror@1.3.7(prosemirror-model@1.25.13)(prosemirror-state@1.4.4)(prosemirror-view@1.42.9)(y-protocols@1.0.7(yjs@13.6.33))(yjs@13.6.33))(y-protocols@1.0.7(yjs@13.6.33))(yjs@13.6.33)(zod@4.6.7)
+        version: 0.55.0(@floating-ui/dom@1.8.0)(@lezer/common@1.5.7)(@lezer/highlight@1.2.5)(@tiptap/pm@3.33.0)(@types/hast@3.0.5)(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(highlight.js@11.12.0)(lowlight@3.3.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(y-prosemirror@1.3.7(prosemirror-model@1.25.13)(prosemirror-state@1.4.4)(prosemirror-view@1.42.9)(y-protocols@1.0.7(yjs@13.6.33))(yjs@13.6.33))(y-protocols@1.0.7(yjs@13.6.33))(yjs@13.6.33)(zod@4.6.7)
       '@hocuspocus/provider':
         specifier: 'catalog:'
         version: 4.8.0(y-protocols@1.0.7(yjs@13.6.33))(yjs@13.6.33)
@@ -1715,7 +1715,7 @@ importers:
     devDependencies:
       '@blocknote/shadcn':
         specifier: 'catalog:'
-        version: 0.55.0(@date-fns/tz@1.5.0)(@floating-ui/dom@1.8.0)(@lezer/common@1.5.5)(@lezer/highlight@1.2.5)(@types/hast@3.0.5)(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(date-fns@4.4.0)(highlight.js@11.12.0)(lowlight@3.3.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(tailwindcss@4.3.5)(y-prosemirror@1.3.7(prosemirror-model@1.25.13)(prosemirror-state@1.4.4)(prosemirror-view@1.42.9)(y-protocols@1.0.7(yjs@13.6.33))(yjs@13.6.33))(y-protocols@1.0.7(yjs@13.6.33))(yjs@13.6.33)
+        version: 0.55.0(@date-fns/tz@1.5.0)(@floating-ui/dom@1.8.0)(@lezer/common@1.5.7)(@lezer/highlight@1.2.5)(@types/hast@3.0.5)(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(date-fns@4.4.0)(highlight.js@11.12.0)(lowlight@3.3.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(tailwindcss@4.3.5)(y-prosemirror@1.3.7(prosemirror-model@1.25.13)(prosemirror-state@1.4.4)(prosemirror-view@1.42.9)(y-protocols@1.0.7(yjs@13.6.33))(yjs@13.6.33))(y-protocols@1.0.7(yjs@13.6.33))(yjs@13.6.33)
       '@d2t/vitest-ctrf-json-reporter':
         specifier: 'catalog:'
         version: 1.3.0
@@ -1786,8 +1786,8 @@ packages:
     peerDependencies:
       zod: ^3.25.76 || ^4.1.8
 
-  '@ai-sdk/gateway@4.0.152':
-    resolution: {integrity: sha512-8LYMe0uMPbT3XW/Urhca52TSgHXAlQok74EUkWL3qXWJI7naTxJGSF6B7hvIHur+V6ttSyLLZN0rJk+Qu9psqA==}
+  '@ai-sdk/gateway@4.0.158':
+    resolution: {integrity: sha512-kYAY2Ogh6T5+f0Zj87nfo37F3sV4k3fimsQVShM0no2h5FMLb/7Uflvz9I9gvcYBDEHVhHB8Yr7oOyUNRVWc3g==}
     engines: {node: '>=22'}
     peerDependencies:
       zod: ^3.25.76 || ^4.1.8
@@ -1810,8 +1810,8 @@ packages:
     peerDependencies:
       zod: ^3.25.76 || ^4.1.8
 
-  '@ai-sdk/provider-utils@5.0.83':
-    resolution: {integrity: sha512-5lInsmNnh64eKi2L3fQjPy5VnV2y69lwyGnZ3vfz82Tlkgy8pWsvYueUrSJGxi8gXOM67jB9tN7LtDjjEFsNLQ==}
+  '@ai-sdk/provider-utils@5.0.86':
+    resolution: {integrity: sha512-mni1RnIiyLdXGdsZJz5Zq3XyOx4MjeO7oaWfjrNIA2984zdDv44HBNBXjh294dLZ4BV3p9yKqJrC7vBDP5elBQ==}
     engines: {node: '>=22'}
     peerDependencies:
       zod: ^3.25.76 || ^4.1.8
@@ -1830,8 +1830,8 @@ packages:
     peerDependencies:
       react: ^18 || ~19.0.1 || ~19.1.2 || ^19.2.1
 
-  '@ai-sdk/vue@4.0.179':
-    resolution: {integrity: sha512-HELp320mBtm2qqLLiAeHgFeknUTc7+Fz948TRYkRyJjnGCUO+0RPELkYFkavgbsLTIei3aZDrW3rBS+lZg5Ndw==}
+  '@ai-sdk/vue@4.0.185':
+    resolution: {integrity: sha512-E2bXG42vdA9ZEXUlS9w1/ZUM+OtxpIMBKkSJrStULL056POveleM4wI8s4BMql1VkptMu7Y1gZLfSwGEKAgL7w==}
     engines: {node: '>=22'}
     peerDependencies:
       vue: ^3.3.4
@@ -3859,9 +3859,6 @@ packages:
 
   '@keyv/serialize@1.1.1':
     resolution: {integrity: sha512-dXn3FZhPv0US+7dtJsIi2R+c7qWYiReoEh5zUntWCf4oSpMNib8FDhSoed6m3QyZdx5hK7iLFkYk3rNxwt8vTA==}
-
-  '@lezer/common@1.5.5':
-    resolution: {integrity: sha512-Pw7PVCndruF1pb3ebCxpSVpkMHSDjwRCLcTRw+RizUKco5QbWylwq2g4lnG/RYN7yTTQDXE9F77MwtkAyphrjg==}
 
   '@lezer/common@1.5.7':
     resolution: {integrity: sha512-3+3PN+M/3xSjrlQz8/wBPOl+JYGJ+G37ZszHfnhphFwj41qPUPxsz4WEic3ZyVpL23rX1qefaGqz0lA7jGUqwg==}
@@ -6889,42 +6886,42 @@ packages:
   '@rspack/resolver@0.2.8':
     resolution: {integrity: sha512-FBWqdHhzS8mcf/WN4Ktzr7EaeaN+hsxbN98EweegX3924beZuY6H70CSFWCv1fIHAieCUv/9XCjKggHvhCsLwA==}
 
-  '@scalar/agent-chat@0.12.60':
-    resolution: {integrity: sha512-vtVdBijUwH70y5OY4PPyl46tUNNQPXGlIyHKcZEKjmaO1EZF5RGDdhuUtIcbrBdmpACG4EjfGsAYaOpYAqJzsQ==}
+  '@scalar/agent-chat@0.12.64':
+    resolution: {integrity: sha512-hT4gDZvvunPbFmB7bMfPrKS/PyBA314irS3uhEIrJ1MK8MoCIH8HUUG5PyCtHCmE4qsbqLZUqxQ9CJjI9M7Vng==}
     engines: {node: '>=22'}
 
-  '@scalar/api-client@3.29.2':
-    resolution: {integrity: sha512-rTM8Xr+zl7T7rXSe4O/dqs5KTaUOK2IE6cDogM86XPjf7Np8PMMv0ATYwuIvCsTIIAps+IonoTLmWH5K8pAiyA==}
+  '@scalar/api-client@3.31.0':
+    resolution: {integrity: sha512-vKiDRGhZfXslVhqPmC4tmZfEjkqve2AcXjmFTHjXtbqjtwSCAI4OSjj2Z7Nm7XOqk+kMslddBFp8h5v6bMg/aQ==}
     engines: {node: '>=22'}
 
-  '@scalar/api-reference-react@0.9.98':
-    resolution: {integrity: sha512-BD2rKlQJOvbC0cYR0h6gL7JJuRg8wKyy2H6eqzBcBlU2o392Ul2m/M4yGOI875HA6CLSiRVMVV77IVSKus/oBA==}
+  '@scalar/api-reference-react@0.9.102':
+    resolution: {integrity: sha512-hij7JmXOTptmWPLuLqcBh4Zed8rdgM70zQ6eRqrYmWQDAnZxdEvzwbgQIyfuFl+IPzEWjhH0GFYi1FYkHUB3uA==}
     engines: {node: '>=22'}
     peerDependencies:
       react: ^18.0.0 || ^19.0.0
 
-  '@scalar/api-reference@1.85.0':
-    resolution: {integrity: sha512-FMGdt63LYocZRn9zLolLrJEDD53n6t4rZNlTOmxljJP04i21usm4fbjV75igmZVvW/aYungktWhHVC/OGREeFQ==}
+  '@scalar/api-reference@1.87.0':
+    resolution: {integrity: sha512-nJCqFZI/tP3zkcfLeBOikyMzrYsOSg4Ra17bfqM5anHRE61HjsnEWcyonSon9doyZ1ML0RxcdEMiGV1SaclLXw==}
     engines: {node: '>=22'}
 
-  '@scalar/asyncapi-to-markdown@0.2.16':
-    resolution: {integrity: sha512-tQNU7QyC8J07pLL8TI4QHlr0Jlgl34u1cDFFoEptJ7zX87NmXC2Um9Ff+jEnshx0eaZjValMtrLKHQ9+Fk5ibA==}
+  '@scalar/asyncapi-to-markdown@0.2.20':
+    resolution: {integrity: sha512-kePxusqzGrCC13bMe6ZpcD+x3UCmV++nhVZVLS0FdNA79Ew9fafqJjfElexIHrWFkBpX8MIQe5fhzwG0Sc/Cdw==}
     engines: {node: '>=22'}
 
   '@scalar/asyncapi-upgrader@0.1.21':
     resolution: {integrity: sha512-S6DaAWeu4h2iB/7SWZaue+ad1Dl7eF3BM0R9IBUX5v0gE9P8la/XQ16R9gO1BbWBT7MEfcC0JK8Z2VLaGt1YtA==}
     engines: {node: '>=22'}
 
-  '@scalar/asyncapi-upgrader@0.1.25':
-    resolution: {integrity: sha512-PFWUGirK6JrzJdvbdGhwg39FkFprhOW+x839rrxoeUkBEGiEIbe+pspV5ykZBDDhpGvSwFN6mULZ8gAOsrOewg==}
+  '@scalar/asyncapi-upgrader@0.1.28':
+    resolution: {integrity: sha512-DIbMuRKzam3rg5fqY9ZITdV184S+htfo4wSBYrHjToOK/7pA4yWVCGzkezlafhNz/0ozljED2kwcr7YxEmasCQ==}
     engines: {node: '>=22'}
 
   '@scalar/asyncapi-validator@0.1.21':
     resolution: {integrity: sha512-V/vTsMXboF1oQwSjAodnGFvgJXlluXUEkd0kuzadPo4atEQL7kZ4IuOBlsllMGJrXcGpbiwwZEJnuoZ1p3QPtw==}
     engines: {node: '>=22'}
 
-  '@scalar/blocks@0.11.0':
-    resolution: {integrity: sha512-wS9vyGpPw8RqhgkFhMwA6z4LjzCwCYrjH0XKJu/oOP0g5ZTDh7Srqnn3h0dcjsf+7b8aPC2GbCAKchyIroHcXA==}
+  '@scalar/blocks@0.11.4':
+    resolution: {integrity: sha512-4UhyVuatavFl8aMuiFhez673qBoUcQU++92uXNJC4iuzpaN7Zb/UhlRvDrFLkhO8rg+ncJheaaoRyMA0+zld0w==}
     engines: {node: '>=22'}
 
   '@scalar/cli@2.21.0':
@@ -6936,16 +6933,16 @@ packages:
     resolution: {integrity: sha512-+lPOSfARvVc4psUBLWs+VHzmDQaJqYtyUXQU+XEHrCZ4eYUcEV2nrXn9LFKMhAfx7mU5QoY9VW0bHt+7gsOFnA==}
     engines: {node: '>=22'}
 
-  '@scalar/components@0.36.1':
-    resolution: {integrity: sha512-L0zubVcFIG9IaOpa7DsGwRZTEJs7U5xCr6jlJGdzHRJATfG+Py0/XLwosGER2mqkIpN3AJllXF/JHXM6PNzhYg==}
+  '@scalar/components@0.38.0':
+    resolution: {integrity: sha512-v4OoT5BjcMJCG6JPXthaYJ22dbwGjz1vny45BPET1DoxRZCppqjl4dbMm/fxo3ybV6rBe7XTRq5mnGTHLdckUg==}
     engines: {node: '>=22'}
 
   '@scalar/helpers@0.18.0':
     resolution: {integrity: sha512-uvOhlUbqvnJNjvnsSr2CwZLQgT1qW3ZIBd11Ntg/DHL3nswVAE8f9OppcYWG4LLH0c7nxY+CPvDbmwqlp0rlrA==}
     engines: {node: '>=22'}
 
-  '@scalar/helpers@0.20.1':
-    resolution: {integrity: sha512-5Tgfrn5+zqaa/AQy9qiys2s1wvvnGisAvF0eKpszjLnm9trtyUu4PXxlFfpdni8ACLIP+RsS2Gu898DNa93FdA==}
+  '@scalar/helpers@0.21.2':
+    resolution: {integrity: sha512-chB1k4RMUNfZZozfn8tQpgX//s1yKd5rTqBAwdeiAvbqU71mhf6mAGG4o7EFMdy/Fs1/X2yoNF/7Zbc2014UHw==}
     engines: {node: '>=22'}
 
   '@scalar/highlight@0.9.0':
@@ -6960,32 +6957,32 @@ packages:
     resolution: {integrity: sha512-CWlpGQneIGzqJgBolRdL2ieTBtkOc136ICNT7XFlJPuLAqYa1fNeJA2pL1VP4NSd90Nfg5D0sQZg3ky0Ktb2cQ==}
     engines: {node: '>=22.19.0'}
 
-  '@scalar/json-magic@0.23.1':
-    resolution: {integrity: sha512-2cPr8SJkCwq6wDQNYCHRDbWbh3q5aZ4ztg8ezLFSkAbY5CuElku3/og8i9zd2ypRWI3QRDcmIuX/RMPkHWJayQ==}
+  '@scalar/json-magic@0.24.2':
+    resolution: {integrity: sha512-sWCfXoO8CFoK6N1mSWys7rPb51f/tL92hiYdrG6zZlw2PoQU7ROPdj5Z2cNffl3BL0NCBhwZQyVJlnn9oNy7NA==}
     engines: {node: '>=22.19.0'}
 
   '@scalar/json-schema-validator@0.1.21':
     resolution: {integrity: sha512-d75hOpF0TXsOn3LBDp8bCH2GdqHSkIFv+CV68eGB5wAMWZ2Hjiu902t6hFdgPgNxpoF0P6rNTgE9gn8mYR8sEQ==}
     engines: {node: '>=22'}
 
-  '@scalar/localization@0.2.17':
-    resolution: {integrity: sha512-ZgLxZApgo/klQuK2WUuidc28tizlhApQmzzbUkIAM9IaTV4eTc5luBUC6DmD1yyb0iCQm0vKyxsGVtiPRo4JZw==}
+  '@scalar/localization@0.2.20':
+    resolution: {integrity: sha512-xMCV4Cn6xPfQdfnEt7NzOo7P1BUd38GXlZHJlFL3PhXxLiJqvKXb2nk+bbN1hpXl5Cpe799zTIifxrUqBWOsUA==}
     engines: {node: '>=22'}
 
-  '@scalar/markdown@0.1.3':
-    resolution: {integrity: sha512-ZmiG9YdO5f/UQWL+ItJoElw/AIYSfL+f5Tw2DQKoBMI604G6cNYl7OTvvrExQynUV5GLHMDdbL+l4DQwqYZLAA==}
+  '@scalar/markdown@0.2.0':
+    resolution: {integrity: sha512-r23xcwmYne06E7XSNo4ZoOw9qFpZEYu7s+49PTW1bBHwkjC8UfWsckUrGsB0xpFTNzIfQsGK2vBBcENr7x22lw==}
     engines: {node: '>=22'}
 
   '@scalar/mock-server@0.21.3':
     resolution: {integrity: sha512-Tdw9z/fq6nquLEhe3LMclc2N8twyb0j9CwZNjKZbPHBX2fHWg01XLG38RafjwAJmCh2L4Rz9WwDgpWVVImtIEQ==}
     engines: {node: '>=22.19.0'}
 
-  '@scalar/oas-utils@0.20.29':
-    resolution: {integrity: sha512-XPiM636pTTIUGevCWmGhgRjUq5Rk/1YnYDgGZp4SQA9G3CeUDixzK+iwGwUBsKrW2KBPXAI5nuw0TyQwRtcvUA==}
+  '@scalar/oas-utils@0.20.33':
+    resolution: {integrity: sha512-f5GtRelWqggJUsunYf6OyZZ98JR3meWsen39Lqbbrl3GBQpg3tesJumIE+G2cRpbynjh+hZ02y4Z5ed27FLGxQ==}
     engines: {node: '>=22'}
 
-  '@scalar/openapi-to-markdown@1.7.14':
-    resolution: {integrity: sha512-6RpMzihfUWaPsyF6HUVWmuXFK4Ur+2fmqanwy+x/C4NJQmp+Y2R70iPifU5bJMKWq6Jtkak6hqh1aTBQmSCmQQ==}
+  '@scalar/openapi-to-markdown@1.7.18':
+    resolution: {integrity: sha512-iVgKtOJndv6dm0IFGoP9kxq81FX8Omp5yo63DGsZJmPwU74S4cferH47pNGN/oPIzYbdd0JtF0e1SSFKyQKnCg==}
     engines: {node: '>=22.19.0'}
 
   '@scalar/openapi-to-markdown@1.7.7':
@@ -7004,8 +7001,8 @@ packages:
     resolution: {integrity: sha512-8ZYDl0NojHlqBnNPwkYIIggprlX/l+4CLowmL/ZzyvfXbbgdDDybGEn3TRN8emOE1qlCZcltOtSUWU3jp1UVsA==}
     engines: {node: '>=22'}
 
-  '@scalar/openapi-upgrader@0.5.3':
-    resolution: {integrity: sha512-oaXEsXRmia9JOwxRySySoAPG0kKUkWct42cygcwAt9TcNqRaopuwvNB941ma+Qz0Rffz6OwBwX+vmWvfg7zOfw==}
+  '@scalar/openapi-upgrader@0.5.6':
+    resolution: {integrity: sha512-mLKp3z5kqnHZfmJy774CEwuLrjVc2lIpLKqibz253Z/oZCSCccZZ1HtCDWqhScagP9F32LXV4O2tJV1Ie88Y7w==}
     engines: {node: '>=22'}
 
   '@scalar/openapi-validator@0.1.21':
@@ -7020,24 +7017,24 @@ packages:
     resolution: {integrity: sha512-4+dnI6SG1FX3kOGu3C/Ykq1uV82QFWq7qmT6Mbwb5WtybcOQNkSar8MoG/5zQbwUf92Frp8AtC6Eha33JN+6LA==}
     engines: {node: '>=22'}
 
-  '@scalar/schemas@0.21.0':
-    resolution: {integrity: sha512-Qx6xyETewKTbptSDu8a59dgjGnFcXevyXLanp5+r4BEWnLmUrboJNOAe72ZJcuzVpnxX1h5wtC8IeG1P/XN8HA==}
+  '@scalar/schemas@0.23.0':
+    resolution: {integrity: sha512-sFu77YCAi7CcRcQWix2q1V2xDWfR8GWBi/Rgxbstru3Gm3niw7u6g4g06lpGtZqN3GEn40exBht0iAbFBAVdBQ==}
     engines: {node: '>=22'}
 
-  '@scalar/sidebar@0.13.4':
-    resolution: {integrity: sha512-tDaldXS9u/OcoK3ALahVmLEcU6U8BEwcK7dtmuroEpLuE3PiQkiMkDI94kE76ISurSVD8kz6EE8hnUGuBsx4Vw==}
+  '@scalar/sidebar@0.13.8':
+    resolution: {integrity: sha512-hdC8Cdtcgz24jmampsG21xZHqE9p4S+n/UjAgS167np7OcLMMMfSHvCF/167le1zLJXfI/eEEpfO8H/rP+x/kw==}
     engines: {node: '>=22'}
 
   '@scalar/snippetz@0.10.18':
     resolution: {integrity: sha512-yHulmkTIs5RDjEAzTEZEF8Y/EbvnSh+b+cEO3Sbk3bjx20Jav+2kY/Tld77Y8r1odjt4JeNOSg1NXk2YbfOghw==}
     engines: {node: '>=22'}
 
-  '@scalar/snippetz@0.10.24':
-    resolution: {integrity: sha512-yk3x/i7TI89RkAFLWM1W6Mz3WcsLOR6ltTAWbaWiWQw43srohOQ1wmn3VMVbY46I4BLuo5swFCavOTRS/0M3mw==}
+  '@scalar/snippetz@0.11.1':
+    resolution: {integrity: sha512-2+CYtrNVl6M1mkGWrwpUwfi3PT/MCC9SDYK9bE/WYt+S7Prx3F4tOq23xvRIcaiUJDaXj9XunLml7/sJxlooOw==}
     engines: {node: '>=22'}
 
-  '@scalar/themes@0.22.0':
-    resolution: {integrity: sha512-Pp5ymvId906Vr7R3klPI9Vs/46PAYgw5LR71Sd8vy7QV5MdXAW3v+9guoPWfJkgDTnnDaJ+EVkx4dXnHn9JOCg==}
+  '@scalar/themes@0.23.0':
+    resolution: {integrity: sha512-YyM/7JtSLG35jDhN4I2qXXArdfRGNn/yXrcOX/UJjmQW0MLId9JP5j89EH9jlGw7Xef7Rj3hCsjo9zazz/DhFA==}
     engines: {node: '>=22'}
 
   '@scalar/typebox@0.1.3':
@@ -7050,20 +7047,20 @@ packages:
     resolution: {integrity: sha512-6o1I5dplihEaXm6pU4/QBUXebmEbbjDEHx0qYgFWoHHM/QKX4OCv1f2ebeMoT8EVJviZmt03PfnFdkAMup1m5g==}
     engines: {node: '>=22'}
 
-  '@scalar/types@0.33.0':
-    resolution: {integrity: sha512-KpNe/hnNj4R188FYjRCjiV7bDim9x22QVOjwlimQG5A2fWhnyI5wsTO5Ako+zJrDFgX0lf5BpZzuYT7LnsK8HA==}
+  '@scalar/types@0.35.0':
+    resolution: {integrity: sha512-1GM06JR70vA+31veU5bClLE4zZJt5/amHg8WG4wsBWRN+rL6M4UKT+2ERlRGvglNBjUUIe6gojGsHhENq5xBDQ==}
     engines: {node: '>=22'}
 
   '@scalar/use-codemirror@0.14.21':
     resolution: {integrity: sha512-0OzS5pSA9AaOo/ccLFic1kKjKIYNDZEc7EhUFk6PL2KqKJGLT1y5gQG+uJww8tfkr7zx+k47ghj0SuAhOhvlhg==}
     engines: {node: '>=22'}
 
-  '@scalar/use-hooks@0.5.1':
-    resolution: {integrity: sha512-PxOAmnr2rbDZtWMgw7ExC69p42qELztiSGnDKD98GVKAitslNgIyPvEPzZEvpdIZBa8MfdrYxvE0Cfd4xz0rAQ==}
+  '@scalar/use-hooks@0.5.4':
+    resolution: {integrity: sha512-i/THBNzZ00PDE/rUXUrhj3tmEJz1JXcnrOFmXdVW2ptzyHXWtkXlHc2Ih1aqCZghVGJKL3VLqv8Y9XuIS6d11A==}
     engines: {node: '>=22'}
 
-  '@scalar/use-toasts@0.10.11':
-    resolution: {integrity: sha512-g8JbqBtel/ZvA7xQEmgmP5SrBjD0vatunYNff6soKoW5+q6bSYvNb47Wbnwf+a6zx79mkluBN0Rz+F0HZQOGdg==}
+  '@scalar/use-toasts@0.11.0':
+    resolution: {integrity: sha512-WWyyI62r6E+1nozbsa/9HRXCzagkTEp8TnIByLYOlXNTzyuZ7vu6J9RsvxhwXFumNi4ToMaWlb5saDsrATTKYg==}
     engines: {node: '>=22'}
 
   '@scalar/validation@0.6.8':
@@ -7082,8 +7079,8 @@ packages:
     resolution: {integrity: sha512-0/gHz9j4WLjVctGKNPUnhjCFfA4u12QFHGsN1Wvgi80+E/u/dzyxVqQLCbSlP9JkiCZOKmfkyARz4SG1vf3jUw==}
     engines: {node: '>=22.19.0'}
 
-  '@scalar/workspace-store@0.78.0':
-    resolution: {integrity: sha512-eVlmdMNFua7j/QSmy2oO2LbkZWPqLo07tH9W+tHACMPWi12xZ53p4RAYNxuhVkk3y5FF+TGuow+1AirYI+CA1A==}
+  '@scalar/workspace-store@0.79.3':
+    resolution: {integrity: sha512-zqNh9l6BKWJL5e07ZOfWQJyboWC+FLeuRn5oglxSRzzjx5I/pXyLInZhhpSqLEIpDvo6tCjSLgh0tJDZ5xO/tg==}
     engines: {node: '>=22.19.0'}
 
   '@scarf/scarf@1.4.0':
@@ -8199,17 +8196,17 @@ packages:
   '@ungap/structured-clone@1.4.0':
     resolution: {integrity: sha512-1mEZtMKPM09vDmQt5y7YvmN2+DFTP7Tg0EWXdic8/C6VRnpb33e4ghisCIE3WZjsE2N8mf+QV1Zqh7ZFYLWInQ==}
 
-  '@unhead/bundler@3.4.3':
-    resolution: {integrity: sha512-noUTzazRB4fMgO/nluoirrZJXngNbNb3sQzIslA805tKkwakRv2fib4Xe4EdiTuNB7V5XmpUFvfQkKRdBQ9qAA==}
+  '@unhead/bundler@3.5.5':
+    resolution: {integrity: sha512-2zYhOLz2GDN9CMN4yarX3HCdfD5nFHyDOvNGKjzIKgM7YPrmSxo49GvmEpvEU5XfV2qP07fIMouKPSqv5zbXBg==}
     peerDependencies:
-      '@unhead/cli': ^3.4.3
+      '@unhead/cli': ^3.5.5
       '@vitejs/devtools-kit': ^0.7.6
       esbuild: '>=0.17.0'
       lightningcss: '>=1.20.0'
       oxc-parser: '>=0.98.0'
       rolldown: '>=1.0.0'
-      unhead: ^3.4.3
-      vite: '>=6.4.2'
+      unhead: ^3.5.5
+      vite: '>=6.4.6'
       webpack: '>=5.0.0'
     peerDependenciesMeta:
       '@unhead/cli':
@@ -8229,10 +8226,10 @@ packages:
       webpack:
         optional: true
 
-  '@unhead/vue@3.4.3':
-    resolution: {integrity: sha512-Wrmk62oC/V1EcBSKRDuy77kVaBtBXXsj6b+vEEWvmfo9AQfpLlc2b6vvvSj9WnXr8VY1ksKHj49Ejo8J/wLSOA==}
+  '@unhead/vue@3.5.5':
+    resolution: {integrity: sha512-hNT6/DL0AIboV0CISNlvuJehnLhITjA6uKRdCrWzAC+kR4eNdxMYkuwmYAQ7cE3giN9H2VZhQlieWPonfaYd2g==}
     peerDependencies:
-      vite: '>=6.4.2'
+      vite: '>=6.4.6'
       vue: '>=3.5.18'
       webpack: '>=5.0.0'
     peerDependenciesMeta:
@@ -8776,8 +8773,8 @@ packages:
     peerDependencies:
       zod: ^3.25.76 || ^4.1.8
 
-  ai@7.0.179:
-    resolution: {integrity: sha512-WT2ad3qEQPLne/5RDE/utNMSKYUuNpnGkI46AO/6Lv+IbEJ3kRwbatLX3HNfk25Y7N8LpdqOcSnMLcdw11VyIQ==}
+  ai@7.0.185:
+    resolution: {integrity: sha512-+35KFsrSboiWoPrq5q9hhiLiI/E11H0u2eLzI+R7SoNiI/Q93VDQMedNmFzvasmtN5ash7zHRU5d30qp1R9hxQ==}
     engines: {node: '>=22'}
     peerDependencies:
       zod: ^3.25.76 || ^4.1.8
@@ -10584,11 +10581,11 @@ packages:
   flatted@3.4.4:
     resolution: {integrity: sha512-5+ybhBZANEJxaH3X5evAFatUxLfEHSr7n6kYJ+1Qd0mUqr4eu9gIf6GDbWHf8RJijHrjjO8G+la14SlL2SeS1Q==}
 
+  flatted@3.6.1:
+    resolution: {integrity: sha512-y+dSAAo8rcx1/R6Z3XbZkNN2bou7nx+EhemVqSpklBZdLCxJbtCG4WnuGXrDanpFht8umbN0+4BLlf8wtDoLhg==}
+
   focus-trap@8.2.4:
     resolution: {integrity: sha512-oy6dj7WZYgMbbpoOA29K5W++473F1zEzdI1oJgPb6x7yWT36YaWedUe6i6YPWEt5quSh0pRMohVyHLWXUxtdxg==}
-
-  focus-trap@8.2.6:
-    resolution: {integrity: sha512-4V7uTf/7Ax3ynfbey6K3o8NOfIz+go9atKNtFU+KCP5NWhyvn2M/Qk4HY+9kOi8NWujpglRGe0y6G3r/L5M/Pw==}
 
   follow-redirects@1.16.3:
     resolution: {integrity: sha512-toOSoqN6d51Wjf1aOFJYcoVv1aND9rj/CwjLU0Vz40oDuSpWDayCeKe4JpL5NL0WdFvoOOCI3BRo69HahjbR1A==}
@@ -13281,9 +13278,6 @@ packages:
   prosemirror-view@1.42.9:
     resolution: {integrity: sha512-bKbfzeKZOu2H2JQU2TaJmYu6EBcor3VnGIR4jR31cbEt1ztUnfUB6bKGV1+fJzOJdrVWR+tRU0208zM3oQx4wA==}
 
-  proto-parser@0.0.9:
-    resolution: {integrity: sha512-1rFsUdeZ1bKOGfhy1Pw2RWNiAPj7luwBIFeVSJQXZA2G3sh4a24sHtNgnYfisdi4YvAe7TsDNq1xREos+Iwfww==}
-
   protobufjs@7.6.6:
     resolution: {integrity: sha512-dYDWdjSl5RNb7SgPxGQcRU+GtvP7s2fpkrY0r432PcOIaZ0/rBcxEZnQN67iJhFuQiVw754JDoPruPCNdGsbjg==}
     engines: {node: '>=12.0.0'}
@@ -14482,9 +14476,6 @@ packages:
   tabbable@6.5.1:
     resolution: {integrity: sha512-dMCuwDUY6Noz3zVKLefBC4wq+aJV20yc7vWmM7uTNGwtQSFF5kX7OUIUsxuVajz/bdt5Xqdah3/0NLjth+cM5A==}
 
-  tabbable@6.5.2:
-    resolution: {integrity: sha512-XgdnB1nGU6KU4VgMnZPaZCx7M1hBrLyEiZYau2G2gq9UT0d7d4FUBlNX7vvPlm/B1vk1PjrzJBx9Lbv4fsqS9g==}
-
   tagged-tag@1.0.0:
     resolution: {integrity: sha512-yEFYrVhod+hdNyx7g5Bnkkb0G6si8HJurOoOEgC8B/O0uXLHlaey/65KRv6cuWBNhBgHKAROVpc7QyYqE5gFng==}
     engines: {node: '>=20'}
@@ -14899,10 +14890,10 @@ packages:
     resolution: {integrity: sha512-MqM6wqORYo0jb1WFUwFKZTFWFz6VeBMPj9op5Hq+RvlrQjISQCyLEfx5+/iqOLWC/LL1HliJ5t0NP1BgYpXeVQ==}
     engines: {node: '>=22.19.0'}
 
-  unhead@3.4.3:
-    resolution: {integrity: sha512-0FZI/qCCyIey14CKlGMFpiQumWSatlthJy7Xvro7H3nmi/V2owkcCXG03k0GXDc2/TV1K6bvrbAwhzTRe5Nhdw==}
+  unhead@3.5.5:
+    resolution: {integrity: sha512-HLrWOacH3qBUFN/LTTX4UEZPu6d0desJUhw73URNfy4FDj907lTpDbeogy6j+F/tePaY4jjUxapIUYRWyhLaSw==}
     peerDependencies:
-      vite: '>=6.4.2'
+      vite: '>=6.4.6'
     peerDependenciesMeta:
       vite:
         optional: true
@@ -15701,10 +15692,10 @@ snapshots:
       '@vercel/oidc': 3.2.0
       zod: 4.6.7
 
-  '@ai-sdk/gateway@4.0.152(zod@4.6.7)':
+  '@ai-sdk/gateway@4.0.158(zod@4.6.7)':
     dependencies:
       '@ai-sdk/provider': 4.0.39
-      '@ai-sdk/provider-utils': 5.0.83(zod@4.6.7)
+      '@ai-sdk/provider-utils': 5.0.86(zod@4.6.7)
       '@vercel/oidc': 3.2.0
       zod: 4.6.7
 
@@ -15730,7 +15721,7 @@ snapshots:
       undici: 6.29.1
       zod: 4.6.7
 
-  '@ai-sdk/provider-utils@5.0.83(zod@4.6.7)':
+  '@ai-sdk/provider-utils@5.0.86(zod@4.6.7)':
     dependencies:
       '@ai-sdk/provider': 4.0.39
       '@standard-schema/spec': 1.1.0
@@ -15756,10 +15747,10 @@ snapshots:
     transitivePeerDependencies:
       - zod
 
-  '@ai-sdk/vue@4.0.179(vue@3.5.46(typescript@6.0.3))(zod@4.6.7)':
+  '@ai-sdk/vue@4.0.185(vue@3.5.46(typescript@6.0.3))(zod@4.6.7)':
     dependencies:
-      '@ai-sdk/provider-utils': 5.0.83(zod@4.6.7)
-      ai: 7.0.179(zod@4.6.7)
+      '@ai-sdk/provider-utils': 5.0.86(zod@4.6.7)
+      ai: 7.0.185(zod@4.6.7)
       swrv: 1.3.0(vue@3.5.46(typescript@6.0.3))
       vue: 3.5.46(typescript@6.0.3)
     transitivePeerDependencies:
@@ -17099,7 +17090,7 @@ snapshots:
 
   '@better-fetch/fetch@1.3.3': {}
 
-  '@blocknote/core@0.55.0(@lezer/common@1.5.5)(@lezer/highlight@1.2.5)(@types/hast@3.0.5)(highlight.js@11.12.0)(lowlight@3.3.0)(y-prosemirror@1.3.7(prosemirror-model@1.25.13)(prosemirror-state@1.4.4)(prosemirror-view@1.42.9)(y-protocols@1.0.7(yjs@13.6.33))(yjs@13.6.33))(y-protocols@1.0.7(yjs@13.6.33))(yjs@13.6.33)':
+  '@blocknote/core@0.55.0(@lezer/common@1.5.7)(@lezer/highlight@1.2.5)(@types/hast@3.0.5)(highlight.js@11.12.0)(lowlight@3.3.0)(y-prosemirror@1.3.7(prosemirror-model@1.25.13)(prosemirror-state@1.4.4)(prosemirror-view@1.42.9)(y-protocols@1.0.7(yjs@13.6.33))(yjs@13.6.33))(y-protocols@1.0.7(yjs@13.6.33))(yjs@13.6.33)':
     dependencies:
       '@emoji-mart/data': 1.2.1
       '@handlewithcare/prosemirror-inputrules': 0.1.4(prosemirror-model@1.25.13)(prosemirror-state@1.4.4)(prosemirror-view@1.42.9)
@@ -17116,7 +17107,7 @@ snapshots:
       emoji-mart: 5.6.0
       fast-deep-equal: 3.1.3
       lib0: 1.0.0-rc.22
-      prosemirror-highlight: 0.15.3(@lezer/common@1.5.5)(@lezer/highlight@1.2.5)(@shikijs/types@4.6.0)(@types/hast@3.0.5)(highlight.js@11.12.0)(lowlight@3.3.0)(prosemirror-model@1.25.13)(prosemirror-state@1.4.4)(prosemirror-transform@1.12.5)(prosemirror-view@1.42.9)
+      prosemirror-highlight: 0.15.3(@lezer/common@1.5.7)(@lezer/highlight@1.2.5)(@shikijs/types@4.6.0)(@types/hast@3.0.5)(highlight.js@11.12.0)(lowlight@3.3.0)(prosemirror-model@1.25.13)(prosemirror-state@1.4.4)(prosemirror-transform@1.12.5)(prosemirror-view@1.42.9)
       prosemirror-model: 1.25.13
       prosemirror-state: 1.4.4
       prosemirror-tables: 1.8.5
@@ -17135,9 +17126,9 @@ snapshots:
       - refractor
       - sugar-high
 
-  '@blocknote/react@0.55.0(@floating-ui/dom@1.8.0)(@lezer/common@1.5.5)(@lezer/highlight@1.2.5)(@types/hast@3.0.5)(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(highlight.js@11.12.0)(lowlight@3.3.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(y-prosemirror@1.3.7(prosemirror-model@1.25.13)(prosemirror-state@1.4.4)(prosemirror-view@1.42.9)(y-protocols@1.0.7(yjs@13.6.33))(yjs@13.6.33))(y-protocols@1.0.7(yjs@13.6.33))(yjs@13.6.33)':
+  '@blocknote/react@0.55.0(@floating-ui/dom@1.8.0)(@lezer/common@1.5.7)(@lezer/highlight@1.2.5)(@types/hast@3.0.5)(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(highlight.js@11.12.0)(lowlight@3.3.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(y-prosemirror@1.3.7(prosemirror-model@1.25.13)(prosemirror-state@1.4.4)(prosemirror-view@1.42.9)(y-protocols@1.0.7(yjs@13.6.33))(yjs@13.6.33))(y-protocols@1.0.7(yjs@13.6.33))(yjs@13.6.33)':
     dependencies:
-      '@blocknote/core': 0.55.0(@lezer/common@1.5.5)(@lezer/highlight@1.2.5)(@types/hast@3.0.5)(highlight.js@11.12.0)(lowlight@3.3.0)(y-prosemirror@1.3.7(prosemirror-model@1.25.13)(prosemirror-state@1.4.4)(prosemirror-view@1.42.9)(y-protocols@1.0.7(yjs@13.6.33))(yjs@13.6.33))(y-protocols@1.0.7(yjs@13.6.33))(yjs@13.6.33)
+      '@blocknote/core': 0.55.0(@lezer/common@1.5.7)(@lezer/highlight@1.2.5)(@types/hast@3.0.5)(highlight.js@11.12.0)(lowlight@3.3.0)(y-prosemirror@1.3.7(prosemirror-model@1.25.13)(prosemirror-state@1.4.4)(prosemirror-view@1.42.9)(y-protocols@1.0.7(yjs@13.6.33))(yjs@13.6.33))(y-protocols@1.0.7(yjs@13.6.33))(yjs@13.6.33)
       '@emoji-mart/data': 1.2.1
       '@floating-ui/react': 0.27.20(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@tiptap/core': 3.33.0(@tiptap/pm@3.33.0)
@@ -17168,10 +17159,10 @@ snapshots:
       - y-protocols
       - yjs
 
-  '@blocknote/server-util@0.55.0(@floating-ui/dom@1.8.0)(@lezer/common@1.5.5)(@lezer/highlight@1.2.5)(@noble/hashes@2.4.0)(@types/hast@3.0.5)(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(highlight.js@11.12.0)(lowlight@3.3.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(y-prosemirror@1.3.7(prosemirror-model@1.25.13)(prosemirror-state@1.4.4)(prosemirror-view@1.42.9)(y-protocols@1.0.7(yjs@13.6.33))(yjs@13.6.33))(y-protocols@1.0.7(yjs@13.6.33))':
+  '@blocknote/server-util@0.55.0(@floating-ui/dom@1.8.0)(@lezer/common@1.5.7)(@lezer/highlight@1.2.5)(@noble/hashes@2.4.0)(@types/hast@3.0.5)(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(highlight.js@11.12.0)(lowlight@3.3.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(y-prosemirror@1.3.7(prosemirror-model@1.25.13)(prosemirror-state@1.4.4)(prosemirror-view@1.42.9)(y-protocols@1.0.7(yjs@13.6.33))(yjs@13.6.33))(y-protocols@1.0.7(yjs@13.6.33))':
     dependencies:
-      '@blocknote/core': 0.55.0(@lezer/common@1.5.5)(@lezer/highlight@1.2.5)(@types/hast@3.0.5)(highlight.js@11.12.0)(lowlight@3.3.0)(y-prosemirror@1.3.7(prosemirror-model@1.25.13)(prosemirror-state@1.4.4)(prosemirror-view@1.42.9)(y-protocols@1.0.7(yjs@13.6.33))(yjs@13.6.33))(y-protocols@1.0.7(yjs@13.6.33))(yjs@13.6.33)
-      '@blocknote/react': 0.55.0(@floating-ui/dom@1.8.0)(@lezer/common@1.5.5)(@lezer/highlight@1.2.5)(@types/hast@3.0.5)(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(highlight.js@11.12.0)(lowlight@3.3.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(y-prosemirror@1.3.7(prosemirror-model@1.25.13)(prosemirror-state@1.4.4)(prosemirror-view@1.42.9)(y-protocols@1.0.7(yjs@13.6.33))(yjs@13.6.33))(y-protocols@1.0.7(yjs@13.6.33))(yjs@13.6.33)
+      '@blocknote/core': 0.55.0(@lezer/common@1.5.7)(@lezer/highlight@1.2.5)(@types/hast@3.0.5)(highlight.js@11.12.0)(lowlight@3.3.0)(y-prosemirror@1.3.7(prosemirror-model@1.25.13)(prosemirror-state@1.4.4)(prosemirror-view@1.42.9)(y-protocols@1.0.7(yjs@13.6.33))(yjs@13.6.33))(y-protocols@1.0.7(yjs@13.6.33))(yjs@13.6.33)
+      '@blocknote/react': 0.55.0(@floating-ui/dom@1.8.0)(@lezer/common@1.5.7)(@lezer/highlight@1.2.5)(@types/hast@3.0.5)(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(highlight.js@11.12.0)(lowlight@3.3.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(y-prosemirror@1.3.7(prosemirror-model@1.25.13)(prosemirror-state@1.4.4)(prosemirror-view@1.42.9)(y-protocols@1.0.7(yjs@13.6.33))(yjs@13.6.33))(y-protocols@1.0.7(yjs@13.6.33))(yjs@13.6.33)
       '@tiptap/pm': 3.33.0
       jsdom: 29.1.1(@noble/hashes@2.4.0)
       react: 19.3.1
@@ -17196,11 +17187,11 @@ snapshots:
       - y-prosemirror
       - y-protocols
 
-  '@blocknote/shadcn@0.55.0(@date-fns/tz@1.5.0)(@floating-ui/dom@1.8.0)(@lezer/common@1.5.5)(@lezer/highlight@1.2.5)(@types/hast@3.0.5)(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(date-fns@4.4.0)(highlight.js@11.12.0)(lowlight@3.3.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(tailwindcss@4.3.5)(y-prosemirror@1.3.7(prosemirror-model@1.25.13)(prosemirror-state@1.4.4)(prosemirror-view@1.42.9)(y-protocols@1.0.7(yjs@13.6.33))(yjs@13.6.33))(y-protocols@1.0.7(yjs@13.6.33))(yjs@13.6.33)':
+  '@blocknote/shadcn@0.55.0(@date-fns/tz@1.5.0)(@floating-ui/dom@1.8.0)(@lezer/common@1.5.7)(@lezer/highlight@1.2.5)(@types/hast@3.0.5)(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(date-fns@4.4.0)(highlight.js@11.12.0)(lowlight@3.3.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(tailwindcss@4.3.5)(y-prosemirror@1.3.7(prosemirror-model@1.25.13)(prosemirror-state@1.4.4)(prosemirror-view@1.42.9)(y-protocols@1.0.7(yjs@13.6.33))(yjs@13.6.33))(y-protocols@1.0.7(yjs@13.6.33))(yjs@13.6.33)':
     dependencies:
       '@base-ui/react': 1.9.0(@date-fns/tz@1.5.0)(@types/react@19.3.3)(date-fns@4.4.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
-      '@blocknote/core': 0.55.0(@lezer/common@1.5.5)(@lezer/highlight@1.2.5)(@types/hast@3.0.5)(highlight.js@11.12.0)(lowlight@3.3.0)(y-prosemirror@1.3.7(prosemirror-model@1.25.13)(prosemirror-state@1.4.4)(prosemirror-view@1.42.9)(y-protocols@1.0.7(yjs@13.6.33))(yjs@13.6.33))(y-protocols@1.0.7(yjs@13.6.33))(yjs@13.6.33)
-      '@blocknote/react': 0.55.0(@floating-ui/dom@1.8.0)(@lezer/common@1.5.5)(@lezer/highlight@1.2.5)(@types/hast@3.0.5)(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(highlight.js@11.12.0)(lowlight@3.3.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(y-prosemirror@1.3.7(prosemirror-model@1.25.13)(prosemirror-state@1.4.4)(prosemirror-view@1.42.9)(y-protocols@1.0.7(yjs@13.6.33))(yjs@13.6.33))(y-protocols@1.0.7(yjs@13.6.33))(yjs@13.6.33)
+      '@blocknote/core': 0.55.0(@lezer/common@1.5.7)(@lezer/highlight@1.2.5)(@types/hast@3.0.5)(highlight.js@11.12.0)(lowlight@3.3.0)(y-prosemirror@1.3.7(prosemirror-model@1.25.13)(prosemirror-state@1.4.4)(prosemirror-view@1.42.9)(y-protocols@1.0.7(yjs@13.6.33))(yjs@13.6.33))(y-protocols@1.0.7(yjs@13.6.33))(yjs@13.6.33)
+      '@blocknote/react': 0.55.0(@floating-ui/dom@1.8.0)(@lezer/common@1.5.7)(@lezer/highlight@1.2.5)(@types/hast@3.0.5)(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(highlight.js@11.12.0)(lowlight@3.3.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(y-prosemirror@1.3.7(prosemirror-model@1.25.13)(prosemirror-state@1.4.4)(prosemirror-view@1.42.9)(y-protocols@1.0.7(yjs@13.6.33))(yjs@13.6.33))(y-protocols@1.0.7(yjs@13.6.33))(yjs@13.6.33)
       class-variance-authority: 0.7.1
       clsx: 2.1.1
       lucide-react: 0.525.0(react@19.3.1)
@@ -17228,12 +17219,12 @@ snapshots:
       - y-protocols
       - yjs
 
-  '@blocknote/xl-ai@0.55.0(@floating-ui/dom@1.8.0)(@lezer/common@1.5.5)(@lezer/highlight@1.2.5)(@tiptap/pm@3.33.0)(@types/hast@3.0.5)(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(highlight.js@11.12.0)(lowlight@3.3.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(y-prosemirror@1.3.7(prosemirror-model@1.25.13)(prosemirror-state@1.4.4)(prosemirror-view@1.42.9)(y-protocols@1.0.7(yjs@13.6.33))(yjs@13.6.33))(y-protocols@1.0.7(yjs@13.6.33))(yjs@13.6.33)(zod@4.6.7)':
+  '@blocknote/xl-ai@0.55.0(@floating-ui/dom@1.8.0)(@lezer/common@1.5.7)(@lezer/highlight@1.2.5)(@tiptap/pm@3.33.0)(@types/hast@3.0.5)(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(highlight.js@11.12.0)(lowlight@3.3.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(y-prosemirror@1.3.7(prosemirror-model@1.25.13)(prosemirror-state@1.4.4)(prosemirror-view@1.42.9)(y-protocols@1.0.7(yjs@13.6.33))(yjs@13.6.33))(y-protocols@1.0.7(yjs@13.6.33))(yjs@13.6.33)(zod@4.6.7)':
     dependencies:
       '@ai-sdk/provider-utils': 4.0.65(zod@4.6.7)
       '@ai-sdk/react': 3.0.346(react@19.3.1)(zod@4.6.7)
-      '@blocknote/core': 0.55.0(@lezer/common@1.5.5)(@lezer/highlight@1.2.5)(@types/hast@3.0.5)(highlight.js@11.12.0)(lowlight@3.3.0)(y-prosemirror@1.3.7(prosemirror-model@1.25.13)(prosemirror-state@1.4.4)(prosemirror-view@1.42.9)(y-protocols@1.0.7(yjs@13.6.33))(yjs@13.6.33))(y-protocols@1.0.7(yjs@13.6.33))(yjs@13.6.33)
-      '@blocknote/react': 0.55.0(@floating-ui/dom@1.8.0)(@lezer/common@1.5.5)(@lezer/highlight@1.2.5)(@types/hast@3.0.5)(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(highlight.js@11.12.0)(lowlight@3.3.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(y-prosemirror@1.3.7(prosemirror-model@1.25.13)(prosemirror-state@1.4.4)(prosemirror-view@1.42.9)(y-protocols@1.0.7(yjs@13.6.33))(yjs@13.6.33))(y-protocols@1.0.7(yjs@13.6.33))(yjs@13.6.33)
+      '@blocknote/core': 0.55.0(@lezer/common@1.5.7)(@lezer/highlight@1.2.5)(@types/hast@3.0.5)(highlight.js@11.12.0)(lowlight@3.3.0)(y-prosemirror@1.3.7(prosemirror-model@1.25.13)(prosemirror-state@1.4.4)(prosemirror-view@1.42.9)(y-protocols@1.0.7(yjs@13.6.33))(yjs@13.6.33))(y-protocols@1.0.7(yjs@13.6.33))(yjs@13.6.33)
+      '@blocknote/react': 0.55.0(@floating-ui/dom@1.8.0)(@lezer/common@1.5.7)(@lezer/highlight@1.2.5)(@types/hast@3.0.5)(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(highlight.js@11.12.0)(lowlight@3.3.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(y-prosemirror@1.3.7(prosemirror-model@1.25.13)(prosemirror-state@1.4.4)(prosemirror-view@1.42.9)(y-protocols@1.0.7(yjs@13.6.33))(yjs@13.6.33))(y-protocols@1.0.7(yjs@13.6.33))(yjs@13.6.33)
       '@floating-ui/react': 0.27.20(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@handlewithcare/prosemirror-suggest-changes': 0.1.8(prosemirror-model@1.25.13)(prosemirror-state@1.4.4)(prosemirror-transform@1.12.5)(prosemirror-view@1.42.9)
       '@tiptap/core': 3.33.0(@tiptap/pm@3.33.0)
@@ -17324,21 +17315,21 @@ snapshots:
       '@codemirror/language': 6.13.1
       '@codemirror/state': 6.7.6
       '@codemirror/view': 6.43.15
-      '@lezer/common': 1.5.5
+      '@lezer/common': 1.5.7
 
   '@codemirror/commands@6.11.1':
     dependencies:
       '@codemirror/language': 6.13.1
       '@codemirror/state': 6.7.6
       '@codemirror/view': 6.43.15
-      '@lezer/common': 1.5.5
+      '@lezer/common': 1.5.7
 
   '@codemirror/lang-css@6.3.1':
     dependencies:
       '@codemirror/autocomplete': 6.20.4
       '@codemirror/language': 6.13.1
       '@codemirror/state': 6.7.6
-      '@lezer/common': 1.5.5
+      '@lezer/common': 1.5.7
       '@lezer/css': 1.3.9
 
   '@codemirror/lang-html@6.4.12':
@@ -17349,7 +17340,7 @@ snapshots:
       '@codemirror/language': 6.13.1
       '@codemirror/state': 6.7.6
       '@codemirror/view': 6.43.15
-      '@lezer/common': 1.5.5
+      '@lezer/common': 1.5.7
       '@lezer/css': 1.3.9
       '@lezer/html': 1.3.13
 
@@ -17360,7 +17351,7 @@ snapshots:
       '@codemirror/lint': 6.9.8
       '@codemirror/state': 6.7.6
       '@codemirror/view': 6.43.15
-      '@lezer/common': 1.5.5
+      '@lezer/common': 1.5.7
       '@lezer/javascript': 1.5.6
 
   '@codemirror/lang-json@6.0.2':
@@ -17374,7 +17365,7 @@ snapshots:
       '@codemirror/language': 6.13.1
       '@codemirror/state': 6.7.6
       '@codemirror/view': 6.43.15
-      '@lezer/common': 1.5.5
+      '@lezer/common': 1.5.7
       '@lezer/xml': 1.0.6
 
   '@codemirror/lang-yaml@6.1.3':
@@ -17382,7 +17373,7 @@ snapshots:
       '@codemirror/autocomplete': 6.20.4
       '@codemirror/language': 6.13.1
       '@codemirror/state': 6.7.6
-      '@lezer/common': 1.5.5
+      '@lezer/common': 1.5.7
       '@lezer/highlight': 1.2.5
       '@lezer/lr': 1.4.12
       '@lezer/yaml': 1.0.4
@@ -17392,7 +17383,7 @@ snapshots:
       '@codemirror/state': 6.7.6
       '@codemirror/streamparser': 6.0.0
       '@codemirror/view': 6.43.15
-      '@lezer/common': 1.5.5
+      '@lezer/common': 1.5.7
       '@lezer/highlight': 1.2.5
       '@lezer/lr': 1.4.12
       style-mod: 4.1.4
@@ -18377,51 +18368,49 @@ snapshots:
 
   '@keyv/serialize@1.1.1': {}
 
-  '@lezer/common@1.5.5': {}
-
   '@lezer/common@1.5.7': {}
 
   '@lezer/css@1.3.9':
     dependencies:
-      '@lezer/common': 1.5.5
+      '@lezer/common': 1.5.7
       '@lezer/highlight': 1.2.5
       '@lezer/lr': 1.4.12
 
   '@lezer/highlight@1.2.5':
     dependencies:
-      '@lezer/common': 1.5.5
+      '@lezer/common': 1.5.7
 
   '@lezer/html@1.3.13':
     dependencies:
-      '@lezer/common': 1.5.5
+      '@lezer/common': 1.5.7
       '@lezer/highlight': 1.2.5
       '@lezer/lr': 1.4.12
 
   '@lezer/javascript@1.5.6':
     dependencies:
-      '@lezer/common': 1.5.5
+      '@lezer/common': 1.5.7
       '@lezer/highlight': 1.2.5
       '@lezer/lr': 1.4.12
 
   '@lezer/json@1.0.3':
     dependencies:
-      '@lezer/common': 1.5.5
+      '@lezer/common': 1.5.7
       '@lezer/highlight': 1.2.5
       '@lezer/lr': 1.4.12
 
   '@lezer/lr@1.4.12':
     dependencies:
-      '@lezer/common': 1.5.5
+      '@lezer/common': 1.5.7
 
   '@lezer/xml@1.0.6':
     dependencies:
-      '@lezer/common': 1.5.5
+      '@lezer/common': 1.5.7
       '@lezer/highlight': 1.2.5
       '@lezer/lr': 1.4.12
 
   '@lezer/yaml@1.0.4':
     dependencies:
-      '@lezer/common': 1.5.5
+      '@lezer/common': 1.5.7
       '@lezer/highlight': 1.2.5
       '@lezer/lr': 1.4.12
 
@@ -21591,23 +21580,23 @@ snapshots:
       - '@emnapi/core'
       - '@emnapi/runtime'
 
-  '@scalar/agent-chat@0.12.60(axios@1.21.0(debug@4.4.3(supports-color@8.1.1))(supports-color@8.1.1))(jwt-decode@4.0.0)(supports-color@8.1.1)(tailwindcss@4.3.5)(typescript@6.0.3)(zod@4.6.7)':
+  '@scalar/agent-chat@0.12.64(supports-color@8.1.1)(tailwindcss@4.3.5)(typescript@6.0.3)(zod@4.6.7)':
     dependencies:
-      '@ai-sdk/vue': 4.0.179(vue@3.5.46(typescript@6.0.3))(zod@4.6.7)
-      '@scalar/api-client': 3.29.2(axios@1.21.0(debug@4.4.3(supports-color@8.1.1))(supports-color@8.1.1))(jwt-decode@4.0.0)(supports-color@8.1.1)(tailwindcss@4.3.5)(typescript@6.0.3)
-      '@scalar/components': 0.36.1(supports-color@8.1.1)(tailwindcss@4.3.5)(typescript@6.0.3)
-      '@scalar/helpers': 0.20.1
+      '@ai-sdk/vue': 4.0.185(vue@3.5.46(typescript@6.0.3))(zod@4.6.7)
+      '@scalar/api-client': 3.31.0(supports-color@8.1.1)(tailwindcss@4.3.5)(typescript@6.0.3)
+      '@scalar/components': 0.38.0(supports-color@8.1.1)(tailwindcss@4.3.5)(typescript@6.0.3)
+      '@scalar/helpers': 0.21.2
       '@scalar/icons': 0.7.12(typescript@6.0.3)
-      '@scalar/json-magic': 0.23.1
+      '@scalar/json-magic': 0.24.2
       '@scalar/openapi-types': 0.9.10
-      '@scalar/schemas': 0.21.0
-      '@scalar/themes': 0.22.0
-      '@scalar/types': 0.33.0
-      '@scalar/use-toasts': 0.10.11(typescript@6.0.3)
+      '@scalar/schemas': 0.23.0
+      '@scalar/themes': 0.23.0
+      '@scalar/types': 0.35.0
+      '@scalar/use-toasts': 0.11.0(typescript@6.0.3)
       '@scalar/validation': 0.6.9
-      '@scalar/workspace-store': 0.78.0(typescript@6.0.3)
-      '@vueuse/core': 15.0.0(vue@3.5.46(typescript@6.0.3))
-      ai: 7.0.179(zod@4.6.7)
+      '@scalar/workspace-store': 0.79.3(typescript@6.0.3)
+      '@vueuse/core': 15.1.0(vue@3.5.46(typescript@6.0.3))
+      ai: 7.0.185(zod@4.6.7)
       js-base64: 3.9.8
       neverpanic: 0.0.8
       truncate-json: 3.0.1
@@ -21617,46 +21606,34 @@ snapshots:
       - '@nuxt/schema'
       - '@vue/composition-api'
       - '@vue/test-utils'
-      - async-validator
-      - axios
-      - change-case
-      - drauu
-      - idb-keyval
-      - jwt-decode
-      - nprogress
       - nuxt
-      - qrcode
-      - sortablejs
       - supports-color
       - tailwindcss
       - typescript
-      - universal-cookie
       - zod
 
-  '@scalar/api-client@3.29.2(axios@1.21.0(debug@4.4.3(supports-color@8.1.1))(supports-color@8.1.1))(jwt-decode@4.0.0)(supports-color@8.1.1)(tailwindcss@4.3.5)(typescript@6.0.3)':
+  '@scalar/api-client@3.31.0(supports-color@8.1.1)(tailwindcss@4.3.5)(typescript@6.0.3)':
     dependencies:
       '@headlessui/tailwindcss': 0.2.2(tailwindcss@4.3.5)
       '@headlessui/vue': 1.7.23(vue@3.5.46(typescript@6.0.3))
       '@internationalized/date': 3.12.4
-      '@scalar/blocks': 0.11.0(supports-color@8.1.1)(tailwindcss@4.3.5)(typescript@6.0.3)
-      '@scalar/components': 0.36.1(supports-color@8.1.1)(tailwindcss@4.3.5)(typescript@6.0.3)
-      '@scalar/helpers': 0.20.1
+      '@scalar/blocks': 0.11.4(supports-color@8.1.1)(tailwindcss@4.3.5)(typescript@6.0.3)
+      '@scalar/components': 0.38.0(supports-color@8.1.1)(tailwindcss@4.3.5)(typescript@6.0.3)
+      '@scalar/helpers': 0.21.2
       '@scalar/icons': 0.7.12(typescript@6.0.3)
-      '@scalar/localization': 0.2.17(typescript@6.0.3)
-      '@scalar/oas-utils': 0.20.29(typescript@6.0.3)
+      '@scalar/localization': 0.2.20(typescript@6.0.3)
+      '@scalar/oas-utils': 0.20.33(typescript@6.0.3)
       '@scalar/openapi-types': 0.9.10
-      '@scalar/sidebar': 0.13.4(supports-color@8.1.1)(tailwindcss@4.3.5)(typescript@6.0.3)
-      '@scalar/snippetz': 0.10.24
-      '@scalar/themes': 0.22.0
-      '@scalar/types': 0.33.0
+      '@scalar/sidebar': 0.13.8(supports-color@8.1.1)(tailwindcss@4.3.5)(typescript@6.0.3)
+      '@scalar/snippetz': 0.11.1
+      '@scalar/themes': 0.23.0
+      '@scalar/types': 0.35.0
       '@scalar/use-codemirror': 0.14.21(typescript@6.0.3)
-      '@scalar/use-hooks': 0.5.1(typescript@6.0.3)
-      '@scalar/use-toasts': 0.10.11(typescript@6.0.3)
+      '@scalar/use-hooks': 0.5.4(typescript@6.0.3)
+      '@scalar/use-toasts': 0.11.0(typescript@6.0.3)
       '@scalar/validation': 0.6.9
-      '@scalar/workspace-store': 0.78.0(typescript@6.0.3)
-      '@vueuse/core': 15.0.0(vue@3.5.46(typescript@6.0.3))
-      '@vueuse/integrations': 15.0.0(axios@1.21.0(debug@4.4.3(supports-color@8.1.1))(supports-color@8.1.1))(focus-trap@8.2.6)(fuse.js@7.5.0)(jwt-decode@4.0.0)(vue@3.5.46(typescript@6.0.3))
-      focus-trap: 8.2.6
+      '@scalar/workspace-store': 0.79.3(typescript@6.0.3)
+      '@vueuse/core': 15.1.0(vue@3.5.46(typescript@6.0.3))
       fuse.js: 7.5.0
       js-base64: 3.9.8
       jsonc-parser: 3.3.1
@@ -21666,30 +21643,19 @@ snapshots:
       set-cookie-parser: 4.0.0
       vue: 3.5.46(typescript@6.0.3)
       yaml: 2.9.1
-      zod: 4.6.7
     transitivePeerDependencies:
       - '@nuxt/kit'
       - '@nuxt/schema'
       - '@vue/composition-api'
-      - async-validator
-      - axios
-      - change-case
-      - drauu
-      - idb-keyval
-      - jwt-decode
-      - nprogress
       - nuxt
-      - qrcode
-      - sortablejs
       - supports-color
       - tailwindcss
       - typescript
-      - universal-cookie
 
-  '@scalar/api-reference-react@0.9.98(@oxc-project/types@0.156.0)(@rspack/core@2.3.6(@swc/helpers@0.5.24))(axios@1.21.0(debug@4.4.3(supports-color@8.1.1))(supports-color@8.1.1))(esbuild@0.28.2)(jwt-decode@4.0.0)(lightningcss@1.33.0)(react@19.3.1)(rolldown@1.2.18)(rollup@2.80.0)(supports-color@8.1.1)(tailwindcss@4.3.5)(typescript@6.0.3)(vite@8.3.8(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(less@4.9.1(supports-color@8.1.1))(sass-embedded@1.108.1)(sass@1.108.1)(terser@5.51.2)(tsx@4.23.15)(yaml@2.9.1))(webpack@5.111.0(@swc/core@1.16.30(@swc/helpers@0.5.24))(esbuild@0.28.2)(lightningcss@1.33.0)(postcss@8.5.34)(sharp@0.35.5(@types/node@26.6.11))(uglify-js@3.19.3))(zod@4.6.7)':
+  '@scalar/api-reference-react@0.9.102(@oxc-project/types@0.156.0)(@rspack/core@2.3.6(@swc/helpers@0.5.24))(esbuild@0.28.2)(lightningcss@1.33.0)(react@19.3.1)(rolldown@1.2.18)(rollup@2.80.0)(supports-color@8.1.1)(tailwindcss@4.3.5)(typescript@6.0.3)(vite@8.3.8(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(less@4.9.1(supports-color@8.1.1))(sass-embedded@1.108.1)(sass@1.108.1)(terser@5.51.2)(tsx@4.23.15)(yaml@2.9.1))(webpack@5.111.0(@swc/core@1.16.30(@swc/helpers@0.5.24))(esbuild@0.28.2)(lightningcss@1.33.0)(postcss@8.5.34)(sharp@0.35.5(@types/node@26.6.11))(uglify-js@3.19.3))(zod@4.6.7)':
     dependencies:
-      '@scalar/api-reference': 1.85.0(@oxc-project/types@0.156.0)(@rspack/core@2.3.6(@swc/helpers@0.5.24))(axios@1.21.0(debug@4.4.3(supports-color@8.1.1))(supports-color@8.1.1))(esbuild@0.28.2)(jwt-decode@4.0.0)(lightningcss@1.33.0)(rolldown@1.2.18)(rollup@2.80.0)(supports-color@8.1.1)(tailwindcss@4.3.5)(typescript@6.0.3)(vite@8.3.8(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(less@4.9.1(supports-color@8.1.1))(sass-embedded@1.108.1)(sass@1.108.1)(terser@5.51.2)(tsx@4.23.15)(yaml@2.9.1))(webpack@5.111.0(@swc/core@1.16.30(@swc/helpers@0.5.24))(esbuild@0.28.2)(lightningcss@1.33.0)(postcss@8.5.34)(sharp@0.35.5(@types/node@26.6.11))(uglify-js@3.19.3))(zod@4.6.7)
-      '@scalar/types': 0.33.0
+      '@scalar/api-reference': 1.87.0(@oxc-project/types@0.156.0)(@rspack/core@2.3.6(@swc/helpers@0.5.24))(esbuild@0.28.2)(lightningcss@1.33.0)(rolldown@1.2.18)(rollup@2.80.0)(supports-color@8.1.1)(tailwindcss@4.3.5)(typescript@6.0.3)(vite@8.3.8(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(less@4.9.1(supports-color@8.1.1))(sass-embedded@1.108.1)(sass@1.108.1)(terser@5.51.2)(tsx@4.23.15)(yaml@2.9.1))(webpack@5.111.0(@swc/core@1.16.30(@swc/helpers@0.5.24))(esbuild@0.28.2)(lightningcss@1.33.0)(postcss@8.5.34)(sharp@0.35.5(@types/node@26.6.11))(uglify-js@3.19.3))(zod@4.6.7)
+      '@scalar/types': 0.35.0
       react: 19.3.1
     transitivePeerDependencies:
       - '@farmfe/core'
@@ -21702,60 +21668,49 @@ snapshots:
       - '@vitejs/devtools-kit'
       - '@vue/composition-api'
       - '@vue/test-utils'
-      - async-validator
-      - axios
       - bun-types-no-globals
-      - change-case
-      - drauu
       - esbuild
-      - idb-keyval
-      - jwt-decode
       - lightningcss
-      - nprogress
       - nuxt
       - oxc-parser
-      - qrcode
       - rolldown
       - rollup
-      - sortablejs
       - supports-color
       - tailwindcss
       - typescript
-      - universal-cookie
       - unloader
       - vite
       - webpack
       - zod
 
-  '@scalar/api-reference@1.85.0(@oxc-project/types@0.156.0)(@rspack/core@2.3.6(@swc/helpers@0.5.24))(axios@1.21.0(debug@4.4.3(supports-color@8.1.1))(supports-color@8.1.1))(esbuild@0.28.2)(jwt-decode@4.0.0)(lightningcss@1.33.0)(rolldown@1.2.18)(rollup@2.80.0)(supports-color@8.1.1)(tailwindcss@4.3.5)(typescript@6.0.3)(vite@8.3.8(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(less@4.9.1(supports-color@8.1.1))(sass-embedded@1.108.1)(sass@1.108.1)(terser@5.51.2)(tsx@4.23.15)(yaml@2.9.1))(webpack@5.111.0(@swc/core@1.16.30(@swc/helpers@0.5.24))(esbuild@0.28.2)(lightningcss@1.33.0)(postcss@8.5.34)(sharp@0.35.5(@types/node@26.6.11))(uglify-js@3.19.3))(zod@4.6.7)':
+  '@scalar/api-reference@1.87.0(@oxc-project/types@0.156.0)(@rspack/core@2.3.6(@swc/helpers@0.5.24))(esbuild@0.28.2)(lightningcss@1.33.0)(rolldown@1.2.18)(rollup@2.80.0)(supports-color@8.1.1)(tailwindcss@4.3.5)(typescript@6.0.3)(vite@8.3.8(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(less@4.9.1(supports-color@8.1.1))(sass-embedded@1.108.1)(sass@1.108.1)(terser@5.51.2)(tsx@4.23.15)(yaml@2.9.1))(webpack@5.111.0(@swc/core@1.16.30(@swc/helpers@0.5.24))(esbuild@0.28.2)(lightningcss@1.33.0)(postcss@8.5.34)(sharp@0.35.5(@types/node@26.6.11))(uglify-js@3.19.3))(zod@4.6.7)':
     dependencies:
       '@headlessui/vue': 1.7.23(vue@3.5.46(typescript@6.0.3))
-      '@scalar/agent-chat': 0.12.60(axios@1.21.0(debug@4.4.3(supports-color@8.1.1))(supports-color@8.1.1))(jwt-decode@4.0.0)(supports-color@8.1.1)(tailwindcss@4.3.5)(typescript@6.0.3)(zod@4.6.7)
-      '@scalar/api-client': 3.29.2(axios@1.21.0(debug@4.4.3(supports-color@8.1.1))(supports-color@8.1.1))(jwt-decode@4.0.0)(supports-color@8.1.1)(tailwindcss@4.3.5)(typescript@6.0.3)
-      '@scalar/asyncapi-to-markdown': 0.2.16(supports-color@8.1.1)(typescript@6.0.3)
-      '@scalar/blocks': 0.11.0(supports-color@8.1.1)(tailwindcss@4.3.5)(typescript@6.0.3)
-      '@scalar/components': 0.36.1(supports-color@8.1.1)(tailwindcss@4.3.5)(typescript@6.0.3)
-      '@scalar/helpers': 0.20.1
+      '@scalar/agent-chat': 0.12.64(supports-color@8.1.1)(tailwindcss@4.3.5)(typescript@6.0.3)(zod@4.6.7)
+      '@scalar/api-client': 3.31.0(supports-color@8.1.1)(tailwindcss@4.3.5)(typescript@6.0.3)
+      '@scalar/asyncapi-to-markdown': 0.2.20(supports-color@8.1.1)(typescript@6.0.3)
+      '@scalar/blocks': 0.11.4(supports-color@8.1.1)(tailwindcss@4.3.5)(typescript@6.0.3)
+      '@scalar/components': 0.38.0(supports-color@8.1.1)(tailwindcss@4.3.5)(typescript@6.0.3)
+      '@scalar/helpers': 0.21.2
       '@scalar/icons': 0.7.12(typescript@6.0.3)
-      '@scalar/localization': 0.2.17(typescript@6.0.3)
-      '@scalar/markdown': 0.1.3(supports-color@8.1.1)
-      '@scalar/oas-utils': 0.20.29(typescript@6.0.3)
-      '@scalar/openapi-to-markdown': 1.7.14(supports-color@8.1.1)(typescript@6.0.3)
-      '@scalar/schemas': 0.21.0
-      '@scalar/sidebar': 0.13.4(supports-color@8.1.1)(tailwindcss@4.3.5)(typescript@6.0.3)
-      '@scalar/snippetz': 0.10.24
-      '@scalar/themes': 0.22.0
-      '@scalar/types': 0.33.0
-      '@scalar/use-hooks': 0.5.1(typescript@6.0.3)
-      '@scalar/use-toasts': 0.10.11(typescript@6.0.3)
+      '@scalar/localization': 0.2.20(typescript@6.0.3)
+      '@scalar/markdown': 0.2.0(supports-color@8.1.1)
+      '@scalar/oas-utils': 0.20.33(typescript@6.0.3)
+      '@scalar/openapi-to-markdown': 1.7.18(supports-color@8.1.1)(typescript@6.0.3)
+      '@scalar/schemas': 0.23.0
+      '@scalar/sidebar': 0.13.8(supports-color@8.1.1)(tailwindcss@4.3.5)(typescript@6.0.3)
+      '@scalar/snippetz': 0.11.1
+      '@scalar/themes': 0.23.0
+      '@scalar/types': 0.35.0
+      '@scalar/use-hooks': 0.5.4(typescript@6.0.3)
+      '@scalar/use-toasts': 0.11.0(typescript@6.0.3)
       '@scalar/validation': 0.6.9
-      '@scalar/workspace-store': 0.78.0(typescript@6.0.3)
-      '@unhead/vue': 3.4.3(@oxc-project/types@0.156.0)(@rspack/core@2.3.6(@swc/helpers@0.5.24))(esbuild@0.28.2)(lightningcss@1.33.0)(rolldown@1.2.18)(rollup@2.80.0)(vite@8.3.8(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(less@4.9.1(supports-color@8.1.1))(sass-embedded@1.108.1)(sass@1.108.1)(terser@5.51.2)(tsx@4.23.15)(yaml@2.9.1))(vue@3.5.46(typescript@6.0.3))(webpack@5.111.0(@swc/core@1.16.30(@swc/helpers@0.5.24))(esbuild@0.28.2)(lightningcss@1.33.0)(postcss@8.5.34)(sharp@0.35.5(@types/node@26.6.11))(uglify-js@3.19.3))
-      '@vueuse/core': 15.0.0(vue@3.5.46(typescript@6.0.3))
+      '@scalar/workspace-store': 0.79.3(typescript@6.0.3)
+      '@unhead/vue': 3.5.5(@oxc-project/types@0.156.0)(@rspack/core@2.3.6(@swc/helpers@0.5.24))(esbuild@0.28.2)(lightningcss@1.33.0)(rolldown@1.2.18)(rollup@2.80.0)(vite@8.3.8(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(less@4.9.1(supports-color@8.1.1))(sass-embedded@1.108.1)(sass@1.108.1)(terser@5.51.2)(tsx@4.23.15)(yaml@2.9.1))(vue@3.5.46(typescript@6.0.3))(webpack@5.111.0(@swc/core@1.16.30(@swc/helpers@0.5.24))(esbuild@0.28.2)(lightningcss@1.33.0)(postcss@8.5.34)(sharp@0.35.5(@types/node@26.6.11))(uglify-js@3.19.3))
+      '@vueuse/core': 15.1.0(vue@3.5.46(typescript@6.0.3))
       fuse.js: 7.5.0
       microdiff: 1.6.0
       nanoid: 6.0.2
-      proto-parser: 0.0.9
       vue: 3.5.46(typescript@6.0.3)
       yaml: 2.9.1
     transitivePeerDependencies:
@@ -21769,40 +21724,30 @@ snapshots:
       - '@vitejs/devtools-kit'
       - '@vue/composition-api'
       - '@vue/test-utils'
-      - async-validator
-      - axios
       - bun-types-no-globals
-      - change-case
-      - drauu
       - esbuild
-      - idb-keyval
-      - jwt-decode
       - lightningcss
-      - nprogress
       - nuxt
       - oxc-parser
-      - qrcode
       - rolldown
       - rollup
-      - sortablejs
       - supports-color
       - tailwindcss
       - typescript
-      - universal-cookie
       - unloader
       - vite
       - webpack
       - zod
 
-  '@scalar/asyncapi-to-markdown@0.2.16(supports-color@8.1.1)(typescript@6.0.3)':
+  '@scalar/asyncapi-to-markdown@0.2.20(supports-color@8.1.1)(typescript@6.0.3)':
     dependencies:
-      '@scalar/asyncapi-upgrader': 0.1.25
-      '@scalar/helpers': 0.20.1
-      '@scalar/json-magic': 0.23.1
-      '@scalar/markdown': 0.1.3(supports-color@8.1.1)
-      '@scalar/openapi-to-markdown': 1.7.14(supports-color@8.1.1)(typescript@6.0.3)
-      '@scalar/types': 0.33.0
-      '@scalar/workspace-store': 0.78.0(typescript@6.0.3)
+      '@scalar/asyncapi-upgrader': 0.1.28
+      '@scalar/helpers': 0.21.2
+      '@scalar/json-magic': 0.24.2
+      '@scalar/markdown': 0.2.0(supports-color@8.1.1)
+      '@scalar/openapi-to-markdown': 1.7.18(supports-color@8.1.1)(typescript@6.0.3)
+      '@scalar/types': 0.35.0
+      '@scalar/workspace-store': 0.79.3(typescript@6.0.3)
     transitivePeerDependencies:
       - supports-color
       - typescript
@@ -21811,9 +21756,9 @@ snapshots:
     dependencies:
       '@scalar/helpers': 0.18.0
 
-  '@scalar/asyncapi-upgrader@0.1.25':
+  '@scalar/asyncapi-upgrader@0.1.28':
     dependencies:
-      '@scalar/helpers': 0.20.1
+      '@scalar/helpers': 0.21.2
 
   '@scalar/asyncapi-validator@0.1.21':
     dependencies:
@@ -21823,19 +21768,19 @@ snapshots:
       '@scalar/types': 0.29.0
       yaml: 2.9.1
 
-  '@scalar/blocks@0.11.0(supports-color@8.1.1)(tailwindcss@4.3.5)(typescript@6.0.3)':
+  '@scalar/blocks@0.11.4(supports-color@8.1.1)(tailwindcss@4.3.5)(typescript@6.0.3)':
     dependencies:
-      '@scalar/components': 0.36.1(supports-color@8.1.1)(tailwindcss@4.3.5)(typescript@6.0.3)
-      '@scalar/helpers': 0.20.1
+      '@scalar/components': 0.38.0(supports-color@8.1.1)(tailwindcss@4.3.5)(typescript@6.0.3)
+      '@scalar/helpers': 0.21.2
       '@scalar/icons': 0.7.12(typescript@6.0.3)
-      '@scalar/localization': 0.2.17(typescript@6.0.3)
-      '@scalar/snippetz': 0.10.24
-      '@scalar/themes': 0.22.0
-      '@scalar/types': 0.33.0
-      '@scalar/use-hooks': 0.5.1(typescript@6.0.3)
-      '@scalar/workspace-store': 0.78.0(typescript@6.0.3)
+      '@scalar/localization': 0.2.20(typescript@6.0.3)
+      '@scalar/snippetz': 0.11.1
+      '@scalar/themes': 0.23.0
+      '@scalar/types': 0.35.0
+      '@scalar/use-hooks': 0.5.4(typescript@6.0.3)
+      '@scalar/workspace-store': 0.79.3(typescript@6.0.3)
       '@types/har-format': 1.2.16
-      '@vueuse/core': 15.0.0(vue@3.5.46(typescript@6.0.3))
+      '@vueuse/core': 15.1.0(vue@3.5.46(typescript@6.0.3))
       js-base64: 3.9.8
       vue: 3.5.46(typescript@6.0.3)
     transitivePeerDependencies:
@@ -21914,19 +21859,19 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
-  '@scalar/components@0.36.1(supports-color@8.1.1)(tailwindcss@4.3.5)(typescript@6.0.3)':
+  '@scalar/components@0.38.0(supports-color@8.1.1)(tailwindcss@4.3.5)(typescript@6.0.3)':
     dependencies:
       '@floating-ui/utils': 0.2.12
       '@floating-ui/vue': 2.0.1(vue@3.5.46(typescript@6.0.3))
       '@headlessui/tailwindcss': 0.2.2(tailwindcss@4.3.5)
       '@headlessui/vue': 1.7.23(vue@3.5.46(typescript@6.0.3))
-      '@scalar/helpers': 0.20.1
+      '@scalar/helpers': 0.21.2
       '@scalar/highlight': 0.9.0
       '@scalar/icons': 0.7.12(typescript@6.0.3)
-      '@scalar/markdown': 0.1.3(supports-color@8.1.1)
-      '@scalar/themes': 0.22.0
-      '@scalar/use-hooks': 0.5.1(typescript@6.0.3)
-      '@vueuse/core': 15.0.0(vue@3.5.46(typescript@6.0.3))
+      '@scalar/markdown': 0.2.0(supports-color@8.1.1)
+      '@scalar/themes': 0.23.0
+      '@scalar/use-hooks': 0.5.4(typescript@6.0.3)
+      '@vueuse/core': 15.1.0(vue@3.5.46(typescript@6.0.3))
       cva: 1.0.0-beta.4(typescript@6.0.3)
       radix-vue: 1.9.17(vue@3.5.46(typescript@6.0.3))
       vue: 3.5.46(typescript@6.0.3)
@@ -21942,7 +21887,7 @@ snapshots:
 
   '@scalar/helpers@0.18.0': {}
 
-  '@scalar/helpers@0.20.1': {}
+  '@scalar/helpers@0.21.2': {}
 
   '@scalar/highlight@0.9.0':
     dependencies:
@@ -21964,9 +21909,9 @@ snapshots:
       undici: 8.12.4
       yaml: 2.9.1
 
-  '@scalar/json-magic@0.23.1':
+  '@scalar/json-magic@0.24.2':
     dependencies:
-      '@scalar/helpers': 0.20.1
+      '@scalar/helpers': 0.21.2
       pathe: 2.0.3
       undici: 8.14.0
       yaml: 2.9.1
@@ -21980,16 +21925,17 @@ snapshots:
       ajv-formats: 3.0.1
       yaml: 2.9.1
 
-  '@scalar/localization@0.2.17(typescript@6.0.3)':
+  '@scalar/localization@0.2.20(typescript@6.0.3)':
     dependencies:
-      '@scalar/helpers': 0.20.1
+      '@scalar/helpers': 0.21.2
       type-fest: 5.10.0
       vue: 3.5.46(typescript@6.0.3)
     transitivePeerDependencies:
       - typescript
 
-  '@scalar/markdown@0.1.3(supports-color@8.1.1)':
+  '@scalar/markdown@0.2.0(supports-color@8.1.1)':
     dependencies:
+      '@scalar/helpers': 0.21.2
       '@scalar/highlight': 0.9.0
       '@types/hast': 3.0.5
       '@types/mdast': 4.0.4
@@ -22028,25 +21974,25 @@ snapshots:
     transitivePeerDependencies:
       - typescript
 
-  '@scalar/oas-utils@0.20.29(typescript@6.0.3)':
+  '@scalar/oas-utils@0.20.33(typescript@6.0.3)':
     dependencies:
-      '@scalar/helpers': 0.20.1
-      '@scalar/themes': 0.22.0
-      '@scalar/types': 0.33.0
-      '@scalar/workspace-store': 0.78.0(typescript@6.0.3)
-      flatted: 3.4.4
+      '@scalar/helpers': 0.21.2
+      '@scalar/themes': 0.23.0
+      '@scalar/types': 0.35.0
+      '@scalar/workspace-store': 0.79.3(typescript@6.0.3)
+      flatted: 3.6.1
       vue: 3.5.46(typescript@6.0.3)
       yaml: 2.9.1
     transitivePeerDependencies:
       - typescript
 
-  '@scalar/openapi-to-markdown@1.7.14(supports-color@8.1.1)(typescript@6.0.3)':
+  '@scalar/openapi-to-markdown@1.7.18(supports-color@8.1.1)(typescript@6.0.3)':
     dependencies:
-      '@scalar/helpers': 0.20.1
-      '@scalar/json-magic': 0.23.1
-      '@scalar/markdown': 0.1.3(supports-color@8.1.1)
-      '@scalar/openapi-upgrader': 0.5.3
-      '@scalar/workspace-store': 0.78.0(typescript@6.0.3)
+      '@scalar/helpers': 0.21.2
+      '@scalar/json-magic': 0.24.2
+      '@scalar/markdown': 0.2.0(supports-color@8.1.1)
+      '@scalar/openapi-upgrader': 0.5.6
+      '@scalar/workspace-store': 0.79.3(typescript@6.0.3)
     transitivePeerDependencies:
       - supports-color
       - typescript
@@ -22078,9 +22024,9 @@ snapshots:
       '@scalar/helpers': 0.18.0
       '@scalar/openapi-types': 0.9.9
 
-  '@scalar/openapi-upgrader@0.5.3':
+  '@scalar/openapi-upgrader@0.5.6':
     dependencies:
-      '@scalar/helpers': 0.20.1
+      '@scalar/helpers': 0.21.2
       '@scalar/openapi-types': 0.9.10
 
   '@scalar/openapi-validator@0.1.21':
@@ -22101,20 +22047,20 @@ snapshots:
       '@scalar/types': 0.29.0
       '@scalar/validation': 0.6.8
 
-  '@scalar/schemas@0.21.0':
+  '@scalar/schemas@0.23.0':
     dependencies:
-      '@scalar/helpers': 0.20.1
-      '@scalar/types': 0.33.0
+      '@scalar/helpers': 0.21.2
+      '@scalar/types': 0.35.0
       '@scalar/validation': 0.6.9
 
-  '@scalar/sidebar@0.13.4(supports-color@8.1.1)(tailwindcss@4.3.5)(typescript@6.0.3)':
+  '@scalar/sidebar@0.13.8(supports-color@8.1.1)(tailwindcss@4.3.5)(typescript@6.0.3)':
     dependencies:
-      '@scalar/components': 0.36.1(supports-color@8.1.1)(tailwindcss@4.3.5)(typescript@6.0.3)
-      '@scalar/helpers': 0.20.1
+      '@scalar/components': 0.38.0(supports-color@8.1.1)(tailwindcss@4.3.5)(typescript@6.0.3)
+      '@scalar/helpers': 0.21.2
       '@scalar/icons': 0.7.12(typescript@6.0.3)
-      '@scalar/themes': 0.22.0
-      '@scalar/use-hooks': 0.5.1(typescript@6.0.3)
-      '@scalar/workspace-store': 0.78.0(typescript@6.0.3)
+      '@scalar/themes': 0.23.0
+      '@scalar/use-hooks': 0.5.4(typescript@6.0.3)
+      '@scalar/workspace-store': 0.79.3(typescript@6.0.3)
       vue: 3.5.46(typescript@6.0.3)
     transitivePeerDependencies:
       - '@nuxt/kit'
@@ -22131,13 +22077,13 @@ snapshots:
       '@scalar/types': 0.29.0
       js-base64: 3.9.6
 
-  '@scalar/snippetz@0.10.24':
+  '@scalar/snippetz@0.11.1':
     dependencies:
-      '@scalar/helpers': 0.20.1
-      '@scalar/types': 0.33.0
+      '@scalar/helpers': 0.21.2
+      '@scalar/types': 0.35.0
       js-base64: 3.9.8
 
-  '@scalar/themes@0.22.0':
+  '@scalar/themes@0.23.0':
     dependencies:
       nanoid: 6.0.2
 
@@ -22152,9 +22098,9 @@ snapshots:
       type-fest: 5.10.0
       zod: 4.6.7
 
-  '@scalar/types@0.33.0':
+  '@scalar/types@0.35.0':
     dependencies:
-      '@scalar/helpers': 0.20.1
+      '@scalar/helpers': 0.21.2
       nanoid: 6.0.2
       type-fest: 5.10.0
       zod: 4.6.7
@@ -22178,12 +22124,12 @@ snapshots:
     transitivePeerDependencies:
       - typescript
 
-  '@scalar/use-hooks@0.5.1(typescript@6.0.3)':
+  '@scalar/use-hooks@0.5.4(typescript@6.0.3)':
     dependencies:
-      '@scalar/helpers': 0.20.1
-      '@scalar/use-toasts': 0.10.11(typescript@6.0.3)
+      '@scalar/helpers': 0.21.2
+      '@scalar/use-toasts': 0.11.0(typescript@6.0.3)
       '@scalar/validation': 0.6.9
-      '@vueuse/core': 15.0.0(vue@3.5.46(typescript@6.0.3))
+      '@vueuse/core': 15.1.0(vue@3.5.46(typescript@6.0.3))
       cva: 1.0.0-beta.4(typescript@6.0.3)
       tailwind-merge: 3.7.1
       vue: 3.5.46(typescript@6.0.3)
@@ -22193,8 +22139,9 @@ snapshots:
       - nuxt
       - typescript
 
-  '@scalar/use-toasts@0.10.11(typescript@6.0.3)':
+  '@scalar/use-toasts@0.11.0(typescript@6.0.3)':
     dependencies:
+      '@scalar/helpers': 0.21.2
       vue: 3.5.46(typescript@6.0.3)
       vue-sonner: 2.0.9
     transitivePeerDependencies:
@@ -22236,16 +22183,16 @@ snapshots:
     transitivePeerDependencies:
       - typescript
 
-  '@scalar/workspace-store@0.78.0(typescript@6.0.3)':
+  '@scalar/workspace-store@0.79.3(typescript@6.0.3)':
     dependencies:
-      '@scalar/asyncapi-upgrader': 0.1.25
-      '@scalar/helpers': 0.20.1
-      '@scalar/json-magic': 0.23.1
-      '@scalar/openapi-upgrader': 0.5.3
-      '@scalar/schemas': 0.21.0
-      '@scalar/snippetz': 0.10.24
+      '@scalar/asyncapi-upgrader': 0.1.28
+      '@scalar/helpers': 0.21.2
+      '@scalar/json-magic': 0.24.2
+      '@scalar/openapi-upgrader': 0.5.6
+      '@scalar/schemas': 0.23.0
+      '@scalar/snippetz': 0.11.1
       '@scalar/typebox': 0.1.4
-      '@scalar/types': 0.33.0
+      '@scalar/types': 0.35.0
       '@scalar/validation': 0.6.9
       js-base64: 3.9.8
       type-fest: 5.10.0
@@ -23561,11 +23508,11 @@ snapshots:
 
   '@ungap/structured-clone@1.4.0': {}
 
-  '@unhead/bundler@3.4.3(@oxc-project/types@0.156.0)(@rspack/core@2.3.6(@swc/helpers@0.5.24))(esbuild@0.28.2)(lightningcss@1.33.0)(rolldown@1.2.18)(rollup@2.80.0)(unhead@3.4.3(@rspack/core@2.3.6(@swc/helpers@0.5.24))(esbuild@0.28.2)(rolldown@1.2.18)(rollup@2.80.0)(vite@8.3.8(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(less@4.9.1(supports-color@8.1.1))(sass-embedded@1.108.1)(sass@1.108.1)(terser@5.51.2)(tsx@4.23.15)(yaml@2.9.1))(webpack@5.111.0(@swc/core@1.16.30(@swc/helpers@0.5.24))(esbuild@0.28.2)(lightningcss@1.33.0)(postcss@8.5.34)(sharp@0.35.5(@types/node@26.6.11))(uglify-js@3.19.3)))(vite@8.3.8(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(less@4.9.1(supports-color@8.1.1))(sass-embedded@1.108.1)(sass@1.108.1)(terser@5.51.2)(tsx@4.23.15)(yaml@2.9.1))(webpack@5.111.0(@swc/core@1.16.30(@swc/helpers@0.5.24))(esbuild@0.28.2)(lightningcss@1.33.0)(postcss@8.5.34)(sharp@0.35.5(@types/node@26.6.11))(uglify-js@3.19.3))':
+  '@unhead/bundler@3.5.5(@oxc-project/types@0.156.0)(@rspack/core@2.3.6(@swc/helpers@0.5.24))(esbuild@0.28.2)(lightningcss@1.33.0)(rolldown@1.2.18)(rollup@2.80.0)(unhead@3.5.5(@rspack/core@2.3.6(@swc/helpers@0.5.24))(esbuild@0.28.2)(rolldown@1.2.18)(rollup@2.80.0)(vite@8.3.8(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(less@4.9.1(supports-color@8.1.1))(sass-embedded@1.108.1)(sass@1.108.1)(terser@5.51.2)(tsx@4.23.15)(yaml@2.9.1))(webpack@5.111.0(@swc/core@1.16.30(@swc/helpers@0.5.24))(esbuild@0.28.2)(lightningcss@1.33.0)(postcss@8.5.34)(sharp@0.35.5(@types/node@26.6.11))(uglify-js@3.19.3)))(vite@8.3.8(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(less@4.9.1(supports-color@8.1.1))(sass-embedded@1.108.1)(sass@1.108.1)(terser@5.51.2)(tsx@4.23.15)(yaml@2.9.1))(webpack@5.111.0(@swc/core@1.16.30(@swc/helpers@0.5.24))(esbuild@0.28.2)(lightningcss@1.33.0)(postcss@8.5.34)(sharp@0.35.5(@types/node@26.6.11))(uglify-js@3.19.3))':
     dependencies:
       magic-string: 1.4.5
       oxc-walker: 1.1.1(@oxc-project/types@0.156.0)(rolldown@1.2.18)
-      unhead: 3.4.3(@rspack/core@2.3.6(@swc/helpers@0.5.24))(esbuild@0.28.2)(rolldown@1.2.18)(rollup@2.80.0)(vite@8.3.8(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(less@4.9.1(supports-color@8.1.1))(sass-embedded@1.108.1)(sass@1.108.1)(terser@5.51.2)(tsx@4.23.15)(yaml@2.9.1))(webpack@5.111.0(@swc/core@1.16.30(@swc/helpers@0.5.24))(esbuild@0.28.2)(lightningcss@1.33.0)(postcss@8.5.34)(sharp@0.35.5(@types/node@26.6.11))(uglify-js@3.19.3))
+      unhead: 3.5.5(@rspack/core@2.3.6(@swc/helpers@0.5.24))(esbuild@0.28.2)(rolldown@1.2.18)(rollup@2.80.0)(vite@8.3.8(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(less@4.9.1(supports-color@8.1.1))(sass-embedded@1.108.1)(sass@1.108.1)(terser@5.51.2)(tsx@4.23.15)(yaml@2.9.1))(webpack@5.111.0(@swc/core@1.16.30(@swc/helpers@0.5.24))(esbuild@0.28.2)(lightningcss@1.33.0)(postcss@8.5.34)(sharp@0.35.5(@types/node@26.6.11))(uglify-js@3.19.3))
       unplugin: 3.7.0(@rspack/core@2.3.6(@swc/helpers@0.5.24))(esbuild@0.28.2)(rolldown@1.2.18)(rollup@2.80.0)(vite@8.3.8(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(less@4.9.1(supports-color@8.1.1))(sass-embedded@1.108.1)(sass@1.108.1)(terser@5.51.2)(tsx@4.23.15)(yaml@2.9.1))(webpack@5.111.0(@swc/core@1.16.30(@swc/helpers@0.5.24))(esbuild@0.28.2)(lightningcss@1.33.0)(postcss@8.5.34)(sharp@0.35.5(@types/node@26.6.11))(uglify-js@3.19.3))
     optionalDependencies:
       esbuild: 0.28.2
@@ -23582,11 +23529,10 @@ snapshots:
       - rollup
       - unloader
 
-  '@unhead/vue@3.4.3(@oxc-project/types@0.156.0)(@rspack/core@2.3.6(@swc/helpers@0.5.24))(esbuild@0.28.2)(lightningcss@1.33.0)(rolldown@1.2.18)(rollup@2.80.0)(vite@8.3.8(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(less@4.9.1(supports-color@8.1.1))(sass-embedded@1.108.1)(sass@1.108.1)(terser@5.51.2)(tsx@4.23.15)(yaml@2.9.1))(vue@3.5.46(typescript@6.0.3))(webpack@5.111.0(@swc/core@1.16.30(@swc/helpers@0.5.24))(esbuild@0.28.2)(lightningcss@1.33.0)(postcss@8.5.34)(sharp@0.35.5(@types/node@26.6.11))(uglify-js@3.19.3))':
+  '@unhead/vue@3.5.5(@oxc-project/types@0.156.0)(@rspack/core@2.3.6(@swc/helpers@0.5.24))(esbuild@0.28.2)(lightningcss@1.33.0)(rolldown@1.2.18)(rollup@2.80.0)(vite@8.3.8(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(less@4.9.1(supports-color@8.1.1))(sass-embedded@1.108.1)(sass@1.108.1)(terser@5.51.2)(tsx@4.23.15)(yaml@2.9.1))(vue@3.5.46(typescript@6.0.3))(webpack@5.111.0(@swc/core@1.16.30(@swc/helpers@0.5.24))(esbuild@0.28.2)(lightningcss@1.33.0)(postcss@8.5.34)(sharp@0.35.5(@types/node@26.6.11))(uglify-js@3.19.3))':
     dependencies:
-      '@unhead/bundler': 3.4.3(@oxc-project/types@0.156.0)(@rspack/core@2.3.6(@swc/helpers@0.5.24))(esbuild@0.28.2)(lightningcss@1.33.0)(rolldown@1.2.18)(rollup@2.80.0)(unhead@3.4.3(@rspack/core@2.3.6(@swc/helpers@0.5.24))(esbuild@0.28.2)(rolldown@1.2.18)(rollup@2.80.0)(vite@8.3.8(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(less@4.9.1(supports-color@8.1.1))(sass-embedded@1.108.1)(sass@1.108.1)(terser@5.51.2)(tsx@4.23.15)(yaml@2.9.1))(webpack@5.111.0(@swc/core@1.16.30(@swc/helpers@0.5.24))(esbuild@0.28.2)(lightningcss@1.33.0)(postcss@8.5.34)(sharp@0.35.5(@types/node@26.6.11))(uglify-js@3.19.3)))(vite@8.3.8(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(less@4.9.1(supports-color@8.1.1))(sass-embedded@1.108.1)(sass@1.108.1)(terser@5.51.2)(tsx@4.23.15)(yaml@2.9.1))(webpack@5.111.0(@swc/core@1.16.30(@swc/helpers@0.5.24))(esbuild@0.28.2)(lightningcss@1.33.0)(postcss@8.5.34)(sharp@0.35.5(@types/node@26.6.11))(uglify-js@3.19.3))
-      hookable: 6.1.2
-      unhead: 3.4.3(@rspack/core@2.3.6(@swc/helpers@0.5.24))(esbuild@0.28.2)(rolldown@1.2.18)(rollup@2.80.0)(vite@8.3.8(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(less@4.9.1(supports-color@8.1.1))(sass-embedded@1.108.1)(sass@1.108.1)(terser@5.51.2)(tsx@4.23.15)(yaml@2.9.1))(webpack@5.111.0(@swc/core@1.16.30(@swc/helpers@0.5.24))(esbuild@0.28.2)(lightningcss@1.33.0)(postcss@8.5.34)(sharp@0.35.5(@types/node@26.6.11))(uglify-js@3.19.3))
+      '@unhead/bundler': 3.5.5(@oxc-project/types@0.156.0)(@rspack/core@2.3.6(@swc/helpers@0.5.24))(esbuild@0.28.2)(lightningcss@1.33.0)(rolldown@1.2.18)(rollup@2.80.0)(unhead@3.5.5(@rspack/core@2.3.6(@swc/helpers@0.5.24))(esbuild@0.28.2)(rolldown@1.2.18)(rollup@2.80.0)(vite@8.3.8(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(less@4.9.1(supports-color@8.1.1))(sass-embedded@1.108.1)(sass@1.108.1)(terser@5.51.2)(tsx@4.23.15)(yaml@2.9.1))(webpack@5.111.0(@swc/core@1.16.30(@swc/helpers@0.5.24))(esbuild@0.28.2)(lightningcss@1.33.0)(postcss@8.5.34)(sharp@0.35.5(@types/node@26.6.11))(uglify-js@3.19.3)))(vite@8.3.8(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(less@4.9.1(supports-color@8.1.1))(sass-embedded@1.108.1)(sass@1.108.1)(terser@5.51.2)(tsx@4.23.15)(yaml@2.9.1))(webpack@5.111.0(@swc/core@1.16.30(@swc/helpers@0.5.24))(esbuild@0.28.2)(lightningcss@1.33.0)(postcss@8.5.34)(sharp@0.35.5(@types/node@26.6.11))(uglify-js@3.19.3))
+      unhead: 3.5.5(@rspack/core@2.3.6(@swc/helpers@0.5.24))(esbuild@0.28.2)(rolldown@1.2.18)(rollup@2.80.0)(vite@8.3.8(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(less@4.9.1(supports-color@8.1.1))(sass-embedded@1.108.1)(sass@1.108.1)(terser@5.51.2)(tsx@4.23.15)(yaml@2.9.1))(webpack@5.111.0(@swc/core@1.16.30(@swc/helpers@0.5.24))(esbuild@0.28.2)(lightningcss@1.33.0)(postcss@8.5.34)(sharp@0.35.5(@types/node@26.6.11))(uglify-js@3.19.3))
       unplugin: 3.7.0(@rspack/core@2.3.6(@swc/helpers@0.5.24))(esbuild@0.28.2)(rolldown@1.2.18)(rollup@2.80.0)(vite@8.3.8(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(less@4.9.1(supports-color@8.1.1))(sass-embedded@1.108.1)(sass@1.108.1)(terser@5.51.2)(tsx@4.23.15)(yaml@2.9.1))(webpack@5.111.0(@swc/core@1.16.30(@swc/helpers@0.5.24))(esbuild@0.28.2)(lightningcss@1.33.0)(postcss@8.5.34)(sharp@0.35.5(@types/node@26.6.11))(uglify-js@3.19.3))
       vue: 3.5.46(typescript@6.0.3)
     optionalDependencies:
@@ -23908,19 +23854,19 @@ snapshots:
       '@vueuse/shared': 14.4.0(vue@3.5.46(typescript@7.1.0-beta))
       vue: 3.5.46(typescript@7.1.0-beta)
 
-  '@vueuse/core@15.0.0(vue@3.5.46(typescript@6.0.3))':
-    dependencies:
-      '@types/web-bluetooth': 0.0.21
-      '@vueuse/metadata': 15.0.0
-      '@vueuse/shared': 15.0.0(vue@3.5.46(typescript@6.0.3))
-      vue: 3.5.46(typescript@6.0.3)
-
   '@vueuse/core@15.0.0(vue@3.5.46(typescript@7.1.0-beta))':
     dependencies:
       '@types/web-bluetooth': 0.0.21
       '@vueuse/metadata': 15.0.0
       '@vueuse/shared': 15.0.0(vue@3.5.46(typescript@7.1.0-beta))
       vue: 3.5.46(typescript@7.1.0-beta)
+
+  '@vueuse/core@15.1.0(vue@3.5.46(typescript@6.0.3))':
+    dependencies:
+      '@types/web-bluetooth': 0.0.22
+      '@vueuse/metadata': 15.1.0
+      '@vueuse/shared': 15.1.0(vue@3.5.46(typescript@6.0.3))
+      vue: 3.5.46(typescript@6.0.3)
 
   '@vueuse/core@15.1.0(vue@3.5.46(typescript@7.1.0-beta))':
     dependencies:
@@ -23937,17 +23883,6 @@ snapshots:
     optionalDependencies:
       axios: 1.21.0(debug@4.4.3(supports-color@8.1.1))(supports-color@8.1.1)
       focus-trap: 8.2.4
-      fuse.js: 7.5.0
-      jwt-decode: 4.0.0
-
-  '@vueuse/integrations@15.0.0(axios@1.21.0(debug@4.4.3(supports-color@8.1.1))(supports-color@8.1.1))(focus-trap@8.2.6)(fuse.js@7.5.0)(jwt-decode@4.0.0)(vue@3.5.46(typescript@6.0.3))':
-    dependencies:
-      '@vueuse/core': 15.0.0(vue@3.5.46(typescript@6.0.3))
-      '@vueuse/shared': 15.0.0(vue@3.5.46(typescript@6.0.3))
-      vue: 3.5.46(typescript@6.0.3)
-    optionalDependencies:
-      axios: 1.21.0(debug@4.4.3(supports-color@8.1.1))(supports-color@8.1.1)
-      focus-trap: 8.2.6
       fuse.js: 7.5.0
       jwt-decode: 4.0.0
 
@@ -23970,13 +23905,13 @@ snapshots:
     dependencies:
       vue: 3.5.46(typescript@7.1.0-beta)
 
-  '@vueuse/shared@15.0.0(vue@3.5.46(typescript@6.0.3))':
-    dependencies:
-      vue: 3.5.46(typescript@6.0.3)
-
   '@vueuse/shared@15.0.0(vue@3.5.46(typescript@7.1.0-beta))':
     dependencies:
       vue: 3.5.46(typescript@7.1.0-beta)
+
+  '@vueuse/shared@15.1.0(vue@3.5.46(typescript@6.0.3))':
+    dependencies:
+      vue: 3.5.46(typescript@6.0.3)
 
   '@vueuse/shared@15.1.0(vue@3.5.46(typescript@7.1.0-beta))':
     dependencies:
@@ -24211,11 +24146,11 @@ snapshots:
       '@opentelemetry/api': 1.10.0
       zod: 4.6.7
 
-  ai@7.0.179(zod@4.6.7):
+  ai@7.0.185(zod@4.6.7):
     dependencies:
-      '@ai-sdk/gateway': 4.0.152(zod@4.6.7)
+      '@ai-sdk/gateway': 4.0.158(zod@4.6.7)
       '@ai-sdk/provider': 4.0.39
-      '@ai-sdk/provider-utils': 5.0.83(zod@4.6.7)
+      '@ai-sdk/provider-utils': 5.0.86(zod@4.6.7)
       zod: 4.6.7
 
   ajv-draft-04@1.0.0(ajv@8.20.0):
@@ -26188,13 +26123,11 @@ snapshots:
 
   flatted@3.4.4: {}
 
+  flatted@3.6.1: {}
+
   focus-trap@8.2.4:
     dependencies:
       tabbable: 6.5.1
-
-  focus-trap@8.2.6:
-    dependencies:
-      tabbable: 6.5.2
 
   follow-redirects@1.16.3(debug@4.4.3(supports-color@8.1.1)):
     optionalDependencies:
@@ -29588,9 +29521,9 @@ snapshots:
       prosemirror-state: 1.4.4
       prosemirror-view: 1.42.9
 
-  prosemirror-highlight@0.15.3(@lezer/common@1.5.5)(@lezer/highlight@1.2.5)(@shikijs/types@4.6.0)(@types/hast@3.0.5)(highlight.js@11.12.0)(lowlight@3.3.0)(prosemirror-model@1.25.13)(prosemirror-state@1.4.4)(prosemirror-transform@1.12.5)(prosemirror-view@1.42.9):
+  prosemirror-highlight@0.15.3(@lezer/common@1.5.7)(@lezer/highlight@1.2.5)(@shikijs/types@4.6.0)(@types/hast@3.0.5)(highlight.js@11.12.0)(lowlight@3.3.0)(prosemirror-model@1.25.13)(prosemirror-state@1.4.4)(prosemirror-transform@1.12.5)(prosemirror-view@1.42.9):
     optionalDependencies:
-      '@lezer/common': 1.5.5
+      '@lezer/common': 1.5.7
       '@lezer/highlight': 1.2.5
       '@shikijs/types': 4.6.0
       '@types/hast': 3.0.5
@@ -29651,8 +29584,6 @@ snapshots:
       prosemirror-model: 1.25.13
       prosemirror-state: 1.4.4
       prosemirror-transform: 1.12.5
-
-  proto-parser@0.0.9: {}
 
   protobufjs@7.6.6:
     dependencies:
@@ -31053,8 +30984,6 @@ snapshots:
 
   tabbable@6.5.1: {}
 
-  tabbable@6.5.2: {}
-
   tagged-tag@1.0.0: {}
 
   tailwind-csstree@0.3.3: {}
@@ -31449,7 +31378,7 @@ snapshots:
 
   undici@8.14.0: {}
 
-  unhead@3.4.3(@rspack/core@2.3.6(@swc/helpers@0.5.24))(esbuild@0.28.2)(rolldown@1.2.18)(rollup@2.80.0)(vite@8.3.8(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(less@4.9.1(supports-color@8.1.1))(sass-embedded@1.108.1)(sass@1.108.1)(terser@5.51.2)(tsx@4.23.15)(yaml@2.9.1))(webpack@5.111.0(@swc/core@1.16.30(@swc/helpers@0.5.24))(esbuild@0.28.2)(lightningcss@1.33.0)(postcss@8.5.34)(sharp@0.35.5(@types/node@26.6.11))(uglify-js@3.19.3)):
+  unhead@3.5.5(@rspack/core@2.3.6(@swc/helpers@0.5.24))(esbuild@0.28.2)(rolldown@1.2.18)(rollup@2.80.0)(vite@8.3.8(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(less@4.9.1(supports-color@8.1.1))(sass-embedded@1.108.1)(sass@1.108.1)(terser@5.51.2)(tsx@4.23.15)(yaml@2.9.1))(webpack@5.111.0(@swc/core@1.16.30(@swc/helpers@0.5.24))(esbuild@0.28.2)(lightningcss@1.33.0)(postcss@8.5.34)(sharp@0.35.5(@types/node@26.6.11))(uglify-js@3.19.3)):
     dependencies:
       hookable: 6.1.2
       unplugin: 3.7.0(@rspack/core@2.3.6(@swc/helpers@0.5.24))(esbuild@0.28.2)(rolldown@1.2.18)(rollup@2.80.0)(vite@8.3.8(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(less@4.9.1(supports-color@8.1.1))(sass-embedded@1.108.1)(sass@1.108.1)(terser@5.51.2)(tsx@4.23.15)(yaml@2.9.1))(webpack@5.111.0(@swc/core@1.16.30(@swc/helpers@0.5.24))(esbuild@0.28.2)(lightningcss@1.33.0)(postcss@8.5.34)(sharp@0.35.5(@types/node@26.6.11))(uglify-js@3.19.3))
