@@ -4,6 +4,7 @@ import {
   AppConfig,
   appConfigSchema,
   databaseConfigSchema,
+  kafkaConfigSchema,
   LlmConfig,
   llmConfigSchema,
   ServicesConfig,
@@ -41,6 +42,15 @@ export const getDatabaseConfig = () =>
   });
 
 export const databaseConfig = registerAs(DATABASE_CONFIG, getDatabaseConfig);
+
+export const KAFKA_CONFIG = Symbol('KAFKA_CONFIG');
+export const kafkaConfig = registerAs(KAFKA_CONFIG, () =>
+  kafkaConfigSchema.parse({
+    clientId: process.env.NOTOPIA_AI_KAFKA_CLIENT_ID ?? 'ai',
+    brokers: (process.env.NOTOPIA_AI_KAFKA_BROKERS ?? '').split(',').map((broker) => broker.trim()),
+    groupId: process.env.NOTOPIA_AI_KAFKA_GROUP_ID ?? 'ai-workspace-cleanup',
+  })
+);
 
 export const llmConfig = registerAs(LLM_CONFIG, () =>
   llmConfigSchema.parse({

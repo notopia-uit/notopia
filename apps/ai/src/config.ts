@@ -16,6 +16,13 @@ export const databaseConfigSchema = z.object({
 });
 export type DatabaseConfig = z.infer<typeof databaseConfigSchema>;
 
+export const kafkaConfigSchema = z.object({
+  clientId: z.string().min(1),
+  brokers: z.array(z.string().min(1)).min(1),
+  groupId: z.string().min(1),
+});
+export type KafkaConfig = z.infer<typeof kafkaConfigSchema>;
+
 export const llmConfigSchema = z.object({
   baseUrl: z.string().url('baseUrl must be a full URL including http:// or https://'),
   apiKey: z.string(),

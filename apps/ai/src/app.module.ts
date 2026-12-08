@@ -17,6 +17,7 @@ import {
   LLM_CONFIG,
   appConfig,
   databaseConfig,
+  kafkaConfig,
   llmConfig,
   servicesConfig,
   usageConfig,
@@ -24,13 +25,14 @@ import {
 import { DatabaseModule } from './database/database.module';
 import { validate } from './env.validation';
 import { HealthController } from './health.controller';
+import { SessionsModule } from './sessions/sessions.module';
 
 @Module({
   imports: [
     ConfigModule.forRoot({
       isGlobal: true,
       validate,
-      load: [appConfig, databaseConfig, llmConfig, servicesConfig, usageConfig],
+      load: [appConfig, databaseConfig, kafkaConfig, llmConfig, servicesConfig, usageConfig],
     }),
     OpenTelemetryModule.forRoot({
       metrics: {
@@ -61,6 +63,7 @@ import { HealthController } from './health.controller';
     }),
     DatabaseModule,
     AiModule,
+    SessionsModule,
   ],
   controllers: [HealthController],
 })

@@ -1,8 +1,8 @@
 # Shared Workspace AI Sessions Implementation Plan
 
-Status: Task 1 completed. Task 2 authorized and implemented, but its real-PostgreSQL
-evidence gate is blocked by unavailable test infrastructure.
-Tasks 3–7 remain unimplemented and require further authorization.
+Status: Task 1 completed. Tasks 2 and 3 are authorized and implemented, but their
+real-PostgreSQL evidence gates are blocked by unavailable test infrastructure.
+Tasks 4–7 remain unimplemented and require further authorization.
 
 **Goal:** durable, shared workspace assistant conversations with safe concurrent
 generation and no replay of restored editing tools.
@@ -90,8 +90,9 @@ migration, CLI scripts, separate `migrate.cjs`, Redis/PostgreSQL readiness, and 
 applied-migration startup probe are in place. `ai_messages.runId` is non-null (stronger
 than the original optional field), matching the generated history contract: accepted
 messages must belong to a run in the same session. Transactional sequence allocation
-locks the workspace-scoped session. Runtime CRUD and generation integration remain later
-tasks. Deployment does not yet provision the AI database or invoke its runner.
+locks the workspace-scoped session. Runtime CRUD is covered by Task 3 below; generation
+integration remains later work. Deployment does not yet provision the AI database or invoke
+its runner.
 
 **Evidence and blocker:** AI build, application typecheck, lint and unit tests passed
 during Task 2 verification: 75 tests passed and 23 were skipped (five PostgreSQL cases
@@ -112,12 +113,12 @@ with `CREATEDB`; the suite creates and removes only its own random `ai_test_*` d
 **Files:** new `apps/ai/src/sessions/` controller/service/entities/tests; AI app
 module, authorization adapter; workspace-deletion consumer/configuration.
 
-- [ ] Implement generated CRUD handlers, cursor pagination, bounded deterministic
+- [x] Implement generated CRUD handlers, cursor pagination, bounded deterministic
       title, optimistic rename, and hard deletion.
-- [ ] Authorize every operation; scope every lookup by path workspace and session.
+- [x] Authorize every operation; scope every lookup by path workspace and session.
       Derive authorship from gateway user identity.
-- [ ] Return safe active-run metadata and reject deletion of a live run with 409.
-- [ ] Consume existing generated workspace-deleted payload with idempotent cleanup;
+- [x] Return safe active-run metadata and reject deletion of a live run with 409.
+- [x] Consume existing generated workspace-deleted payload with idempotent cleanup;
       prevent late task checkpoints from recreating purged sessions.
 - [ ] Test reader/writer/deleter permissions, lost membership, authorization outage,
       unknown/cross-workspace IDs, stale rename, stable pagination, and cascade cleanup.
@@ -125,6 +126,41 @@ module, authorization adapter; workspace-deletion consumer/configuration.
 
 **Gate:** two users with workspace access see the same history; a different
 workspace cannot read or mutate it. Delete does not grant cancellation takeover.
+
+**Implementation:** the controller implements the generated CRUD interface, with
+runtime input validation, gateway-derived creation authorship, current read/write/delete
+capabilities, workspace-scoped lookups, optimistic rename under a row lock, safe active-run
+metadata and idle-session hard deletion. Creation uses the bounded deterministic default
+`New conversation`; first-prompt title derivation remains Task 4.
+Session paging preserves PostgreSQL microsecond timestamps and ID tie-breaking; history
+selects descending sequences and returns each page chronologically. A stable-group Kafka
+consumer handles the generated workspace-deleted payload and purges local cascades.
+Late checkpoints must require an existing locked session and never upsert it.
+
+**Evidence and remaining gates:** AI application typecheck, build and lint pass
+(six existing deprecation warnings). HTTP/unit tests cover input/cursor validation,
+gateway identity, capability separation, lost membership, fail-closed authorization outage,
+cross-workspace IDs, stale versions, safe run metadata, active-run deletion conflicts and
+consumer invocation/retry propagation. The full AI suite passes 89 tests with 28 skipped:
+ten PostgreSQL cases (five from Task 2 and five from Task 3) and 18 existing Redis cases.
+
+The new PostgreSQL suite covers two users sharing history, workspace isolation, exact
+cursor paging, concurrent renames, active-run deletion refusal, cascades, repeated workspace
+deletion, and cleanup racing a database checkpoint on an independent connection.
+It was not run because `AI_TEST_POSTGRES_URL` is absent and Docker remains unavailable.
+These checks remain unchecked until that evidence exists; HTTP mocks do not prove SQL
+behavior. Kafka broker delivery was not exercised; consumer tests call the handler directly.
+The late-browser-result test covers database fencing only: actual Redis continuation
+binding and its deletion race require Task 4 and remain pending. No durable generation,
+session-message SSE handler, continuation integration or UI work was started.
+
+**Review cleanup:** authenticated controller requests now have one type derived from
+the generated interface rather than repeated casts. Create/rename validation occurs at
+the HTTP boundary and the service accepts generated request models. Capability constants
+are checked against the authorization response, path validation is named
+`validateSessionIds`, and mutation lookups use explicit `{ forUpdate: true }` options.
+Typecheck, lint and the full suite pass after cleanup: 90 passed and 28 skipped.
+The PostgreSQL, Redis and live-broker evidence limitations above remain unchanged.
 
 ## Task 4 — Integrate durable generation with existing Redis tasks
 

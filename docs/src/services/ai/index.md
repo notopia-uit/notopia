@@ -41,7 +41,8 @@ Browser assistant / BlockNote editor
         -> note + authorization + billing (gRPC)
         -> Meilisearch (committed note content)
         -> Redis (usage, stream leases, continuation state)
-        -> AI PostgreSQL (workspace-session storage foundation)
+        -> AI PostgreSQL (shared sessions and history)
+        <- Kafka workspace-deletion events
     <- AI SDK UI-message stream (SSE)
 
 Editing tool -> browser BlockNote editor -> Hocuspocus document session
@@ -49,8 +50,10 @@ Editing tool -> browser BlockNote editor -> Hocuspocus document session
 ```
 
 AI owns the PostgreSQL session, run and message tables; it never joins another service's
-database. This storage foundation does not yet enable saved-history HTTP handlers or UI.
-There is no Kafka consumer yet. Redis is shared state, not an optional cache.
+database. Authorized session CRUD and paged history are available, but generation does
+not yet write this history and the browser has not switched to saved sessions.
+Workspace-deletion events purge local sessions, runs and messages.
+Redis is shared state, not an optional cache.
 It must be persistent, standalone Redis 6.2+ with `noeviction`; the multi-key
 Lua operations do not support Redis Cluster.
 
@@ -62,6 +65,7 @@ Lua operations do not support Redis Cluster.
 | Meilisearch         | Search and read bounded, indexed content from committed notes                                  |
 | AI Redis            | Atomically reserve credits, deduplicate prompts, throttle requests and store assistant tasks   |
 | AI PostgreSQL       | Own workspace sessions, same-session messages/runs, sequence and single-active-run constraints |
+| Kafka/Redpanda      | Deliver workspace-deletion events for idempotent local cleanup                                 |
 | Document/Hocuspocus | Authorize and synchronize the browser's live editing session                                   |
 
 ### Search, editing and persistence
@@ -105,6 +109,40 @@ history on continuation. Continuations retain the original timeout and cumulativ
 Traefik validates the user's JWT and injects `x-forwarded-id`. The service trusts that
 gateway header, so public requests must go through Traefik. A model-provider API key is
 outbound authentication to the model, not a Notopia user credential.
+
+### Shared session CRUD
+
+The implemented JSON endpoints are:
+
+| Endpoint                                                         | Required workspace item capability |
+| ---------------------------------------------------------------- | ---------------------------------- |
+| `GET /ai/workspaces/{workspaceId}/sessions`                      | Read                               |
+| `POST /ai/workspaces/{workspaceId}/sessions`                     | Write                              |
+| `GET /ai/workspaces/{workspaceId}/sessions/{sessionId}`          | Read                               |
+| `PATCH /ai/workspaces/{workspaceId}/sessions/{sessionId}`        | Write                              |
+| `DELETE /ai/workspaces/{workspaceId}/sessions/{sessionId}`       | Delete                             |
+| `GET /ai/workspaces/{workspaceId}/sessions/{sessionId}/messages` | Read                               |
+
+These conversations are shared, not private to their creator. Every operation rechecks
+current capabilities; paths bind session lookups to the authorized workspace.
+Creation derives the author from the gateway user and accepts only an optional title.
+Rename accepts a title and current version; conflicting updates return 409. Titles are
+trimmed, nonempty and at most 200 characters. The default is `New conversation`.
+
+Lists accept `limit` (1–100, default 20) and an opaque resource-bound `cursor`.
+Sessions sort by latest activity and ID descending. Concurrent activity can reorder that
+list, so clients should deduplicate and refresh it. History starts with the newest
+messages, returns each page in ascending sequence order, and supplies a cursor for older
+messages. History must be rendered without replaying editing tools.
+
+Deletion returns 204 and removes local messages/runs. A running or awaiting-client run
+instead returns 409 with safe active-run metadata. Delete permission grants neither
+cancellation nor takeover. Workspace-deletion events perform unconditional, idempotent
+cleanup, including active runs. Future checkpoints must find and lock the existing
+session instead of recreating deleted rows.
+
+The session message-generation SSE endpoint and durable continue/cancel binding remain
+the next implementation stage. Existing `POST /ai` behavior is unchanged.
 
 ## Credits and limits
 
@@ -172,6 +210,13 @@ startup migration. `nx build ai` emits `apps/ai/dist/migrate.cjs` independently 
 application; operators may run it with `node apps/ai/dist/migrate.cjs` and the five database
 variables exported. That runner needs neither model credentials nor Redis.
 
+The application also requires Kafka/Redpanda for workspace cleanup. Configure
+`NOTOPIA_AI_KAFKA_BROKERS` (comma-separated, local `127.0.0.1:19092`).
+Client ID defaults to `ai`; the stable `NOTOPIA_AI_KAFKA_GROUP_ID` defaults to
+`ai-workspace-cleanup`. Replicas sharing the AI database must share that group.
+The consumer starts before HTTP listening and reads retained deletion events when its
+group has no committed offset. Cleanup failure propagates for retry.
+
 | Variable                                     | Local value                            |
 | -------------------------------------------- | -------------------------------------- |
 | `NOTOPIA_AI_SERVICES_NOTE_GRPC_URL`          | `127.0.0.1:18081`                      |
@@ -180,6 +225,7 @@ variables exported. That runner needs neither model credentials nor Redis.
 | `NOTOPIA_AI_MEILI_HOST`                      | `http://meilisearch.notopia.localhost` |
 | `NOTOPIA_AI_MEILI_API_KEY`                   | Local Meilisearch development key      |
 | `NOTOPIA_AI_REDIS_URL`                       | `redis://127.0.0.1:6376`               |
+| `NOTOPIA_AI_KAFKA_BROKERS`                   | `127.0.0.1:19092`                      |
 
 Use a workspace with a billing allowance. On a prepared development database,
 `just fixtures-billing` creates a fake Pro lifetime subscription for workspace
@@ -213,7 +259,8 @@ curl -f http://api.notopia.localhost/ai/health/ready
 503 for a missing migration table, pending migrations, or a database error.
 `/ai/health/ready` checks PostgreSQL and Redis; either dependency failing returns 503.
 Readiness does not prove that model credentials, other gRPC services or browser document
-editing work. Initial database connection failure can prevent HTTP bootstrap entirely.
+editing work. Initial database or Kafka connection failure can prevent HTTP bootstrap.
+Readiness does not currently check ongoing Kafka connectivity.
 
 | Symptom                                         | Check                                                               |
 | ----------------------------------------------- | ------------------------------------------------------------------- |
@@ -249,10 +296,12 @@ AI_TEST_REDIS_URL=redis://127.0.0.1:16385 nx test ai --skip-nx-cache
 ```
 
 For real database tests, set `AI_TEST_POSTGRES_URL` to a disposable PostgreSQL server
-login with `CREATEDB` and run `nx test ai --skip-nx-cache`. The suite creates a random
-`ai_test_*` database, tests the migration up/down/up cycle, metadata agreement, local
-cascades and constraints, and races independent connections. It drops only that generated
-database after closing its connections. Do not use production. Without this URL, database
+login with `CREATEDB` and run `nx test ai --skip-nx-cache`. Each database suite creates a
+random `ai_test_*` database. Tests cover migration up/down/up, metadata agreement,
+constraints, shared history, cursor paging, rename races, local cascades and deletion
+racing a database checkpoint. They drop only their generated databases after closing
+connections. Actual durable continuation races belong to the generation integration
+stage. Do not use production. Without this URL, database
 integration tests are skipped; unit tests cannot establish database atomicity.
 
 Implementation guidance lives in `apps/ai/AGENTS.md` and `apps/ai/HOW_TO_ADD_TOOLS.md`.

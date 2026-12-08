@@ -17,6 +17,12 @@
   "include": ["src/**/*", "database/**/*"],
   "references": [
     {
+      "path": "../../packages/api-ai-nestjs-server/tsconfig.lib.json"
+    },
+    {
+      "path": "../../packages/api-share-gen/tsconfig.lib.json"
+    },
+    {
       "path": "../../packages/pb/tsconfig.lib.json"
     }
   ]

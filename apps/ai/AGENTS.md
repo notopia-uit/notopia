@@ -1,9 +1,10 @@
 # AI Service (nx: `ai`)
 
 NestJS HTTP backend for BlockNote AI and workspace assistant chat. AI-owned PostgreSQL
-stores the workspace-session foundation; runtime history handlers are not implemented yet.
+stores shared workspace sessions, runs and messages with authorized CRUD/history handlers.
 Uses note, authorization and billing gRPC, Meilisearch, and Redis for shared accounting.
-No Kafka consumer yet.
+Consumes workspace-deletion events for local session cleanup. Generation persistence and
+the saved-history UI are not integrated yet.
 
 Service overview and local setup: [`docs/src/services/ai/index.md`](../../docs/src/services/ai/index.md).
 OpenRouter and OpenCode model configuration:
@@ -21,6 +22,7 @@ OpenRouter and OpenCode model configuration:
 | `usage/` | Redis Lua: per-user throttle/stream leases, workspace monthly credits, duplicate requests |
 | `common/` | Gateway user guard, normalized HTTP errors |
 | `database/` | Explicit PostgreSQL entities and transactional message-sequence locking |
+| `sessions/` | Workspace-scoped CRUD/history, capability checks and workspace-deletion cleanup |
 
 ## Database
 
@@ -46,6 +48,35 @@ reconciliation will be integrated separately.
 Readiness checks PostgreSQL and Redis. Startup reads applied migration names without
 creating tables; a missing or pending migration fails closed. Liveness is dependency-free
 after the application has bootstrapped.
+
+## Shared sessions
+
+`GET/POST /ai/workspaces/:workspaceId/sessions`, `GET/PATCH/DELETE .../:sessionId`,
+and `GET .../:sessionId/messages` implement the generated CRUD interface. They use the
+gateway identity and recheck current item capabilities on every operation: read for
+listing/history, write for create/rename, delete for deletion. Delete does not imply write
+or grant cancellation takeover. Unknown/inaccessible workspaces and cross-workspace
+session IDs return 404; authorization dependency failure returns safe 503.
+Controllers validate create/rename bodies before passing generated request models into
+the service. `SessionCapability` names are checked against the authorization response.
+`validateSessionIds` validates path UUIDs; it does not fetch records. Mutation lookups
+explicitly request `{ forUpdate: true }` within their transaction.
+
+Titles are trimmed and bounded to 200 characters. Creation defaults to `New conversation`;
+first-prompt title derivation belongs to generation admission. Rename requires the
+current version under a session row lock. Deletion takes that same lock and rejects
+running/awaiting-client runs with 409; idle deletion cascades runs and messages.
+Session cursors preserve PostgreSQL microsecond activity ordering with ID tie-breaking.
+Message pages select newest sequences and return each page chronologically.
+History is render-only; do not restore tokens or execute its saved tool parts.
+
+`NOTOPIA_AI_KAFKA_BROKERS` is required. Client/group defaults are `ai` and
+`ai-workspace-cleanup`; keep the group stable across replicas sharing the database.
+The consumer reads `events.integration.note.workspace.deleted` using the generated
+shared payload. Cleanup is idempotent and cascades even live runs. Failures propagate for
+retry; invalid payloads are logged without exposing content. Late checkpoints must lock
+and find an existing session, never upsert one. Durable generation/continuation fencing
+is a separate integration step.
 
 ## Request flow and context
 
