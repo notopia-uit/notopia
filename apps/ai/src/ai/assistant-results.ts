@@ -22,6 +22,8 @@ export function applyAssistantResults(
   if (
     body.taskId !== task.id ||
     body.workspaceId !== task.owner.workspaceId ||
+    body.sessionId !== task.owner.sessionId ||
+    body.runId !== task.owner.runId ||
     body.noteId !== task.targetNoteId ||
     body.results.length !== task.pendingCalls.length
   )

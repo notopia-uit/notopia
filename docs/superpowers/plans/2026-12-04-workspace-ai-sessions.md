@@ -1,8 +1,8 @@
 # Shared Workspace AI Sessions Implementation Plan
 
-Status: Task 1 completed. Tasks 2 and 3 are authorized and implemented, but their
-real-PostgreSQL evidence gates are blocked by unavailable test infrastructure.
-Tasks 4–7 remain unimplemented and require further authorization.
+Status: Task 1 completed. Tasks 2–4 are authorized and implemented, but their
+real-PostgreSQL/Redis evidence gates are blocked by unavailable test infrastructure.
+Tasks 5–7 remain unimplemented and require further authorization.
 
 **Goal:** durable, shared workspace assistant conversations with safe concurrent
 generation and no replay of restored editing tools.
@@ -168,18 +168,18 @@ The PostgreSQL, Redis and live-broker evidence limitations above remain unchange
 `apps/ai/src/usage/assistant-task.*`, and new session run/transcript persistence.
 Recheck current tests under `apps/ai/tests/` before adding cases.
 
-- [ ] Introduce durable session/run binding to existing Redis task ownership.
-- [ ] Admit a prompt and run atomically, load authoritative history, validate
+- [x] Introduce durable session/run binding to existing Redis task ownership.
+- [x] Admit a prompt and run atomically, load authoritative history, validate
       persisted tools/custom parts, and derive bounded model context.
-- [ ] Reject client history replacement, author spoofing, and a concurrent prompt;
+- [x] Reject client history replacement, author spoofing, and a concurrent prompt;
       continue/cancel must match workspace/session/run/initiating user.
-- [ ] Preserve one accepted-generation debit, original deadline/step budget,
+- [x] Preserve one accepted-generation debit, original deadline/step budget,
       duplicate-ID conflict, and existing pre-start refund rules.
-- [ ] Add persistence callbacks/checkpoints for partial output, completed server
+- [x] Add persistence callbacks/checkpoints for partial output, completed server
       tools, browser handoff/results, errors, cancellation, and terminal outcomes.
-- [ ] Keep persisted parts sanitized and avoid live-document snapshot retention.
+- [x] Keep persisted parts sanitized and avoid live-document snapshot retention.
       Do not depend only on a successful stream `onFinish` callback for durability.
-- [ ] Implement revision/fencing checks and expired-run reconciliation on access
+- [x] Implement revision/fencing checks and expired-run reconciliation on access
       plus bounded multi-replica-safe periodic cleanup.
 - [ ] Inject failures between database admission, Redis reservation/start, handoff
       persistence, and terminal write; assert no permanent lock or false saved success.
@@ -189,6 +189,32 @@ Recheck current tests under `apps/ai/tests/` before adding cases.
 
 **Gate:** a saved conversation never replaces Redis authorization of client tool
 execution; a crash cannot leave a conversation locked beyond its lease.
+
+**Implementation:** `SessionRunsService` owns atomic admission, same-message checkpoint
+updates, revision fencing and bounded on-access/periodic reconciliation. The specialized
+session SSE route accepts one new prompt and loads authoritative sanitized context.
+Database admission precedes Redis reservation; handoff persistence precedes token emission;
+terminal persistence precedes successful stream finish. Existing Redis task ownership now
+includes session/run IDs, while one-shot claims, billing, deadlines and step limits remain
+in place. Partial output uses bounded snapshots rather than per-token writes or only
+`onFinish`. No migration, UI or deployment changes were required for this stage.
+
+**Evidence:** `nx typecheck ai`, `nx lint ai --fix`, `nx build ai` and `nx test ai`
+pass: 109 tests passed, 35 skipped. Lint retains six pre-existing deprecation warnings.
+Nineteen new always-runnable generation tests cover validation, sanitization, bounded
+history, setup failures, completed server tools, checkpoint/handoff/terminal failures,
+wrong-initiator rejection, disconnect and expiry using a controlled model and persistence
+substitutes. Existing runnable stateless regressions pass.
+
+**Blocked evidence:** the skipped cases comprise 20 Redis tests and 15 PostgreSQL-related
+tests, including the combined PostgreSQL/Redis handoff case. New real-database cases cover
+concurrent admission, same-message checkpoint updates, stale cancellation callbacks,
+replica reconciliation and late writes after deletion. New Redis cases cover durable-owner
+binding, token replay and revision fencing. These were not executed: disposable services
+and their test URLs are unavailable. The final three checklist items remain unchecked
+until real SQL/cross-store/accounting evidence closes those gates; passing orchestration
+tests do not establish database atomicity or the absence of a permanent lock after a crash.
+Task 5 and later work has not started.
 
 ## Task 5 — Add shared history UI and session-scoped controllers
 

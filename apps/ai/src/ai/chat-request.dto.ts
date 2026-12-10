@@ -39,6 +39,8 @@ export type BlockNoteChatBody = Omit<z.infer<typeof requestSchema>, 'messages'> 
 const taskContext = {
   workspaceId: z.uuid(),
   taskId: z.uuid(),
+  sessionId: z.uuid().optional(),
+  runId: z.uuid().optional(),
 };
 const continuationSchema = z.strictObject({
   ...taskContext,
@@ -80,9 +82,52 @@ export async function parseAiRequest(input: unknown): Promise<AiRequestBody> {
       .safeParse(input);
     if (!parsed.success)
       throw new AiError(400, 'invalidAiRequest', 'Invalid assistant task request.');
+    if (Boolean(parsed.data.sessionId) !== Boolean(parsed.data.runId))
+      throw new AiError(400, 'invalidAiRequest', 'Session and run must be supplied together.');
     return parsed.data;
   }
   return parseChatRequest(input);
+}
+
+const sessionMessageSchema = z.strictObject({
+  message: z.strictObject({
+    id: z.string().min(1).max(200),
+    role: z.literal('user'),
+    parts: z
+      .array(
+        z.union([
+          z.strictObject({ type: z.literal('text'), text: z.string().min(1).max(100000) }),
+          z.strictObject({
+            type: z.literal('data-attached-note'),
+            data: z.strictObject({
+              noteId: z.uuid(),
+              name: z.string().min(1).max(255),
+            }),
+          }),
+        ])
+      )
+      .min(1)
+      .max(200),
+  }),
+  noteId: z.uuid().optional(),
+  toolDefinitions: requestSchema.shape.toolDefinitions,
+});
+
+export async function parseSessionMessage(input: unknown) {
+  if (Buffer.byteLength(JSON.stringify(input) ?? '') > 512000)
+    throw new AiError(413, 'requestTooLarge', 'AI requests must be at most 500 KB.');
+  const parsed = sessionMessageSchema.safeParse(input);
+  if (
+    !parsed.success ||
+    !parsed.data.message.parts.some((part) => part.type === 'text' && part.text.trim())
+  )
+    throw new AiError(
+      400,
+      'invalidAiRequest',
+      'Send one user prompt, without replacement history.'
+    );
+  await validateUIMessages({ messages: [parsed.data.message] });
+  return parsed.data;
 }
 
 export async function parseChatRequest(input: unknown): Promise<BlockNoteChatBody> {

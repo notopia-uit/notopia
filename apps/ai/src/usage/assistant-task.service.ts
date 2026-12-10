@@ -40,14 +40,15 @@ export class AssistantTaskService {
     owner: TaskOwner,
     promptId: string,
     messages: UIMessage[],
-    limits: { timeoutMs: number; maxSteps: number }
+    limits: { timeoutMs: number; maxSteps: number },
+    deadline = Date.now() + limits.timeoutMs
   ): Promise<AssistantTask> {
     const task: AssistantTask = {
       id: randomUUID(),
       owner,
       promptId,
       messages,
-      deadline: Date.now() + limits.timeoutMs,
+      deadline,
       remainingSteps: limits.maxSteps,
       pendingCalls: [],
       state: 'running',
@@ -97,7 +98,7 @@ export class AssistantTaskService {
     const raw = await this.usage.eval(
       CLAIM_TASK,
       [`ai:task:${taskId}`],
-      [owner.userId, owner.workspaceId, hash(token)]
+      [owner.userId, owner.workspaceId, hash(token), owner.sessionId ?? '', owner.runId ?? '']
     );
     if (typeof raw !== 'string') this.invalid();
     const task = JSON.parse(raw) as Omit<AssistantTask, 'messages' | 'pendingCalls'> & {
@@ -112,11 +113,23 @@ export class AssistantTaskService {
     };
   }
 
-  async finish(owner: TaskOwner, taskId: string, outcome: TaskOutcome): Promise<void> {
+  async finish(
+    owner: TaskOwner,
+    taskId: string,
+    outcome: TaskOutcome,
+    revision?: number
+  ): Promise<void> {
     const result = await this.usage.eval(
       FINISH_TASK,
       [`ai:task:${taskId}`],
-      [owner.userId, owner.workspaceId, outcome]
+      [
+        owner.userId,
+        owner.workspaceId,
+        outcome,
+        owner.sessionId ?? '',
+        owner.runId ?? '',
+        revision ?? '',
+      ]
     );
     if (result !== 1) this.invalid();
   }

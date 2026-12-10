@@ -28,7 +28,8 @@ examples, see [OpenRouter and OpenCode](./model-providers).
 | Resume or cancel an assistant task | The browser returns the expected client-tool results to continue, or cancels the task between streams.                  | Continuation tokens are one-shot; the deadline and step budget do not reset.                             |
 | Operate the service                | An operator applies AI database migrations, configures the provider and persistent Redis, and checks readiness.         | Readiness checks PostgreSQL and Redis, not the model, gRPC dependencies, or editing session.             |
 
-Each initial generation requires workspace read access and an available billing allowance.
+Stateless initial generation requires workspace read access and an available billing
+allowance. Sending to a shared saved session additionally requires workspace write access.
 The [flows](./flows) describe authorization, accounting, and the handoff to the editor.
 
 ## Architecture
@@ -50,8 +51,9 @@ Editing tool -> browser BlockNote editor -> Hocuspocus document session
 ```
 
 AI owns the PostgreSQL session, run and message tables; it never joins another service's
-database. Authorized session CRUD and paged history are available, but generation does
-not yet write this history and the browser has not switched to saved sessions.
+database. Authorized session CRUD, paged history and session-message generation are
+available. Session generation records prompts, assistant checkpoints and run outcomes;
+the browser has not switched to saved sessions yet.
 Workspace-deletion events purge local sessions, runs and messages.
 Redis is shared state, not an optional cache.
 It must be persistent, standalone Redis 6.2+ with `noeviction`; the multi-key
@@ -128,6 +130,7 @@ current capabilities; paths bind session lookups to the authorized workspace.
 Creation derives the author from the gateway user and accepts only an optional title.
 Rename accepts a title and current version; conflicting updates return 409. Titles are
 trimmed, nonempty and at most 200 characters. The default is `New conversation`.
+The first admitted prompt derives a title without another model call.
 
 Lists accept `limit` (1–100, default 20) and an opaque resource-bound `cursor`.
 Sessions sort by latest activity and ID descending. Concurrent activity can reorder that
@@ -138,11 +141,44 @@ messages. History must be rendered without replaying editing tools.
 Deletion returns 204 and removes local messages/runs. A running or awaiting-client run
 instead returns 409 with safe active-run metadata. Delete permission grants neither
 cancellation nor takeover. Workspace-deletion events perform unconditional, idempotent
-cleanup, including active runs. Future checkpoints must find and lock the existing
+cleanup, including active runs. Checkpoints must find and lock the existing
 session instead of recreating deleted rows.
 
-The session message-generation SSE endpoint and durable continue/cancel binding remain
-the next implementation stage. Existing `POST /ai` behavior is unchanged.
+### Durable session generation
+
+`POST /ai/workspaces/{workspaceId}/sessions/{sessionId}/messages` requires write access
+and streams the existing AI UI-message protocol. Its body contains one new user `message`
+(`id`, `role: 'user'`, text/attached-note `parts`), with optional `noteId` and supported
+`toolDefinitions`. Client history, assistant output and authorship fields are rejected.
+The JSON body limit is 512,000 UTF-8 bytes.
+
+Admission saves the prompt and run in one short transaction before reserving credits.
+Concurrent active runs and duplicate message IDs return 409. Rejections before admission
+do not create history; admitted prompts retain an outcome even when subsequent setup fails.
+The model receives validated saved history bounded to 100 messages and 256,000 serialized
+bytes, independently of the full paged history.
+
+Continue/cancel requests still go to `POST /ai`. For session tasks, send both `sessionId`
+and `runId` alongside the existing workspace/task fields; continuation also requires the
+one-shot token and expected results. Only the initiating user with current write access
+may continue or cancel. Other members may read the shared history, not take over execution.
+The transient `data-assistant-task` event supplies the session/run binding.
+Stateless BlockNote and legacy assistant requests keep their existing behavior.
+
+Assistant checkpoints retain partial text, completed server-tool outcomes, browser
+handoff/results and terminal status. A handoff is saved before exposing its continuation
+token, and successful completion is saved before emitting the stream finish. A completed
+editing tool is not proof that its suggestions were accepted or committed.
+Transient tokens, credentials and live editor snapshots are excluded from persisted parts.
+Saved pending tools remain render-only and are omitted from new model context; saved edit
+operations are not replayed into a fresh editor.
+
+Redis still owns execution tokens, accounting and the original deadline/step budget.
+PostgreSQL owns durable history; there is no distributed transaction between them.
+Persistence failure stops the stream and attempts task invalidation. Failed cleanup is
+logged, with the original lease bounding an abandoned run. Revision checks reject stale
+callbacks. Expired runs become interrupted on access or through a bounded, 15-second
+periodic sweep; reconciliation never resumes generation or editor review automatically.
 
 ## Credits and limits
 
@@ -298,11 +334,18 @@ AI_TEST_REDIS_URL=redis://127.0.0.1:16385 nx test ai --skip-nx-cache
 For real database tests, set `AI_TEST_POSTGRES_URL` to a disposable PostgreSQL server
 login with `CREATEDB` and run `nx test ai --skip-nx-cache`. Each database suite creates a
 random `ai_test_*` database. Tests cover migration up/down/up, metadata agreement,
-constraints, shared history, cursor paging, rename races, local cascades and deletion
-racing a database checkpoint. They drop only their generated databases after closing
-connections. Actual durable continuation races belong to the generation integration
-stage. Do not use production. Without this URL, database
+constraints, shared history, cursor paging, rename/admission races, local cascades,
+checkpoint fencing and lease expiry. They drop only their generated databases after closing
+connections. With both test URLs, an additional controlled-model case exercises durable
+browser handoff and continuation against PostgreSQL and Redis. Do not use production.
+Without the required URLs, the corresponding
 integration tests are skipped; unit tests cannot establish database atomicity.
+
+The always-runnable generation tests inject failures at history loading, credit/task
+setup, partial persistence, handoff, Redis suspension and terminal persistence. They also
+cover disconnect, expiry, completed server tools, safe transcripts and unresolved history.
+These establish orchestration behavior with controlled dependencies, not real database or
+cross-store race guarantees.
 
 Implementation guidance lives in `apps/ai/AGENTS.md` and `apps/ai/HOW_TO_ADD_TOOLS.md`.
 The internal walkthrough `docs/ai/ASSISTANT_NOTE_EDITING.md` covers the continuation protocol,

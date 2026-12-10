@@ -3,8 +3,8 @@
 NestJS HTTP backend for BlockNote AI and workspace assistant chat. AI-owned PostgreSQL
 stores shared workspace sessions, runs and messages with authorized CRUD/history handlers.
 Uses note, authorization and billing gRPC, Meilisearch, and Redis for shared accounting.
-Consumes workspace-deletion events for local session cleanup. Generation persistence and
-the saved-history UI are not integrated yet.
+Consumes workspace-deletion events for local session cleanup. Session generation persists
+history and run outcomes; the saved-history UI is not integrated yet.
 
 Service overview and local setup: [`docs/src/services/ai/index.md`](../../docs/src/services/ai/index.md).
 OpenRouter and OpenCode model configuration:
@@ -22,7 +22,7 @@ OpenRouter and OpenCode model configuration:
 | `usage/` | Redis Lua: per-user throttle/stream leases, workspace monthly credits, duplicate requests |
 | `common/` | Gateway user guard, normalized HTTP errors |
 | `database/` | Explicit PostgreSQL entities and transactional message-sequence locking |
-| `sessions/` | Workspace-scoped CRUD/history, capability checks and workspace-deletion cleanup |
+| `sessions/` | Authorized CRUD/history, generation admission/checkpoints, run fencing and cleanup |
 
 ## Database
 
@@ -42,8 +42,9 @@ is still pending; application startup never applies migrations.
 `lockSessionForAppend` requires an active transaction, locks the workspace-scoped session,
 and allocates the next sequence from existing messages. Append under that same lock;
 never hold the transaction over model, Redis, gRPC or browser calls. The partial unique
-index admits one running/awaiting-client run per session. Generation admission and lease
-reconciliation will be integrated separately.
+index admits one running/awaiting-client run per session. `SessionRunsService` admits the
+prompt and run atomically before Redis reservation, then persists checkpoints under the
+same parent lock. Never upsert a deleted session or run from a callback.
 
 Readiness checks PostgreSQL and Redis. Startup reads applied migration names without
 creating tables; a missing or pending migration fails closed. Liveness is dependency-free
@@ -63,7 +64,7 @@ the service. `SessionCapability` names are checked against the authorization res
 explicitly request `{ forUpdate: true }` within their transaction.
 
 Titles are trimmed and bounded to 200 characters. Creation defaults to `New conversation`;
-first-prompt title derivation belongs to generation admission. Rename requires the
+generation admission derives a deterministic title from the first prompt. Rename requires the
 current version under a session row lock. Deletion takes that same lock and rejects
 running/awaiting-client runs with 409; idle deletion cascades runs and messages.
 Session cursors preserve PostgreSQL microsecond activity ordering with ID tie-breaking.
@@ -75,8 +76,31 @@ History is render-only; do not restore tokens or execute its saved tool parts.
 The consumer reads `events.integration.note.workspace.deleted` using the generated
 shared payload. Cleanup is idempotent and cascades even live runs. Failures propagate for
 retry; invalid payloads are logged without exposing content. Late checkpoints must lock
-and find an existing session, never upsert one. Durable generation/continuation fencing
-is a separate integration step.
+and find an existing session, never upsert one. Revision checks fence late callbacks after
+cancellation, reconciliation or deletion.
+
+`POST .../:sessionId/messages` requires write access and accepts only one new user
+`message`, optional `noteId` and supported `toolDefinitions`; never accept replacement
+history or client authorship. Load validated, bounded model context from PostgreSQL.
+`session-transcript.ts` strips transient task events, credentials and live document
+snapshots. Saved unresolved tools are display-only, not fresh model/browser requests.
+
+Session continuations/cancellations still use `POST /ai`, with paired `sessionId` and
+`runId` in addition to existing fields. Both durable state and Redis must match the
+workspace/session/run/initiating user. Redis remains the authority for one-shot tokens,
+expected calls, deadline/steps and accounting. Its revision is separate from the database
+revision. Stateless requests retain their existing path.
+
+Persist partial output in bounded checkpoints, server-tool outcomes, handoff and validated
+browser results, and terminal outcomes. Save the handoff before publishing a continuation
+token and the terminal outcome before emitting a successful stream finish. Database/Redis
+writes are not atomic: failed persistence stops generation and attempts task invalidation;
+failed compensation is logged and falls back to lease reconciliation. Never refund an
+uncertain started generation. The original admission deadline is not extended.
+
+Expired active runs reconcile to interrupted on access and in batches of at most 100 on
+a 15-second periodic sweep. Each mutation rechecks under the parent lock across replicas.
+Reconciliation does not resume model work or restore an editor review.
 
 ## Request flow and context
 
@@ -172,6 +196,9 @@ Defaults: `NOTOPIA_AI_REQUESTS_PER_MINUTE=20`, `NOTOPIA_AI_CONCURRENT_STREAMS=2`
   `ai_test_*` database, migrates/reverts/reapplies it, tests independent-connection races,
   and drops only that database after closing its connections. Never use production.
   Without the URL, the database integration cases are skipped, not established.
+- Set both test URLs to exercise durable browser handoff/continuation with real PostgreSQL
+  and Redis plus a controlled model. Orchestration fault-injection tests run without these
+  services, but do not prove cross-store behavior or SQL atomicity.
 
 Keep `@ai-sdk/openai-compatible` on v2 while BlockNote pins AI SDK v6. Config tokens are
 Symbols: `ConfigService.get(SERVICES_CONFIG)` versus `@Inject(servicesConfig.KEY)`.

@@ -4,6 +4,7 @@ import {
   Headers,
   Inject,
   Post,
+  Param,
   Res,
   UseFilters,
   UseGuards,
@@ -17,7 +18,7 @@ import { AiError, AiExceptionFilter } from '#/common/ai-error';
 import { usageConfig } from '#/config.factory';
 
 import { AiService } from './ai.service';
-import { parseAiRequest } from './chat-request.dto';
+import { parseAiRequest, parseSessionMessage } from './chat-request.dto';
 
 @Controller('ai')
 @UseFilters(AiExceptionFilter)
@@ -35,6 +36,37 @@ export class AiController {
     @Res() res: Response,
     @Headers('x-workspace-id') workspaceId?: string
   ): Promise<void> {
+    return this.respond(res, async (signal) =>
+      this.aiService.streamRequest(await parseAiRequest(input), user.id, signal, workspaceId)
+    );
+  }
+
+  @Post('workspaces/:workspaceId/sessions/:sessionId/messages')
+  @UseGuards(HttpUserGuard)
+  async sessionChat(
+    @Body() input: unknown,
+    @ReqUser() user: User,
+    @Res() res: Response,
+    @Param('workspaceId') workspaceId: string,
+    @Param('sessionId') sessionId: string,
+    @Headers('x-workspace-id') headerWorkspace?: string
+  ): Promise<void> {
+    return this.respond(res, async (signal) =>
+      this.aiService.streamSessionRequest(
+        await parseSessionMessage(input),
+        user.id,
+        workspaceId,
+        sessionId,
+        signal,
+        headerWorkspace
+      )
+    );
+  }
+
+  private async respond(
+    res: Response,
+    generate: (signal: AbortSignal) => ReturnType<AiService['streamRequest']>
+  ) {
     const abort = new AbortController();
     const timer = setTimeout(
       () => abort.abort(new AiError(504, 'aiRequestTimeout', 'The AI request timed out.')),
@@ -46,8 +78,7 @@ export class AiController {
     };
     res.once('close', close);
     try {
-      const body = await parseAiRequest(input);
-      const stream = await this.aiService.streamRequest(body, user.id, abort.signal, workspaceId);
+      const stream = await generate(abort.signal);
       if (!stream) {
         res.status(204).end();
         return;

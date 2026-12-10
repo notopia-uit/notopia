@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto';
 
 import { status } from '@grpc/grpc-js';
-import { Injectable, Logger } from '@nestjs/common';
+import { Injectable, Logger, Optional } from '@nestjs/common';
 import type {
   AiMessagePage,
   AiSession,
@@ -25,6 +25,7 @@ import {
   validateSessionIds,
 } from './session-request';
 import { messageResponse, runResponse, sessionResponse } from './session-response';
+import { SessionRunsService } from './session-runs.service';
 
 const activeStatuses = [AiRunStatus.Running, AiRunStatus.AwaitingClient];
 type WorkspacePermissions = Awaited<ReturnType<AuthorizationService['permissions']>>;
@@ -41,10 +42,12 @@ export class SessionsService {
 
   constructor(
     private readonly datasource: DataSource,
-    private readonly authorization: AuthorizationService
+    private readonly authorization: AuthorizationService,
+    @Optional() private readonly runs?: SessionRunsService
   ) {}
 
-  private async authorize(userId: string, workspaceId: string, capability: Capability) {
+  async authorize(userId: string, workspaceId: string, capability: Capability) {
+    validateSessionIds(workspaceId);
     let permissions: WorkspacePermissions;
     try {
       permissions = await this.authorization.permissions(userId, workspaceId);
@@ -100,6 +103,7 @@ export class SessionsService {
   async get(userId: string, workspaceId: string, sessionId: string): Promise<AiSession> {
     validateSessionIds(workspaceId, sessionId);
     await this.authorize(userId, workspaceId, SessionCapability.Read);
+    await this.runs?.reconcile(workspaceId, sessionId);
     const manager = this.datasource.manager;
     const session = await this.findSession(manager, workspaceId, sessionId);
     return sessionResponse(session, (await this.activeRun(manager, sessionId)) ?? undefined);
@@ -115,6 +119,7 @@ export class SessionsService {
     const cursor = sessionCursor(cursorValue, workspaceId);
     const limit = pageLimit(limitValue);
     await this.authorize(userId, workspaceId, SessionCapability.Read);
+    await this.runs?.reconcile(workspaceId);
     const query = this.datasource.manager
       .createQueryBuilder(AiSessionEntity, 'session')
       .where('session.workspaceId = :workspaceId', { workspaceId })
@@ -166,6 +171,7 @@ export class SessionsService {
     const cursor = messageCursor(cursorValue, workspaceId, sessionId);
     const limit = pageLimit(limitValue);
     await this.authorize(userId, workspaceId, SessionCapability.Read);
+    await this.runs?.reconcile(workspaceId, sessionId);
     await this.findSession(this.datasource.manager, workspaceId, sessionId);
     const query = this.datasource.manager
       .createQueryBuilder(AiMessageEntity, 'message')
@@ -221,6 +227,7 @@ export class SessionsService {
   async delete(userId: string, workspaceId: string, sessionId: string): Promise<void> {
     validateSessionIds(workspaceId, sessionId);
     await this.authorize(userId, workspaceId, SessionCapability.Delete);
+    await this.runs?.reconcile(workspaceId, sessionId);
     await this.datasource.transaction(async (manager) => {
       await this.findSession(manager, workspaceId, sessionId, { forUpdate: true });
       const run = await this.activeRun(manager, sessionId);
