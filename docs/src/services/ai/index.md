@@ -53,7 +53,8 @@ Editing tool -> browser BlockNote editor -> Hocuspocus document session
 AI owns the PostgreSQL session, run and message tables; it never joins another service's
 database. Authorized session CRUD, paged history and session-message generation are
 available. Session generation records prompts, assistant checkpoints and run outcomes;
-the browser has not switched to saved sessions yet.
+the reusable saved-session UI is implemented in `packages/ui`; web route wiring is still
+a separate next step.
 Workspace-deletion events purge local sessions, runs and messages.
 Redis is shared state, not an optional cache.
 It must be persistent, standalone Redis 6.2+ with `noeviction`; the multi-key

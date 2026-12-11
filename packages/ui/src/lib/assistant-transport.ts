@@ -3,15 +3,18 @@ import { DefaultChatTransport } from 'ai';
 import { fetchAi } from './ai-transport';
 import { fetchAccessTokenClientSide } from './get-access-token-client-side';
 
-export function createAssistantTransport(api: string, workspaceId: string) {
+export function createAssistantTransport(api: string, workspaceId: string, sessionId?: string) {
   return new DefaultChatTransport({
     api,
     headers: async () => ({ Authorization: `Bearer ${await fetchAccessTokenClientSide()}` }),
     fetch: fetchAi,
     prepareSendMessagesRequest: ({ messages, body }) => {
       if (body?.action === 'continue') {
-        const { taskId, token, results, noteId, documentState, toolDefinitions } = body;
+        const { taskId, token, results, noteId, documentState, toolDefinitions, runId } = body;
+        if (sessionId && typeof runId !== 'string')
+          throw new Error('The live assistant run is missing.');
         return {
+          api,
           body: {
             action: 'continue',
             workspaceId,
@@ -21,6 +24,19 @@ export function createAssistantTransport(api: string, workspaceId: string) {
             noteId,
             documentState,
             toolDefinitions,
+            ...(sessionId && { sessionId, runId }),
+          },
+        };
+      }
+      if (sessionId) {
+        const message = messages.at(-1);
+        if (message?.role !== 'user') throw new Error('A new user prompt is required.');
+        return {
+          api: `${api.replace(/\/$/, '')}/workspaces/${encodeURIComponent(workspaceId)}/sessions/${encodeURIComponent(sessionId)}/messages`,
+          body: {
+            message: { id: message.id, role: message.role, parts: message.parts },
+            noteId: body?.noteId,
+            toolDefinitions: body?.toolDefinitions,
           },
         };
       }
@@ -29,14 +45,19 @@ export function createAssistantTransport(api: string, workspaceId: string) {
   });
 }
 
-export async function cancelAssistantTask(api: string, workspaceId: string, taskId: string) {
+export async function cancelAssistantTask(
+  api: string,
+  workspaceId: string,
+  taskId: string,
+  binding?: { sessionId: string; runId: string }
+) {
   await fetchAi(api, {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',
       Authorization: `Bearer ${await fetchAccessTokenClientSide()}`,
     },
-    body: JSON.stringify({ action: 'cancel', workspaceId, taskId }),
+    body: JSON.stringify({ action: 'cancel', workspaceId, taskId, ...binding }),
     keepalive: true,
   });
 }

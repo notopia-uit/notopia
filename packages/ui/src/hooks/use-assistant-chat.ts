@@ -10,15 +10,21 @@ import { AssistantRunner, type AssistantRunState } from '../lib/assistant-runner
 import { AssistantEditorSession, type AssistantTarget } from '../lib/assistant-session';
 import { cancelAssistantTask, createAssistantTransport } from '../lib/assistant-transport';
 
-export function useAssistantChat(workspaceId: string) {
+export interface AssistantChatOptions {
+  sessionId: string;
+  messages: UIMessage[];
+}
+
+export function useAssistantChat(workspaceId: string, options?: AssistantChatOptions) {
   const api = useAiApiUrl();
   const [target, setTarget] = useState<AssistantTarget | null>(null);
   const [state, setState] = useState<AssistantRunState>({ busy: false, review: false });
   const [controller] = useState(() => {
     const session = new AssistantEditorSession<MyEditor>(setTarget);
     const chat = new Chat<UIMessage>({
-      id: `workspace-assistant-${workspaceId}`,
-      transport: createAssistantTransport(api, workspaceId),
+      id: options?.sessionId ?? `workspace-assistant-${workspaceId}`,
+      messages: options?.messages,
+      transport: createAssistantTransport(api, workspaceId, options?.sessionId),
       sendAutomaticallyWhen: () => false,
       onData: (part) => runner.onData(part),
     });
@@ -29,12 +35,31 @@ export function useAssistantChat(workspaceId: string) {
         const { AssistantAiBridge } = await import('../lib/assistant-ai');
         return new AssistantAiBridge(editor);
       },
-      cancel: (taskId) => cancelAssistantTask(api, workspaceId, taskId),
+      cancel: (taskId, task) => {
+        if (!options) return cancelAssistantTask(api, workspaceId, taskId);
+        if (task?.sessionId !== options.sessionId || !task.runId)
+          return Promise.reject(new Error('The live assistant run is missing.'));
+        return cancelAssistantTask(api, workspaceId, taskId, {
+          sessionId: options.sessionId,
+          runId: task.runId,
+        });
+      },
       onChange: setState,
     });
-    return { chat, session, runner };
+    return {
+      chat,
+      session,
+      runner,
+      hydrate(messages: UIMessage[]) {
+        if (!runner.state.busy && !runner.state.review) chat.messages = messages;
+      },
+    };
   });
   const chatState = useChat({ chat: controller.chat });
+  const saved = options?.messages;
+  useEffect(() => {
+    if (saved) controller.hydrate(saved);
+  }, [controller, saved]);
   useEffect(() => {
     controller.runner.activate();
     return () => {

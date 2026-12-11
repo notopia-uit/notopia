@@ -2,7 +2,8 @@
 
 Status: Task 1 completed. Tasks 2–4 are authorized and implemented, but their
 real-PostgreSQL/Redis evidence gates are blocked by unavailable test infrastructure.
-Tasks 5–7 remain unimplemented and require further authorization.
+Task 5 is implemented and verified against deterministic UI/editor fixtures.
+Tasks 6–7 remain unimplemented and require further authorization.
 
 **Goal:** durable, shared workspace assistant conversations with safe concurrent
 generation and no replay of restored editing tools.
@@ -214,7 +215,7 @@ binding, token replay and revision fencing. These were not executed: disposable 
 and their test URLs are unavailable. The final three checklist items remain unchecked
 until real SQL/cross-store/accounting evidence closes those gates; passing orchestration
 tests do not establish database atomicity or the absence of a permanent lock after a crash.
-Task 5 and later work has not started.
+Task 5 UI work follows below; Tasks 6–7 have not started.
 
 ## Task 5 — Add shared history UI and session-scoped controllers
 
@@ -222,23 +223,45 @@ Task 5 and later work has not started.
 components, `hooks/use-assistant-chat.ts`, session query hooks, `lib/assistant-transport.ts`,
 `lib/assistant-runner.ts`, and associated tests.
 
-- [ ] Use generated React Query helpers for CRUD and the specialized AI SDK
+- [x] Use generated React Query helpers for CRUD and the specialized AI SDK
       transport for SSE. Keep URLs/configuration passed through props/context.
-- [ ] Hydrate a session-keyed Chat from saved UI messages without dispatching tools.
+- [x] Hydrate a session-keyed Chat from saved UI messages without dispatching tools.
       Map persisted authors to visible attribution without inventing display names.
-- [ ] Add New conversation, rename, delete confirmation, title/history ordering,
+- [x] Add New conversation, rename, delete confirmation, title/history ordering,
       pagination, shared-visibility notice, and capability-based controls.
-- [ ] Add loading/empty/error/interrupted states and remote-run composer lock.
+- [x] Add loading/empty/error/interrupted states and remote-run composer lock.
       Local polling/focus refresh must not overwrite an active initiating Chat.
-- [ ] Guard session switching with Stop and Accept/Discard; dispose old callbacks,
+- [x] Guard session switching with Stop and Accept/Discard; dispose old callbacks,
       subscriptions, and editor state before binding a new session.
-- [ ] Add responsive history sheet, keyboard navigation, focus restoration, labeled
+- [x] Add responsive history sheet, keyboard navigation, focus restoration, labeled
       actions, and existing semantic theme tokens.
-- [ ] Test hydration without execution, stale responses after switching, access-loss
+- [x] Test hydration without execution, stale responses after switching, access-loss
       cache clearing, remote run completion, retry with a new message ID, and API errors.
 
 **Gate:** displaying a stored editing call produces no document write. Current
 fork-based review and separate Commit remain functional.
+
+**Implementation:** `AssistantSessionsView` owns discovery/history, generated CRUD queries
+and mutations, capability controls and guarded selection. A session-keyed `AssistantView`
+reuses the existing live editor/runner. Saved parts render without replaying task events.
+Queries isolate viewers and workspace/API scopes, pause during local generation/review,
+and discard scoped history on access loss. New prompt and continuation transports remain
+separate; cancellation carries only the current live session/run binding. The component
+is exported for consumers but is not yet mounted in `apps/web` (Task 6).
+
+**Evidence:** All 47 UI unit tests pass, and UI lint passes. Tests cover chronological/deduplicated hydration, no tool execution,
+transport allowlists, cancellation binding, legacy requests, fresh retry IDs and API errors.
+The Firefox fixture exercises real collaborative BlockNote review and confirms saved pending
+tools cause zero Y.Doc changes. Its real query-hook cases cover stale responses, separate
+viewer keys, paused polling, remote completion and access-loss cache removal. Component
+cases cover independent read/write/delete controls, interrupted display, remote composer
+locking, rename focus and history-sheet keyboard focus restoration.
+
+These fixtures use deterministic HTTP/model data, not a deployed backend or Hocuspocus
+authentication. They do not establish live cross-service behavior or visual layout at
+every viewport. Existing real PostgreSQL/Redis evidence gates remain blocked. The Nx UI
+typecheck wrapper encounters a pre-existing stale local compiler shim; the equivalent
+root `pnpm exec tsc --build packages/ui/tsconfig.lib.json --runExternalCode` succeeds.
 
 ## Task 6 — Wire web deep links
 

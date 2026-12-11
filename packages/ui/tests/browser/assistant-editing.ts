@@ -5,8 +5,10 @@ import { AIExtension } from '@blocknote/xl-ai';
 import * as Y from 'yjs';
 
 import { AssistantAiBridge } from '../../src/lib/assistant-ai';
+import { savedChatMessages } from '../../src/lib/assistant-history';
 import { AssistantRunner } from '../../src/lib/assistant-runner';
 import { AssistantEditorSession } from '../../src/lib/assistant-session';
+import { verifySessionQueries } from './assistant-session-queries';
 
 try {
   const doc = new Y.Doc();
@@ -190,8 +192,65 @@ try {
     throw new Error('Queued delete mutated after Stop/reject');
   if (chat.messages.some((message) => message.parts.length === 0))
     throw new Error('Continuation left an empty history message');
+  const beforeHydration = Y.encodeStateAsUpdate(doc);
+  let historyWork = 0;
+  const historical = new Chat({
+    messages: savedChatMessages([
+      {
+        messageId: 'saved-edit',
+        role: 'assistant',
+        parts: [
+          {
+            type: 'tool-openNoteForEditing',
+            toolCallId: 'old-open',
+            state: 'input-available',
+            input: { noteId: 'note' },
+          },
+          {
+            type: 'tool-applyDocumentOperations',
+            toolCallId: 'old-edit',
+            state: 'input-available',
+            input: { operations: [] },
+          },
+          { type: 'data-assistant-continuation', data: { token: 'old-ticket' } },
+        ],
+      },
+    ] as never),
+    sendAutomaticallyWhen: () => false,
+    transport: {
+      reconnectToStream: () => Promise.resolve(null),
+      sendMessages: () => {
+        historyWork++;
+        return Promise.reject(new Error('History sent a request'));
+      },
+    },
+  });
+  const historicalRunner = new AssistantRunner({
+    chat: historical,
+    session: new AssistantEditorSession<any>((target) => {
+      if (target) historyWork++;
+    }),
+    bridge: () => {
+      historyWork++;
+      return Promise.resolve(bridge);
+    },
+    cancel: () => {
+      historyWork++;
+      return Promise.resolve();
+    },
+    onChange: () => {},
+  });
+  historical.messages = [...historical.messages];
+  await historicalRunner.dispose();
+  const afterHydration = Y.encodeStateAsUpdate(doc);
+  if (historyWork || beforeHydration.toString() !== afterHydration.toString())
+    throw new Error('Saved history executed tools or changed the collaborative document');
+  await verifySessionQueries();
+  const { verifySessionView } = await import('./assistant-sessions-view');
+  await verifySessionView();
   document.getElementById('result')!.textContent = JSON.stringify({
     passed: true,
+    historyHydrationWrites: historyWork,
     requests,
     rejected: JSON.parse(rejected),
     accepted: JSON.parse(accepted),

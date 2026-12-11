@@ -52,6 +52,13 @@ Results must match the recorded call IDs and names exactly. The server validates
 note's workspace and write access before exposing a completed open call, buffers its partial
 input, and rechecks access on continuation. Viewers can use read-only chat.
 
+Saved shared conversations use `AssistantSessionsView` in the UI package. Creating and
+sending requires workspace item write; readers can inspect history without executing it.
+The new prompt goes to `/ai/workspaces/{workspaceId}/sessions/{sessionId}/messages`.
+Continuation/cancel still use `/ai`, with the live task's paired `sessionId` and `runId`.
+The reusable component is ready for the web route integration; it does not itself create
+routes. Legacy workspace chat remains supported.
+
 ## Browser ownership and review
 
 - `AssistantRunner` owns one Chat, cancellation, handoffs and review state.
@@ -103,7 +110,13 @@ It mounts real BlockNote editors and collaborating Y.Docs, drives scripted Chat 
 through open/edit/continue, checks actual content, accepts/rejects suggestions, preserves
 concurrent collaborator insertions, and rejects a queued delete after cancellation. Unit
 tests cover token/result validation, single-debit continuation, target readiness, Stop,
-navigation during bridge loading, and Strict Mode runner reactivation.
+navigation during bridge loading, and Strict Mode runner reactivation. The fixture also
+loads saved pending editing calls into Chat and asserts zero collaborative document
+changes or task execution. Query-hook checks cover session-switch races, viewer cache
+isolation, polling pauses during local work, remote completion and access-loss clearing.
+Component checks exercise capability controls, interrupted tool display, remote composer
+locking, rename focus and history-sheet focus restoration. These are functional checks;
+the fixture does not provide a complete responsive visual regression suite.
 
 ### Evidence limits
 

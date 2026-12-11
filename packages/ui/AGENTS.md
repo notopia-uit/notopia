@@ -101,3 +101,18 @@ Its guarded, delay-free executors prevent queued operations from running after S
 Resolve suggestions before another prompt or Commit. API/WebSocket URLs come from web props.
 The deterministic real-editor browser fixture lives in `tests/browser/`; setup and evidence
 limits are documented in `docs/ai/ASSISTANT_NOTE_EDITING.md`.
+
+`AssistantSessionsView` is the reusable saved-conversation shell. Supply the authenticated
+user ID and workspace item capabilities, document URLs, and optional initial session ID /
+selection callback; web routing is owned by the consumer. Its query hook uses generated
+CRUD helpers with cache keys scoped to API origin, workspace, session and viewer. Polling
+and focus refresh pause during local generation/review; losing access clears the scoped
+cache. A missing individual session does not revoke access to the whole workspace.
+
+Saved messages hydrate a session-keyed Chat as display data only. Never restore live task
+events, continuation tickets or editor metadata from history. Only fresh task events bind
+continuation/cancellation to a session and run. New requests send one new prompt, not
+replacement history. Session switching offers Stop and Accept/Discard before disposing the
+old runner; accepting still does not Commit. History readers cannot send/rename/create,
+and delete capability is independent of write. An active remote run locks the composer
+without granting another browser cancellation or continuation rights.
