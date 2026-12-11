@@ -32,9 +32,23 @@ import { UsageService } from '#/usage/usage.service';
 import { applyAssistantResults } from './assistant-results';
 import { streamAssistantTask } from './assistant-stream';
 import type { AssistantTask, TaskOwner } from './assistant-task.types';
-import type { AiRequestBody, BlockNoteChatBody } from './chat-request.dto';
-import { createCustomTools } from './tools/custom-tools';
+import type {
+  AiRequestBody,
+  AssistantCancellationBody,
+  AssistantContinuationBody,
+  BlockNoteChatBody,
+} from './chat-request.dto';
+import { createCustomTools, type CustomToolDeps } from './tools/custom-tools';
 import { authorizeEditingTarget } from './tools/open-note';
+
+type AssistantBody = BlockNoteChatBody | AssistantContinuationBody;
+
+interface AssistantExecution {
+  binding?: RunBinding;
+  task?: AssistantTask;
+  release?: () => Promise<void>;
+  started: boolean;
+}
 
 @Injectable()
 export class AiService {
@@ -128,28 +142,43 @@ export class AiService {
       return this.streamBlockNoteChat(body, userId, signal, headerWorkspace);
     }
     if ('action' in body && body.action === 'cancel') {
-      if (headerWorkspace && headerWorkspace !== body.workspaceId)
-        throw new AiError(400, 'invalidWorkspace', 'Workspace contexts do not match.');
-      const owner: TaskOwner = {
-        userId,
-        workspaceId: body.workspaceId,
-        sessionId: body.sessionId,
-        runId: body.runId,
-      };
-      let binding: RunBinding | undefined;
-      if (body.sessionId) {
-        await this.sessions!.authorize(userId, body.workspaceId, SessionCapability.Write);
-        await this.runs!.reconcile(body.workspaceId, body.sessionId);
-        binding = await this.runs!.resume(owner, true);
-      }
-      await this.tasks.finish(owner, body.taskId, 'cancelled');
-      if (binding) await this.runs!.checkpoint(binding, [], AiRunStatus.Cancelled);
+      await this.cancelAssistantTask(body, userId, headerWorkspace);
       return null;
     }
-    let binding = initialBinding;
-    let task: AssistantTask | undefined;
-    let release: (() => Promise<void>) | undefined;
-    let started = false;
+    return this.streamAssistantRequest(body, userId, signal, headerWorkspace, initialBinding);
+  }
+
+  private async cancelAssistantTask(
+    body: AssistantCancellationBody,
+    userId: string,
+    headerWorkspace?: string
+  ) {
+    if (headerWorkspace && headerWorkspace !== body.workspaceId)
+      throw new AiError(400, 'invalidWorkspace', 'Workspace contexts do not match.');
+    const owner: TaskOwner = {
+      userId,
+      workspaceId: body.workspaceId,
+      sessionId: body.sessionId,
+      runId: body.runId,
+    };
+    let binding: RunBinding | undefined;
+    if (body.sessionId) {
+      await this.sessions!.authorize(userId, body.workspaceId, SessionCapability.Write);
+      await this.runs!.reconcile(body.workspaceId, body.sessionId);
+      binding = await this.runs!.resume(owner, true);
+    }
+    await this.tasks.finish(owner, body.taskId, 'cancelled');
+    if (binding) await this.runs!.checkpoint(binding, [], AiRunStatus.Cancelled);
+  }
+
+  private async streamAssistantRequest(
+    body: AssistantBody,
+    userId: string,
+    signal: AbortSignal,
+    headerWorkspace?: string,
+    initialBinding?: RunBinding
+  ) {
+    const execution: AssistantExecution = { binding: initialBinding, started: false };
     try {
       await this.usage.throttle(userId);
       const workspaceId = await this.resolveWorkspace(
@@ -167,117 +196,13 @@ export class AiService {
       };
       const { canWrite } = await this.authorization.permissions(userId, workspaceId);
       if ('action' in body) {
-        const owner = { userId, workspaceId, sessionId: body.sessionId, runId: body.runId };
-        if (body.sessionId) {
-          await this.sessions!.authorize(userId, workspaceId, SessionCapability.Write);
-          await this.runs!.reconcile(workspaceId, body.sessionId);
-          binding = await this.runs!.resume(owner);
-        }
-        task = await this.tasks.claim(owner, body.taskId, body.token);
-        task.messages = applyAssistantResults(task, body);
-        if (task.targetNoteId) await authorizeEditingTarget(deps, task.targetNoteId);
-        if (binding) {
-          await this.runs!.checkpoint(
-            binding,
-            this.runMessages(task),
-            AiRunStatus.Running,
-            task.targetNoteId
-          );
-        }
-        const lease = await this.usage.acquireContinuationLease(userId);
-        release = () => lease.release();
+        await this.prepareAssistantContinuation(body, deps, execution);
       } else {
-        if (body.noteId) await authorizeEditingTarget(deps, body.noteId);
-        const credits = await this.billing.monthlyCredits(workspaceId);
-        const reservation = await this.usage.reserve(
-          workspaceId,
-          userId,
-          body.messages.at(-1)!.id,
-          credits
-        );
-        release = () => reservation.release(!started);
-        task = await this.tasks.create(
-          binding?.owner ?? { userId, workspaceId },
-          body.messages.at(-1)!.id,
-          body.messages,
-          this.config,
-          binding?.deadline
-        );
-        task.targetNoteId = body.noteId;
-        signal.throwIfAborted();
-        await reservation.start();
-        started = true;
+        await this.prepareNewAssistantTask(body, deps, execution);
       }
-      const activeTask = task;
-      let writes = Promise.resolve();
-      const save = (messages: UIMessage[], status: AiRunStatus, target?: string) => {
-        if (!binding) return Promise.resolve();
-        const current = binding;
-        const next = writes.then(() =>
-          this.runs!.checkpoint(
-            current,
-            this.runMessages({ ...activeTask, messages }),
-            status,
-            target
-          )
-        );
-        writes = next.catch(() => {});
-        return next;
-      };
-      const tools: ToolSet = createCustomTools(deps);
-      delete tools.listWorkspaces;
-      if (task.targetNoteId)
-        Object.assign(
-          tools,
-          toolDefinitionsToToolSet(
-            (body.toolDefinitions as Parameters<typeof toolDefinitionsToToolSet>[0]) ?? {}
-          )
-        );
-      return await streamAssistantTask({
-        task,
-        tools,
-        signal,
-        canEdit: canWrite,
-        maxOutputTokens: this.config.maxOutputTokens,
-        model: createOpenAICompatible({
-          baseURL: this.llm.baseUrl,
-          apiKey: this.llm.apiKey,
-          name: 'llm',
-        })(this.llm.model),
-        authorize: (noteId, current) => authorizeEditingTarget(deps, noteId, current),
-        checkpoint: binding ? (messages) => save(messages, AiRunStatus.Running) : undefined,
-        suspend: async (messages, calls, target, steps) => {
-          await save(messages, AiRunStatus.AwaitingClient, target);
-          const continuation = await this.tasks.suspend(
-            activeTask.id,
-            activeTask.revision,
-            messages,
-            calls,
-            target,
-            steps
-          );
-          activeTask.revision += 1;
-          return continuation;
-        },
-        finish: async (outcome) => {
-          try {
-            await save(
-              [],
-              outcome === 'completed'
-                ? AiRunStatus.Completed
-                : outcome === 'cancelled'
-                  ? AiRunStatus.Cancelled
-                  : outcome === 'interrupted'
-                    ? AiRunStatus.Interrupted
-                    : AiRunStatus.Failed
-            );
-          } finally {
-            await this.tasks.finish(activeTask.owner, activeTask.id, outcome, activeTask.revision);
-          }
-        },
-        release,
-      });
+      return await this.streamPreparedAssistantTask(body, deps, canWrite, execution);
     } catch (error) {
+      const { task, binding, release } = execution;
       if (task) {
         try {
           await this.tasks.finish(task.owner, task.id, 'failed');
@@ -289,6 +214,135 @@ export class AiService {
       await release?.();
       throw error;
     }
+  }
+
+  private async prepareNewAssistantTask(
+    body: BlockNoteChatBody,
+    deps: CustomToolDeps,
+    execution: AssistantExecution
+  ) {
+    const { userId, workspaceId, abortSignal } = deps;
+    const { binding } = execution;
+    if (body.noteId) await authorizeEditingTarget(deps, body.noteId);
+    const credits = await this.billing.monthlyCredits(workspaceId);
+    const reservation = await this.usage.reserve(
+      workspaceId,
+      userId,
+      body.messages.at(-1)!.id,
+      credits
+    );
+    execution.release = () => reservation.release(!execution.started);
+    execution.task = await this.tasks.create(
+      binding?.owner ?? { userId, workspaceId },
+      body.messages.at(-1)!.id,
+      body.messages,
+      this.config,
+      binding?.deadline
+    );
+    execution.task.targetNoteId = body.noteId;
+    abortSignal.throwIfAborted();
+    await reservation.start();
+    execution.started = true;
+  }
+
+  private async prepareAssistantContinuation(
+    body: AssistantContinuationBody,
+    deps: CustomToolDeps,
+    execution: AssistantExecution
+  ) {
+    const { userId, workspaceId } = deps;
+    const owner = { userId, workspaceId, sessionId: body.sessionId, runId: body.runId };
+    if (body.sessionId) {
+      await this.sessions!.authorize(userId, workspaceId, SessionCapability.Write);
+      await this.runs!.reconcile(workspaceId, body.sessionId);
+      execution.binding = await this.runs!.resume(owner);
+    }
+    execution.task = await this.tasks.claim(owner, body.taskId, body.token);
+    const task = execution.task;
+    task.messages = applyAssistantResults(task, body);
+    if (task.targetNoteId) await authorizeEditingTarget(deps, task.targetNoteId);
+    if (execution.binding) {
+      await this.runs!.checkpoint(
+        execution.binding,
+        this.runMessages(task),
+        AiRunStatus.Running,
+        task.targetNoteId
+      );
+    }
+    const lease = await this.usage.acquireContinuationLease(userId);
+    execution.release = () => lease.release();
+  }
+
+  private createRunCheckpointWriter(task: AssistantTask, binding?: RunBinding) {
+    let writes = Promise.resolve();
+    return (messages: UIMessage[], status: AiRunStatus, target?: string) => {
+      if (!binding) return Promise.resolve();
+      const next = writes.then(() =>
+        this.runs!.checkpoint(binding, this.runMessages({ ...task, messages }), status, target)
+      );
+      writes = next.catch(() => {});
+      return next;
+    };
+  }
+
+  private async streamPreparedAssistantTask(
+    body: AssistantBody,
+    deps: CustomToolDeps,
+    canWrite: boolean,
+    execution: AssistantExecution
+  ) {
+    const task = execution.task!;
+    const save = this.createRunCheckpointWriter(task, execution.binding);
+    const tools: ToolSet = createCustomTools(deps);
+    delete tools.listWorkspaces;
+    if (task.targetNoteId)
+      Object.assign(
+        tools,
+        toolDefinitionsToToolSet(
+          (body.toolDefinitions as Parameters<typeof toolDefinitionsToToolSet>[0]) ?? {}
+        )
+      );
+    return streamAssistantTask({
+      task,
+      tools,
+      signal: deps.abortSignal,
+      canEdit: canWrite,
+      maxOutputTokens: this.config.maxOutputTokens,
+      model: createOpenAICompatible({
+        baseURL: this.llm.baseUrl,
+        apiKey: this.llm.apiKey,
+        name: 'llm',
+      })(this.llm.model),
+      authorize: (noteId, current) => authorizeEditingTarget(deps, noteId, current),
+      checkpoint: execution.binding ? (messages) => save(messages, AiRunStatus.Running) : undefined,
+      suspend: async (messages, calls, target, steps) => {
+        await save(messages, AiRunStatus.AwaitingClient, target);
+        const continuation = await this.tasks.suspend(
+          task.id,
+          task.revision,
+          messages,
+          calls,
+          target,
+          steps
+        );
+        task.revision += 1;
+        return continuation;
+      },
+      finish: async (outcome) => {
+        const status = {
+          completed: AiRunStatus.Completed,
+          cancelled: AiRunStatus.Cancelled,
+          interrupted: AiRunStatus.Interrupted,
+          failed: AiRunStatus.Failed,
+        }[outcome];
+        try {
+          await save([], status);
+        } finally {
+          await this.tasks.finish(task.owner, task.id, outcome, task.revision);
+        }
+      },
+      release: execution.release!,
+    });
   }
 
   private runMessages(task: Pick<AssistantTask, 'messages' | 'promptId'>) {

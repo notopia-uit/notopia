@@ -180,6 +180,15 @@ logged, with the original lease bounding an abandoned run. Revision checks rejec
 callbacks. Expired runs become interrupted on access or through a bounded, 15-second
 periodic sweep; reconciliation never resumes generation or editor review automatically.
 
+For the implementation walkthrough, start with `streamRequest` in
+`apps/ai/src/ai/ai.service.ts`. It selects ordinary chat, cancellation or assistant work.
+`streamAssistantRequest` checks access, prepares either a new task
+(`prepareNewAssistantTask`) or a continuation (`prepareAssistantContinuation`), then calls
+`streamPreparedAssistantTask`. That final helper connects streaming to the save, handoff
+and finish callbacks. `createRunCheckpointWriter` keeps saves in order. The request-local
+`AssistantExecution` object tracks acquired resources so setup failures still clean up
+correctly, including failures partway through preparation.
+
 ## Credits and limits
 
 Billing owns the subscription. AI reads its allowance when admitting an initial generation;
