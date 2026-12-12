@@ -13,7 +13,7 @@ require (
 	github.com/alexliesenfeld/health v0.8.1
 	github.com/alicebob/miniredis/v2 v2.40.0
 	github.com/bep/debounce v1.2.1
-	github.com/casbin/casbin/v3 v3.11.0
+	github.com/casbin/casbin/v3 v3.12.0
 	github.com/casbin/gorm-adapter/v3 v3.41.0
 	github.com/creasty/defaults v1.11.0
 	github.com/dnwe/otelsarama v0.0.0-20240308230250-9388d9d40bc0
@@ -84,7 +84,7 @@ require (
 	github.com/bytedance/gopkg v0.1.4 // indirect
 	github.com/bytedance/sonic v1.15.4 // indirect
 	github.com/bytedance/sonic/loader v0.5.2 // indirect
-	github.com/casbin/govaluate v1.10.0 // indirect
+	github.com/casbin/govaluate v1.10.1-0.20261119145852-7973ae37dc38 // indirect
 	github.com/cenkalti/backoff/v5 v5.0.3 // indirect
 	github.com/cespare/xxhash/v2 v2.3.0 // indirect
 	github.com/cloudwego/base64x v0.1.7 // indirect
