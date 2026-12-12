@@ -28,7 +28,7 @@ try {
   const { context } = await call('browsingContext.create', { type: 'tab' });
   await call('browsingContext.navigate', {
     context,
-    url: 'http://127.0.0.1:5188/packages/ui/tests/browser/index.html',
+    url: process.argv[2] || 'http://127.0.0.1:5188/packages/ui/tests/browser/index.html',
     wait: 'complete',
   });
   const result = await call('script.evaluate', {

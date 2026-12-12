@@ -48,7 +48,9 @@ export default async function WorkspaceLayout({ children, params }: WorkspaceLay
   }
 
   return (
-    <AiProvider aiApiUrl={`http://${apiUrl}/ai`}>
+    <AiProvider
+      aiApiUrl={`${new URL(apiUrl.includes('://') ? apiUrl : `http://${apiUrl}`).origin}/ai`}
+    >
       <HydrationBoundary state={dehydrate(queryClient)}>
         <WorkspaceContentWrapperWithNav
           workspaceId={workspaceId}

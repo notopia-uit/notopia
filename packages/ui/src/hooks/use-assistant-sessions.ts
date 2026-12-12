@@ -41,15 +41,17 @@ export function useAssistantSessions({
       createClient({
         baseUrl,
         auth: fetchAccessTokenClientSide,
-        fetch: async (request) => {
+        fetch: async (request, init) => {
           try {
-            return await fetchAi(request);
+            return await fetchAi(request, init);
           } catch (error) {
             const missingSession =
               error instanceof Error &&
               'statusCode' in error &&
               error.statusCode === 404 &&
-              !new URL(request.url).pathname.endsWith('/sessions');
+              !new URL(
+                request instanceof Request ? request.url : String(request)
+              ).pathname.endsWith('/sessions');
             if (assistantAccessLost(error) && !missingSession) setRevoked(true);
             throw error;
           }

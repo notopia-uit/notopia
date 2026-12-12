@@ -51,6 +51,13 @@ export interface AssistantSessionsViewProps {
   documentWsUrl: string;
   initialSessionId?: string;
   onSessionChange?: (sessionId?: string) => void;
+  onNavigationGuardChange?: (guard: AssistantNavigationGuard | null) => void;
+}
+
+export interface AssistantNavigationGuard {
+  isBlocked: () => boolean;
+  leave: (action: () => void) => void;
+  select: (sessionId?: string) => void;
 }
 
 export function AssistantSessionsView(props: AssistantSessionsViewProps) {
@@ -146,6 +153,7 @@ function SessionWorkspace({
   documentWsUrl,
   initialSessionId,
   onSessionChange,
+  onNavigationGuardChange,
 }: AssistantSessionsViewProps & { api: string }) {
   const [selected, setSelected] = useState(initialSessionId);
   const [local, setLocal] = useState<AssistantRunState>({ busy: false, review: false });
@@ -155,7 +163,10 @@ function SessionWorkspace({
   const [title, setTitle] = useState('');
   const [error, setError] = useState<unknown>();
   const [dialogError, setDialogError] = useState<unknown>();
-  const [pending, setPending] = useState<(() => Promise<string | undefined>) | null>(null);
+  const [pending, setPending] = useState<{
+    action: () => Promise<string | undefined>;
+    leave?: () => void;
+  } | null>(null);
   const controller = useRef<AssistantController | null>(null);
   const navigating = useRef(false);
   const historyTrigger = useRef<HTMLButtonElement>(null);
@@ -198,35 +209,51 @@ function SessionWorkspace({
       controller.current = null;
     }
   }, [accessLost]);
-  const navigate = async (action: () => Promise<string | undefined>) => {
-    if (navigating.current) return;
-    const current = controller.current;
-    if (current?.runner.state.busy || current?.runner.state.review) {
-      setPending(() => action);
-      return;
-    }
-    navigating.current = true;
-    try {
-      const id = await action();
+  const navigate = useCallback(
+    async (action: () => Promise<string | undefined>, leave?: () => void) => {
+      if (navigating.current) return;
+      const current = controller.current;
       if (current?.runner.state.busy || current?.runner.state.review) {
-        setPending(() => () => Promise.resolve(id));
+        setPending({ action, leave });
         return;
       }
-      await current?.runner.dispose();
-      controller.current = null;
-      setLocal({ busy: false, review: false });
-      setSheet(false);
-      select(id);
-    } catch (cause) {
-      setError(cause);
-    } finally {
-      navigating.current = false;
-    }
-  };
-  const select = (id?: string) => {
-    setSelected(id);
-    onSessionChange?.(id);
-  };
+      navigating.current = true;
+      try {
+        const id = await action();
+        if (current?.runner.state.busy || current?.runner.state.review) {
+          setPending({ action: () => Promise.resolve(id), leave });
+          return;
+        }
+        await current?.runner.dispose();
+        controller.current = null;
+        setLocal({ busy: false, review: false });
+        setSheet(false);
+        if (leave) leave();
+        else {
+          setSelected(id);
+          onSessionChange?.(id);
+        }
+      } catch (cause) {
+        setError(cause);
+      } finally {
+        navigating.current = false;
+      }
+    },
+    [onSessionChange]
+  );
+  useEffect(() => {
+    onNavigationGuardChange?.({
+      isBlocked: () =>
+        !!(controller.current?.runner.state.busy || controller.current?.runner.state.review),
+      leave: (action) => {
+        void navigate(() => Promise.resolve(undefined), action);
+      },
+      select: (id) => {
+        void navigate(() => Promise.resolve(id));
+      },
+    });
+    return () => onNavigationGuardChange?.(null);
+  }, [navigate, onNavigationGuardChange]);
   const newConversation = () =>
     void navigate(async () => {
       const created = await queries.create.mutateAsync({ path: { workspaceId }, body: {} });
@@ -237,7 +264,7 @@ function SessionWorkspace({
     if (choice === 'discard') controller.current?.runner.reject();
     const action = pending;
     setPending(null);
-    if (action) await navigate(action);
+    if (action) await navigate(action.action, action.leave);
   };
   const list = (
     <SessionHistory

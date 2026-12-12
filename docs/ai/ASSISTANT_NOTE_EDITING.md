@@ -56,8 +56,13 @@ Saved shared conversations use `AssistantSessionsView` in the UI package. Creati
 sending requires workspace item write; readers can inspect history without executing it.
 The new prompt goes to `/ai/workspaces/{workspaceId}/sessions/{sessionId}/messages`.
 Continuation/cancel still use `/ai`, with the live task's paired `sessionId` and `runId`.
-The reusable component is ready for the web route integration; it does not itself create
-routes. Legacy workspace chat remains supported.
+The web app mounts this reusable component at `/workspace/{workspaceId}/assistant` for
+discovery and `/workspace/{workspaceId}/assistant/{sessionId}` for shared deep links.
+The persistent layout supplies authenticated viewer identity, capability hints and service
+URLs. History selection updates the URL; Back/Forward selects the corresponding saved
+conversation. Leaving during generation/review offers Stay or requires Stop and
+Accept/Discard. Reload restores saved content without replaying editing tools or restoring
+a continuation token. Legacy workspace chat remains supported.
 
 ## Browser ownership and review
 

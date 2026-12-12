@@ -3,7 +3,8 @@
 Status: Task 1 completed. Tasks 2–4 are authorized and implemented, but their
 real-PostgreSQL/Redis evidence gates are blocked by unavailable test infrastructure.
 Task 5 is implemented and verified against deterministic UI/editor fixtures.
-Tasks 6–7 remain unimplemented and require further authorization.
+Task 6 is implemented and verified with route helpers, deterministic browser fixtures and
+a web production build. Task 7 remains unimplemented and requires further authorization.
 
 **Goal:** durable, shared workspace assistant conversations with safe concurrent
 generation and no replay of restored editing tools.
@@ -247,7 +248,7 @@ reuses the existing live editor/runner. Saved parts render without replaying tas
 Queries isolate viewers and workspace/API scopes, pause during local generation/review,
 and discard scoped history on access loss. New prompt and continuation transports remain
 separate; cancellation carries only the current live session/run binding. The component
-is exported for consumers but is not yet mounted in `apps/web` (Task 6).
+is exported for consumers and mounted in `apps/web` by Task 6.
 
 **Evidence:** All 47 UI unit tests pass, and UI lint passes. Tests cover chronological/deduplicated hydration, no tool execution,
 transport allowlists, cancellation binding, legacy requests, fresh retry IDs and API errors.
@@ -268,15 +269,36 @@ root `pnpm exec tsc --build packages/ui/tsconfig.lib.json --runExternalCode` suc
 **Files:** `apps/web/app/(workspace)/workspace/[workspaceId]/assistant/` and new
 `[sessionId]/` route, boundaries and navigation integration.
 
-- [ ] Keep the base assistant route for discovery/new conversations and add a
+- [x] Keep the base assistant route for discovery/new conversations and add a
       session-detail route with error/not-found handling.
-- [ ] Pass workspace/session IDs, service URLs, and routing callbacks into UI.
-- [ ] Follow existing guarded server-prefetch/authentication patterns if prefetch
+- [x] Pass workspace/session IDs, service URLs, and routing callbacks into UI.
+- [x] Follow existing guarded server-prefetch/authentication patterns if prefetch
       is used; do not introduce a web AI proxy.
-- [ ] Verify direct-link loading, reload, browser Back/Forward, cross-workspace
+- [x] Verify direct-link loading, reload, browser Back/Forward, cross-workspace
       navigation, missing sessions, and blocked active-review navigation.
 
 **Gate:** a reload restores shared history, not an executable editor task.
+
+**Implementation:** a persistent authenticated assistant layout mounts the shared UI for
+both routes. The gateway token subject supplies attribution/cache identity; workspace roles
+supply UI capability hints, while AI remains the permission authority. Native history updates
+preserve the live controller across session selection. Workspace navigation, same-origin links,
+Back/Forward and unload participate in the existing generation/review guard. Missing session
+responses remove the old transcript. No AI proxy was added.
+
+**Evidence:** three Node route/identity tests and all 47 UI unit tests pass. Web/UI lint,
+root-compiler UI/web typechecks and the direct Next production build pass; the build includes
+both assistant routes. The build logs unavailable local Authentik discovery, so it does not
+establish working sign-in. The Nx typecheck wrapper still encounters the pre-existing missing
+local TypeScript shim; equivalent root compiler checks succeed.
+
+Firefox fixtures exercise actual boundary/shared UI components with deterministic HTTP and a
+simulated Next navigation adapter: direct links, reload-equivalent remount without mutations,
+Back/Forward, missing/cross-workspace sessions, and Stay/Stop/Continue during generation.
+The browser history fixture separately verifies pending-review traversal and link approval.
+The real BlockNote fixture also passes, retaining Accept/Discard and zero history-hydration
+document writes. These checks do not prove deployed Next RSC navigation, live authentication
+or live cross-service behavior. Existing PostgreSQL/Redis/Kafka evidence gates remain open.
 
 ## Task 7 — Infrastructure, operational docs, and final checks
 
