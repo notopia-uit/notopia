@@ -67,19 +67,21 @@ url = "https://github.com/dadav/helm-schema/releases/download/0.24.0/helm-schema
 url_api = "https://api.github.com/repos/dadav/helm-schema/releases/assets/654252875"
 
 [[tools."github:norwoodj/helm-docs"]]
-version = "1.14.2"
+version = "1.15.1"
 backend = "github:norwoodj/helm-docs"
-specifiers = ["1.14.2"]
+specifiers = ["v1.15.1"]
 
 [tools."github:norwoodj/helm-docs"."platforms.linux-x64"]
-checksum = "sha256:a8cf72ada34fad93285ba2a452b38bdc5bd52cc9a571236244ec31022928d6cc"
-url = "https://github.com/norwoodj/helm-docs/releases/download/v1.14.2/helm-docs_1.14.2_Linux_x86_64.tar.gz"
-url_api = "https://api.github.com/repos/norwoodj/helm-docs/releases/assets/178327210"
+checksum = "sha256:cf91a800baa3da3443ffb0842317b0f9d2ecffb2deb598ddefd2bc53cd634b88"
+checksum_source = "mise-versions"
+url = "https://github.com/norwoodj/helm-docs/releases/download/v1.15.1/helm-docs_1.15.1_Linux_x86_64.tar.gz"
+url_api = "https://api.github.com/repos/norwoodj/helm-docs/releases/assets/817928654"
 
 [tools."github:norwoodj/helm-docs"."platforms.macos-arm64"]
-checksum = "sha256:2d8399db5b33d240d5f8985241bcf5483563150b968e3229823822979f3e4b8b"
-url = "https://github.com/norwoodj/helm-docs/releases/download/v1.14.2/helm-docs_1.14.2_Darwin_arm64.tar.gz"
-url_api = "https://api.github.com/repos/norwoodj/helm-docs/releases/assets/178327215"
+checksum = "sha256:078ae652e092f684d581dfebe87c382aecfb497f035f0368d0c51cb232748f99"
+checksum_source = "mise-versions"
+url = "https://github.com/norwoodj/helm-docs/releases/download/v1.15.1/helm-docs_1.15.1_Darwin_arm64.tar.gz"
+url_api = "https://api.github.com/repos/norwoodj/helm-docs/releases/assets/817928658"
 
 [[tools."github:pressly/goose"]]
 version = "3.30.2"
