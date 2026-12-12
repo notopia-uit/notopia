@@ -11,7 +11,7 @@ MISE_EXPERIMENTAL = 1
 
 [tools]
 actionlint = "1.7.12"
-helm = "4.3.2"
+helm = "4.3.3"
 "github:dadav/helm-schema" = "0.24.0"
 "github:norwoodj/helm-docs" = "1.14.2"
 "github:yannh/kubeconform" = "0.8.0"
