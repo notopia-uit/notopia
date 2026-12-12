@@ -83,18 +83,18 @@ url_api = "https://api.github.com/repos/pnpm/pnpm/releases/assets/643957413"
 provenance = "github-attestations"
 
 [[tools.stripe]]
-version = "1.55.15"
+version = "1.56.3"
 backend = "aqua:stripe/stripe-cli"
 specifiers = ["latest"]
 
 [tools.stripe."platforms.linux-x64"]
-checksum = "sha256:c9210819dfd19b5e077a0617af7a6eaffd8fb7295477f764d84eeee39f4e7e45"
+checksum = "sha256:ecb0dd0bcd62c66e57e8a6f5124ff0fad2400b1bb046566eadff5d6280369a42"
 checksum_source = "mise-versions"
-url = "https://github.com/stripe/stripe-cli/releases/download/v1.55.15/stripe_1.55.15_linux_x86_64.tar.gz"
-url_api = "https://api.github.com/repos/stripe/stripe-cli/releases/assets/788577263"
+url = "https://github.com/stripe/stripe-cli/releases/download/v1.56.3/stripe_1.56.3_linux_x86_64.tar.gz"
+url_api = "https://api.github.com/repos/stripe/stripe-cli/releases/assets/867480098"
 
 [tools.stripe."platforms.macos-arm64"]
-checksum = "sha256:a6c0a05840fcd329e44dcda959a1dcdd7a473516f20e8b670093570776c5b514"
+checksum = "sha256:81b32eec64c2892858fa98a4989df6a63a0c101d24233b41220a5acbffb41388"
 checksum_source = "mise-versions"
-url = "https://github.com/stripe/stripe-cli/releases/download/v1.55.15/stripe_1.55.15_mac-os_arm64.tar.gz"
-url_api = "https://api.github.com/repos/stripe/stripe-cli/releases/assets/788578998"
+url = "https://github.com/stripe/stripe-cli/releases/download/v1.56.3/stripe_1.56.3_mac-os_arm64.tar.gz"
+url_api = "https://api.github.com/repos/stripe/stripe-cli/releases/assets/867487050"
