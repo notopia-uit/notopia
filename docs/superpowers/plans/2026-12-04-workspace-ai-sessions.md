@@ -4,7 +4,10 @@ Status: Task 1 completed. Tasks 2–4 are authorized and implemented, but their
 real-PostgreSQL/Redis evidence gates are blocked by unavailable test infrastructure.
 Task 5 is implemented and verified against deterministic UI/editor fixtures.
 Task 6 is implemented and verified with route helpers, deterministic browser fixtures and
-a web production build. Task 7 remains unimplemented and requires further authorization.
+a web production build. Task 7 is authorized and implemented; source/manifest checks pass,
+but container rollout and the real PostgreSQL/Redis integration gates remain blocked by
+unavailable infrastructure. No deployment, migration of an existing database, credential
+provisioning or release-state change has been performed during Task 7.
 
 **Goal:** durable, shared workspace assistant conversations with safe concurrent
 generation and no replay of restored editing tools.
@@ -306,16 +309,55 @@ or live cross-service behavior. Existing PostgreSQL/Redis/Kafka evidence gates r
 and encrypted secret references located during execution; AI Docker/build packaging,
 `apps/ai/AGENTS.md`, and relevant `docs/src/services/ai/` pages.
 
-- [ ] Read deployment guidance, add an AI-owned PostgreSQL dependency/configuration,
+- [x] Read deployment guidance, add an AI-owned PostgreSQL dependency/configuration,
       explicit migration step, and Kafka workspace-deletion consumer connectivity.
-- [ ] Include database readiness without changing independent liveness.
+- [x] Include database readiness without changing independent liveness.
 - [ ] Verify migration sequencing for multiple replicas; do not let each pod race
       migrations automatically. Verify an image contains the runner and required deps.
-- [ ] Document local migration/testing setup, backup/retention expectations, shared
+- [x] Document local migration/testing setup, backup/retention expectations, shared
       visibility, interruption/review limits, and deletion behavior.
-- [ ] Update the outdated AI guidance stating it has no database or Kafka.
-- [ ] Run affected lint/typecheck/tests and AI/web builds. Render affected deployment
+- [x] Update the outdated AI guidance stating it has no database or Kafka.
+- [x] Run affected lint/typecheck/tests and AI/web builds. Render affected deployment
       manifests; a render alone is not proof of working database connectivity/migrations.
+
+Task 7 implementation: Compose now provisions dedicated AI PostgreSQL on port 5436 with
+a persistent volume and health check. Local applications still run an explicit migration.
+The AI chart uses the existing common-library hook pattern: a hook ServiceAccount at
+weight -10, one migration Job at -5, then application resources. The Job uses the same
+image, filters explicit environment entries to database settings, and inherits configured
+`envFrom` sources. It is not a per-replica init container. Homelab adds `cnpg-ai` and its
+generated Secret references plus Kafka broker/stable consumer-group settings. Existing
+Secret contents, image pins and release suspension settings are unchanged.
+
+The image build rejects missing entrypoints or unresolved production database/Kafka
+dependencies. Operational docs cover privacy, deletion/backup retention, coordinated
+restore, interrupted runs, release serialization and schema rollback limitations.
+No age-based retention or automatic generation/review resumption was introduced.
+
+Task 7 evidence:
+
+- `nx run ai-chart:gen`, `nx lint ai-chart`, `nx test ai-chart` passed. Four Helm
+  contract assertions and two Node render tests cover probes/routing, one migration Job
+  with one or three replicas, hook ordering, image parity, CNPG credentials and Kafka.
+  The new CNPG manifest also passed strict kubeconform validation.
+- `docker compose ... config --quiet` passed without starting containers.
+- `nx run ai:prune --configuration=production` passed, including the build. Both
+  entrypoints and production `typeorm`, `pg`, `kafkajs` are present in pruned output.
+  The compiled migration runner loaded with only database configuration and exited
+  nonzero on the deliberately unreachable `127.0.0.1:1`; this is a failure-path smoke,
+  **not** a successful migration.
+- API/AI/UI/web lint, AI typecheck and tests passed: 109 AI tests passed, 35 integration
+  cases skipped. UI tests passed (47), as did three web route/identity tests. Root-compiler
+  UI/web typechecks and the direct Next production build passed; the pre-existing stale
+  Nx dependency compiler shim remains an environment limitation.
+
+The unchecked migration/image item still requires an actual disposable database and
+container image execution, including migration round trip and rollout ordering. Docker
+cannot reach its daemon and no test PostgreSQL/Redis URLs are configured. Prior SQL,
+cross-store, live Kafka/gateway/auth and full two-user acceptance gates are not established.
+The checked-in AI HelmRelease currently has `suspend: false`, contrary to older homelab
+guidance; it was left untouched. Publishing these configuration changes may reconcile an
+active GitOps release, so obtain deployment approval and verify the pinned image first.
 
 ## Evidence budget and acceptance scenario
 

@@ -1,0 +1,19 @@
+{{- $root := merge (dict) . -}}
+{{- $values := deepCopy .Values -}}
+{{- $databaseEnv := dict -}}
+{{- range $name, $value := $values.env -}}
+{{- if hasPrefix "NOTOPIA_AI_DB_" $name -}}
+{{- $_ := set $databaseEnv $name $value -}}
+{{- end -}}
+{{- end -}}
+{{- $databaseExtraEnv := list -}}
+{{- range $values.extraEnv -}}
+{{- if hasPrefix "NOTOPIA_AI_DB_" .name -}}
+{{- $databaseExtraEnv = append $databaseExtraEnv . -}}
+{{- end -}}
+{{- end -}}
+{{- $_ := set $values "env" $databaseEnv -}}
+{{- $_ := set $values "extraEnv" $databaseExtraEnv -}}
+{{- $_ := set $values "serviceAccount" (dict "create" false "name" (printf "%s-hook" (include "notopia-common.fullname" . | trunc 58 | trimSuffix "-"))) -}}
+{{- $_ := set $root "Values" $values -}}
+{{ include "notopia-common.hookJob" (dict "root" $root "name" "migrate" "hook" "pre-install,pre-upgrade" "weight" -5 "command" (list "node" "migrate.cjs")) }}

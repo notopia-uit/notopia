@@ -5,6 +5,8 @@ ENV PATH="$PNPM_HOME:$PATH"
 WORKDIR /app
 RUN npm install -g pnpm@10.33.2
 COPY apps/ai/dist/ .
+RUN test -s main.cjs && test -s migrate.cjs
 RUN pnpm install --frozen-lockfile --prod
+RUN node -e "for (const name of ['typeorm', 'pg', 'kafkajs']) require.resolve(name)"
 EXPOSE 8086
 CMD ["node", "main.cjs"]

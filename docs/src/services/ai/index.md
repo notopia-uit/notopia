@@ -217,7 +217,7 @@ continuations of that assistant task do not fetch billing again or debit another
 
 ## Local setup
 
-For the suspended Kubernetes integration and its Redis, credential, streaming,
+For the Kubernetes integration and its database, Redis, credential, streaming,
 and edge-security prerequisites, see the
 [homelab operator runbook](https://github.com/notopia-uit/notopia/blob/main/deploy/k8s/clusters/homelab/README.md).
 
@@ -228,21 +228,23 @@ Authentik and database setup first. Compose runs infrastructure; Nx runs applica
 docker compose -f deploy/compose/compose.yaml up -d
 ```
 
-This includes `ai_redis` on `127.0.0.1:6376`, matching `apps/ai/.env`. Its AOF and named volume
-preserve usage counters across container recreation. To start only AI Redis:
+This includes AI PostgreSQL on `127.0.0.1:5436` and `ai_redis` on `127.0.0.1:6376`,
+matching `apps/ai/.env`. Separate named volumes retain database history and Redis accounting
+across container recreation. To start just these dependencies:
 
 ```sh
-docker compose -f deploy/compose/compose.yaml up -d --wait ai_redis
+docker compose -f deploy/compose/compose.yaml up -d --wait ai_postgresql ai_redis
 ```
 
 Choose a [model provider](./model-providers) and put overrides in `apps/ai/.env.local`.
 Nx loads the project environment files. Restart AI after changing them. The checked-in
 `apps/ai/.env` also defines local dependencies.
 
-Provide a dedicated AI database and set `NOTOPIA_AI_DB_PASSWORD` in `apps/ai/.env.local`.
+Set `NOTOPIA_AI_DB_PASSWORD` in `apps/ai/.env.local` to match Compose's
+`AI_POSTGRESQL_PASSWORD` (local development default `notopiauit`, not a production credential).
 The checked-in connection defaults are host `127.0.0.1`, port `5436`, user/database `ai`;
-override `NOTOPIA_AI_DB_{HOST,PORT,USER,NAME}` there as needed. The current Compose setup
-does **not** provision AI PostgreSQL yet; database deployment wiring is a later step.
+override `NOTOPIA_AI_DB_{HOST,PORT,USER,NAME}` there as needed, matching any
+`AI_POSTGRESQL_{PORT,USER,DB}` Compose overrides.
 
 Apply migrations explicitly before starting AI:
 
@@ -327,6 +329,44 @@ AI SDK stream error parts; HTTP `200` alone does not prove a generation succeede
 Standard chat enriches exhausted-credit errors as `planLimitExceeded`, including upgrade
 details when available; assistant-mode admission currently returns `aiCreditsExhausted`.
 Repeated prompt IDs return `409 duplicateAiRequest`; send a new user message ID to retry.
+
+## Deployment, privacy and recovery
+
+The AI Helm chart runs one `pre-install,pre-upgrade` migration Job before updating
+application resources. PostgreSQL and its credentials must already exist. This is not
+an init container per replica, and application pods never synchronize or migrate schema.
+The homelab references the CNPG-generated `cnpg-ai-app` Secret and the existing Redpanda
+broker; it does not copy a database password into the AI application Secret.
+
+Build/prune AI before building its container. Docker checks that `main.cjs` and
+`migrate.cjs` are present and that production `typeorm`, `pg` and `kafkajs` resolve.
+The compiled migration runner uses only database configuration. Validate the actual image
+against a disposable database at the configured non-root UID before rollout: artifact and
+chart checks alone cannot establish runtime connectivity or migrations.
+Serialize releases against the database and use backward-compatible expand/contract
+migrations while old replicas may still be running. Helm rollback does not revert schema.
+Inspect a failed migration Job before retrying; never enable schema synchronization to
+bypass a failure.
+
+Conversations are visible to workspace readers and may contain sensitive note excerpts,
+tool results and partial responses. Apply database/backup access controls and encryption,
+set a backup-expiry policy, monitor storage growth, and agree on retention with workspace
+owners. There is no age-based history cleanup. Session deletion cascades local messages
+and runs; the workspace-deletion consumer purges all of that workspace's sessions,
+including active runs. Retained backups do not immediately forget deleted data.
+
+Back up PostgreSQL and persistent Redis and test a coordinated restore before release.
+Drain generation before recovery; reconcile/fence restored active runs and expire stale
+execution tokens before reopening traffic. Do not restore Redis execution state over an
+unrelated database snapshot or silently reset billing counters. Generation, continuation
+and editor review do not resume automatically after restart, reload or restore.
+Interrupted outcomes retain saved partial history. Accept/Discard remains a browser review
+action and Commit remains separate; neither is inferred from saved tool completion.
+
+Readiness drains traffic when PostgreSQL or Redis fails; independent liveness avoids
+restart loops after bootstrap. Monitor Kafka consumer lag and cleanup failures separately,
+because ongoing Kafka health is not included in readiness. Verify real SSE delivery and
+request/idle timeouts through every gateway, not just direct application access.
 
 ## Development checks
 

@@ -1,6 +1,25 @@
 # vim:ft=yaml.docker-compose:
 # yaml-language-server: $schema=https://raw.githubusercontent.com/compose-spec/compose-go/master/schema/compose-spec.json
 services:
+  ai_postgresql:
+    container_name: notopia-ai_postgresql
+    image: postgres:18.7-alpine3.23
+    environment:
+      POSTGRES_DB: ${AI_POSTGRESQL_DB:-ai}
+      POSTGRES_USER: ${AI_POSTGRESQL_USER:-ai}
+      POSTGRES_PASSWORD: ${AI_POSTGRESQL_PASSWORD:-notopiauit}
+    ports:
+      - ${AI_POSTGRESQL_PORT:-5436}:5432
+    volumes:
+      - ai_postgresql_data:/var/lib/postgresql
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - pg_isready -d $${POSTGRES_DB} -U $${POSTGRES_USER}
+      start_period: 10s
+      start_interval: 1s
+    restart: unless-stopped
+
   ai_redis:
     container_name: notopia-ai_redis
     image: redis:8.4.8-alpine3.22
@@ -16,4 +35,5 @@ services:
     restart: unless-stopped
 
 volumes:
+  ai_postgresql_data:
   ai_redis_data:

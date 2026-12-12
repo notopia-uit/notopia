@@ -4,7 +4,7 @@ NestJS HTTP backend for BlockNote AI and workspace assistant chat. AI-owned Post
 stores shared workspace sessions, runs and messages with authorized CRUD/history handlers.
 Uses note, authorization and billing gRPC, Meilisearch, and Redis for shared accounting.
 Consumes workspace-deletion events for local session cleanup. Session generation persists
-history and run outcomes; the saved-history UI is not integrated yet.
+history and run outcomes; the saved-history UI is mounted on the web assistant routes.
 
 Service overview and local setup: [`docs/src/services/ai/index.md`](../../docs/src/services/ai/index.md).
 OpenRouter and OpenCode model configuration:
@@ -36,8 +36,11 @@ CLI pattern: `nx run ai:db:migrate|db:revert|db:status|db:generate|db:create`.
 Pass a migration path to generate/create and register the resulting class explicitly in
 `database/migrations/index.ts`. There is deliberately no schema-sync command.
 The build emits `dist/migrate.cjs` separately from `main.cjs`; operators run the former
-once before application startup with only database configuration. Infrastructure wiring
-is still pending; application startup never applies migrations.
+once before application startup with only database configuration. The AI chart uses one
+pre-install/pre-upgrade migration Job, never a per-replica init container. Compose provisions
+PostgreSQL on `5436`; local applications still require an explicit migration command.
+Application startup never applies migrations. Serialize releases sharing the database;
+existing replicas require backward-compatible schema changes, and rollback does not undo DDL.
 
 `lockSessionForAppend` requires an active transaction, locks the workspace-scoped session,
 and allocates the next sequence from existing messages. Append under that same lock;
@@ -179,7 +182,14 @@ Pino HTTP wraps errors before custom serialization. `common/error-serializer.ts`
 ## Configuration and checks
 
 AI uses service digit **6**: HTTP and health share port `8086`; dedicated Redis is
-published on `6376`. Keep defaults, `.env`, Dockerfile and Traefik aligned when changing ports.
+published on `6376`, PostgreSQL on `5436`. Keep defaults, `.env`, Dockerfile and Traefik
+aligned when changing ports. The image must contain both entrypoints and production
+`typeorm`, `pg` and `kafkajs`; Docker build checks these artifacts/dependencies.
+
+Back up AI PostgreSQL and Redis and test coordinated restore. Shared messages can contain
+sensitive note content; control access, encryption and backup expiry. Deletion cascades local
+rows but not retained backups. There is no age-based retention or automatic generation/review
+recovery. Drain traffic and fence/expire active tasks before reopening a restored database.
 
 `NOTOPIA_AI_SERVICES_BILLING_GRPC_URL` joins existing note/authorization endpoints.
 Defaults: `NOTOPIA_AI_REQUESTS_PER_MINUTE=20`, `NOTOPIA_AI_CONCURRENT_STREAMS=2`,

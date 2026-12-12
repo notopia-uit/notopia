@@ -16,6 +16,9 @@ route:
     - notopia-api.${PUBLIC_DOMAIN}
   requestTimeout: 150s
 env:
+  NOTOPIA_AI_KAFKA_BROKERS: redpanda.redpanda.svc.cluster.local:9093
+  NOTOPIA_AI_KAFKA_CLIENT_ID: ai
+  NOTOPIA_AI_KAFKA_GROUP_ID: ai-workspace-cleanup
   NOTOPIA_AI_SERVICES_NOTE_GRPC_URL: note:18081
   NOTOPIA_AI_SERVICES_AUTHORIZATION_GRPC_URL: authorization:18089
   NOTOPIA_AI_SERVICES_BILLING_GRPC_URL: billing:18084
@@ -23,6 +26,21 @@ env:
   NOTOPIA_AI_LLM_BASE_URL: https://openrouter.ai/api/v1
   NOTOPIA_AI_LLM_MODEL: openrouter/free
 extraEnv:
+  - name: NOTOPIA_AI_DB_HOST
+    valueFrom:
+      secretKeyRef: {name: cnpg-ai-app, key: host}
+  - name: NOTOPIA_AI_DB_PORT
+    valueFrom:
+      secretKeyRef: {name: cnpg-ai-app, key: port}
+  - name: NOTOPIA_AI_DB_USER
+    valueFrom:
+      secretKeyRef: {name: cnpg-ai-app, key: username}
+  - name: NOTOPIA_AI_DB_PASSWORD
+    valueFrom:
+      secretKeyRef: {name: cnpg-ai-app, key: password}
+  - name: NOTOPIA_AI_DB_NAME
+    valueFrom:
+      secretKeyRef: {name: cnpg-ai-app, key: dbname}
   - name: NOTOPIA_AI_REDIS_URL
     valueFrom:
       secretKeyRef: {name: ai, key: NOTOPIA_AI_REDIS_URL}

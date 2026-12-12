@@ -65,8 +65,13 @@ All under `notopia.localhost`:
 #### AI infrastructure
 
 AI uses service digit **6**: HTTP and health share localhost:8086;
-`services/ai.yaml` provides persistent `ai_redis` on localhost:6376 (AOF, noeviction).
-`apps/ai/.env` points to it. `infrastructure/ollama.yaml` provides optional CPU-only
+`services/ai.yaml` provides persistent `ai_redis` on localhost:6376 (AOF, noeviction)
+and AI-owned `ai_postgresql` on localhost:5436. Database/user default to `ai`; set
+`NOTOPIA_AI_DB_PASSWORD` in `apps/ai/.env.local` to match the Compose development password
+(default `notopiauit`, never use it outside local development). Nx applications run on the
+host: start dependencies, run `nx run ai:db:migrate`, then start AI. Redpanda's existing
+host listener supplies workspace-deletion events. `apps/ai/.env` points to these dependencies.
+`infrastructure/ollama.yaml` provides optional CPU-only
 `ai_ollama` on localhost:11434, enabled by the `ai-local-llm` profile; models use a named
 volume. Do not enable it when a host model server already occupies that port.
 See the [AI service documentation](../../docs/src/services/ai/index.md) for startup,

@@ -90,7 +90,18 @@ not the master key. Add other SOPS-encrypted Secrets to
 
 AI accounting requires standalone persistent Valkey with no eviction, AOF and
 operational backups; loss of state can lose usage history. Validate restore,
-storage and credentials. AI has no database or Kafka dependency.
+storage and credentials. Shared conversations also require the AI-owned `cnpg-ai`
+database and Kafka workspace-deletion consumer. The AI values reference the operator-generated
+`cnpg-ai-app` Secret; no database password is copied into application Secrets. Use the stable
+`ai-workspace-cleanup` group for replicas sharing this database.
+
+The AI chart now runs `node migrate.cjs` as one pre-install/pre-upgrade Job. Ensure `cnpg-ai`
+and its Secret exist before releasing AI, and verify the selected immutable image actually
+contains the new migration entrypoint and production dependencies. Existing image pins are
+not automatically verified by this source change. Serialize releases; the hook is not a
+cross-release lock and schema changes must remain compatible with old replicas during upgrade.
+Helm rollback does not revert migrations. Do not publish/reconcile these changes merely to
+test them against an existing database.
 Its route request timeout is 150 seconds for the default 120-second AI deadline;
 increase it if the application timeout increases. Verify all front gateway and
 upstream request and idle timeouts and incremental SSE delivery in a
