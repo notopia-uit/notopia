@@ -9,8 +9,8 @@ importers:
   .:
     dependencies:
       ts-proto:
-        specifier: 2.22.0
-        version: 2.22.0
+        specifier: 2.25.0
+        version: 2.25.0
 
 packages:
 
@@ -35,8 +35,8 @@ packages:
   ts-proto-descriptors@2.1.0:
     resolution: {integrity: sha512-S5EZYEQ6L9KLFfjSRpZWDIXDV/W7tAj8uW7pLsihIxyr62EAVSiKuVPwE8iWnr849Bqa53enex1jhDUcpgquzA==}
 
-  ts-proto@2.22.0:
-    resolution: {integrity: sha512-FODGAPNklhzjkmsGgzekOZqbUT1CNxE90H+eFQdRGvVsyqywyeCE0zn+8LPrFZjegCue18O8wdMGlYoYH87PQg==}
+  ts-proto@2.25.0:
+    resolution: {integrity: sha512-bnowaTQKs3FxeOVAZlM/4WVKojRHDUTUuAHruL8OMtq4PIGeEF7rT/iwUEtP6KIWS4NsloTabnKk5Ma55fxZPg==}
     hasBin: true
 
 snapshots:
@@ -59,7 +59,7 @@ snapshots:
     dependencies:
       '@bufbuild/protobuf': 2.17.0
 
-  ts-proto@2.22.0:
+  ts-proto@2.25.0:
     dependencies:
       '@bufbuild/protobuf': 2.17.0
       case-anything: 2.1.13
