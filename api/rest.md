@@ -22,6 +22,10 @@ Notopia API
 - `billing_Oauth2`: OAuth 2.0. OAuth2 Security Scheme
   - Flow `authorizationCode`: authorization URL http://authentik.notopia.localhost/application/o/authorize/, token URL http://authentik.notopia.localhost/application/o/token/
   - Flow `password`: token URL http://authentik.notopia.localhost/application/o/token/
+- `ai_OIDC`: OpenID Connect (http://authentik.notopia.localhost/application/o/api-web/.well-known/openid-configuration). OpenID Connect Security Scheme
+- `ai_Oauth2`: OAuth 2.0. OAuth2 Security Scheme
+  - Flow `authorizationCode`: authorization URL http://authentik.notopia.localhost/application/o/authorize/, token URL http://authentik.notopia.localhost/application/o/token/
+  - Flow `password`: token URL http://authentik.notopia.localhost/application/o/token/
 
 ## Document
 
@@ -128,3 +132,26 @@ Admin-only catalog management (group notopia-admins)
 Payment provider webhooks
 
 - [Stripe webhook endpoint](/notopia/api/rest/operations/stripeWebhook.md) `POST /billing/webhooks/stripe`
+
+## AiSession
+
+Shared workspace assistant history and generation
+
+- [List shared workspace conversations](/notopia/api/rest/operations/listAiSessions.md) `GET /ai/workspaces/{workspaceId}/sessions`
+- [Create a shared workspace conversation](/notopia/api/rest/operations/createAiSession.md) `POST /ai/workspaces/{workspaceId}/sessions`
+- [Read a shared conversation summary](/notopia/api/rest/operations/getAiSession.md) `GET /ai/workspaces/{workspaceId}/sessions/{sessionId}`
+- [Delete a shared conversation and its history](/notopia/api/rest/operations/deleteAiSession.md) `DELETE /ai/workspaces/{workspaceId}/sessions/{sessionId}`
+- [Rename a shared conversation](/notopia/api/rest/operations/renameAiSession.md) `PATCH /ai/workspaces/{workspaceId}/sessions/{sessionId}`
+- [Read saved messages and their run outcomes](/notopia/api/rest/operations/listAiSessionMessages.md) `GET /ai/workspaces/{workspaceId}/sessions/{sessionId}/messages`
+
+## Ai
+
+Existing stateless AI and assistant task transport
+
+- [Stream stateless AI or continue/cancel an assistant task](/notopia/api/rest/operations/streamAi.md) `POST /ai`
+
+## AiSessionStream
+
+Durable message streaming through specialized AI SDK transport
+
+- [Send one new user message and stream the assistant](/notopia/api/rest/operations/sendAiSessionMessage.md) `POST /ai/workspaces/{workspaceId}/sessions/{sessionId}/messages`
