@@ -33,14 +33,14 @@ export class AssistantRunner<Editor> {
       chat: Chat<UIMessage>;
       session: AssistantEditorSession<Editor>;
       bridge(editor: Editor): Promise<Bridge>;
-      cancel(taskId: string): Promise<void>;
+      cancel(taskId: string, task?: AssistantTaskData): Promise<void>;
       onChange(state: AssistantRunState): void;
     }
   ) {}
 
   private update(value: Partial<AssistantRunState>) {
     this.state = { ...this.state, ...value };
-    this.options.onChange(this.state);
+    if (!this.disposed) this.options.onChange(this.state);
   }
 
   activate() {
@@ -134,6 +134,8 @@ export class AssistantRunner<Editor> {
           {
             body: {
               action: 'continue',
+              sessionId: this.currentTask()?.sessionId,
+              runId: this.currentTask()?.runId,
               ...continuation,
               expiresAt: undefined,
               results,
@@ -154,7 +156,7 @@ export class AssistantRunner<Editor> {
       const task = this.currentTask();
       if (task) {
         try {
-          await this.options.cancel(task.taskId);
+          await this.options.cancel(task.taskId, task);
         } catch (cancelError) {
           this.update({
             error: new Error(`Could not cancel the assistant task: ${String(cancelError)}`),
@@ -186,7 +188,7 @@ export class AssistantRunner<Editor> {
     if (task) {
       const id = task.taskId;
       try {
-        await this.options.cancel(id);
+        await this.options.cancel(id, task);
       } catch (cause) {
         this.update({ error: new Error(`Could not cancel the assistant task: ${String(cause)}`) });
       }

@@ -12,6 +12,7 @@ import { AppModule } from './app.module';
 import { AiExceptionFilter } from './common/ai-error';
 import { AppConfig } from './config';
 import { APP_CONFIG } from './config.factory';
+import { getKafkaConfig } from './kafka.config';
 
 async function bootstrap() {
   const app = await NestFactory.create<NestExpressApplication>(AppModule, {
@@ -20,6 +21,10 @@ async function bootstrap() {
   });
   const logger = app.get(Logger);
   const configService = app.get(ConfigService);
+  app.connectMicroservice({
+    useFactory: getKafkaConfig,
+    inject: [ConfigService],
+  });
   app.useLogger(logger);
   app.useBodyParser('json', { limit: 512000 });
   app.useGlobalFilters(new AiExceptionFilter());
@@ -29,6 +34,7 @@ async function bootstrap() {
   }
   const port = appConfig.port;
   app.enableShutdownHooks();
+  await app.startAllMicroservices();
   await app.listen(port);
 
   if (module.hot) {

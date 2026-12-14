@@ -1,0 +1,43 @@
+type: object
+additionalProperties: false
+description: >-
+  Safe run summary, never a continuation credential. Only running and awaiting-client
+  are active. An interrupted run cannot resume; send a new prompt with a new message ID.
+  Historical tool calls must never be replayed, including unresolved editing calls.
+properties:
+  id:
+    type: string
+    format: uuid
+    examples: [00000000-0000-4000-8000-000000000112]
+  initiatedBy:
+    type: string
+    minLength: 1
+    maxLength: 200
+    examples: [user-123]
+  promptMessageId:
+    type: string
+    minLength: 1
+    maxLength: 200
+    examples: [prompt-123]
+  status:
+    type: string
+    enum: [running, awaiting-client, completed, cancelled, failed, interrupted]
+    examples: [interrupted]
+  targetNoteId:
+    type: string
+    format: uuid
+    examples: [00000000-0000-4000-8000-000000000113]
+  startedAt:
+    type: string
+    format: date-time
+    examples: ['2026-12-04T09:00:00Z']
+  finishedAt:
+    type: string
+    format: date-time
+    examples: ['2026-12-04T09:01:00Z']
+  errorCode:
+    type: string
+    maxLength: 100
+    description: Safe public code, never provider errors, credentials or tool payloads
+    examples: [runInterrupted]
+required: [id, initiatedBy, promptMessageId, status, startedAt]

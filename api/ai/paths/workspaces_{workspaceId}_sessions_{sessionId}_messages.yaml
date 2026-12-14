@@ -1,0 +1,82 @@
+parameters:
+  - $ref: ../components/parameters/workspaceId.yaml
+  - $ref: ../components/parameters/sessionId.yaml
+get:
+  operationId: listAiSessionMessages
+  tags: [AiSession]
+  summary: Read saved messages and their run outcomes
+  description: >-
+    Requires workspace item read. Pages are selected by sequence DESC (newest
+    first); each page's data is returned in sequence ASC for display. nextCursor
+    retrieves messages older than the smallest sequence in the current page.
+    New messages do not shift older pages. Rendering history never executes tools.
+  security:
+    - Oauth2: [openid]
+    - OIDC: [openid]
+  parameters:
+    - $ref: ../components/parameters/cursor.yaml
+    - $ref: ../../common/components/parameters/limitQuery.yaml
+  responses:
+    '200':
+      description: Saved messages, including attribution and safe run outcomes
+      content:
+        application/json:
+          schema:
+            $ref: ../components/schemas/AiMessagePage.yaml
+    '400':
+      $ref: ../../common/components/responses/BadRequestError.yaml
+    '401':
+      $ref: ../../common/components/responses/UnauthorizedError.yaml
+    '403':
+      $ref: ../../common/components/responses/ForbiddenError.yaml
+    '404':
+      $ref: ../../common/components/responses/NotFoundError.yaml
+    '500':
+      $ref: ../../common/components/responses/InternalServerError.yaml
+    '503':
+      $ref: ../components/responses/Unavailable.yaml
+post:
+  operationId: sendAiSessionMessage
+  tags: [AiSessionStream]
+  summary: Send one new user message and stream the assistant
+  description: >-
+    Requires workspace item write and AI allowance. The server loads saved history,
+    derives author identity, rechecks tool access, and admits at most one active
+    run per session. Duplicate prompt IDs or an active run return 409 before a
+    new generation is charged. One accepted generation costs one credit across
+    all continuations; original deadline and step budget remain fixed.
+    Interruptions persist partial output and a safe terminal outcome, not a
+    resumable browser editing task. Continuation/cancellation use POST /ai with
+    workspaceId, sessionId, runId and taskId. Restored history cannot authorize tools.
+  security:
+    - Oauth2: [openid]
+    - OIDC: [openid]
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          $ref: ../components/schemas/SendAiSessionMessage.yaml
+  responses:
+    '200':
+      $ref: ../components/responses/Stream.yaml
+    '400':
+      $ref: ../../common/components/responses/BadRequestError.yaml
+    '401':
+      $ref: ../../common/components/responses/UnauthorizedError.yaml
+    '402':
+      $ref: ../../common/components/responses/PaymentRequired.yaml
+    '403':
+      $ref: ../../common/components/responses/ForbiddenError.yaml
+    '404':
+      $ref: ../../common/components/responses/NotFoundError.yaml
+    '409':
+      $ref: ../components/responses/Conflict.yaml
+    '413':
+      $ref: ../components/responses/RequestTooLarge.yaml
+    '429':
+      $ref: ../components/responses/Throttled.yaml
+    '500':
+      $ref: ../../common/components/responses/InternalServerError.yaml
+    '503':
+      $ref: ../components/responses/Unavailable.yaml

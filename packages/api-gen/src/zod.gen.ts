@@ -588,6 +588,202 @@ export const zBillingCreatePriceRequest = z.object({
     currency: z.string()
 });
 
+export const zAiAiToolDefinitions = z.object({
+    applyDocumentOperations: z.object({
+        description: z.string().max(10000).optional(),
+        inputSchema: z.object({
+            type: z.enum(['object'])
+        }),
+        outputSchema: z.record(z.string(), z.unknown())
+    }).optional()
+});
+
+/**
+ * Existing POST /ai compatibility contract, including BlockNote editor context. Maximum request size 512000 UTF-8 JSON bytes. Messages are validated AI SDK v6 UIMessages, limited to 100 messages and 200 parts each, without remote file parts. Last message must be a user message containing nonblank text. This route does not accept session history replacement or create durable conversations.
+ */
+export const zAiStatelessAiChat = z.object({
+    assistantMode: z.boolean().optional(),
+    workspaceId: z.uuid().optional(),
+    noteId: z.uuid().optional(),
+    messages: z.array(z.object({
+        id: z.string().min(1).max(200),
+        role: z.enum(['user', 'assistant']),
+        parts: z.array(z.unknown()).min(1).max(200)
+    })).min(1).max(100),
+    toolDefinitions: zAiAiToolDefinitions.optional()
+});
+
+/**
+ * Existing one-shot assistant continuation. Maximum request size 512000 UTF-8 JSON bytes. Results must have unique toolCallId values and match pending calls. Tokens are write-only, short-lived, and never included in saved history.
+ */
+export const zAiAiContinuation = z.object({
+    workspaceId: z.uuid(),
+    taskId: z.uuid(),
+    sessionId: z.uuid().optional(),
+    runId: z.uuid().optional(),
+    action: z.enum(['continue']),
+    results: z.array(z.object({
+        toolCallId: z.string().min(1).max(200),
+        toolName: z.enum(['openNoteForEditing', 'applyDocumentOperations']),
+        output: z.unknown()
+    })).min(1).max(20),
+    noteId: z.uuid().optional(),
+    documentState: z.record(z.string(), z.unknown()).optional(),
+    toolDefinitions: zAiAiToolDefinitions.optional()
+});
+
+export const zAiWorkspaceId = z.uuid();
+
+export const zAiTaskId = z.uuid();
+
+/**
+ * Required together with runId for durable runs; forbidden for stateless tasks
+ */
+export const zAiSessionId = z.uuid();
+
+/**
+ * Must match the server-side workspace/session/task/initiating-user binding
+ */
+export const zAiRunId = z.uuid();
+
+/**
+ * Only the initiating user may cancel. Durable runs require sessionId and runId together, matching the server-side workspace/session/task/user binding. Stateless tasks omit both. Delete permission alone does not authorize cancellation.
+ */
+export const zAiAiCancellation = z.object({
+    workspaceId: zAiWorkspaceId,
+    taskId: zAiTaskId,
+    sessionId: zAiSessionId.optional(),
+    runId: zAiRunId.optional(),
+    action: z.enum(['cancel'])
+});
+
+export const zAiError = z.object({
+    code: z.string(),
+    message: z.string(),
+    more_info: z.string().optional()
+});
+
+/**
+ * Error for a request blocked by the workspace plan. `code` is one of:
+ * - `featureNotInPlan` (details.kind=feature): the feature is not included in the plan
+ * - `planLimitExceeded` (details.kind=limit): the plan's usage limit has been reached
+ *
+ */
+export const zAiPaymentRequiredError = zAiError.and(z.object({
+    details: z.object({
+        kind: z.enum(['feature', 'limit']),
+        key: z.string(),
+        current: z.coerce.bigint().min(BigInt('-9223372036854775808'), { error: 'Invalid value: Expected int64 to be >= -9223372036854775808' }).max(BigInt('9223372036854775807'), { error: 'Invalid value: Expected int64 to be <= 9223372036854775807' }).optional(),
+        max: z.coerce.bigint().min(BigInt('-9223372036854775808'), { error: 'Invalid value: Expected int64 to be >= -9223372036854775808' }).max(BigInt('9223372036854775807'), { error: 'Invalid value: Expected int64 to be <= 9223372036854775807' }).optional(),
+        requiredPlan: z.enum(['plus', 'pro'])
+    }).optional()
+}));
+
+/**
+ * Safe run summary, never a continuation credential. Only running and awaiting-client are active. An interrupted run cannot resume; send a new prompt with a new message ID. Historical tool calls must never be replayed, including unresolved editing calls.
+ */
+export const zAiAiRun = z.object({
+    id: z.uuid(),
+    initiatedBy: z.string().min(1).max(200),
+    promptMessageId: z.string().min(1).max(200),
+    status: z.enum([
+        'running',
+        'awaiting-client',
+        'completed',
+        'cancelled',
+        'failed',
+        'interrupted'
+    ]),
+    targetNoteId: z.uuid().optional(),
+    startedAt: z.iso.datetime(),
+    finishedAt: z.iso.datetime().optional(),
+    errorCode: z.string().max(100).optional()
+});
+
+export const zAiAiSession = z.object({
+    id: z.uuid(),
+    workspaceId: z.uuid(),
+    title: z.string().min(1).max(200).regex(/\S/),
+    createdBy: z.string().min(1).max(200),
+    createdAt: z.iso.datetime(),
+    updatedAt: z.iso.datetime(),
+    lastActivityAt: z.iso.datetime(),
+    version: z.int().gte(1).lte(2147483647),
+    activeRun: zAiAiRun.optional()
+});
+
+export const zAiAiSessionPage = z.object({
+    data: z.array(zAiAiSession).max(100),
+    nextCursor: z.string().min(1).max(2000).optional()
+});
+
+/**
+ * Trimmed nonblank title; deterministic first-prompt default, no model charge
+ */
+export const zAiTitle = z.string().min(1).max(200).regex(/\S/);
+
+export const zAiCreateAiSession = z.object({
+    title: zAiTitle.optional()
+});
+
+/**
+ * Optimistic mutation version
+ */
+export const zAiVersion = z.int().gte(1).lte(2147483647);
+
+export const zAiRenameAiSession = z.object({
+    title: zAiTitle,
+    version: zAiVersion
+});
+
+/**
+ * Persisted display history, not executable client instructions. Server validates versioned AI SDK UIMessage parts before model conversion. Credentials, continuation tokens and live document snapshots are excluded. Partial output remains visible with its run outcome; displaying history must not execute tools.
+ */
+export const zAiAiMessage = z.object({
+    id: z.uuid(),
+    messageId: z.string().min(1).max(200),
+    sessionId: z.uuid(),
+    runId: z.uuid(),
+    run: zAiAiRun,
+    sequence: z.int().gte(1).lte(9007199254740991),
+    role: z.enum(['user', 'assistant']),
+    authorUserId: z.string().min(1).max(200).optional(),
+    parts: z.array(z.record(z.string(), z.unknown())),
+    schemaVersion: z.literal(1),
+    createdAt: z.iso.datetime()
+});
+
+export const zAiAiMessagePage = z.object({
+    data: z.array(zAiAiMessage).max(100),
+    nextCursor: z.string().min(1).max(2000).optional()
+});
+
+export const zAiAiTextPart = z.object({
+    type: z.enum(['text']),
+    text: z.string().min(1).max(100000)
+});
+
+export const zAiAiAttachedNotePart = z.object({
+    type: z.enum(['data-attached-note']),
+    data: z.object({
+        noteId: z.uuid(),
+        name: z.string().min(1).max(255)
+    })
+});
+
+/**
+ * At most 512000 UTF-8 JSON bytes for the entire request. Only one new user message is accepted; messages/history, author IDs, workspace IDs and role overrides are rejected. The server loads authoritative history. A message ID is unique per session; duplicate IDs return 409, never debit or generate again. File parts, model/tool output and arbitrary custom parts are rejected.
+ */
+export const zAiSendAiSessionMessage = z.object({
+    message: z.object({
+        id: z.string().min(1).max(200),
+        role: z.enum(['user']),
+        parts: z.array(z.union([zAiAiTextPart, zAiAiAttachedNotePart])).min(1).max(200)
+    }),
+    noteId: z.uuid().optional(),
+    toolDefinitions: zAiAiToolDefinitions.optional()
+});
+
 export const zShareUserWorkspaceRoleUpdatedEventWritable = z.object({
     userId: zShareId,
     role: zShareWorkspaceRole
@@ -719,6 +915,26 @@ export const zNoteWorkspaceTreeFolderWritable = z.object({
 });
 
 /**
+ * Existing one-shot assistant continuation. Maximum request size 512000 UTF-8 JSON bytes. Results must have unique toolCallId values and match pending calls. Tokens are write-only, short-lived, and never included in saved history.
+ */
+export const zAiAiContinuationWritable = z.object({
+    workspaceId: z.uuid(),
+    taskId: z.uuid(),
+    sessionId: z.uuid().optional(),
+    runId: z.uuid().optional(),
+    action: z.enum(['continue']),
+    token: z.string().min(32).max(200),
+    results: z.array(z.object({
+        toolCallId: z.string().min(1).max(200),
+        toolName: z.enum(['openNoteForEditing', 'applyDocumentOperations']),
+        output: z.unknown()
+    })).min(1).max(20),
+    noteId: z.uuid().optional(),
+    documentState: z.record(z.string(), z.unknown()).optional(),
+    toolDefinitions: zAiAiToolDefinitions.optional()
+});
+
+/**
  * Unique identifier of the document (note)
  */
 export const zDocumentDocumentIdPath = zDocumentId;
@@ -760,6 +976,26 @@ export const zBillingWorkspaceIdPath = z.uuid();
 export const zBillingTierPath = zBillingPlanTier;
 
 export const zBillingPriceIdPath = z.uuid();
+
+/**
+ * Workspace containing the shared conversation
+ */
+export const zAiWorkspaceId2 = z.uuid();
+
+/**
+ * Opaque cursor from the previous page, bound to workspace, resource and ordering. Invalid or mismatched cursors return 400. Omit for the first page.
+ */
+export const zAiCursor = z.string().min(1).max(2000);
+
+/**
+ * Number of items per page
+ */
+export const zAiLimitQuery = z.int().gte(1).lte(100).default(20);
+
+/**
+ * Conversation belonging to the path workspace
+ */
+export const zAiSessionId2 = z.uuid();
 
 export const zGetDocumentAttachmentUploadUrlPath = z.object({
     documentId: zDocumentId
@@ -1342,3 +1578,102 @@ export const zStripeWebhookHeaders = z.object({
  * Event accepted
  */
 export const zStripeWebhookResponse = z.void();
+
+export const zStreamAiBody = z.union([
+    zAiStatelessAiChat,
+    zAiAiContinuationWritable,
+    zAiAiCancellation
+]);
+
+export const zStreamAiHeaders = z.object({
+    'X-Workspace-Id': z.uuid().optional()
+});
+
+export const zStreamAiResponse = z.union([
+    z.string(),
+    z.void()
+]);
+
+export const zListAiSessionsPath = z.object({
+    workspaceId: z.uuid()
+});
+
+export const zListAiSessionsQuery = z.object({
+    cursor: z.string().min(1).max(2000).optional(),
+    limit: z.int().gte(1).lte(100).optional().default(20)
+});
+
+/**
+ * Shared session summaries; activeRun is absent when idle
+ */
+export const zListAiSessionsResponse = zAiAiSessionPage;
+
+export const zCreateAiSessionBody = zAiCreateAiSession;
+
+export const zCreateAiSessionPath = z.object({
+    workspaceId: z.uuid()
+});
+
+/**
+ * Empty shared conversation created
+ */
+export const zCreateAiSessionResponse = zAiAiSession;
+
+export const zDeleteAiSessionPath = z.object({
+    workspaceId: z.uuid(),
+    sessionId: z.uuid()
+});
+
+/**
+ * Conversation and history deleted
+ */
+export const zDeleteAiSessionResponse = z.void();
+
+export const zGetAiSessionPath = z.object({
+    workspaceId: z.uuid(),
+    sessionId: z.uuid()
+});
+
+/**
+ * Session summary with safe active run metadata, no task credentials
+ */
+export const zGetAiSessionResponse = zAiAiSession;
+
+export const zRenameAiSessionBody = zAiRenameAiSession;
+
+export const zRenameAiSessionPath = z.object({
+    workspaceId: z.uuid(),
+    sessionId: z.uuid()
+});
+
+/**
+ * Renamed session with updated version
+ */
+export const zRenameAiSessionResponse = zAiAiSession;
+
+export const zListAiSessionMessagesPath = z.object({
+    workspaceId: z.uuid(),
+    sessionId: z.uuid()
+});
+
+export const zListAiSessionMessagesQuery = z.object({
+    cursor: z.string().min(1).max(2000).optional(),
+    limit: z.int().gte(1).lte(100).optional().default(20)
+});
+
+/**
+ * Saved messages, including attribution and safe run outcomes
+ */
+export const zListAiSessionMessagesResponse = zAiAiMessagePage;
+
+export const zSendAiSessionMessageBody = zAiSendAiSessionMessage;
+
+export const zSendAiSessionMessagePath = z.object({
+    workspaceId: z.uuid(),
+    sessionId: z.uuid()
+});
+
+/**
+ * AI SDK v6 UIMessage SSE stream, not a JSON message list. Use specialized AI SDK transport, not the generated JSON SDK, for consumption. Events are data JSON chunks ending with data [DONE]. Task/continuation data are transient and private to the initiating browser; never expose credentials through history. A disconnect aborts generation, not a resumable stream. Errors after headers use stream error parts; persisted partial output records the terminal outcome.
+ */
+export const zSendAiSessionMessageResponse = z.string();

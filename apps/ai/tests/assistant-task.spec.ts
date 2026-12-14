@@ -113,6 +113,30 @@ describe.skipIf(!process.env.AI_TEST_REDIS_URL)('assistant task admission', () =
     await tasks.finish(owner, task.id, 'cancelled');
     await expect(tasks.suspend(task.id, 0, [], pending, undefined, 1)).rejects.toThrow();
   });
+  it('binds session/run IDs without consuming the ticket on a claim or cancel mismatch', async () => {
+    const bound = { ...owner, sessionId: randomUUID(), runId: randomUUID() };
+    const task = await tasks.create(bound, randomUUID(), [], { timeoutMs: 120000, maxSteps: 10 });
+    owned.push(task.id);
+    const ticket = await tasks.suspend(task.id, 0, [], pending, undefined, 1);
+    for (const wrong of [
+      owner,
+      { ...bound, sessionId: randomUUID() },
+      { ...bound, runId: randomUUID() },
+    ]) {
+      await expect(tasks.claim(wrong, task.id, ticket.token)).rejects.toThrow();
+      await expect(tasks.finish(wrong, task.id, 'cancelled')).rejects.toThrow();
+    }
+    expect((await tasks.claim(bound, task.id, ticket.token)).owner).toEqual(bound);
+    await expect(tasks.claim(bound, task.id, ticket.token)).rejects.toThrow();
+  });
+  it('fences a late finish after a continuation claimed a newer revision', async () => {
+    const task = await create();
+    const ticket = await tasks.suspend(task.id, 0, [], pending, undefined, 1);
+    const claimed = await tasks.claim(owner, task.id, ticket.token);
+    await expect(tasks.finish(owner, task.id, 'failed', 0)).rejects.toThrow();
+    expect(JSON.parse((await redis.get(`ai:task:${task.id}`))!).state).toBe('running');
+    await tasks.finish(owner, task.id, 'completed', claimed.revision);
+  });
   it('rejects exhausted steps and oversized transcripts', async () => {
     const task = await create();
     await expect(tasks.suspend(task.id, 0, [], pending, undefined, 10)).rejects.toThrow();

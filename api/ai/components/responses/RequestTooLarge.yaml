@@ -1,0 +1,8 @@
+description: Request exceeds 512000 UTF-8 JSON bytes
+content:
+  application/json:
+    schema:
+      $ref: ../../../common/components/schemas/Error.yaml
+    example:
+      code: requestTooLarge
+      message: AI requests must be at most 500 KB.

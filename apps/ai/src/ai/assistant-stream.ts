@@ -5,6 +5,7 @@ import { Logger } from '@nestjs/common';
 import {
   convertToModelMessages,
   streamText,
+  readUIMessageStream,
   stepCountIs,
   tool,
   type LanguageModel,
@@ -32,6 +33,7 @@ interface AssistantStreamOptions {
   ): Promise<{ taskId: string; token: string; expiresAt: number }>;
   finish(outcome: TaskOutcome): Promise<void>;
   release(): Promise<void>;
+  checkpoint?(messages: UIMessage[]): Promise<void>;
 }
 
 export async function streamAssistantTask(
@@ -52,20 +54,30 @@ export async function streamAssistantTask(
   let steps = 0;
   let failed = false;
   let transcript: UIMessage[] = [];
+  let recording: Promise<void> | undefined;
+  let persistenceError: unknown;
   const pending: PendingClientCall[] = [];
   const hidden = new Set<string>();
   const terminate = async (outcome: TaskOutcome) => {
     if (terminal) return;
+    await options.finish(Date.now() >= task.deadline ? 'interrupted' : outcome);
     terminal = true;
-    await options.finish(outcome);
   };
   return new ReadableStream<UIMessageChunk>({
     async start(controller) {
       try {
         signal.throwIfAborted();
+        if (Date.now() >= task.deadline) throw new Error('Assistant task expired');
         controller.enqueue({
           type: 'data-assistant-task',
-          data: { taskId: task.id, expiresAt: task.deadline },
+          data: {
+            taskId: task.id,
+            expiresAt: task.deadline,
+            ...(task.owner.sessionId && {
+              sessionId: task.owner.sessionId,
+              runId: task.owner.runId,
+            }),
+          },
           transient: true,
         });
         const result = streamText({
@@ -92,7 +104,7 @@ export async function streamAssistantTask(
             steps++;
           },
         });
-        const stream = result.toUIMessageStream({
+        let stream = result.toUIMessageStream({
           generateMessageId: randomUUID,
           onFinish: ({ messages: recorded, isAborted }) => {
             transcript = [...task.messages, ...recorded];
@@ -104,6 +116,43 @@ export async function streamAssistantTask(
             return 'The assistant task failed. Please try a new prompt.';
           },
         });
+        if (options.checkpoint) {
+          const [outgoing, snapshots] = stream.tee();
+          stream = outgoing;
+          recording = (async () => {
+            let savedBytes = 0;
+            let savedAt = 0;
+            let toolStates = '';
+            for await (const message of readUIMessageStream({
+              stream: snapshots,
+              onError: () => {
+                failed = true;
+              },
+            })) {
+              transcript = [...task.messages, structuredClone(message)];
+              const bytes = JSON.stringify(message).length;
+              const states = message.parts
+                .filter((part) => 'state' in part && part.state !== 'input-streaming')
+                .map((part) => ('toolCallId' in part ? `${part.toolCallId}:${part.state}` : ''))
+                .join(',');
+              if (
+                bytes - savedBytes >= 8192 ||
+                Date.now() - savedAt >= 1000 ||
+                states !== toolStates
+              ) {
+                await options.checkpoint!(transcript);
+                savedBytes = bytes;
+                savedAt = Date.now();
+                toolStates = states;
+              }
+            }
+            await options.checkpoint!(transcript);
+          })().catch((error) => {
+            persistenceError = error;
+            abort.abort(error);
+          });
+        }
+        let finishChunk: UIMessageChunk | undefined;
         for await (const chunk of stream) {
           signal.throwIfAborted();
           if (chunk.type === 'error' || chunk.type === 'abort') failed = true;
@@ -127,8 +176,11 @@ export async function streamAssistantTask(
               });
             }
           }
-          controller.enqueue(chunk);
+          if (chunk.type === 'finish') finishChunk = chunk;
+          else controller.enqueue(chunk);
         }
+        await recording;
+        if (persistenceError) throw persistenceError;
         signal.throwIfAborted();
         if (failed) await terminate('failed');
         else if (pending.length) {
@@ -141,10 +193,12 @@ export async function streamAssistantTask(
           });
           terminal = true;
         } else await terminate('completed');
+        if (!failed && finishChunk) controller.enqueue(finishChunk);
       } catch (error) {
+        await recording;
         logger.error({ err: error, taskId: task.id }, 'Assistant task stopped');
         try {
-          await terminate(signal.aborted ? 'cancelled' : 'failed');
+          await terminate(options.signal.aborted || cancelled ? 'cancelled' : 'failed');
         } catch (finishError) {
           logger.error({ err: finishError }, 'Failed to terminate assistant task');
         }

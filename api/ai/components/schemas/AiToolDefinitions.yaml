@@ -1,0 +1,24 @@
+type: object
+additionalProperties: false
+properties:
+  applyDocumentOperations:
+    type: object
+    additionalProperties: false
+    properties:
+      description:
+        type: string
+        maxLength: 10000
+        examples: [Apply validated operations to the current editor review]
+      inputSchema:
+        type: object
+        additionalProperties: true
+        properties:
+          type:
+            type: string
+            enum: [object]
+            examples: [object]
+        required: [type]
+      outputSchema:
+        type: object
+        additionalProperties: true
+    required: [inputSchema, outputSchema]

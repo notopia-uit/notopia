@@ -124,9 +124,29 @@
         }
       ]
     },
+    "gen:ai-nestjs-server": {
+      "outputs": ["{workspaceRoot}/packages/api-ai-nestjs-server/src"],
+      "inputs": [
+        { "dependentTasksOutputFiles": "**/*.json", "transitive": true },
+        "{projectRoot}/openapitools.json",
+        { "externalDependencies": ["@openapitools/openapi-generator-cli"] }
+      ],
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "pnpm exec openapi-generator-cli generate --generator-key ai-nestjs-server",
+        "cwd": "{projectRoot}"
+      },
+      "dependsOn": [{ "projects": "api/ai", "target": "bundle:json" }]
+    },
     "gen": {
-      "dependsOn": ["^gen:go", "gen:hey-api", "^gen:hey-api", "gen:document-nestjs-server"]
+      "dependsOn": [
+        "^gen:go",
+        "gen:hey-api",
+        "^gen:hey-api",
+        "gen:document-nestjs-server",
+        "gen:ai-nestjs-server"
+      ]
     }
   },
-  "implicitDependencies": ["api/note", "api/billing", "api/document", "api/share"]
+  "implicitDependencies": ["api/note", "api/billing", "api/document", "api/share", "api/ai"]
 }

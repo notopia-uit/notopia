@@ -33,3 +33,9 @@ Do not use `custom VitePress config` as an authorship value; configuration belon
 - Update links when moving pages; use VitePress routes for links between rendered pages.
 - Keep AI/superpowers process notes outside `src/`.
 - Run the docs build for structural changes and check for broken links. Skip building when only editing content.
+
+## Typechecking
+
+`nx typecheck docs` uses TypeScript 7.1's Vue content mapper. Keep `--runExternalCode`
+scoped to this target in `docs/project.json`; other projects can resolve older compilers
+that do not support the flag.

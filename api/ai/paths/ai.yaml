@@ -1,0 +1,59 @@
+post:
+  operationId: streamAi
+  tags: [Ai]
+  summary: Stream stateless AI or continue/cancel an assistant task
+  description: >-
+    Preserves existing BlockNote and browser-memory assistant requests. Workspace
+    is resolved from body, note and optional X-Workspace-Id; conflicting contexts
+    are rejected. Existing stateless access and credit rules remain unchanged.
+    Durable tasks require sessionId and runId together for both continue and
+    cancel, plus workspace item write and the original initiating user.
+    Server binding must match workspace/session/run/task/user; no takeover.
+    Continue additionally requires the one-shot token and validated pending results,
+    does not rebill, and does not extend the deadline or step budget.
+    No stream reconnection or tool replay from saved history is supported.
+  security:
+    - Oauth2: [openid]
+    - OIDC: [openid]
+  parameters:
+    - name: X-Workspace-Id
+      in: header
+      description: Optional workspace hint; must agree with resolved request context
+      schema:
+        type: string
+        format: uuid
+      example: 00000000-0000-4000-8000-000000000110
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          oneOf:
+            - $ref: ../components/schemas/StatelessAiChat.yaml
+            - $ref: ../components/schemas/AiContinuation.yaml
+            - $ref: ../components/schemas/AiCancellation.yaml
+  responses:
+    '200':
+      $ref: ../components/responses/Stream.yaml
+    '204':
+      description: Initiating user's task cancelled
+    '400':
+      $ref: ../../common/components/responses/BadRequestError.yaml
+    '401':
+      $ref: ../../common/components/responses/UnauthorizedError.yaml
+    '402':
+      $ref: ../../common/components/responses/PaymentRequired.yaml
+    '403':
+      $ref: ../../common/components/responses/ForbiddenError.yaml
+    '404':
+      $ref: ../../common/components/responses/NotFoundError.yaml
+    '409':
+      $ref: ../components/responses/Conflict.yaml
+    '413':
+      $ref: ../components/responses/RequestTooLarge.yaml
+    '429':
+      $ref: ../components/responses/Throttled.yaml
+    '500':
+      $ref: ../../common/components/responses/InternalServerError.yaml
+    '503':
+      $ref: ../components/responses/Unavailable.yaml

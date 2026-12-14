@@ -1,0 +1,11 @@
+description: Per-user request or concurrent generation limit exceeded
+headers:
+  Retry-After:
+    description: Seconds before retrying
+    schema:
+      type: integer
+      examples: [60]
+content:
+  application/json:
+    schema:
+      $ref: ../../../common/components/schemas/Error.yaml

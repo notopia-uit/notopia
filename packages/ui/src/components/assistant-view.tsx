@@ -1,7 +1,11 @@
 'use client';
 
 import { getWorkspaceTreeOptions } from '@notopia-uit/api-gen';
-import type { NoteWorkspaceTreeFolder } from '@notopia-uit/api-gen';
+import type {
+  AiAiMessage as AiMessage,
+  AiAiRun as AiRun,
+  NoteWorkspaceTreeFolder,
+} from '@notopia-uit/api-gen';
 import {
   Conversation,
   ConversationContent,
@@ -43,12 +47,23 @@ import { useQuery } from '@tanstack/react-query';
 import { isToolUIPart, getToolName, type UIMessage } from 'ai';
 import { BotMessageSquare, Check, FileText, StickyNote, X } from 'lucide-react';
 import { nanoid } from 'nanoid';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { lazy, Suspense, useCallback } from 'react';
 
 import { AiUpgradeAction } from './billing/ai-upgrade-action';
 import { Alert, AlertTitle, AlertDescription } from './shadcn/alert';
 import { Button } from './shadcn/button';
+
+export interface AssistantConversation {
+  id: string;
+  userId: string;
+  messages: UIMessage[];
+  saved: AiMessage[];
+  canWrite: boolean;
+  activeRun?: AiRun;
+}
+
+export type AssistantController = Pick<ReturnType<typeof useAssistantChat>, 'runner'>;
 
 const AssistantNoteEditor = lazy(() =>
   import('./assistant-note-editor').then((module) => ({ default: module.AssistantNoteEditor }))
@@ -191,10 +206,18 @@ export function AssistantView({
   workspaceId,
   apiUrl,
   documentWsUrl,
+  conversation,
+  onController,
+  onStateChange,
+  historyControls,
 }: {
   workspaceId: string;
   apiUrl: string;
   documentWsUrl: string;
+  conversation?: AssistantConversation;
+  onController?: (controller: AssistantController) => void;
+  onStateChange?: (state: { busy: boolean; review: boolean; error?: Error }) => void;
+  historyControls?: React.ReactNode;
 }) {
   const {
     messages,
@@ -205,7 +228,20 @@ export function AssistantView({
     session,
     chat,
     runner,
-  } = useAssistantChat(workspaceId);
+  } = useAssistantChat(
+    workspaceId,
+    conversation && {
+      sessionId: conversation.id,
+      messages: conversation.messages,
+    }
+  );
+  const blocked = !!conversation && (!conversation.canWrite || !!conversation.activeRun);
+  useEffect(() => {
+    onController?.({ runner });
+  }, [runner, onController]);
+  useEffect(() => {
+    onStateChange?.({ busy: isTyping, review, error });
+  }, [isTyping, review, error, onStateChange]);
   const status = isTyping ? 'streaming' : error ? 'error' : 'ready';
   const clearError = () => runner.clearError();
   const editorError = useCallback(
@@ -230,7 +266,7 @@ export function AssistantView({
 
   const handleSubmit = (message: PromptInputMessage) => {
     const text = message.text.trim();
-    if ((!text && attachedNotes.length === 0) || isTyping || review) {
+    if ((!text && attachedNotes.length === 0) || isTyping || review || blocked) {
       return;
     }
     const context =
@@ -257,10 +293,11 @@ export function AssistantView({
 
   return (
     <TooltipProvider>
-      <div className="flex h-full min-h-0 flex-col lg:flex-row">
+      <div className={`flex min-h-0 flex-col lg:flex-row ${conversation ? 'flex-1' : 'h-full'}`}>
         <div className="flex min-h-0 min-w-0 flex-1 flex-col">
           <Conversation className="min-h-0 flex-1">
             <ConversationContent>
+              {historyControls}
               {messages.length === 0 ? (
                 <ConversationEmptyState
                   icon={<BotMessageSquare className="size-12" />}
@@ -268,52 +305,67 @@ export function AssistantView({
                   description="Attach workspace notes, then ask."
                 />
               ) : (
-                messages.map((message) => (
-                  <Message from={message.role} key={message.id}>
-                    <MessageContent>
-                      {message.parts.map((part, index) => {
-                        if (part.type === 'text') {
-                          return (
-                            <MessageResponse key={`${message.id}-${index}`}>
-                              {part.text}
-                            </MessageResponse>
-                          );
-                        }
-                        if (isToolUIPart(part)) {
-                          const label = toolLabels[getToolName(part)] ?? 'Use workspace tool';
-                          const state =
-                            part.state === 'output-available'
-                              ? 'Complete'
-                              : part.state === 'output-error'
-                                ? 'Failed'
-                                : 'Working…';
-                          return (
-                            <div
-                              key={part.toolCallId}
-                              className="text-muted-foreground rounded-md border px-3 py-2 text-sm"
-                              role="status"
-                            >
-                              {label} · {state}
-                              {part.state === 'output-error' && (
-                                <p className="text-destructive mt-1">{part.errorText}</p>
-                              )}
-                            </div>
-                          );
-                        }
-                        if (part.type === 'data-attached-note') {
-                          const data = part.data as { noteId: string; name: string };
-                          return (
-                            <AttachedNoteChip
-                              key={`${message.id}-${index}`}
-                              note={{ noteId: data.noteId, name: data.name, folderPath: '' }}
-                            />
-                          );
-                        }
-                        return null;
-                      })}
-                    </MessageContent>
-                  </Message>
-                ))
+                messages.map((message) => {
+                  const saved = conversation?.saved.find((entry) => entry.messageId === message.id);
+                  return (
+                    <Message from={message.role} key={message.id}>
+                      <MessageContent>
+                        {conversation && (
+                          <p className="text-muted-foreground text-xs">
+                            {message.role === 'assistant'
+                              ? 'Assistant'
+                              : saved?.authorUserId && saved.authorUserId !== conversation.userId
+                                ? `Member ${saved.authorUserId}`
+                                : 'You'}
+                            {saved && ` · ${saved.run.status}`}
+                          </p>
+                        )}
+                        {message.parts.map((part, index) => {
+                          if (part.type === 'text') {
+                            return (
+                              <MessageResponse key={`${message.id}-${index}`}>
+                                {part.text}
+                              </MessageResponse>
+                            );
+                          }
+                          if (isToolUIPart(part)) {
+                            const label = toolLabels[getToolName(part)] ?? 'Use workspace tool';
+                            const state =
+                              part.state === 'output-available'
+                                ? 'Complete'
+                                : part.state === 'output-error'
+                                  ? 'Failed'
+                                  : saved
+                                    ? 'Not completed in saved history'
+                                    : 'Working…';
+                            return (
+                              <div
+                                key={part.toolCallId}
+                                className="text-muted-foreground rounded-md border px-3 py-2 text-sm"
+                                role="status"
+                              >
+                                {label} · {state}
+                                {part.state === 'output-error' && (
+                                  <p className="text-destructive mt-1">{part.errorText}</p>
+                                )}
+                              </div>
+                            );
+                          }
+                          if (part.type === 'data-attached-note') {
+                            const data = part.data as { noteId: string; name: string };
+                            return (
+                              <AttachedNoteChip
+                                key={`${message.id}-${index}`}
+                                note={{ noteId: data.noteId, name: data.name, folderPath: '' }}
+                              />
+                            );
+                          }
+                          return null;
+                        })}
+                      </MessageContent>
+                    </Message>
+                  );
+                })
               )}
             </ConversationContent>
             <ConversationScrollButton />
@@ -362,29 +414,38 @@ export function AssistantView({
                   onChange={(event) => setInput(event.currentTarget.value)}
                   aria-label="Message the workspace assistant"
                   placeholder="Ask about your notes…"
-                  disabled={review}
+                  disabled={review || blocked}
                 />
               </PromptInputBody>
               <PromptInputFooter>
                 <PromptInputTools>
-                  <NotePicker
-                    workspaceId={workspaceId}
-                    attached={attachedNotes}
-                    onToggle={toggleNote}
-                  />
+                  {!blocked && (
+                    <NotePicker
+                      workspaceId={workspaceId}
+                      attached={attachedNotes}
+                      onToggle={toggleNote}
+                    />
+                  )}
                 </PromptInputTools>
                 <PromptInputSubmit
                   status={status}
                   onStop={() => void runner.stop()}
                   aria-label={isTyping ? 'Stop generating' : 'Send message'}
-                  disabled={review || (!isTyping && !input.trim() && attachedNotes.length === 0)}
+                  disabled={
+                    review ||
+                    (!isTyping && (blocked || (!input.trim() && attachedNotes.length === 0)))
+                  }
                 />
               </PromptInputFooter>
             </PromptInput>
             <p className="text-muted-foreground mt-2 text-center text-xs">
               {review
                 ? 'Accept or discard the current suggestions before sending another prompt.'
-                : 'Ask to find and edit a note. Other attached notes are references.'}
+                : conversation?.activeRun && !isTyping
+                  ? 'A generation is active. Only its initiating browser can continue or stop it.'
+                  : conversation && !conversation.canWrite
+                    ? 'Read-only conversation. Workspace write permission is required to send.'
+                    : 'Ask to find and edit a note. Other attached notes are references.'}
             </p>
           </div>
         </div>

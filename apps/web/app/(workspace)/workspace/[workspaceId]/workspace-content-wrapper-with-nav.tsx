@@ -1,7 +1,8 @@
 'use client';
 
-import { useRouter } from 'next/navigation';
 import { WorkspaceContentWrapper } from '@notopia-uit/ui/components/workspace-content-wrapper';
+
+import { useAssistantNavigation } from '../../assistant-navigation';
 
 export function WorkspaceContentWrapperWithNav({
   workspaceId,
@@ -12,12 +13,12 @@ export function WorkspaceContentWrapperWithNav({
   meilisearchHost?: string;
   children: React.ReactNode;
 }) {
-  const router = useRouter();
+  const { navigate } = useAssistantNavigation();
   return (
     <WorkspaceContentWrapper
       workspaceId={workspaceId}
       meilisearchHost={meilisearchHost}
-      onNavigate={(href) => router.push(href)}
+      onNavigate={navigate}
     >
       {children}
     </WorkspaceContentWrapper>

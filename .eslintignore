@@ -1,2 +1,3 @@
 packages/api-document-nestjs-server/src/**
+packages/api-ai-nestjs-server/src/**
 packages/api-gen/src/**

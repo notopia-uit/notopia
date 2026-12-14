@@ -25,3 +25,4 @@ export * from './contexts/meilisearch-context';
 export * from './contexts/workspace-events-context';
 export * from './components/editor-core';
 export * from './components/assistant-view';
+export * from './components/assistant-sessions-view';

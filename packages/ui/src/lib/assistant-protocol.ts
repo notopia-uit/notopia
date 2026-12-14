@@ -3,6 +3,8 @@ import { isToolUIPart, getToolName, type UIMessage } from 'ai';
 export interface AssistantTaskData {
   taskId: string;
   expiresAt: number;
+  sessionId?: string;
+  runId?: string;
 }
 export interface AssistantContinuation extends AssistantTaskData {
   token: string;

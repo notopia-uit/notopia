@@ -6,8 +6,9 @@ seeding, security checks, and recovery procedures.
 
 ## Current state
 
-- HelmReleases remain suspended. Do not resume, provision credentials, encrypt,
-  publish images, or deploy without a new user request.
+- Inspect actual release manifests: some now have `suspend: false`, including AI.
+  Do not assume edits are inert when published to the GitOps repository. Do not resume,
+  provision credentials, encrypt, publish images, or deploy without a new user request.
 - `infra/secrets/*.secret.sops.yaml` are intentionally **plaintext review drafts**,
   despite their filenames. They contain public development defaults and
   placeholders, not production-ready credentials.
@@ -32,6 +33,9 @@ seeding, security checks, and recovery procedures.
   Istio caller/port enforcement, and the README's other bootstrap gates.
 - [ ] Verify AI streaming and timeouts through every gateway, dedicated Valkey
   persistence, backups, and restore on the intended cluster.
+- [ ] Before publishing shared-session configuration, verify AI's image contains
+  `migrate.cjs` and that `cnpg-ai`/`cnpg-ai-app` exist. The pre-install/pre-upgrade
+  migration Job must finish before rollout; serialize releases sharing this database.
 - [ ] Follow the README's external authorization seeding, migration, and ordered
   bootstrap procedures before deliberately resuming each ready release.
 

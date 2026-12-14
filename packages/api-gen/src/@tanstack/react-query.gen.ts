@@ -3,8 +3,8 @@
 import { type InfiniteData, infiniteQueryOptions, queryOptions, useMutation, type UseMutationOptions, useQuery } from '@tanstack/react-query';
 
 import { client } from '../client.gen';
-import { adminArchivePrice, adminCreatePrice, adminGetPolicy, adminListPlans, adminListPrices, adminUpdatePlan, adminUpdatePolicy, cancelNow, changeWorkspaceSlug, checkWorkspaceSlugExists, claimPayer, commitDocument, createCheckoutSession, createFolder, createNote, createPortalSession, createWorkspace, deleteRevision, deleteWorkspace, emptyTrash, getDocumentAttachmentUploadUrl, getMyWorkspaces, getNote, getNoteGraph, getNoteLinks, getRevisions, getRevisionWithContent, getWorkspace, getWorkspaceBilling, getWorkspaceEntitlements, getWorkspaceGraph, getWorkspaceMembers, getWorkspaceSearchToken, getWorkspaceTree, leaveWorkspace, listPlans, moveWorkspaceItems, type Options, permanentlyDeleteFolder, permanentlyDeleteNote, permanentlyDeleteWorkspaceItems, previewCancelNow, publishNote, publishWorkspace, renameFolder, renameNote, renameRevision, renameWorkspace, restoreTrashedWorkspaceItems, searchUsers, showTrash, stripeWebhook, trashWorkspaceItems, unpublishNote, unpublishWorkspace, updateWorkspaceMembers } from '../sdk.gen';
-import type { AdminArchivePriceData, AdminArchivePriceError, AdminArchivePriceResponse, AdminCreatePriceData, AdminCreatePriceError, AdminCreatePriceResponse, AdminGetPolicyData, AdminGetPolicyError, AdminGetPolicyResponse, AdminListPlansData, AdminListPlansError, AdminListPlansResponse, AdminListPricesData, AdminListPricesError, AdminListPricesResponse, AdminUpdatePlanData, AdminUpdatePlanError, AdminUpdatePlanResponse, AdminUpdatePolicyData, AdminUpdatePolicyError, AdminUpdatePolicyResponse, CancelNowData, CancelNowError, CancelNowResponse, ChangeWorkspaceSlugData, ChangeWorkspaceSlugError, ChangeWorkspaceSlugResponse, CheckWorkspaceSlugExistsData, CheckWorkspaceSlugExistsError, ClaimPayerData, ClaimPayerError, ClaimPayerResponse, CommitDocumentData, CommitDocumentError, CommitDocumentResponse, CreateCheckoutSessionData, CreateCheckoutSessionError, CreateCheckoutSessionResponse, CreateFolderData, CreateFolderError, CreateFolderResponse, CreateNoteData, CreateNoteError, CreateNoteResponse, CreatePortalSessionData, CreatePortalSessionError, CreatePortalSessionResponse, CreateWorkspaceData, CreateWorkspaceError, CreateWorkspaceResponse, DeleteRevisionData, DeleteRevisionError, DeleteRevisionResponse, DeleteWorkspaceData, DeleteWorkspaceError, DeleteWorkspaceResponse, EmptyTrashData, EmptyTrashError, EmptyTrashResponse, GetDocumentAttachmentUploadUrlData, GetDocumentAttachmentUploadUrlError, GetDocumentAttachmentUploadUrlResponse, GetMyWorkspacesData, GetMyWorkspacesError, GetMyWorkspacesResponse, GetNoteData, GetNoteError, GetNoteGraphData, GetNoteGraphError, GetNoteGraphResponse, GetNoteLinksData, GetNoteLinksError, GetNoteLinksResponse, GetNoteResponse, GetRevisionsData, GetRevisionsError, GetRevisionsResponse, GetRevisionWithContentData, GetRevisionWithContentError, GetRevisionWithContentResponse, GetWorkspaceBillingData, GetWorkspaceBillingError, GetWorkspaceBillingResponse, GetWorkspaceData, GetWorkspaceEntitlementsData, GetWorkspaceEntitlementsError, GetWorkspaceEntitlementsResponse, GetWorkspaceError, GetWorkspaceGraphData, GetWorkspaceGraphError, GetWorkspaceGraphResponse, GetWorkspaceMembersData, GetWorkspaceMembersError, GetWorkspaceMembersResponse, GetWorkspaceResponse, GetWorkspaceSearchTokenData, GetWorkspaceSearchTokenError, GetWorkspaceSearchTokenResponse, GetWorkspaceTreeData, GetWorkspaceTreeError, GetWorkspaceTreeResponse, LeaveWorkspaceData, LeaveWorkspaceError, LeaveWorkspaceResponse, ListPlansData, ListPlansError, ListPlansResponse, MoveWorkspaceItemsData, MoveWorkspaceItemsError, MoveWorkspaceItemsResponse, PermanentlyDeleteFolderData, PermanentlyDeleteFolderError, PermanentlyDeleteFolderResponse, PermanentlyDeleteNoteData, PermanentlyDeleteNoteError, PermanentlyDeleteNoteResponse, PermanentlyDeleteWorkspaceItemsData, PermanentlyDeleteWorkspaceItemsError, PermanentlyDeleteWorkspaceItemsResponse, PreviewCancelNowData, PreviewCancelNowError, PreviewCancelNowResponse, PublishNoteData, PublishNoteError, PublishNoteResponse, PublishWorkspaceData, PublishWorkspaceError, PublishWorkspaceResponse, RenameFolderData, RenameFolderError, RenameFolderResponse, RenameNoteData, RenameNoteError, RenameNoteResponse, RenameRevisionData, RenameRevisionError, RenameRevisionResponse, RenameWorkspaceData, RenameWorkspaceError, RenameWorkspaceResponse, RestoreTrashedWorkspaceItemsData, RestoreTrashedWorkspaceItemsError, RestoreTrashedWorkspaceItemsResponse, SearchUsersData, SearchUsersError, SearchUsersResponse, ShowTrashData, ShowTrashError, ShowTrashResponse, StripeWebhookData, StripeWebhookError, StripeWebhookResponse, TrashWorkspaceItemsData, TrashWorkspaceItemsError, TrashWorkspaceItemsResponse, UnpublishNoteData, UnpublishNoteError, UnpublishNoteResponse, UnpublishWorkspaceData, UnpublishWorkspaceError, UnpublishWorkspaceResponse, UpdateWorkspaceMembersData, UpdateWorkspaceMembersError, UpdateWorkspaceMembersResponse } from '../types.gen';
+import { adminArchivePrice, adminCreatePrice, adminGetPolicy, adminListPlans, adminListPrices, adminUpdatePlan, adminUpdatePolicy, cancelNow, changeWorkspaceSlug, checkWorkspaceSlugExists, claimPayer, commitDocument, createAiSession, createCheckoutSession, createFolder, createNote, createPortalSession, createWorkspace, deleteAiSession, deleteRevision, deleteWorkspace, emptyTrash, getAiSession, getDocumentAttachmentUploadUrl, getMyWorkspaces, getNote, getNoteGraph, getNoteLinks, getRevisions, getRevisionWithContent, getWorkspace, getWorkspaceBilling, getWorkspaceEntitlements, getWorkspaceGraph, getWorkspaceMembers, getWorkspaceSearchToken, getWorkspaceTree, leaveWorkspace, listAiSessionMessages, listAiSessions, listPlans, moveWorkspaceItems, type Options, permanentlyDeleteFolder, permanentlyDeleteNote, permanentlyDeleteWorkspaceItems, previewCancelNow, publishNote, publishWorkspace, renameAiSession, renameFolder, renameNote, renameRevision, renameWorkspace, restoreTrashedWorkspaceItems, searchUsers, showTrash, stripeWebhook, trashWorkspaceItems, unpublishNote, unpublishWorkspace, updateWorkspaceMembers } from '../sdk.gen';
+import type { AdminArchivePriceData, AdminArchivePriceError, AdminArchivePriceResponse, AdminCreatePriceData, AdminCreatePriceError, AdminCreatePriceResponse, AdminGetPolicyData, AdminGetPolicyError, AdminGetPolicyResponse, AdminListPlansData, AdminListPlansError, AdminListPlansResponse, AdminListPricesData, AdminListPricesError, AdminListPricesResponse, AdminUpdatePlanData, AdminUpdatePlanError, AdminUpdatePlanResponse, AdminUpdatePolicyData, AdminUpdatePolicyError, AdminUpdatePolicyResponse, CancelNowData, CancelNowError, CancelNowResponse, ChangeWorkspaceSlugData, ChangeWorkspaceSlugError, ChangeWorkspaceSlugResponse, CheckWorkspaceSlugExistsData, CheckWorkspaceSlugExistsError, ClaimPayerData, ClaimPayerError, ClaimPayerResponse, CommitDocumentData, CommitDocumentError, CommitDocumentResponse, CreateAiSessionData, CreateAiSessionError, CreateAiSessionResponse, CreateCheckoutSessionData, CreateCheckoutSessionError, CreateCheckoutSessionResponse, CreateFolderData, CreateFolderError, CreateFolderResponse, CreateNoteData, CreateNoteError, CreateNoteResponse, CreatePortalSessionData, CreatePortalSessionError, CreatePortalSessionResponse, CreateWorkspaceData, CreateWorkspaceError, CreateWorkspaceResponse, DeleteAiSessionData, DeleteAiSessionError, DeleteAiSessionResponse, DeleteRevisionData, DeleteRevisionError, DeleteRevisionResponse, DeleteWorkspaceData, DeleteWorkspaceError, DeleteWorkspaceResponse, EmptyTrashData, EmptyTrashError, EmptyTrashResponse, GetAiSessionData, GetAiSessionError, GetAiSessionResponse, GetDocumentAttachmentUploadUrlData, GetDocumentAttachmentUploadUrlError, GetDocumentAttachmentUploadUrlResponse, GetMyWorkspacesData, GetMyWorkspacesError, GetMyWorkspacesResponse, GetNoteData, GetNoteError, GetNoteGraphData, GetNoteGraphError, GetNoteGraphResponse, GetNoteLinksData, GetNoteLinksError, GetNoteLinksResponse, GetNoteResponse, GetRevisionsData, GetRevisionsError, GetRevisionsResponse, GetRevisionWithContentData, GetRevisionWithContentError, GetRevisionWithContentResponse, GetWorkspaceBillingData, GetWorkspaceBillingError, GetWorkspaceBillingResponse, GetWorkspaceData, GetWorkspaceEntitlementsData, GetWorkspaceEntitlementsError, GetWorkspaceEntitlementsResponse, GetWorkspaceError, GetWorkspaceGraphData, GetWorkspaceGraphError, GetWorkspaceGraphResponse, GetWorkspaceMembersData, GetWorkspaceMembersError, GetWorkspaceMembersResponse, GetWorkspaceResponse, GetWorkspaceSearchTokenData, GetWorkspaceSearchTokenError, GetWorkspaceSearchTokenResponse, GetWorkspaceTreeData, GetWorkspaceTreeError, GetWorkspaceTreeResponse, LeaveWorkspaceData, LeaveWorkspaceError, LeaveWorkspaceResponse, ListAiSessionMessagesData, ListAiSessionMessagesError, ListAiSessionMessagesResponse, ListAiSessionsData, ListAiSessionsError, ListAiSessionsResponse, ListPlansData, ListPlansError, ListPlansResponse, MoveWorkspaceItemsData, MoveWorkspaceItemsError, MoveWorkspaceItemsResponse, PermanentlyDeleteFolderData, PermanentlyDeleteFolderError, PermanentlyDeleteFolderResponse, PermanentlyDeleteNoteData, PermanentlyDeleteNoteError, PermanentlyDeleteNoteResponse, PermanentlyDeleteWorkspaceItemsData, PermanentlyDeleteWorkspaceItemsError, PermanentlyDeleteWorkspaceItemsResponse, PreviewCancelNowData, PreviewCancelNowError, PreviewCancelNowResponse, PublishNoteData, PublishNoteError, PublishNoteResponse, PublishWorkspaceData, PublishWorkspaceError, PublishWorkspaceResponse, RenameAiSessionData, RenameAiSessionError, RenameAiSessionResponse, RenameFolderData, RenameFolderError, RenameFolderResponse, RenameNoteData, RenameNoteError, RenameNoteResponse, RenameRevisionData, RenameRevisionError, RenameRevisionResponse, RenameWorkspaceData, RenameWorkspaceError, RenameWorkspaceResponse, RestoreTrashedWorkspaceItemsData, RestoreTrashedWorkspaceItemsError, RestoreTrashedWorkspaceItemsResponse, SearchUsersData, SearchUsersError, SearchUsersResponse, ShowTrashData, ShowTrashError, ShowTrashResponse, StripeWebhookData, StripeWebhookError, StripeWebhookResponse, TrashWorkspaceItemsData, TrashWorkspaceItemsError, TrashWorkspaceItemsResponse, UnpublishNoteData, UnpublishNoteError, UnpublishNoteResponse, UnpublishWorkspaceData, UnpublishWorkspaceError, UnpublishWorkspaceResponse, UpdateWorkspaceMembersData, UpdateWorkspaceMembersError, UpdateWorkspaceMembersResponse } from '../types.gen';
 
 export type QueryKey<TOptions extends Options> = [
     Pick<TOptions, 'baseUrl' | 'body' | 'headers' | 'path' | 'query'> & {
@@ -1423,3 +1423,226 @@ export const stripeWebhookMutation = (options?: Partial<Options<StripeWebhookDat
  * Stripe webhook endpoint
  */
 export const useStripeWebhookMutation = (mutationOptions?: Partial<Omit<UseMutationOptions<StripeWebhookResponse, StripeWebhookError, Options<StripeWebhookData>>, 'mutationFn'>>) => useMutation({ ...stripeWebhookMutation(), ...mutationOptions });
+
+export const listAiSessionsQueryKey = (options: Options<ListAiSessionsData>) => createQueryKey('listAiSessions', options);
+
+/**
+ * List shared workspace conversations
+ *
+ * Requires workspace item read. Ordered by lastActivityAt DESC, id DESC. Keyset cursors avoid offset drift; concurrent activity can reorder sessions, so clients deduplicate by ID and refresh the first page.
+ */
+export const listAiSessionsOptions = (options: Options<ListAiSessionsData>) => queryOptions<ListAiSessionsResponse, ListAiSessionsError, ListAiSessionsResponse, ReturnType<typeof listAiSessionsQueryKey>>({
+    queryFn: async ({ queryKey, signal }) => {
+        const { data } = await listAiSessions({
+            ...options,
+            ...queryKey[0],
+            signal,
+            throwOnError: true
+        });
+        return data;
+    },
+    queryKey: listAiSessionsQueryKey(options)
+});
+
+export const listAiSessionsInfiniteQueryKey = (options: Options<ListAiSessionsData>): QueryKey<Options<ListAiSessionsData>> => createQueryKey('listAiSessions', options, true);
+
+/**
+ * List shared workspace conversations
+ *
+ * Requires workspace item read. Ordered by lastActivityAt DESC, id DESC. Keyset cursors avoid offset drift; concurrent activity can reorder sessions, so clients deduplicate by ID and refresh the first page.
+ */
+export const listAiSessionsInfiniteOptions = (options: Options<ListAiSessionsData>) => {
+    const opts = infiniteQueryOptions<ListAiSessionsResponse, ListAiSessionsError, InfiniteData<ListAiSessionsResponse>, QueryKey<Options<ListAiSessionsData>>, string | Pick<QueryKey<Options<ListAiSessionsData>>[0], 'body' | 'headers' | 'path' | 'query'>>(
+    // @ts-ignore
+    {
+        queryFn: async ({ pageParam, queryKey, signal }) => {
+            // @ts-ignore
+            const page: Pick<QueryKey<Options<ListAiSessionsData>>[0], 'body' | 'headers' | 'path' | 'query'> = typeof pageParam === 'object' ? pageParam : {
+                query: {
+                    cursor: pageParam
+                }
+            };
+            const params = createInfiniteParams(queryKey, page);
+            const { data } = await listAiSessions({
+                ...options,
+                ...params,
+                signal,
+                throwOnError: true
+            });
+            return data;
+        },
+        queryKey: listAiSessionsInfiniteQueryKey(options)
+    });
+    return opts as Omit<typeof opts, 'initialData'>;
+};
+
+/**
+ * List shared workspace conversations
+ *
+ * Requires workspace item read. Ordered by lastActivityAt DESC, id DESC. Keyset cursors avoid offset drift; concurrent activity can reorder sessions, so clients deduplicate by ID and refresh the first page.
+ */
+export const useListAiSessionsQuery = (options: Options<ListAiSessionsData>) => useQuery(listAiSessionsOptions(options));
+
+/**
+ * Create a shared workspace conversation
+ *
+ * Requires workspace item write. Maximum request size 512000 bytes. Creator is derived from gateway identity. An omitted title starts as New conversation and is derived deterministically from the first accepted prompt. Creation alone does not consume an AI credit.
+ */
+export const createAiSessionMutation = (options?: Partial<Options<CreateAiSessionData>>): UseMutationOptions<CreateAiSessionResponse, CreateAiSessionError, Options<CreateAiSessionData>> => {
+    const mutationOptions: UseMutationOptions<CreateAiSessionResponse, CreateAiSessionError, Options<CreateAiSessionData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await createAiSession({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+/**
+ * Create a shared workspace conversation
+ *
+ * Requires workspace item write. Maximum request size 512000 bytes. Creator is derived from gateway identity. An omitted title starts as New conversation and is derived deterministically from the first accepted prompt. Creation alone does not consume an AI credit.
+ */
+export const useCreateAiSessionMutation = (mutationOptions?: Partial<Omit<UseMutationOptions<CreateAiSessionResponse, CreateAiSessionError, Options<CreateAiSessionData>>, 'mutationFn'>>) => useMutation({ ...createAiSessionMutation(), ...mutationOptions });
+
+/**
+ * Delete a shared conversation and its history
+ *
+ * Requires workspace item delete, independently of write. Hard-deletes messages and runs. A live running/awaiting-client run returns 409; deletion never cancels another user's task. Expired runs are reconciled before checking the conflict.
+ */
+export const deleteAiSessionMutation = (options?: Partial<Options<DeleteAiSessionData>>): UseMutationOptions<DeleteAiSessionResponse, DeleteAiSessionError, Options<DeleteAiSessionData>> => {
+    const mutationOptions: UseMutationOptions<DeleteAiSessionResponse, DeleteAiSessionError, Options<DeleteAiSessionData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await deleteAiSession({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+/**
+ * Delete a shared conversation and its history
+ *
+ * Requires workspace item delete, independently of write. Hard-deletes messages and runs. A live running/awaiting-client run returns 409; deletion never cancels another user's task. Expired runs are reconciled before checking the conflict.
+ */
+export const useDeleteAiSessionMutation = (mutationOptions?: Partial<Omit<UseMutationOptions<DeleteAiSessionResponse, DeleteAiSessionError, Options<DeleteAiSessionData>>, 'mutationFn'>>) => useMutation({ ...deleteAiSessionMutation(), ...mutationOptions });
+
+export const getAiSessionQueryKey = (options: Options<GetAiSessionData>) => createQueryKey('getAiSession', options);
+
+/**
+ * Read a shared conversation summary
+ *
+ * Requires workspace item read. Expired runs are reconciled before returning activeRun.
+ */
+export const getAiSessionOptions = (options: Options<GetAiSessionData>) => queryOptions<GetAiSessionResponse, GetAiSessionError, GetAiSessionResponse, ReturnType<typeof getAiSessionQueryKey>>({
+    queryFn: async ({ queryKey, signal }) => {
+        const { data } = await getAiSession({
+            ...options,
+            ...queryKey[0],
+            signal,
+            throwOnError: true
+        });
+        return data;
+    },
+    queryKey: getAiSessionQueryKey(options)
+});
+
+/**
+ * Read a shared conversation summary
+ *
+ * Requires workspace item read. Expired runs are reconciled before returning activeRun.
+ */
+export const useGetAiSessionQuery = (options: Options<GetAiSessionData>) => useQuery(getAiSessionOptions(options));
+
+/**
+ * Rename a shared conversation
+ *
+ * Requires workspace item write. Maximum request size 512000 bytes. Trim title and reject blank values. Version must match the current session or return 409; a successful mutation increments it.
+ */
+export const renameAiSessionMutation = (options?: Partial<Options<RenameAiSessionData>>): UseMutationOptions<RenameAiSessionResponse, RenameAiSessionError, Options<RenameAiSessionData>> => {
+    const mutationOptions: UseMutationOptions<RenameAiSessionResponse, RenameAiSessionError, Options<RenameAiSessionData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await renameAiSession({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+/**
+ * Rename a shared conversation
+ *
+ * Requires workspace item write. Maximum request size 512000 bytes. Trim title and reject blank values. Version must match the current session or return 409; a successful mutation increments it.
+ */
+export const useRenameAiSessionMutation = (mutationOptions?: Partial<Omit<UseMutationOptions<RenameAiSessionResponse, RenameAiSessionError, Options<RenameAiSessionData>>, 'mutationFn'>>) => useMutation({ ...renameAiSessionMutation(), ...mutationOptions });
+
+export const listAiSessionMessagesQueryKey = (options: Options<ListAiSessionMessagesData>) => createQueryKey('listAiSessionMessages', options);
+
+/**
+ * Read saved messages and their run outcomes
+ *
+ * Requires workspace item read. Pages are selected by sequence DESC (newest first); each page's data is returned in sequence ASC for display. nextCursor retrieves messages older than the smallest sequence in the current page. New messages do not shift older pages. Rendering history never executes tools.
+ */
+export const listAiSessionMessagesOptions = (options: Options<ListAiSessionMessagesData>) => queryOptions<ListAiSessionMessagesResponse, ListAiSessionMessagesError, ListAiSessionMessagesResponse, ReturnType<typeof listAiSessionMessagesQueryKey>>({
+    queryFn: async ({ queryKey, signal }) => {
+        const { data } = await listAiSessionMessages({
+            ...options,
+            ...queryKey[0],
+            signal,
+            throwOnError: true
+        });
+        return data;
+    },
+    queryKey: listAiSessionMessagesQueryKey(options)
+});
+
+export const listAiSessionMessagesInfiniteQueryKey = (options: Options<ListAiSessionMessagesData>): QueryKey<Options<ListAiSessionMessagesData>> => createQueryKey('listAiSessionMessages', options, true);
+
+/**
+ * Read saved messages and their run outcomes
+ *
+ * Requires workspace item read. Pages are selected by sequence DESC (newest first); each page's data is returned in sequence ASC for display. nextCursor retrieves messages older than the smallest sequence in the current page. New messages do not shift older pages. Rendering history never executes tools.
+ */
+export const listAiSessionMessagesInfiniteOptions = (options: Options<ListAiSessionMessagesData>) => {
+    const opts = infiniteQueryOptions<ListAiSessionMessagesResponse, ListAiSessionMessagesError, InfiniteData<ListAiSessionMessagesResponse>, QueryKey<Options<ListAiSessionMessagesData>>, string | Pick<QueryKey<Options<ListAiSessionMessagesData>>[0], 'body' | 'headers' | 'path' | 'query'>>(
+    // @ts-ignore
+    {
+        queryFn: async ({ pageParam, queryKey, signal }) => {
+            // @ts-ignore
+            const page: Pick<QueryKey<Options<ListAiSessionMessagesData>>[0], 'body' | 'headers' | 'path' | 'query'> = typeof pageParam === 'object' ? pageParam : {
+                query: {
+                    cursor: pageParam
+                }
+            };
+            const params = createInfiniteParams(queryKey, page);
+            const { data } = await listAiSessionMessages({
+                ...options,
+                ...params,
+                signal,
+                throwOnError: true
+            });
+            return data;
+        },
+        queryKey: listAiSessionMessagesInfiniteQueryKey(options)
+    });
+    return opts as Omit<typeof opts, 'initialData'>;
+};
+
+/**
+ * Read saved messages and their run outcomes
+ *
+ * Requires workspace item read. Pages are selected by sequence DESC (newest first); each page's data is returned in sequence ASC for display. nextCursor retrieves messages older than the smallest sequence in the current page. New messages do not shift older pages. Rendering history never executes tools.
+ */
+export const useListAiSessionMessagesQuery = (options: Options<ListAiSessionMessagesData>) => useQuery(listAiSessionMessagesOptions(options));

@@ -1,0 +1,10 @@
+{
+  "$schema": "../../node_modules/nx/schemas/project-schema.json",
+  "name": "packages/api-ai-nestjs-server",
+  "projectType": "library",
+  "targets": {
+    "build": {
+      "dependsOn": ["^build", { "projects": "api", "target": "gen:ai-nestjs-server" }]
+    }
+  }
+}

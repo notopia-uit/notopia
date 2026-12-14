@@ -3,6 +3,8 @@ import { registerAs } from '@nestjs/config';
 import {
   AppConfig,
   appConfigSchema,
+  databaseConfigSchema,
+  kafkaConfigSchema,
   LlmConfig,
   llmConfigSchema,
   ServicesConfig,
@@ -26,6 +28,28 @@ export const appConfig = registerAs(APP_CONFIG, () =>
     logLevel: (process.env.NOTOPIA_AI_LOG_LEVEL as AppConfig['logLevel'] | undefined) ?? 'warn',
     port: parseInt(process.env.NOTOPIA_AI_PORT ?? '8086', 10),
   } satisfies AppConfig)
+);
+
+export const DATABASE_CONFIG = Symbol('DATABASE_CONFIG');
+
+export const getDatabaseConfig = () =>
+  databaseConfigSchema.parse({
+    host: process.env.NOTOPIA_AI_DB_HOST,
+    port: Number(process.env.NOTOPIA_AI_DB_PORT),
+    username: process.env.NOTOPIA_AI_DB_USER,
+    password: process.env.NOTOPIA_AI_DB_PASSWORD,
+    database: process.env.NOTOPIA_AI_DB_NAME,
+  });
+
+export const databaseConfig = registerAs(DATABASE_CONFIG, getDatabaseConfig);
+
+export const KAFKA_CONFIG = Symbol('KAFKA_CONFIG');
+export const kafkaConfig = registerAs(KAFKA_CONFIG, () =>
+  kafkaConfigSchema.parse({
+    clientId: process.env.NOTOPIA_AI_KAFKA_CLIENT_ID ?? 'ai',
+    brokers: (process.env.NOTOPIA_AI_KAFKA_BROKERS ?? '').split(',').map((broker) => broker.trim()),
+    groupId: process.env.NOTOPIA_AI_KAFKA_GROUP_ID ?? 'ai-workspace-cleanup',
+  })
 );
 
 export const llmConfig = registerAs(LLM_CONFIG, () =>

@@ -1,12 +1,17 @@
 import type { UIMessage } from 'ai';
 
-export type TaskOwner = { userId: string; workspaceId: string };
+export type TaskOwner = {
+  userId: string;
+  workspaceId: string;
+  sessionId?: string;
+  runId?: string;
+};
 export type PendingClientCall = {
   toolCallId: string;
   toolName: string;
   input: unknown;
 };
-export type TaskOutcome = 'completed' | 'cancelled' | 'failed';
+export type TaskOutcome = 'completed' | 'cancelled' | 'failed' | 'interrupted';
 export type AssistantTask = {
   id: string;
   owner: TaskOwner;

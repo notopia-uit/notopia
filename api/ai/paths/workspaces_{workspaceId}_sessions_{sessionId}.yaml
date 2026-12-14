@@ -1,0 +1,98 @@
+parameters:
+  - $ref: ../components/parameters/workspaceId.yaml
+  - $ref: ../components/parameters/sessionId.yaml
+get:
+  operationId: getAiSession
+  tags: [AiSession]
+  summary: Read a shared conversation summary
+  description: Requires workspace item read. Expired runs are reconciled before returning activeRun.
+  security:
+    - Oauth2: [openid]
+    - OIDC: [openid]
+  responses:
+    '200':
+      description: Session summary with safe active run metadata, no task credentials
+      content:
+        application/json:
+          schema:
+            $ref: ../components/schemas/AiSession.yaml
+    '400':
+      $ref: ../../common/components/responses/BadRequestError.yaml
+    '401':
+      $ref: ../../common/components/responses/UnauthorizedError.yaml
+    '403':
+      $ref: ../../common/components/responses/ForbiddenError.yaml
+    '404':
+      $ref: ../../common/components/responses/NotFoundError.yaml
+    '500':
+      $ref: ../../common/components/responses/InternalServerError.yaml
+    '503':
+      $ref: ../components/responses/Unavailable.yaml
+patch:
+  operationId: renameAiSession
+  tags: [AiSession]
+  summary: Rename a shared conversation
+  description: >-
+    Requires workspace item write. Maximum request size 512000 bytes. Trim title
+    and reject blank values. Version must match the current session or return 409;
+    a successful mutation increments it.
+  security:
+    - Oauth2: [openid]
+    - OIDC: [openid]
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          $ref: ../components/schemas/RenameAiSession.yaml
+  responses:
+    '200':
+      description: Renamed session with updated version
+      content:
+        application/json:
+          schema:
+            $ref: ../components/schemas/AiSession.yaml
+    '400':
+      $ref: ../../common/components/responses/BadRequestError.yaml
+    '401':
+      $ref: ../../common/components/responses/UnauthorizedError.yaml
+    '403':
+      $ref: ../../common/components/responses/ForbiddenError.yaml
+    '404':
+      $ref: ../../common/components/responses/NotFoundError.yaml
+    '409':
+      $ref: ../components/responses/Conflict.yaml
+    '413':
+      $ref: ../components/responses/RequestTooLarge.yaml
+    '500':
+      $ref: ../../common/components/responses/InternalServerError.yaml
+    '503':
+      $ref: ../components/responses/Unavailable.yaml
+delete:
+  operationId: deleteAiSession
+  tags: [AiSession]
+  summary: Delete a shared conversation and its history
+  description: >-
+    Requires workspace item delete, independently of write. Hard-deletes messages
+    and runs. A live running/awaiting-client run returns 409; deletion never cancels
+    another user's task. Expired runs are reconciled before checking the conflict.
+  security:
+    - Oauth2: [openid]
+    - OIDC: [openid]
+  responses:
+    '204':
+      description: Conversation and history deleted
+    '400':
+      $ref: ../../common/components/responses/BadRequestError.yaml
+    '401':
+      $ref: ../../common/components/responses/UnauthorizedError.yaml
+    '403':
+      $ref: ../../common/components/responses/ForbiddenError.yaml
+    '404':
+      $ref: ../../common/components/responses/NotFoundError.yaml
+    '409':
+      $ref: ../components/responses/Conflict.yaml
+    '500':
+      $ref: ../../common/components/responses/InternalServerError.yaml
+    '503':
+      $ref: ../components/responses/Unavailable.yaml

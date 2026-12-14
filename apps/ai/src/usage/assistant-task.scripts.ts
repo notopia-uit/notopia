@@ -33,6 +33,7 @@ return tostring(task.deadline)
 
 export const CLAIM_TASK = `${loadTask}
 if task.owner.userId ~= ARGV[1] or task.owner.workspaceId ~= ARGV[2] then return nil end
+if (task.owner.sessionId or '') ~= ARGV[4] or (task.owner.runId or '') ~= ARGV[5] then return nil end
 if task.state ~= 'awaiting-client' or task.tokenHash ~= ARGV[3] then return nil end
 task.tokenHash = nil
 task.state = 'running'
@@ -44,6 +45,8 @@ return encoded
 
 export const FINISH_TASK = `${loadTask}
 if task.owner.userId ~= ARGV[1] or task.owner.workspaceId ~= ARGV[2] then return nil end
+if (task.owner.sessionId or '') ~= ARGV[4] or (task.owner.runId or '') ~= ARGV[5] then return nil end
+if ARGV[6] ~= '' and task.revision ~= tonumber(ARGV[6]) then return nil end
 if task.state == 'running' or task.state == 'awaiting-client' then
   task.state = ARGV[3]
   task.tokenHash = nil

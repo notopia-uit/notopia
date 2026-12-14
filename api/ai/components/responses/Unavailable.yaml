@@ -1,0 +1,5 @@
+description: Required authorization, persistence, quota or model dependency unavailable; fail closed
+content:
+  application/json:
+    schema:
+      $ref: ../../../common/components/schemas/Error.yaml

@@ -2,6 +2,21 @@
 
 Next.js 16 App Router. The main user-facing application.
 
+## Shared assistant routes
+
+- `/workspace/[workspaceId]/assistant` discovers shared conversations;
+  `/assistant/[sessionId]` opens saved history. The persistent assistant layout owns
+  authentication, workspace membership and service URL props, not a web AI proxy.
+- Use the gateway token subject for assistant author/cache identity. Role-derived UI
+  capabilities are hints only; AI rechecks actual permissions for every operation.
+- Keep the assistant mounted across conversation URL changes. Its navigation guard must
+  resolve generation and Accept/Discard before leaving. Workspace sidebar/search navigation
+  uses `useAssistantNavigation`; browser traversal and same-origin links use the shared guard.
+- Reload restores saved messages, never a live continuation token or editor proposal.
+- Route tests: `node --test apps/web/tests/assistant-route.test.mjs`. The browser fixture in
+  `tests/browser/` exercises the real boundary/UI with deterministic HTTP data and a simulated
+  Next navigation adapter; it does not replace authenticated deployed-route testing.
+
 ## Next.js cache and Kubernetes
 
 There is no explicit ISR or revalidation configuration. Workspace pages render dynamically;

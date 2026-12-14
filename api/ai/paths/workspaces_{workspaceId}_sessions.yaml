@@ -1,0 +1,74 @@
+parameters:
+  - $ref: ../components/parameters/workspaceId.yaml
+get:
+  operationId: listAiSessions
+  tags: [AiSession]
+  summary: List shared workspace conversations
+  description: >-
+    Requires workspace item read. Ordered by lastActivityAt DESC, id DESC.
+    Keyset cursors avoid offset drift; concurrent activity can reorder sessions,
+    so clients deduplicate by ID and refresh the first page.
+  security:
+    - Oauth2: [openid]
+    - OIDC: [openid]
+  parameters:
+    - $ref: ../components/parameters/cursor.yaml
+    - $ref: ../../common/components/parameters/limitQuery.yaml
+  responses:
+    '200':
+      description: Shared session summaries; activeRun is absent when idle
+      content:
+        application/json:
+          schema:
+            $ref: ../components/schemas/AiSessionPage.yaml
+    '400':
+      $ref: ../../common/components/responses/BadRequestError.yaml
+    '401':
+      $ref: ../../common/components/responses/UnauthorizedError.yaml
+    '403':
+      $ref: ../../common/components/responses/ForbiddenError.yaml
+    '404':
+      $ref: ../../common/components/responses/NotFoundError.yaml
+    '500':
+      $ref: ../../common/components/responses/InternalServerError.yaml
+    '503':
+      $ref: ../components/responses/Unavailable.yaml
+post:
+  operationId: createAiSession
+  tags: [AiSession]
+  summary: Create a shared workspace conversation
+  description: >-
+    Requires workspace item write. Maximum request size 512000 bytes.
+    Creator is derived from gateway identity. An omitted title starts as New
+    conversation and is derived deterministically from the first accepted prompt.
+    Creation alone does not consume an AI credit.
+  security:
+    - Oauth2: [openid]
+    - OIDC: [openid]
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          $ref: ../components/schemas/CreateAiSession.yaml
+  responses:
+    '201':
+      description: Empty shared conversation created
+      content:
+        application/json:
+          schema:
+            $ref: ../components/schemas/AiSession.yaml
+    '400':
+      $ref: ../../common/components/responses/BadRequestError.yaml
+    '401':
+      $ref: ../../common/components/responses/UnauthorizedError.yaml
+    '403':
+      $ref: ../../common/components/responses/ForbiddenError.yaml
+    '404':
+      $ref: ../../common/components/responses/NotFoundError.yaml
+    '413':
+      $ref: ../components/responses/RequestTooLarge.yaml
+    '500':
+      $ref: ../../common/components/responses/InternalServerError.yaml
+    '503':
+      $ref: ../components/responses/Unavailable.yaml

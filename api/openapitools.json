@@ -5,6 +5,14 @@
     "version": "7.25.0",
     "storageDir": "./node_modules/.openapi-generator",
     "generators": {
+      "ai-nestjs-server": {
+        "generatorName": "typescript-nestjs-server",
+        "output": "#{cwd}/../packages/api-ai-nestjs-server/src/",
+        "glob": "./bundled/ai.json",
+        "additionalProperties": {
+          "stringEnums": "true"
+        }
+      },
       "document-nestjs-server": {
         "generatorName": "typescript-nestjs-server",
         "output": "#{cwd}/../packages/api-document-nestjs-server/src/",
