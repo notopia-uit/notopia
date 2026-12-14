@@ -1,0 +1,1 @@
+var e=new Set([`__proto__`,`prototype`,`constructor`]),t=(t,n)=>{if(e.has(t)){let e=n?`Prototype pollution key detected: "${t}" in ${n}`:`Prototype pollution key detected: "${t}"`;throw Error(e)}},n=t=>e.has(t);export{t as n,n as t};
