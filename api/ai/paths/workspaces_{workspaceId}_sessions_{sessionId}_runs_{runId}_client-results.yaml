@@ -1,0 +1,53 @@
+parameters:
+  - $ref: ../components/parameters/workspaceId.yaml
+  - $ref: ../components/parameters/sessionId.yaml
+  - $ref: ../components/parameters/runId.yaml
+post:
+  operationId: submitAiClientActionResult
+  tags: [AiRunStream]
+  summary: Submit the pending browser-action batch and resume streaming
+  description: >-
+    Handler implemented; caller migration is pending. Replaces action=continue
+    on POST /ai for session-bound tasks. Requires workspace item write and the
+    original initiating user. Validate the path workspace/session/run, task
+    and one-shot token against the current pending state; inaccessible/cross-workspace IDs
+    return 404, another initiator is forbidden, and stale/replayed claims return 409.
+    Validate all exact pending outputs and reauthorize the editing target before
+    resuming. No arbitrary messages, partial-result accumulation or history
+    replacement. Acquire continuation throttle/concurrency controls but never a
+    second credit debit; do not extend deadline or step budget. Subsequent pending
+    work issues a fresh one-shot proof through the initiating stream.
+    This is execution-result submission, not human approval or document Commit.
+    Disconnect aborts resumed generation. Maximum request size 512000 UTF-8 JSON bytes.
+  security:
+    - Oauth2: [openid]
+    - OIDC: [openid]
+  parameters:
+    - $ref: ../components/parameters/workspaceHint.yaml
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          $ref: ../components/schemas/SubmitAiClientActionResult.yaml
+  responses:
+    '200':
+      $ref: ../components/responses/Stream.yaml
+    '400':
+      $ref: ../../common/components/responses/BadRequestError.yaml
+    '401':
+      $ref: ../../common/components/responses/UnauthorizedError.yaml
+    '403':
+      $ref: ../../common/components/responses/ForbiddenError.yaml
+    '404':
+      $ref: ../../common/components/responses/NotFoundError.yaml
+    '409':
+      $ref: ../components/responses/Conflict.yaml
+    '413':
+      $ref: ../components/responses/RequestTooLarge.yaml
+    '429':
+      $ref: ../components/responses/Throttled.yaml
+    '500':
+      $ref: ../../common/components/responses/InternalServerError.yaml
+    '503':
+      $ref: ../components/responses/Unavailable.yaml

@@ -2,8 +2,8 @@ import { simulateReadableStream } from 'ai';
 import { MockLanguageModelV3 } from 'ai/test';
 import { describe, expect, it, vi } from 'vitest';
 
-import { AiService } from '../src/ai/ai.service';
 import type { AssistantTask } from '../src/ai/assistant-task.types';
+import { createAiServices } from './helpers/ai-services';
 
 const provider = vi.hoisted(() => ({ model: undefined as any }));
 vi.mock('@ai-sdk/openai-compatible', () => ({
@@ -97,7 +97,7 @@ describe('assistant admission across HTTP requests', () => {
         return Promise.resolve();
       },
     };
-    const service = new AiService(
+    const service = createAiServices(
       { baseUrl: 'http://unused', apiKey: '', model: 'mock' },
       {
         timeoutMs: 60000,

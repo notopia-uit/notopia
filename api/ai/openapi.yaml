@@ -8,7 +8,8 @@ info:
     and sending. Delete permits deletion but never takeover of another user's run.
     Continue and cancel require write plus the original initiating user. Every lookup
     is scoped to workspace and session; inaccessible or cross-workspace IDs are not found.
-    New durable routes are contracts for implementation, not currently deployed endpoints.
+    Session CRUD/history and POST session messages are implemented. Responsibility-specific
+    editor/run/result/cancel handlers are implemented; caller migration is pending.
   license:
     name: MIT
     url: https://github.com/notopia-uit/notopia/blob/main/LICENSE
@@ -24,16 +25,30 @@ tags:
   - name: Ai
     description: Existing stateless AI and assistant task transport
   - name: AiSessionStream
-    description: Durable message streaming through specialized AI SDK transport
+    description: Existing saved-session message streaming through specialized AI SDK transport
+  - name: AiEditorStream
+    description: Contract-only request-bound editor generation
+  - name: AiRunStream
+    description: Contract-only assistant admission and browser-result streaming
+  - name: AiRun
+    description: Contract-only assistant run cancellation
 paths:
   /ai:
     $ref: ./paths/ai.yaml
+  /ai/editor/generations:
+    $ref: ./paths/editor_generations.yaml
   /ai/workspaces/{workspaceId}/sessions:
     $ref: ./paths/workspaces_{workspaceId}_sessions.yaml
   /ai/workspaces/{workspaceId}/sessions/{sessionId}:
     $ref: ./paths/workspaces_{workspaceId}_sessions_{sessionId}.yaml
   /ai/workspaces/{workspaceId}/sessions/{sessionId}/messages:
     $ref: ./paths/workspaces_{workspaceId}_sessions_{sessionId}_messages.yaml
+  /ai/workspaces/{workspaceId}/sessions/{sessionId}/runs:
+    $ref: ./paths/workspaces_{workspaceId}_sessions_{sessionId}_runs.yaml
+  /ai/workspaces/{workspaceId}/sessions/{sessionId}/runs/{runId}/client-results:
+    $ref: ./paths/workspaces_{workspaceId}_sessions_{sessionId}_runs_{runId}_client-results.yaml
+  /ai/workspaces/{workspaceId}/sessions/{sessionId}/runs/{runId}/cancel:
+    $ref: ./paths/workspaces_{workspaceId}_sessions_{sessionId}_runs_{runId}_cancel.yaml
 components:
   securitySchemes:
     OIDC:

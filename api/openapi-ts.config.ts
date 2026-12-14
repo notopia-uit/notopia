@@ -7,10 +7,15 @@ export default defineConfig({
     hooks: {
       operations: {
         getKind: (operation) => {
+          // NOTE: Skip creating react query hook
           if (
             operation.method === 'post' &&
             (operation.path === '/ai' ||
-              operation.path === '/ai/workspaces/{workspaceId}/sessions/{sessionId}/messages')
+              operation.path === '/ai/workspaces/{workspaceId}/sessions/{sessionId}/messages' ||
+              operation.path === '/ai/editor/generations' ||
+              operation.path === '/ai/workspaces/{workspaceId}/sessions/{sessionId}/runs' ||
+              operation.path ===
+                '/ai/workspaces/{workspaceId}/sessions/{sessionId}/runs/{runId}/client-results')
           ) {
             return [];
           }

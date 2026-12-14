@@ -1,0 +1,8 @@
+name: runId
+in: path
+required: true
+description: Run belonging to the path workspace and session
+schema:
+  type: string
+  format: uuid
+example: 00000000-0000-4000-8000-000000000112

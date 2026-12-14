@@ -14,7 +14,7 @@ OpenRouter and OpenCode model configuration:
 
 | Module | Role |
 | --- | --- |
-| `ai/` | `POST /ai`, runtime validation, tool selection, AI SDK v6 UI-message stream |
+| `ai/` | Editor/run/result/cancel handlers, legacy `POST /ai`, runtime validation and AI SDK v6 streams |
 | `note/` | User-aware note metadata and workspace lookups over gRPC |
 | `authorization/` | Workspace discovery, read/write permission checks |
 | `billing/` | Uncached workspace entitlements and live upgrade plan lookup over gRPC |
@@ -88,11 +88,18 @@ history or client authorship. Load validated, bounded model context from Postgre
 `session-transcript.ts` strips transient task events, credentials and live document
 snapshots. Saved unresolved tools are display-only, not fresh model/browser requests.
 
-Session continuations/cancellations still use `POST /ai`, with paired `sessionId` and
-`runId` in addition to existing fields. Both durable state and Redis must match the
+Existing callers still use `POST /ai` for continuations/cancellations, with paired
+`sessionId` and `runId` in addition to existing fields. New handlers also expose
+`POST .../:sessionId/runs`, `POST .../runs/:runId/client-results` and
+`POST .../runs/:runId/cancel`; caller migration is separate. Both durable state and Redis must match the
 workspace/session/run/initiating user. Redis remains the authority for one-shot tokens,
 expected calls, deadline/steps and accounting. Its revision is separate from the database
 revision. Stateless requests retain their existing path.
+
+Run-bound terminal cancellation is a no-op only with a matching, still-valid Redis
+task proof and current write/initiator authorization. Missing/expired task proof returns
+409; a run ID alone does not authorize cancellation. Missing scoped runs return 404,
+other initiators 403, and stale continuation state 409.
 
 Persist partial output in bounded checkpoints, server-tool outcomes, handoff and validated
 browser results, and terminal outcomes. Save the handoff before publishing a continuation
@@ -107,9 +114,24 @@ Reconciliation does not resume model work or restore an editor review.
 
 ## Request flow and context
 
-Browser → Traefik JWT middleware → `POST /ai` → LLM → AI SDK SSE response.
+Browser → Traefik JWT middleware → AI handler → LLM → AI SDK SSE response.
 There is no web proxy. `GET /ai/health` (alias of `/live`) and
 `/ai/health/{live,startup,ready}` remain unauthenticated.
+
+`POST /ai/editor/generations` delegates to `EditorGenerationService`; saved run
+admission, results and cancellation delegate directly to their respective services.
+`AssistantRuntime` contains the legacy model/checkpoint/handoff loop, not Workflow.
+`AiRequestContext` owns shared trusted context; `AiStreamResponse` owns request-bound
+timeout/disconnect/piping. `AiService` is only the temporary legacy `POST /ai`
+dispatcher. The legacy session-message handler delegates to admission too.
+
+Name run creation explicitly: controller/admission `createRun`, result owner
+`resumeRun`. Assistant inputs live in `assistant-input.ts`, without editor-mode
+flags. `createFromConversation` is the admission path for server-loaded history
+and legacy sessionless input. The legacy dispatcher converts its editor-shaped
+envelope before entering admission. Owners prepare work explicitly; runtime
+`stream` accepts a prepared task, binding, release and authorized tool context,
+never a request-body union or preparation callback.
 
 Requests contain `messages`, optional BlockNote `toolDefinitions`, and context supplied as
 `workspaceId`, `noteId`, or `X-Workspace-Id`. Conflicting contexts are rejected. `noteId`

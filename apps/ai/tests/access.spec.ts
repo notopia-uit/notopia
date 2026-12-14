@@ -1,9 +1,9 @@
 import { describe, expect, it, vi } from 'vitest';
 
-import { AiService } from '../src/ai/ai.service';
 import type { BlockNoteChatBody } from '../src/ai/chat-request.dto';
 import { createCustomTools } from '../src/ai/tools/custom-tools';
 import { authorizeEditingTarget } from '../src/ai/tools/open-note';
+import { createAiServices } from './helpers/ai-services';
 
 const workspaceId = '00000000-0000-4000-8000-000000000001';
 const other = '00000000-0000-4000-8000-000000000002';
@@ -28,7 +28,7 @@ const makeDeps = () => ({
 });
 const body = (extra = {}) => ({ messages: [], ...extra }) as BlockNoteChatBody;
 const service = (deps: ReturnType<typeof makeDeps>) =>
-  new AiService(
+  createAiServices(
     {} as any,
     {} as any,
     deps.noteClient as any,

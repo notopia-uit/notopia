@@ -1,0 +1,15 @@
+type: object
+additionalProperties: false
+properties:
+  noteId:
+    type: string
+    format: uuid
+    description: Must equal the server-recorded editing target
+    examples: [00000000-0000-4000-8000-000000000113]
+  ready:
+    type: boolean
+    not:
+      const: false
+    description: Must be true; false is not a successful open result
+    examples: [true]
+required: [noteId, ready]

@@ -2,8 +2,8 @@ import { simulateReadableStream } from 'ai';
 import { MockLanguageModelV3 } from 'ai/test';
 import { describe, expect, it, vi } from 'vitest';
 
-import { AiService } from '../src/ai/ai.service';
 import { AiError } from '../src/common/ai-error';
+import { createAiServices } from './helpers/ai-services';
 
 const provider = vi.hoisted(() => ({ model: undefined as any }));
 vi.mock('@ai-sdk/openai-compatible', () => ({
@@ -59,7 +59,7 @@ function setup() {
     monthlyCredits: vi.fn().mockResolvedValue(200),
     requiredPlan: vi.fn().mockResolvedValue('plus'),
   };
-  const service = new AiService(
+  const service = createAiServices(
     { baseUrl: 'http://unused.test', apiKey: 'unused', model: 'mock' },
     config,
     {} as any,

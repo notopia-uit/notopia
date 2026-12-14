@@ -9,11 +9,31 @@ import { AssistantTaskService } from '../usage/assistant-task.service';
 import { UsageService } from '../usage/usage.service';
 import { AiController } from './ai.controller';
 import { AiService } from './ai.service';
+import { AssistantAdmissionService } from './assistant-admission.service';
+import { AssistantCancellationService } from './assistant-cancellation.service';
+import { AssistantResultsService } from './assistant-results.service';
+import { AssistantRunsController } from './assistant-runs.controller';
+import { AssistantRuntime } from './assistant-runtime';
+import { EditorGenerationController } from './editor-generation.controller';
+import { EditorGenerationService } from './editor-generation.service';
+import { AiRequestContext } from './request-context';
+import { AiStreamResponse } from './stream-response';
 
 @Module({
   imports: [NoteModule, SearchModule, AuthorizationModule, BillingModule, SessionsModule],
-  controllers: [AiController],
-  providers: [AiService, UsageService, AssistantTaskService],
+  controllers: [AiController, EditorGenerationController, AssistantRunsController],
+  providers: [
+    AiService,
+    UsageService,
+    AssistantTaskService,
+    AiRequestContext,
+    EditorGenerationService,
+    AssistantAdmissionService,
+    AssistantResultsService,
+    AssistantCancellationService,
+    AssistantRuntime,
+    AiStreamResponse,
+  ],
   exports: [AiService, UsageService],
 })
 export class AiModule {}

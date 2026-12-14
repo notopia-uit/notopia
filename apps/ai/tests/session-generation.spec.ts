@@ -4,12 +4,12 @@ import { simulateReadableStream, type UIMessage } from 'ai';
 import { MockLanguageModelV3 } from 'ai/test';
 import { describe, expect, it, vi } from 'vitest';
 
-import { AiService } from '../src/ai/ai.service';
 import type { AssistantTask } from '../src/ai/assistant-task.types';
 import { parseAiRequest, parseSessionMessage } from '../src/ai/chat-request.dto';
 import { AiRunStatus } from '../src/database/entities/ai-run.entity';
 import type { RunBinding } from '../src/sessions/session-runs.service';
 import { modelHistory, persistedMessage } from '../src/sessions/session-transcript';
+import { createAiServices } from './helpers/ai-services';
 
 const provider = vi.hoisted(() => ({ model: undefined as any }));
 vi.mock('@ai-sdk/openai-compatible', () => ({
@@ -201,7 +201,7 @@ function setup(handoff = false) {
   };
   const sessions = { authorize: vi.fn(() => Promise.resolve()) };
   const billing = { monthlyCredits: vi.fn(() => Promise.resolve(10)) };
-  const service = new AiService(
+  const service = createAiServices(
     { baseUrl: 'http://unused', apiKey: '', model: 'test' },
     {
       timeoutMs: 60000,

@@ -2,6 +2,10 @@
 
 **Status:** Stage 01 investigation continued with authorization: SDK 6/Workflow Postgres, Alpine candidate image, two-worker, restore and real-infrastructure AI tests pass. Actual service-image build fails and live-provider/editor evidence remains open, so its production gate is **no-go**. Later stages remain plans. No production rollout is authorized by this index.
 
+Stage 02 Tasks 1–2 were separately authorized: split-route contracts, generated
+artifacts, owner services and handlers are implemented. Caller migration remains
+pending; the legacy runtime is retained and no Workflow release is approved.
+
 **Goal:** Prepare the AI assistant for more tools without growing a monolithic backend service or browser runner. Separate responsibilities, adopt native tool approval and a durable Workflow runtime, and establish retry-safe mutation boundaries.
 
 ## Delivery sequence

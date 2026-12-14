@@ -1,0 +1,6 @@
+description: >-
+  Exact browser output for a recorded pending call. The server verifies call
+  identity, tool name, target and state; these shapes alone do not authorize use.
+oneOf:
+  - $ref: ./AiOpenNoteResult.yaml
+  - $ref: ./AiDocumentOperationsResult.yaml

@@ -8,7 +8,6 @@ import { DataSource } from 'typeorm';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 
 import { migrations } from '../database/migrations';
-import { AiService } from '../src/ai/ai.service';
 import type { AuthorizationService } from '../src/authorization/authorization.service';
 import { AiMessageEntity, AiMessageRole } from '../src/database/entities/ai-message.entity';
 import { AiRunEntity, AiRunStatus } from '../src/database/entities/ai-run.entity';
@@ -17,6 +16,7 @@ import { lockSessionForAppend } from '../src/database/lock-session-for-append';
 import { SessionRunsService } from '../src/sessions/session-runs.service';
 import { AssistantTaskService } from '../src/usage/assistant-task.service';
 import { UsageService } from '../src/usage/usage.service';
+import { createAiServices } from './helpers/ai-services';
 
 const provider = vi.hoisted(() => ({ model: undefined as any }));
 vi.mock('@ai-sdk/openai-compatible', () => ({
@@ -370,6 +370,26 @@ describe.skipIf(!process.env.AI_TEST_POSTGRES_URL)(
       ).resolves.toBeDefined();
     });
 
+    it('binds cancellation to the workspace, session and initiator without rewriting terminal runs', async () => {
+      const workspaceId = randomUUID();
+      const session = await service.create('writer', workspaceId, {});
+      const run = await seedRun(session.id);
+      const owner = { userId: 'writer', workspaceId, sessionId: session.id, runId: run.id };
+      await expect(runs.cancellationBinding(owner)).resolves.toBeUndefined();
+      await expect(
+        runs.cancellationBinding({ ...owner, userId: 'another-writer' })
+      ).rejects.toMatchObject({ status: 403 });
+      await expect(
+        runs.cancellationBinding({ ...owner, workspaceId: randomUUID() })
+      ).rejects.toMatchObject({ status: 404 });
+      await expect(
+        runs.cancellationBinding({ ...owner, runId: randomUUID() })
+      ).rejects.toMatchObject({ status: 404 });
+      const saved = await datasource.manager.findOneBy(AiRunEntity, { id: run.id });
+      expect(saved?.status).toBe(AiRunStatus.Completed);
+      expect(saved?.revision).toBe(run.revision);
+    });
+
     it('rejects a duplicate prompt after completion and never resurrects a deleted session', async () => {
       const workspaceId = randomUUID();
       const session = await service.create('writer', workspaceId, {});
@@ -449,7 +469,7 @@ describe.skipIf(!process.env.AI_TEST_POSTGRES_URL)(
           provider.model = new MockLanguageModelV3({ doStream: [response(true), response(false)] });
           const monthlyCredits = vi.fn(() => Promise.resolve(1));
           const tasks = new AssistantTaskService(usage);
-          const ai = new AiService(
+          const ai = createAiServices(
             { baseUrl: 'http://unused', apiKey: '', model: 'test' },
             config,
             {
@@ -512,6 +532,23 @@ describe.skipIf(!process.env.AI_TEST_POSTGRES_URL)(
           expect(history.data).toHaveLength(3);
           expect(history.data.every((message) => message.run.status === 'completed')).toBe(true);
           expect(JSON.stringify(history)).not.toContain(ticket!.token);
+          expect(monthlyCredits).toHaveBeenCalledTimes(1);
+          const cancel = {
+            action: 'cancel' as const,
+            workspaceId,
+            sessionId: session.id,
+            runId: activeRun.id,
+            taskId: ticket!.taskId,
+          };
+          await ai.cancellation.cancelRun(cancel, userId);
+          await ai.cancellation.cancelRun(cancel, userId);
+          await expect(
+            ai.cancellation.cancelRun({ ...cancel, taskId: randomUUID() }, userId)
+          ).rejects.toMatchObject({ status: 409 });
+          const afterCancellation = await sessions.messages(userId, workspaceId, session.id);
+          expect(
+            afterCancellation.data.every((message) => message.run.status === 'completed')
+          ).toBe(true);
           expect(monthlyCredits).toHaveBeenCalledTimes(1);
           const keys = await redis.keys(`ai:usage:${workspaceId}:*`);
           expect(await redis.get(keys[0])).toBe('1');

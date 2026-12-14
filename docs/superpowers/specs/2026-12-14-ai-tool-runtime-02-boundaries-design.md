@@ -1,12 +1,15 @@
 # AI Tool Runtime 02 — API and Service Boundaries Design
 
-**Status:** Proposed.
+**Status:** Tasks 1–2 separately authorized and implemented: contracts, responsibility-specific services and handlers. Caller migration remains pending. Legacy runtime retained; Stage 01 production no-go is unchanged.
 **Plan:** [Implementation](../plans/2026-12-14-ai-tool-runtime-02-boundaries.md).
 **Depends on:** Stage 01.
 
 ## Problem
 
-`POST /ai` multiplexes editor generation, assistant start, continuation and cancellation. A saved-session message endpoint also exists. `AiService` owns context resolution, admission, editor generation, assistant preparation, continuation and cancellation. More controllers forwarding the same large service would not fix this.
+Previously `AiService` owned context resolution, admission, editor generation,
+assistant preparation, continuation and cancellation. It is now only the legacy
+`POST /ai` dispatcher; new controllers and the saved-message alias call the
+responsible service directly. Callers still use the legacy URLs until Task 3.
 
 ## Target ownership
 
@@ -26,19 +29,29 @@ Shared context resolution and stream response plumbing may be small shared helpe
 
 All assistant run paths are nested under `/ai/workspaces/{workspaceId}/sessions/{sessionId}`:
 
-| Method/path                                              | Purpose / stage                                                     |
-| -------------------------------------------------------- | ------------------------------------------------------------------- |
-| `POST /ai/editor/generations`                            | Editor stream — 02                                                  |
-| `POST .../runs`                                          | New user prompt and run — 02                                        |
-| `POST .../runs/{runId}/client-actions/{actionId}/result` | Exact recorded browser result — 02; durable transport refined in 05 |
-| `POST .../runs/{runId}/cancel`                           | Initiator cancellation — 02                                         |
-| `POST .../runs/{runId}/approvals/{approvalId}/decision`  | Decision — 04                                                       |
-| `GET .../runs/{runId}`                                   | Authorized status — 05                                              |
-| `GET .../runs/{runId}/events`                            | Authorized reconnect stream if stage 01 proves this transport — 05  |
+| Method/path                                             | Purpose / stage                                                      |
+| ------------------------------------------------------- | -------------------------------------------------------------------- |
+| `POST /ai/editor/generations`                           | Editor stream — 02                                                   |
+| `POST .../runs`                                         | New user prompt and run — 02                                         |
+| `POST .../runs/{runId}/client-results`                  | Exact recorded browser results — 02; durable transport refined in 05 |
+| `POST .../runs/{runId}/cancel`                          | Initiator cancellation — 02                                          |
+| `POST .../runs/{runId}/approvals/{approvalId}/decision` | Decision — 04                                                        |
+| `GET .../runs/{runId}`                                  | Authorized status — 05                                               |
+| `GET .../runs/{runId}/events`                           | Authorized reconnect stream if stage 01 proves this transport — 05   |
 
 Endpoint names are the planning baseline. Stage 01 may require a reviewed transport adjustment, not a hidden compatibility hack. No endpoint is created for every internal server tool.
 
 Run admission accepts only a new user message, supported definitions and authorized note context, not replacement history, acting user or model-supplied billing workspace. Until Workflow cutover, result submission may carry the existing one-shot proof bound to the exact run/action; it must not broaden accepted output or allow arbitrary continuation payloads.
+
+The run identifies the generation; the existing one-shot token binds the current
+pending continuation and tool-call IDs match its expected results. No additional
+public action/batch ID is required. Stage 05 must preserve equivalent stale/replay
+protection when replacing the token mechanism. Submit all exact outputs once;
+partial submissions are rejected rather than accumulated.
+Cancellation is non-streaming 204 and a no-op for a matching authorized terminal
+run, with initiator/access/task checks still enforced. A missing/expired task proof
+returns 409 rather than authorizing from run ID alone. Existing routes remain
+available until caller migration.
 
 Preserve existing general-chat workspace discovery and editor behavior. Move unsaved assistant entry into a generated, authorized session before run admission; do not silently remove its UI entry or store client history as authoritative.
 

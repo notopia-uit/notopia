@@ -1,0 +1,8 @@
+type: object
+additionalProperties: false
+properties:
+  status:
+    type: string
+    enum: [ok]
+    examples: [ok]
+required: [status]
