@@ -82,19 +82,21 @@ url = "https://github.com/norwoodj/helm-docs/releases/download/v1.14.2/helm-docs
 url_api = "https://api.github.com/repos/norwoodj/helm-docs/releases/assets/178327215"
 
 [[tools."github:pressly/goose"]]
-version = "3.30.1"
+version = "3.30.2"
 backend = "github:pressly/goose"
-specifiers = ["3.30.1"]
+specifiers = ["v3.30.2"]
 
 [tools."github:pressly/goose"."platforms.linux-x64"]
-checksum = "sha256:18e32a18f6b49c45c2ea9ce75445c4d34a0a5f110d1a58e05e464d62a03b15e6"
-url = "https://github.com/pressly/goose/releases/download/v3.30.1/goose_linux_x86_64"
-url_api = "https://api.github.com/repos/pressly/goose/releases/assets/739708413"
+checksum = "sha256:82d5818c1f33a28396822ce6bbaa18d05ee1c4591ed4b2257a2395743f2d12b5"
+checksum_source = "mise-versions"
+url = "https://github.com/pressly/goose/releases/download/v3.30.2/goose_linux_x86_64"
+url_api = "https://api.github.com/repos/pressly/goose/releases/assets/792805464"
 
 [tools."github:pressly/goose"."platforms.macos-arm64"]
-checksum = "sha256:3b04aa96c7f519c933969b8befd66da6124c9a6a7f05c3cb3ace5b2f40042aab"
-url = "https://github.com/pressly/goose/releases/download/v3.30.1/goose_darwin_arm64"
-url_api = "https://api.github.com/repos/pressly/goose/releases/assets/739708411"
+checksum = "sha256:3254eac36eb103683f097594974af043033fc2e63553c745678b327fbf26e892"
+checksum_source = "mise-versions"
+url = "https://github.com/pressly/goose/releases/download/v3.30.2/goose_darwin_arm64"
+url_api = "https://api.github.com/repos/pressly/goose/releases/assets/792805466"
 
 [[tools."github:pseudomuto/protoc-gen-doc"]]
 version = "1.5.1"
@@ -127,17 +129,17 @@ url = "https://github.com/yannh/kubeconform/releases/download/v0.8.0/kubeconform
 url_api = "https://api.github.com/repos/yannh/kubeconform/releases/assets/438612680"
 
 [[tools.go]]
-version = "1.27.4"
+version = "1.27.5"
 backend = "core:go"
-specifiers = ["1.27.4"]
+specifiers = ["1.27.5"]
 
 [tools.go."platforms.linux-x64"]
-checksum = "sha256:7226736c2339719cda28fbf3a54d71aa63bcefe376e98cef00034268dab24840"
-url = "https://dl.google.com/go/go1.27.4.linux-amd64.tar.gz"
+checksum = "sha256:174b28eaedab04ef98bf14ee72d24122d14f66fcde618c76028b61d9f88fff91"
+url = "https://dl.google.com/go/go1.27.5.linux-amd64.tar.gz"
 
 [tools.go."platforms.macos-arm64"]
-checksum = "sha256:91a44a2b8a716600ad94a4f143e156116620db8828086a6e3602291be9bd0bb4"
-url = "https://dl.google.com/go/go1.27.4.darwin-arm64.tar.gz"
+checksum = "sha256:fc3e42ad253316ca380b8c79650e5949a2070035240bcba14020400eef19d2b0"
+url = "https://dl.google.com/go/go1.27.5.darwin-arm64.tar.gz"
 
 [[tools."go:github.com/ctrf-io/go-ctrf-json-reporter/cmd/go-ctrf-json-reporter"]]
 version = "0.4.0"
@@ -170,17 +172,17 @@ url = "https://github.com/gotestyourself/gotestsum/releases/download/v1.13.0/got
 url_api = "https://api.github.com/repos/gotestyourself/gotestsum/releases/assets/291996838"
 
 [[tools.helm]]
-version = "4.3.2"
+version = "4.3.3"
 backend = "aqua:helm/helm"
-specifiers = ["4.3.2"]
+specifiers = ["4.3.3"]
 
 [tools.helm."platforms.linux-x64"]
-checksum = "sha256:d1c0278d46beab79582d7e50f5b3dc206944ba8e577cde618513fd07daa53983"
-url = "https://get.helm.sh/helm-v4.3.2-linux-amd64.tar.gz"
+checksum = "sha256:6cdf79e68da335e67f615c89c9ff090ff4733dbfef5ee8fd5f93ffbdd7460656"
+url = "https://get.helm.sh/helm-v4.3.3-linux-amd64.tar.gz"
 
 [tools.helm."platforms.macos-arm64"]
-checksum = "sha256:6f3421de3a8cc2ac578c8cfb33b8edde290dde2871bc1bab12e24f2e5caeaa90"
-url = "https://get.helm.sh/helm-v4.3.2-darwin-arm64.tar.gz"
+checksum = "sha256:f9159afca8952e25e7fd4f9b74b07cb402b11a6c38c5366f930cfd2ef27f5462"
+url = "https://get.helm.sh/helm-v4.3.3-darwin-arm64.tar.gz"
 
 [[tools.java]]
 version = "26.0.1+8"

@@ -83,7 +83,7 @@ catalog:
   "@suites/unit": "~3.1.0"
   "@swc-node/register": "1.12.1"
   "@swc/cli": "0.8.2"
-  "@swc/core": "1.16.22"
+  "@swc/core": "1.16.30"
   "@swc/helpers": "0.5.24"
   "@tailwindcss/postcss": "^4.2.4"
   "@tailwindcss/vite": "^4.3.3"
@@ -95,7 +95,7 @@ catalog:
   "@types/react": "^19.2.18"
   "@types/react-dom": "^19.2.7"
   "@types/ws": "^8.18.1"
-  "@vue/content-mapper": "4.0.0-alpha.3"
+  "@vue/content-mapper": "4.0.0-alpha.12"
   "@vercel/otel": "^2.3.0"
   "@vitejs/plugin-react": "^6.1.1"
   "@vitejs/plugin-react-swc": "4.3.3"
@@ -161,7 +161,7 @@ catalog:
   yjs: "^13.6.30"
   zod: "^4.4.3"
   yaml: 2.9.1
-  junit-to-ctrf: 0.2.0
+  junit-to-ctrf: 0.2.1
   node-test-junit-reporter: 2.0.1
 overrides:
   "@nestjs/common": "catalog:"
