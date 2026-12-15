@@ -7,7 +7,7 @@ post:
   tags: [AiRunStream]
   summary: Submit the pending browser-action batch and resume streaming
   description: >-
-    Handler implemented; caller migration is pending. Replaces action=continue
+    Handler and in-repository callers are migrated. Replaces action=continue
     on POST /ai for session-bound tasks. Requires workspace item write and the
     original initiating user. Validate the path workspace/session/run, task
     and one-shot token against the current pending state; inaccessible/cross-workspace IDs

@@ -5,9 +5,9 @@
 **Depends on:** Stage 01 compatibility decision.
 **Architecture:** Thin controllers, responsibility-specific services, existing session/accounting owners and a replaceable assistant runtime.
 
-**Status:** Tasks 1 and 2 separately authorized and completed; Tasks 3–4 remain pending.
+**Status:** Tasks 1–3 separately authorized and completed; Task 4 remains pending.
 Stage 01 remains production no-go. The new routes are mounted with the existing
-runtime; callers have not migrated and Workflow adoption is not authorized.
+runtime; in-repository callers are migrated and Workflow adoption is not authorized.
 
 ### Task 1: Contract-first routes
 
@@ -104,11 +104,35 @@ real PostgreSQL/Redis run, lint, typecheck and production build are recorded und
 
 **Interfaces:** Generated JSON API for session/cancel/result operations where applicable; specialized typed AI stream transport; no arbitrary fetch replacement for ordinary generated operations.
 
-- [ ] Route BlockNote editor generation separately from assistant runs.
-- [ ] Ensure unsaved assistant UI creates a legitimate session before admission, using one stable entry transition rather than duplicate StrictMode/session creation.
-- [ ] Route continuation/results and cancellation by run ID, existing one-shot token and exact tool-call IDs with original ownership; do not introduce an extra action/batch ID.
-- [ ] Preserve error normalization and review behavior while changing URLs.
-- [ ] If a legacy adapter is needed, document its callers and stage 05 removal; do not add public placeholder approval/status/event handlers.
+- [x] Route BlockNote editor generation separately from assistant runs.
+- [x] Ensure unsaved assistant UI creates a legitimate session before admission, using one stable entry transition rather than duplicate StrictMode/session creation.
+- [x] Route continuation/results and cancellation by run ID, existing one-shot token and exact tool-call IDs with original ownership; do not introduce an extra action/batch ID.
+- [x] Preserve error normalization and review behavior while changing URLs.
+- [x] If a legacy adapter is needed, document its callers and stage 05 removal; do not add public placeholder approval/status/event handlers.
+
+**Task 3 implementation:** Editor transport uses `/ai/editor/generations`.
+Assistant transport submits only the new prompt to session `/runs`, posts complete
+pending outputs to run `/client-results`, and uses generated JSON helpers for
+session creation and cancellation. Generated request types constrain the stream
+bodies too. Unsaved entry shares a lazy session-creation promise, reuses its result,
+and prevents a stopped request from admitting a run after creation completes.
+Fresh server task events bind Stop to the actual session/run. No mount-time I/O,
+extra action ID, history replacement or review/executor change was introduced.
+
+Legacy `POST /ai` and POST session messages remain external compatibility/test
+adapters, not current UI transport targets. Stage 05 removal requires a consumer
+audit; GET messages remains history. Web navigation still uses the existing
+session shell; standalone unsaved entry's created session is discoverable in history.
+
+**Task 3 evidence:** UI tests (52 across nine files), UI/web typecheck and lint,
+web build, three web route tests and both deterministic browser fixtures pass.
+The real-editor fixture retains concurrent Yjs edits and zero history-hydration
+writes; the new StrictMode fixture proves zero mount-time creations, one session
+for two prompts and two correctly bound cancellations. Transport tests additionally
+cover creation failure/retry, concurrent creation and Stop during creation.
+Logs: `tmp/ai/stage02-task3-*.log`. These are controlled-transport browser proofs,
+not live authentication, collaborative-provider or separate Commit evidence.
+Task 4's broader cross-boundary verification remains unchecked.
 
 ### Task 4: Verify service and transport boundaries
 

@@ -7,7 +7,7 @@ post:
   tags: [AiRun]
   summary: Cancel the initiating user's assistant run
   description: >-
-    Handler implemented; caller migration is pending. Replaces action=cancel
+    Handler and in-repository callers are migrated. Replaces action=cancel
     on POST /ai for session-bound tasks. Requires workspace item write plus the
     original initiating user, including repeated requests. Match the path
     workspace/session/run/task before cancellation; inaccessible/cross-workspace

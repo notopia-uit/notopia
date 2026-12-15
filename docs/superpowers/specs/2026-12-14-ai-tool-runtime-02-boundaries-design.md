@@ -1,6 +1,6 @@
 # AI Tool Runtime 02 — API and Service Boundaries Design
 
-**Status:** Tasks 1–2 separately authorized and implemented: contracts, responsibility-specific services and handlers. Caller migration remains pending. Legacy runtime retained; Stage 01 production no-go is unchanged.
+**Status:** Tasks 1–3 separately authorized and implemented: contracts, responsibility-specific services/handlers and caller migration. Task 4 verification remains pending. Legacy runtime retained; Stage 01 production no-go is unchanged.
 **Plan:** [Implementation](../plans/2026-12-14-ai-tool-runtime-02-boundaries.md).
 **Depends on:** Stage 01.
 
@@ -9,7 +9,8 @@
 Previously `AiService` owned context resolution, admission, editor generation,
 assistant preparation, continuation and cancellation. It is now only the legacy
 `POST /ai` dispatcher; new controllers and the saved-message alias call the
-responsible service directly. Callers still use the legacy URLs until Task 3.
+responsible service directly. In-repository UI callers use the split routes;
+legacy POST adapters remain for compatibility until the Stage 05 consumer audit.
 
 ## Target ownership
 

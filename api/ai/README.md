@@ -2,9 +2,9 @@
 
 Session CRUD/history and `POST .../sessions/{sessionId}/messages` are implemented,
 as is the multiplexed `POST /ai` transport. The four responsibility-specific
-routes below now have specialized handlers after Stage 02 Task 2. Browser callers
-have not migrated yet. Stage 01's production compatibility gate remains no-go;
-this separately authorized service extraction does not approve a Workflow cutover.
+routes below have specialized handlers and migrated browser callers after Stage 02
+Tasks 2–3. Stage 01's production compatibility gate remains no-go;
+this separately authorized work does not approve a Workflow cutover.
 
 ## Responsibility-specific routes (Stage 02)
 
@@ -17,10 +17,13 @@ Run paths share `/ai/workspaces/{workspaceId}/sessions/{sessionId}`.
 | `submitAiClientActionResult` | `POST .../runs/{runId}/client-results` | `POST /ai` with `action=continue` → continuation preparation          |
 | `cancelAiSessionRun`         | `POST .../runs/{runId}/cancel`         | `POST /ai` with `action=cancel` → task cancellation                   |
 
-The existing endpoints remain available as compatibility adapters until caller
-migration. GET session messages remains the history API. Unsaved
-assistant entry must create an authorized session before using the new run route;
-it must not send client history as authoritative state. No approval, status or
+The existing POST endpoints remain compatibility adapters for external callers and
+regression tests; current in-repository UI transports no longer use them. Audit
+remaining consumers before their Stage 05 removal. GET session messages remains
+the history API. Unsaved assistant entry lazily creates an authorized session on
+its first prompt, sharing one creation promise and reusing the session on subsequent
+prompts. Construction and StrictMode mount do not create sessions. It never sends
+client history as authoritative state. No approval, status or
 events route is introduced here. Stage 02 still aborts on disconnect; durable
 detach/reconnect is Stage 05.
 

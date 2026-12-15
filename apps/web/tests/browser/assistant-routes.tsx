@@ -108,11 +108,11 @@ async function verifyRoutes() {
       'Missing request authentication'
     );
     const path = new URL(request.url).pathname;
-    if (request.method === 'POST' && path === '/ai') {
+    if (request.method === 'POST' && path.endsWith('/cancel')) {
       cancelRequests++;
       return Promise.resolve(new Response(null, { status: 204 }));
     }
-    if (request.method === 'POST' && path.endsWith('/messages')) {
+    if (request.method === 'POST' && path.endsWith('/runs')) {
       mutations++;
       const stream = new ReadableStream({
         start(controller) {

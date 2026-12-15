@@ -3,7 +3,7 @@ post:
   tags: [AiEditorStream]
   summary: Generate an editor response
   description: >-
-    Handler implemented; caller migration is pending. Replaces the editor
+    Handler and in-repository callers are migrated. Replaces the editor
     branch of POST /ai, without assistant admission, continuation or cancellation.
     Resolve and authorize workspace/note context, enforce supported editing tools,
     throttle and reserve allowance before starting. One accepted generation costs

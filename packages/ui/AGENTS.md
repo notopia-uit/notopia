@@ -83,7 +83,8 @@ props or infer a billing workspace from prompt text. The web workspace layout ow
 Other consumers, such as the editor sandbox, must wrap AI-enabled editor previews too.
 
 `lib/ai-transport.ts` shares authentication and HTTP error normalization between useChat and
-BlockNote. Successful SSE responses pass through untouched. `EditorAiError` subscribes to the
+BlockNote. Editor generation uses `/ai/editor/generations` with only editor context,
+messages and tool definitions. Successful SSE responses pass through untouched. `EditorAiError` subscribes to the
 BlockNote AI store to display specific errors beside the editor. Workspace chat can restore a
 failed prompt and stop generation; resubmitting creates a new message ID, because the backend
 rejects duplicate generation IDs. Keep chat/editor state scoped to its workspace/note.
@@ -95,7 +96,12 @@ committing updates the content available to search and the assistant.
 Workspace note editing uses `useAssistantChat`, `AssistantRunner`, and one shared Chat.
 `AssistantEditorSession` gates execution on an authenticated, initially synced Hocuspocus
 room. The assistant transport sends server-issued continuation tokens and matching results,
-never replacement history. `AssistantAiBridge` uses BlockNote's exported full-document
+never replacement history. New prompts use session `/runs`; results and cancellation
+use the server-issued session/run binding. Session CRUD and cancellation use generated
+JSON helpers; streams use the typed AI transport. Unsaved entry lazily creates one
+session before the first prompt, deduplicates concurrent creation and reuses it;
+no session creation belongs in render or mount effects. Stop during creation must
+not admit a run afterward. `AssistantAiBridge` uses BlockNote's exported full-document
 request/executor helpers and fork-based accept/reject; do not implement snapshot rollback.
 Its guarded, delay-free executors prevent queued operations from running after Stop/review.
 Resolve suggestions before another prompt or Commit. API/WebSocket URLs come from web props.

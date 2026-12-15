@@ -31,7 +31,7 @@ test('split operations are authenticated closed contracts; legacy operations rem
   for (const [path, operationId, schema] of operations) {
     const operation = spec.paths[path].post;
     assert.equal(operation.operationId, operationId);
-    assert.match(operation.description, /Handler implemented; caller migration is pending/);
+    assert.match(operation.description, /Handler and in-repository callers are migrated/);
     assert.deepEqual(operation.security, [{ Oauth2: ['openid'] }, { OIDC: ['openid'] }]);
     assert.equal(
       operation.requestBody.content['application/json'].schema.$ref,

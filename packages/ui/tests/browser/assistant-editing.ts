@@ -248,6 +248,8 @@ try {
   await verifySessionQueries();
   const { verifySessionView } = await import('./assistant-sessions-view');
   await verifySessionView();
+  const { verifyUnsavedEntry } = await import('./assistant-unsaved-entry');
+  await verifyUnsavedEntry();
   document.getElementById('result')!.textContent = JSON.stringify({
     passed: true,
     historyHydrationWrites: historyWork,

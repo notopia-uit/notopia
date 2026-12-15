@@ -36,11 +36,10 @@ export function useAssistantChat(workspaceId: string, options?: AssistantChatOpt
         return new AssistantAiBridge(editor);
       },
       cancel: (taskId, task) => {
-        if (!options) return cancelAssistantTask(api, workspaceId, taskId);
-        if (task?.sessionId !== options.sessionId || !task.runId)
+        if (!task?.sessionId || !task.runId || (options && task.sessionId !== options.sessionId))
           return Promise.reject(new Error('The live assistant run is missing.'));
         return cancelAssistantTask(api, workspaceId, taskId, {
-          sessionId: options.sessionId,
+          sessionId: task.sessionId,
           runId: task.runId,
         });
       },

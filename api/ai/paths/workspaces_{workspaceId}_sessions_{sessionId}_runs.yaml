@@ -6,7 +6,7 @@ post:
   tags: [AiRunStream]
   summary: Admit a new assistant run and stream its response
   description: >-
-    Handler implemented; caller migration is pending. Replaces POST session
+    Handler and in-repository callers are migrated. Replaces POST session
     messages for new prompts. Requires workspace item write and AI allowance.
     Validate the session and any note context before work or credit consumption.
     Persist one new user prompt, admit at most one active run per session, and
