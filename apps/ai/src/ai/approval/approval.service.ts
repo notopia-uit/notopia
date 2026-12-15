@@ -37,9 +37,9 @@ export class AssistantApprovalService {
       const owner = { userId, workspaceId, sessionId: body.sessionId, runId: body.runId };
       await this.runs.reconcile(workspaceId, body.sessionId);
       // Scope and initiator checks also apply to retries of terminal decisions.
-      await this.runs.cancellationBinding(owner);
+      await this.runs.controlBinding(owner);
       const pending = await this.tasks.pendingApproval(owner, body.taskId, body);
-      const messages = applyApprovalDecision(pending, body.approved);
+      const { messages, assistantMessage } = applyApprovalDecision(pending, body.approved);
       execution.binding = await this.runs.resume(owner, false, AiRunStatus.AwaitingApproval);
       signal.throwIfAborted();
       execution.task = await this.tasks.claimApproval(
@@ -65,6 +65,7 @@ export class AssistantApprovalService {
           task: execution.task,
           binding: execution.binding,
           release: execution.release,
+          assistantMessageToContinue: assistantMessage,
         },
         deps,
         true

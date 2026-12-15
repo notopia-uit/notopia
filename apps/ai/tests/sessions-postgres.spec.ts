@@ -360,12 +360,12 @@ describe.skipIf(!process.env.AI_TEST_POSTGRES_URL)(
       ).rejects.toMatchObject({ status: 403 });
       const resumed = await otherRuns.resume(binding.owner, false, AiRunStatus.AwaitingApproval);
       expect(resumed.deadline).toBe(binding.deadline);
-      const cancelling = await runs.cancellationBinding(binding.owner);
+      const cancelling = await runs.controlBinding(binding.owner);
       await runs.checkpoint(cancelling!, [], AiRunStatus.Cancelled);
       await expect(otherRuns.checkpoint(resumed, [], AiRunStatus.Running)).rejects.toMatchObject({
         status: 409,
       });
-      expect(await otherRuns.cancellationBinding(binding.owner)).toBeUndefined();
+      expect(await otherRuns.controlBinding(binding.owner)).toBeUndefined();
     });
 
     it('expires approval waits without extending the deadline or admitting stale checkpoints', async () => {
@@ -445,16 +445,16 @@ describe.skipIf(!process.env.AI_TEST_POSTGRES_URL)(
       const session = await service.create('writer', workspaceId, {});
       const run = await seedRun(session.id);
       const owner = { userId: 'writer', workspaceId, sessionId: session.id, runId: run.id };
-      await expect(runs.cancellationBinding(owner)).resolves.toBeUndefined();
+      await expect(runs.controlBinding(owner)).resolves.toBeUndefined();
       await expect(
-        runs.cancellationBinding({ ...owner, userId: 'another-writer' })
+        runs.controlBinding({ ...owner, userId: 'another-writer' })
       ).rejects.toMatchObject({ status: 403 });
       await expect(
-        runs.cancellationBinding({ ...owner, workspaceId: randomUUID() })
+        runs.controlBinding({ ...owner, workspaceId: randomUUID() })
       ).rejects.toMatchObject({ status: 404 });
-      await expect(
-        runs.cancellationBinding({ ...owner, runId: randomUUID() })
-      ).rejects.toMatchObject({ status: 404 });
+      await expect(runs.controlBinding({ ...owner, runId: randomUUID() })).rejects.toMatchObject({
+        status: 404,
+      });
       const saved = await datasource.manager.findOneBy(AiRunEntity, { id: run.id });
       expect(saved?.status).toBe(AiRunStatus.Completed);
       expect(saved?.revision).toBe(run.revision);

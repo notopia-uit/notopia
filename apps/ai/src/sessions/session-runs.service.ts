@@ -218,7 +218,7 @@ export class SessionRunsService implements OnModuleInit, OnModuleDestroy {
     );
   }
 
-  async cancellationBinding(owner: TaskOwner): Promise<RunBinding | undefined> {
+  async controlBinding(owner: TaskOwner): Promise<RunBinding | undefined> {
     return this.datasource.transaction(async (manager) => {
       const session = await lockSessionForAppend(manager, owner.workspaceId, owner.sessionId!);
       if (!session) throw new AiError(404, 'notFound', 'Conversation not found.');

@@ -245,6 +245,27 @@ API generation/lint and five contract cases, AI/UI typecheck, AI lint, productio
 AI build, whitespace and documentation-link checks passed. Both owned containers
 were stopped and removed after verification; the host Docker daemon was left intact.
 
+### Authorized readability follow-up
+
+After reviewing Task 3, the user separately authorized separating the shared stream's
+responsibilities. Admission, browser-result and approval owners retain their explicit
+preparation paths. Approval preparation now returns both server messages and the exact
+current assistant message to continue; the stream no longer infers approval purpose
+from stored decision flags or scans older responses for a pending tool call.
+
+`stream/transcript.ts` owns snapshots/checkpoint recording, `stream/approval-request.ts`
+owns withheld approval chunks, and `stream/browser-handoff.ts` owns authorized editor
+handoffs. `streamAssistantTask` retains the single SDK loop, segment outcome, abort,
+deadline and lease cleanup. Incoming purpose does not restrict outgoing handoff type.
+`cancellationBinding` was renamed `controlBinding` because both cancellation and
+approval use its scope/initiator validation, including terminal retries.
+
+Fresh verification passed **194 tests in 20 files with real Redis/PostgreSQL, zero
+skips**, plus AI lint/typecheck and production build. Added assertions cover current
+response selection, unmodified source history, duplicate call rejection and mismatched
+input rejection. Logs: `tmp/ai/stream-refactor-{tests,infrastructure-tests,lint,typecheck,build}.log`.
+No route, UI, credit/deadline policy or product-tool change; Task 4 remains unstarted.
+
 ## Task 4: Integrate native automatic submission with the runner
 
 **Files — modify:**

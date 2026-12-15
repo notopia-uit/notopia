@@ -145,7 +145,7 @@ function setup(
     admit: vi.fn(() => Promise.resolve(binding)),
     history: vi.fn(() => Promise.resolve([prompt])),
     reconcile: vi.fn(() => Promise.resolve()),
-    cancellationBinding: vi.fn((scope) => {
+    controlBinding: vi.fn((scope) => {
       if (scope.userId !== owner.userId) throw new AiError(403, 'forbidden', 'Initiator only');
       return Promise.resolve(binding);
     }),
@@ -587,7 +587,7 @@ describe('native backend approval orchestration', () => {
         }),
       ])
     );
-    const decided = applyApprovalDecision(waiting, false).at(-1)!;
+    const decided = applyApprovalDecision(waiting, false).assistantMessage;
     expect(persistedMessage(decided).parts).toEqual(
       expect.arrayContaining([
         expect.objectContaining({
@@ -604,5 +604,35 @@ describe('native backend approval orchestration', () => {
     expect(history).toEqual([nextPrompt]);
     const sanitized = persistedMessage({ ...decided, metadata: { token: 'private' } });
     expect(JSON.stringify(sanitized)).not.toContain('private');
+  });
+
+  it('prepares only the current assistant approval without mutating or searching older responses', async () => {
+    const h = setup();
+    await drain(await h.send());
+    const task = h.task();
+    const before = structuredClone(task.messages);
+    const prepared = applyApprovalDecision(task, true);
+    expect(prepared.assistantMessage).toBe(prepared.messages.at(-1));
+    expect(task.messages).toEqual(before);
+
+    const older = structuredClone(task);
+    older.messages.push({
+      id: 'later',
+      role: 'assistant',
+      parts: [{ type: 'text', text: 'Another response' }],
+    });
+    expect(() => applyApprovalDecision(older, true)).toThrow('No exact approval');
+
+    const ambiguous = structuredClone(task);
+    const response = ambiguous.messages.at(-1)!;
+    const pending = response.parts.find((part) => 'toolCallId' in part)!;
+    response.parts.push(structuredClone(pending));
+    expect(() => applyApprovalDecision(ambiguous, true)).toThrow('No exact approval');
+
+    const mismatched = structuredClone(task);
+    mismatched.pendingApproval!.input = { value: 'Different action' };
+    expect(() => applyApprovalDecision(mismatched, true)).toThrow(
+      'Stored approval context does not match'
+    );
   });
 });

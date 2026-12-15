@@ -46,7 +46,7 @@ export class AssistantCancellationService {
       sessionId: body.sessionId,
       runId: body.runId,
     };
-    const binding = await this.runs!.cancellationBinding(owner);
+    const binding = await this.runs!.controlBinding(owner);
     await this.tasks.finish(owner, body.taskId, 'cancelled');
     if (binding) await this.runs!.checkpoint(binding, [], AiRunStatus.Cancelled);
   }

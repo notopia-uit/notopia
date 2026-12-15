@@ -88,7 +88,12 @@ export class AssistantRuntime {
   }
 
   stream(
-    execution: { task: AssistantTask; binding?: RunBinding; release: () => Promise<void> },
+    execution: {
+      task: AssistantTask;
+      binding?: RunBinding;
+      release: () => Promise<void>;
+      assistantMessageToContinue?: UIMessage;
+    },
     deps: ToolContext,
     canWrite: boolean,
     toolDefinitions?: ToolDefinitions
@@ -107,6 +112,7 @@ export class AssistantRuntime {
     );
     return streamAssistantTask({
       task,
+      assistantMessageToContinue: execution.assistantMessageToContinue,
       tools,
       signal: deps.abortSignal,
       maxOutputTokens: this.config.maxOutputTokens,

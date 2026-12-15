@@ -5,7 +5,6 @@ import { Logger } from '@nestjs/common';
 import {
   convertToModelMessages,
   streamText,
-  readUIMessageStream,
   stepCountIs,
   type LanguageModel,
   type ToolSet,
@@ -15,7 +14,9 @@ import {
 
 import type { PendingApproval } from './approval/approval.types';
 import type { AssistantTask, PendingClientCall, TaskOutcome } from './assistant-task.types';
-import { openNoteInput } from './tools/browser/open-note-for-editing';
+import { ApprovalRequest } from './stream/approval-request';
+import { BrowserHandoff } from './stream/browser-handoff';
+import { AssistantTranscript } from './stream/transcript';
 
 interface AssistantStreamOptions {
   task: AssistantTask;
@@ -23,6 +24,7 @@ interface AssistantStreamOptions {
   tools: ToolSet;
   maxOutputTokens: number;
   signal: AbortSignal;
+  assistantMessageToContinue?: UIMessage;
   authorize(noteId: string, currentTarget?: string): Promise<string>;
   suspend(
     messages: UIMessage[],
@@ -48,30 +50,18 @@ export async function streamAssistantTask(
     () => abort.abort(new Error('Assistant task expired')),
     Math.max(0, task.deadline - Date.now())
   );
-  let terminal = false;
+  let segmentSettled = false;
   let cancelled = false;
-  let target = task.targetNoteId;
   let steps = 0;
   let failed = false;
-  let transcript: UIMessage[] = [];
+  const transcript = new AssistantTranscript(task.messages, options.assistantMessageToContinue);
+  const approval = new ApprovalRequest(options.tools);
+  const browser = new BrowserHandoff(task.targetNoteId, options.authorize);
   let recording: Promise<void> | undefined;
-  let persistenceError: unknown;
-  const pending: PendingClientCall[] = [];
-  const hidden = new Set<string>();
-  const resumedApproval =
-    task.pendingApproval && task.approvalDecisions?.[task.pendingApproval.approvalId] !== undefined;
-  const priorAssistant =
-    resumedApproval && task.messages.at(-1)?.role === 'assistant'
-      ? task.messages.at(-1)
-      : undefined;
-  const collect = (message: UIMessage) => [
-    ...(priorAssistant ? task.messages.slice(0, -1) : task.messages),
-    structuredClone(message),
-  ];
   const terminate = async (outcome: TaskOutcome) => {
-    if (terminal) return;
+    if (segmentSettled) return;
     await options.finish(Date.now() >= task.deadline ? 'interrupted' : outcome);
-    terminal = true;
+    segmentSettled = true;
   };
   return new ReadableStream<UIMessageChunk>({
     async start(controller) {
@@ -105,10 +95,9 @@ export async function streamAssistantTask(
         });
         let stream = result.toUIMessageStream({
           generateMessageId: randomUUID,
-          ...(resumedApproval && { originalMessages: task.messages }),
+          ...(options.assistantMessageToContinue && { originalMessages: task.messages }),
           onFinish: ({ messages: recorded, isAborted }) => {
-            transcript = resumedApproval ? recorded : [...task.messages, ...recorded];
-            failed ||= isAborted;
+            transcript.complete(recorded, isAborted);
           },
           onError: (error) => {
             failed = true;
@@ -119,137 +108,46 @@ export async function streamAssistantTask(
         if (options.checkpoint) {
           const [outgoing, snapshots] = stream.tee();
           stream = outgoing;
-          recording = (async () => {
-            let savedBytes = 0;
-            let savedAt = 0;
-            let toolStates = '';
-            for await (const message of readUIMessageStream({
-              stream: snapshots,
-              ...(priorAssistant && { message: structuredClone(priorAssistant) }),
-              onError: () => {
-                failed = true;
-              },
-            })) {
-              transcript = collect(message);
-              const bytes = JSON.stringify(message).length;
-              const states = message.parts
-                .filter((part) => 'state' in part && part.state !== 'input-streaming')
-                .map((part) => ('toolCallId' in part ? `${part.toolCallId}:${part.state}` : ''))
-                .join(',');
-              if (
-                bytes - savedBytes >= 8192 ||
-                Date.now() - savedAt >= 1000 ||
-                states !== toolStates
-              ) {
-                await options.checkpoint!(transcript);
-                savedBytes = bytes;
-                savedAt = Date.now();
-                toolStates = states;
-              }
-            }
-            await options.checkpoint!(transcript);
-          })().catch((error) => {
-            persistenceError = error;
-            abort.abort(error);
-          });
+          recording = transcript.record(snapshots, options.checkpoint, abort);
         }
         let finishChunk: UIMessageChunk | undefined;
-        const approvalChunks: UIMessageChunk[] = [];
-        const approvalInputs = new Map<string, { toolName: string; input: unknown }>();
-        let approval: PendingApproval | undefined;
-        const approvalCalls = new Set<string>();
         for await (const chunk of stream) {
           signal.throwIfAborted();
           if (chunk.type === 'error' || chunk.type === 'abort') failed = true;
-          if (
-            chunk.type === 'tool-input-start' &&
-            options.tools[chunk.toolName]?.needsApproval === true
-          ) {
-            approvalCalls.add(chunk.toolCallId);
-            approvalChunks.push(chunk);
-            continue;
-          }
-          if (chunk.type === 'tool-input-delta' && approvalCalls.has(chunk.toolCallId)) {
-            approvalChunks.push(chunk);
-            continue;
-          }
-          if (
-            chunk.type === 'tool-input-available' &&
-            options.tools[chunk.toolName]?.needsApproval === true
-          ) {
-            approvalCalls.add(chunk.toolCallId);
-            approvalInputs.set(chunk.toolCallId, { toolName: chunk.toolName, input: chunk.input });
-            approvalChunks.push(chunk);
-            continue;
-          }
-          if (chunk.type === 'tool-approval-request') {
-            const call = approvalInputs.get(chunk.toolCallId);
-            if (approval || !call || !options.awaitApproval)
-              throw new Error('Exactly one supported backend approval is allowed per round');
-            approval = {
-              approvalId: chunk.approvalId,
-              toolCallId: chunk.toolCallId,
-              ...call,
-              preview: {
-                title: call.toolName,
-                description: 'Review this backend tool call before execution.',
-              },
-            };
-            approvalChunks.push(chunk);
-            continue;
-          }
-          if (chunk.type === 'tool-input-start' && chunk.toolName === 'openNoteForEditing') {
-            hidden.add(chunk.toolCallId);
-            continue;
-          }
-          if (chunk.type === 'tool-input-delta' && hidden.has(chunk.toolCallId)) continue;
-          if (chunk.type === 'tool-input-available') {
-            if (chunk.toolName === 'openNoteForEditing') {
-              if (pending.length) throw new Error('Only one target handoff is allowed per step');
-              const input = openNoteInput.parse(chunk.input);
-              target = await options.authorize(input.noteId, target);
-              pending.push({ toolCallId: chunk.toolCallId, toolName: chunk.toolName, input });
-            } else if (chunk.toolName === 'applyDocumentOperations') {
-              if (!target) throw new Error('No authorized editing target');
-              pending.push({
-                toolCallId: chunk.toolCallId,
-                toolName: chunk.toolName,
-                input: chunk.input,
-              });
-            }
-          }
+          if (approval.collect(chunk)) continue;
+          if (await browser.collect(chunk)) continue;
           if (chunk.type === 'finish') finishChunk = chunk;
           else controller.enqueue(chunk);
         }
         await recording;
-        if (persistenceError) throw persistenceError;
+        if (transcript.error) throw transcript.error;
         signal.throwIfAborted();
-        if (failed) await terminate('failed');
-        else if (approval) {
-          if (pending.length || approvalInputs.size !== 1)
-            throw new Error('Backend approval cannot be combined with another pending action');
-          await options.awaitApproval!(transcript, approval, steps);
-          signal.throwIfAborted();
-          controller.enqueue({
-            type: 'data-assistant-approval',
-            data: { approvalId: approval.approvalId, preview: approval.preview },
-            transient: true,
-          });
-          for (const chunk of approvalChunks) controller.enqueue(chunk);
-          terminal = true;
-        } else if (approvalChunks.length) {
-          throw new Error('Backend approval request was incomplete');
-        } else if (pending.length) {
-          const continuation = await options.suspend(transcript, pending, target, steps);
-          signal.throwIfAborted();
-          controller.enqueue({
-            type: 'data-assistant-continuation',
-            data: continuation,
-            transient: true,
-          });
-          terminal = true;
-        } else await terminate('completed');
-        if (!failed && finishChunk) controller.enqueue(finishChunk);
+        if (failed || transcript.failed) await terminate('failed');
+        else {
+          approval.validate(browser.calls.length > 0);
+          if (approval.pending) {
+            if (!options.awaitApproval) throw new Error('Backend approval persistence is required');
+            await options.awaitApproval(transcript.messages, approval.pending, steps);
+            signal.throwIfAborted();
+            approval.publish(controller);
+            segmentSettled = true;
+          } else if (browser.calls.length) {
+            const continuation = await options.suspend(
+              transcript.messages,
+              browser.calls,
+              browser.target,
+              steps
+            );
+            signal.throwIfAborted();
+            controller.enqueue({
+              type: 'data-assistant-continuation',
+              data: continuation,
+              transient: true,
+            });
+            segmentSettled = true;
+          } else await terminate('completed');
+        }
+        if (!failed && !transcript.failed && finishChunk) controller.enqueue(finishChunk);
       } catch (error) {
         abort.abort(error);
         await recording;

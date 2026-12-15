@@ -298,7 +298,7 @@ describe('bound request validation and terminal cancellation', () => {
       deadline: Date.now() + 60000,
     };
     const runs = {
-      cancellationBinding: vi.fn().mockResolvedValue(undefined),
+      controlBinding: vi.fn().mockResolvedValue(undefined),
       checkpoint: vi.fn().mockResolvedValue(undefined),
     };
     const tasks = { finish: vi.fn().mockResolvedValue(undefined) };
@@ -313,7 +313,7 @@ describe('bound request validation and terminal cancellation', () => {
     expect(sessions.authorize).toHaveBeenCalledWith('writer', workspaceId, SessionCapability.Write);
     expect(tasks.finish).toHaveBeenCalledWith(binding.owner, taskId, 'cancelled');
     expect(runs.checkpoint).not.toHaveBeenCalled();
-    runs.cancellationBinding.mockResolvedValue(binding);
+    runs.controlBinding.mockResolvedValue(binding);
     await service.cancelRun(body, 'writer');
     expect(runs.checkpoint).toHaveBeenCalledWith(binding, [], AiRunStatus.Cancelled);
     tasks.finish.mockRejectedValueOnce(new Error('wrong task'));

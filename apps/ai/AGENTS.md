@@ -158,6 +158,17 @@ History retains sanitized native approval parts for display, not executable relo
 Only deterministic test composition registers a sensitive backend tool; production
 reads/browser handoffs are unchanged. UI transport/runner integration remains Task 4.
 
+Admission, browser-result and approval owners prepare their own stream inputs.
+Approval preparation returns the current decided assistant message explicitly as
+`assistantMessageToContinue`; the common stream must not infer request purpose from
+Redis decision flags. `streamAssistantTask` coordinates one HTTP segment.
+`stream/transcript.ts` owns snapshot recording, `stream/approval-request.ts` owns
+buffered approval chunks, and `stream/browser-handoff.ts` owns authorized editor calls.
+The outgoing response can request either kind of handoff regardless of its entry path.
+`SessionRunsService.controlBinding` checks scope/initiator even for terminal retries;
+it does not cancel or resume a run. Approval preparation validates only the current
+assistant response, never searches older responses for a matching approval.
+
 Name run creation explicitly: controller/admission `createRun`, result owner
 `resumeRun`. Assistant inputs live in `assistant-input.ts`, without editor-mode
 flags. `createFromConversation` is the admission path for server-loaded history
