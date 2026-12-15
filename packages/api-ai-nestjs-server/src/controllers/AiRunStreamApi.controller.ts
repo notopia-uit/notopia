@@ -2,15 +2,15 @@ import { Body, Controller, DefaultValuePipe, Post, Param, ParseIntPipe, ParseFlo
 import { Observable } from 'rxjs';
 import { Cookies, Headers } from '../decorators';
 import { AiRunStreamApi } from '../api';
-import { SendAiSessionMessage, SubmitAiClientActionResult,  } from '../models';
+import { AiRunRequest, SubmitAiClientActionResult,  } from '../models';
 
 @Controller()
 export class AiRunStreamApiController {
   constructor(private readonly aiRunStreamApi: AiRunStreamApi) {}
 
   @Post('/ai/workspaces/:workspaceId/sessions/:sessionId/runs')
-  createAiSessionRun(@Param('workspaceId') workspaceId: string, @Param('sessionId') sessionId: string, @Body() sendAiSessionMessage: SendAiSessionMessage, @Headers('X-Workspace-Id') xWorkspaceId: string | undefined, @Req() request: Request): string | Promise<string> | Observable<string> {
-    return this.aiRunStreamApi.createAiSessionRun(workspaceId, sessionId, sendAiSessionMessage, xWorkspaceId, request);
+  createAiSessionRun(@Param('workspaceId') workspaceId: string, @Param('sessionId') sessionId: string, @Body() aiRunRequest: AiRunRequest, @Headers('X-Workspace-Id') xWorkspaceId: string | undefined, @Req() request: Request): string | Promise<string> | Observable<string> {
+    return this.aiRunStreamApi.createAiSessionRun(workspaceId, sessionId, aiRunRequest, xWorkspaceId, request);
   }
 
   @Post('/ai/workspaces/:workspaceId/sessions/:sessionId/runs/:runId/client-results')

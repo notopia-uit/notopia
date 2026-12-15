@@ -973,6 +973,24 @@ export type AiSendAiSessionMessage = {
     toolDefinitions?: AiAiToolDefinitions;
 };
 
+/**
+ * One native SDK decision for one server-recorded pending backend tool call. At most 512000 UTF-8 JSON bytes. No replacement history, tool input or identity. Gateway identity and the session path bind the initiator. No new admission or debit. Pending approval persistence and SDK resumption are not yet enabled, so valid submissions currently return 409 approvalNotPending without model/tool execution.
+ */
+export type AiSubmitAiApprovalResponse = {
+    runId: string;
+    taskId: string;
+    /**
+     * Exact native SDK approval ID; the server supplies the corresponding tool call and input.
+     */
+    approvalId: string;
+    approved: boolean;
+};
+
+/**
+ * Exactly one purpose: admit a new user prompt, or submit native approval decisions to an existing run. Mixed bodies and unknown fields are rejected. Each variant is closed and the entire request is limited to 512000 UTF-8 JSON bytes.
+ */
+export type AiAiRunRequest = AiSendAiSessionMessage | AiSubmitAiApprovalResponse;
+
 export type AiToken = string;
 
 export type AiAiOpenNoteOutput = {
@@ -4358,7 +4376,7 @@ export type SendAiSessionMessageResponses = {
 export type SendAiSessionMessageResponse = SendAiSessionMessageResponses[keyof SendAiSessionMessageResponses];
 
 export type CreateAiSessionRunData = {
-    body: AiSendAiSessionMessage;
+    body: AiAiRunRequest;
     headers?: {
         /**
          * Optional workspace hint; must agree with the path or resolved note/request context

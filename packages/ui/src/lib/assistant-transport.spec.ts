@@ -34,6 +34,31 @@ function mockFetch() {
 }
 
 describe('session assistant transport', () => {
+  it('does not yet accept an SDK-native approval submission as a new run', async () => {
+    const calls = mockFetch();
+    await expect(
+      createAssistantTransport(api, 'workspace', 'session').sendMessages({
+        ...request,
+        messages: [
+          prompt,
+          {
+            id: 'pending-approval',
+            role: 'assistant',
+            parts: [
+              {
+                type: 'tool-sensitiveProof',
+                toolCallId: 'call',
+                state: 'approval-responded',
+                input: { target: 'note' },
+                approval: { id: 'approval', approved: true },
+              },
+            ],
+          },
+        ],
+      })
+    ).rejects.toThrow('A new user prompt is required');
+    expect(calls).toHaveLength(0);
+  });
   it('validates prompt parts before creating a session and preserves attached-note data', async () => {
     const calls = mockFetch();
     const transport = createAssistantTransport(api, 'workspace');

@@ -193,6 +193,37 @@ const clientResultsSchema = continuationSchema
       ),
   });
 const runCancellationSchema = z.strictObject({ taskId: z.uuid() });
+const approvalResponseSchema = z.strictObject({
+  runId: z.uuid(),
+  taskId: z.uuid(),
+  approvalId: z
+    .string()
+    .min(1)
+    .max(200)
+    .refine((id) => Boolean(id.trim())),
+  approved: z.boolean(),
+});
+
+export type AssistantApprovalBody = z.infer<typeof approvalResponseSchema> & {
+  workspaceId: string;
+  sessionId: string;
+};
+
+export async function parseRunRequest(input: unknown, workspaceId: string, sessionId: string) {
+  parseBoundInput(z.strictObject({ workspaceId: z.uuid(), sessionId: z.uuid() }), {
+    workspaceId,
+    sessionId,
+  });
+  if (typeof input === 'object' && input !== null && 'approvalId' in input) {
+    const body: AssistantApprovalBody = {
+      ...parseBoundInput(approvalResponseSchema, input),
+      workspaceId,
+      sessionId,
+    };
+    return { purpose: 'approval' as const, body };
+  }
+  return { purpose: 'prompt' as const, body: await parseSessionMessage(input) };
+}
 
 function parseBoundInput<T>(schema: z.ZodType<T>, input: unknown) {
   if (Buffer.byteLength(JSON.stringify(input) ?? '') > 512000)

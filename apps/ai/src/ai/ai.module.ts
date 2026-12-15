@@ -9,6 +9,7 @@ import { AssistantTaskService } from '../usage/assistant-task.service';
 import { UsageService } from '../usage/usage.service';
 import { AiController } from './ai.controller';
 import { AiService } from './ai.service';
+import { AssistantApprovalService } from './approval/approval.service';
 import { AssistantAdmissionService } from './assistant-admission.service';
 import { AssistantCancellationService } from './assistant-cancellation.service';
 import { AssistantResultsService } from './assistant-results.service';
@@ -32,6 +33,7 @@ import { AiStreamResponse } from './stream-response';
     AssistantResultsService,
     AssistantCancellationService,
     AssistantRuntime,
+    AssistantApprovalService,
     AiStreamResponse,
   ],
   exports: [AiService, UsageService],

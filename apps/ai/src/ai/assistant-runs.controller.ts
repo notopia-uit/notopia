@@ -14,10 +14,16 @@ import type { Response } from 'express';
 import { HttpUserGuard, ReqUser, type User } from '#/common';
 import { AiExceptionFilter } from '#/common/ai-error';
 
+import { AssistantApprovalService } from './approval/approval.service';
 import { AssistantAdmissionService } from './assistant-admission.service';
 import { AssistantCancellationService } from './assistant-cancellation.service';
 import { AssistantResultsService } from './assistant-results.service';
-import { parseClientResults, parseRunCancellation, parseSessionMessage } from './chat-request.dto';
+import {
+  parseClientResults,
+  parseRunCancellation,
+  parseRunRequest,
+  parseSessionMessage,
+} from './chat-request.dto';
 import { AiStreamResponse } from './stream-response';
 
 @Controller('ai/workspaces/:workspaceId/sessions/:sessionId')
@@ -28,23 +34,12 @@ export class AssistantRunsController {
     private readonly admission: AssistantAdmissionService,
     private readonly results: AssistantResultsService,
     private readonly cancellation: AssistantCancellationService,
-    private readonly response: AiStreamResponse
+    private readonly response: AiStreamResponse,
+    private readonly approvals: AssistantApprovalService
   ) {}
 
   @Post('messages')
   async legacyMessage(
-    @Body() input: unknown,
-    @ReqUser() user: User,
-    @Res() res: Response,
-    @Param('workspaceId') workspaceId: string,
-    @Param('sessionId') sessionId: string,
-    @Headers('x-workspace-id') headerWorkspace?: string
-  ): Promise<void> {
-    return this.createRun(input, user, res, workspaceId, sessionId, headerWorkspace);
-  }
-
-  @Post('runs')
-  async createRun(
     @Body() input: unknown,
     @ReqUser() user: User,
     @Res() res: Response,
@@ -62,6 +57,31 @@ export class AssistantRunsController {
         headerWorkspace
       )
     );
+  }
+
+  @Post('runs')
+  async createRun(
+    @Body() input: unknown,
+    @ReqUser() user: User,
+    @Res() res: Response,
+    @Param('workspaceId') workspaceId: string,
+    @Param('sessionId') sessionId: string,
+    @Headers('x-workspace-id') headerWorkspace?: string
+  ): Promise<void> {
+    return this.response.respond(res, async (signal) => {
+      const request = await parseRunRequest(input, workspaceId, sessionId);
+      if (request.purpose === 'approval') {
+        return this.approvals.resumeRun(request.body, user.id, signal, headerWorkspace);
+      }
+      return this.admission.createRun(
+        request.body,
+        user.id,
+        workspaceId,
+        sessionId,
+        signal,
+        headerWorkspace
+      );
+    });
   }
 
   @Post('runs/:runId/client-results')

@@ -23,7 +23,7 @@ Distinguish replay-safe reads from side effects. Workflow durability does not ma
 1. Admit prompt/run under existing session locking and reserve one generation credit.
 2. Start/bind exactly one workflow execution using a stable admission identity.
 3. Stream bounded progress and persist sanitized application checkpoints with revisions.
-4. Suspend on native approval or browser action; authenticated endpoints validate the exact pending call and resume privately.
+4. Suspend on native approval or browser action; preserve Stage 04's native client response and existing authenticated run-route decision envelope, without a dedicated approval endpoint. The application validates the exact pending call and resumes Workflow privately. Browser results retain their separate existing route.
 5. Recheck live authorization at every effect boundary. Resume acquires necessary execution leases without another monthly debit.
 6. Finalize application outcome before publishing successful completion. Late callbacks cannot recreate deleted sessions or override a newer fence.
 

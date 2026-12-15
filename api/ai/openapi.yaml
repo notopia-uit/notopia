@@ -10,6 +10,8 @@ info:
     is scoped to workspace and session; inaccessible or cross-workspace IDs are not found.
     Session CRUD/history and POST session messages are implemented. Responsibility-specific
     editor/run/result/cancel handlers and in-repository callers are migrated.
+    The existing run route also validates and dispatches native approval decisions;
+    approval persistence/resumption is not yet enabled and fails closed.
   license:
     name: MIT
     url: https://github.com/notopia-uit/notopia/blob/main/LICENSE
@@ -27,11 +29,11 @@ tags:
   - name: AiSessionStream
     description: Existing saved-session message streaming through specialized AI SDK transport
   - name: AiEditorStream
-    description: Contract-only request-bound editor generation
+    description: Request-bound editor generation
   - name: AiRunStream
-    description: Contract-only assistant admission and browser-result streaming
+    description: Assistant admission, native approval decision dispatch and browser-result streaming
   - name: AiRun
-    description: Contract-only assistant run cancellation
+    description: Assistant run cancellation
 paths:
   /ai:
     $ref: ./paths/ai.yaml

@@ -802,6 +802,24 @@ export const zAiSendAiSessionMessage = z.object({
     toolDefinitions: zAiAiToolDefinitions.optional()
 });
 
+/**
+ * One native SDK decision for one server-recorded pending backend tool call. At most 512000 UTF-8 JSON bytes. No replacement history, tool input or identity. Gateway identity and the session path bind the initiator. No new admission or debit. Pending approval persistence and SDK resumption are not yet enabled, so valid submissions currently return 409 approvalNotPending without model/tool execution.
+ */
+export const zAiSubmitAiApprovalResponse = z.object({
+    runId: z.uuid(),
+    taskId: z.uuid(),
+    approvalId: z.string().min(1).max(200).regex(/\S/),
+    approved: z.boolean()
+});
+
+/**
+ * Exactly one purpose: admit a new user prompt, or submit native approval decisions to an existing run. Mixed bodies and unknown fields are rejected. Each variant is closed and the entire request is limited to 512000 UTF-8 JSON bytes.
+ */
+export const zAiAiRunRequest = z.union([
+    zAiSendAiSessionMessage,
+    zAiSubmitAiApprovalResponse
+]);
+
 export const zAiToken = z.string().min(32).max(200);
 
 export const zAiAiOpenNoteOutput = z.object({
@@ -1783,7 +1801,7 @@ export const zSendAiSessionMessagePath = z.object({
  */
 export const zSendAiSessionMessageResponse = z.string();
 
-export const zCreateAiSessionRunBody = zAiSendAiSessionMessage;
+export const zCreateAiSessionRunBody = zAiAiRunRequest;
 
 export const zCreateAiSessionRunHeaders = z.object({
     'X-Workspace-Id': z.uuid().optional()

@@ -16,7 +16,7 @@ const hooks = readFileSync(new URL('@tanstack/react-query.gen.ts', generated), '
 const base = '/ai/workspaces/{workspaceId}/sessions/{sessionId}/runs';
 const operations = [
   ['/ai/editor/generations', 'createAiEditorGeneration', 'CreateEditorGeneration'],
-  [base, 'createAiSessionRun', 'SendAiSessionMessage'],
+  [base, 'createAiSessionRun', 'AiRunRequest'],
   [`${base}/{runId}/client-results`, 'submitAiClientActionResult', 'SubmitAiClientActionResult'],
   [`${base}/{runId}/cancel`, 'cancelAiSessionRun', 'CancelAiRun'],
 ];
@@ -37,7 +37,14 @@ test('split operations are authenticated closed contracts; legacy operations rem
       operation.requestBody.content['application/json'].schema.$ref,
       `#/components/schemas/${schema}`,
     );
-    assert.equal(spec.components.schemas[schema].additionalProperties, false);
+    const requestSchema = spec.components.schemas[schema];
+    if (requestSchema.oneOf) {
+      for (const variant of requestSchema.oneOf) {
+        assert.equal(dereference(variant).additionalProperties, false);
+      }
+    } else {
+      assert.equal(requestSchema.additionalProperties, false);
+    }
     assert.ok(operation.responses['413']);
   }
   assert.equal(spec.paths['/ai'].post.operationId, 'streamAi');
@@ -108,4 +115,42 @@ test('generated batch results preserve proof and supported outputs; schema retai
   }).success, true);
   assert.equal(zCancelAiSessionRunBody.safeParse({ taskId }).success, true);
   assert.equal(zCancelAiSessionRunBody.safeParse({}).success, false);
+});
+
+test('native approval decisions reuse the existing run operation with named exclusive schemas', () => {
+  const request = spec.components.schemas.AiRunRequest;
+  assert.deepEqual(request.oneOf, [
+    { $ref: '#/components/schemas/SendAiSessionMessage' },
+    { $ref: '#/components/schemas/SubmitAiApprovalResponse' },
+  ]);
+  const approval = spec.components.schemas.SubmitAiApprovalResponse;
+  assert.deepEqual(approval.required, ['runId', 'taskId', 'approvalId', 'approved']);
+  assert.equal(approval.additionalProperties, false);
+  assert.equal(approval.properties.approvalId.maxLength, 200);
+  assert.equal(approval.properties.approvalId.pattern, '\\S');
+  assert.equal(approval.properties.approved.type, 'boolean');
+  assert.equal(approval.properties.approvals, undefined);
+  for (const approved of [true, false]) {
+    assert.equal(zCreateAiSessionRunBody.safeParse({
+      runId: noteId, taskId, approvalId: 'approval-123', approved,
+    }).success, true);
+  }
+  for (const invalid of [
+    { approvalId: '', approved: true },
+    { approvalId: ' ', approved: true },
+    { approvalId: 'a'.repeat(201), approved: true },
+    { approvalId: 'a', approved: 'true' },
+    { approvalId: 'a' },
+    { approved: true },
+    { approvals: [{ id: 'a', approved: true }] },
+  ]) {
+    assert.equal(zCreateAiSessionRunBody.safeParse({ runId: noteId, taskId, ...invalid }).success, false);
+  }
+  assert.equal(Object.keys(spec.paths).some((path) => path.includes('/approvals')), false);
+  const legacy = spec.paths['/ai/workspaces/{workspaceId}/sessions/{sessionId}/messages'].post;
+  assert.equal(legacy.requestBody.content['application/json'].schema.$ref, '#/components/schemas/SendAiSessionMessage');
+  // Generated Zod strips extra properties; HTTP validation must enforce closed/exclusive bodies.
+  assert.equal(zCreateAiSessionRunBody.safeParse({
+    runId: noteId, taskId, approvalId: 'a', approved: true, userId: 'forged',
+  }).success, true);
 });

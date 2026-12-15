@@ -66,6 +66,38 @@ detach/reconnect is Stage 05.
   throttling is 429. Internal/dependency failures are 500/503. Continuation and
   cancellation do not reserve another generation credit.
 
+## Native approval contract (Stage 04 Task 1)
+
+`POST .../sessions/{sessionId}/runs` accepts exactly one of two closed bodies:
+
+- Existing `SendAiSessionMessage` for new-prompt admission, unchanged.
+- `SubmitAiApprovalResponse`:
+  `{ runId, taskId, approvalId, approved }`.
+
+The approval ID is a native SDK ID, nonblank and bounded to 200 characters.
+One decision addresses one pending backend tool approval. Future integration must
+permit only one pending approval per round and reject unexpected multiplicity rather
+than silently selecting one. Browser-result batches are unchanged.
+Request size remains 512000 UTF-8 JSON bytes.
+Neither tool input nor history, identity, document state or workspace overrides are
+accepted. The transport will extract decisions from native UI parts in a later task;
+no separate approval endpoint or transport was added.
+
+The controller dispatches approval to `AssistantApprovalService`, never admission,
+and binds the gateway user and workspace/session path. **Pending approval persistence
+and SDK resumption are not implemented yet:** valid decisions currently return
+`409 approvalNotPending`; no model, tool, lease or billing work is started.
+Successful SSE dispatch is covered with a mocked owner, not claimed as live approval.
+The legacy `POST .../messages` alias remains new-prompt-only.
+
+Once state/resumption is implemented in Tasks 2–3, exact pending ownership, live write
+permission and the original deadline must be checked before the atomic claim.
+Identical consumed submissions return stable `409 approvalAlreadyApplied`;
+conflicting decisions return `409 approvalDecisionConflict`, with no second execution.
+Those outcomes are defined contracts, not implemented claim logic in Task 1.
+Generated Zod validators strip unknown properties;
+strict runtime parsing is authoritative for mixed bodies, scope and byte bounds.
+
 ## Permission cases
 
 Use existing `GetUserWorkspaceItemPermissions` capabilities, not role names.
@@ -107,6 +139,8 @@ Handler/caller verification cases for the remaining Stage 02 tasks:
 - `AssistantResultsService` owns one-shot claim, exact pending-output validation and
   continuation leases through `resumeRun`; it does not debit another generation.
 - `AssistantCancellationService` owns live permission checks and task/run cancellation.
+- `AssistantApprovalService` is the fail-closed decision dispatch boundary for
+  Stage 04 Task 1. It does not yet persist approvals or resume the SDK.
 - `AssistantRuntime` contains the existing Redis-backed model loop, checkpoints,
   handoff and startup-failure compensation. Its `stream` takes prepared task/binding,
   release callback and authorized tool context, not HTTP bodies or preparation

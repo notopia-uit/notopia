@@ -11,6 +11,7 @@ export * from './ai-message-page';
 export * from './ai-open-note-output';
 export * from './ai-open-note-result';
 export * from './ai-run';
+export * from './ai-run-request';
 export * from './ai-session';
 export * from './ai-session-page';
 export * from './ai-text-part';
@@ -31,5 +32,6 @@ export * from './send-ai-session-message-message-parts-inner';
 export * from './stateless-ai-chat';
 export * from './stateless-ai-chat-messages-inner';
 export * from './stream-ai-request';
+export * from './submit-ai-approval-response';
 export * from './submit-ai-client-action-result';
  

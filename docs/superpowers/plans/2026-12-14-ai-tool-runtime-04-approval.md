@@ -1,62 +1,232 @@
 # AI Tool Runtime 04 — Native Approval Implementation Plan
 
-**Goal:** Add secure native approvals without confusing them with editor review.
+**Status:** Task 1 separately authorized and completed 2026-12-15. Tasks 2–6 remain planned, not implemented. Approval is fail-closed until pending state and SDK resumption exist.
+**Goal:** Native user approval through the existing chat/run transport, with secure continuation and independent editor review.
 **Spec:** [Design](../specs/2026-12-14-ai-tool-runtime-04-approval-design.md).
-**Depends on:** Stages 01–03.
-**Architecture:** SDK-native approval, application-owned policy/pending state/authentication, per-action presenters.
+**Depends on:** Stages 02–03 complete. Stage 01 remains no-go; resolve it or obtain separate authorization for SDK 6/current-runtime implementation.
+**Architecture:** SDK-native request/response, existing run route, server-owned pending state and runner-owned lifecycle.
+**Stack:** Retained SDK 6, NestJS, PostgreSQL application history, Redis task/accounting authority, existing shared Chat/BlockNote integration.
 
-### Task 1: Define approval contract and server-owned pending state
+## Decisions and constraints
 
-**Files:**
+- No dedicated approval endpoint/controller or separate approval transport.
+- UI calls `addToolApprovalResponse`; the native completion predicate triggers the existing transport.
+- Extend `POST .../sessions/{sessionId}/runs`; preserve the new-prompt body.
+- Extract only current decisions, never submit replacement model history as authority.
+- One backend approval per round and one decision per request; reject unexpected multiplicity without executing or silently dropping calls. Browser-result batching is unchanged.
+- Keep browser-result submission separate; no new action/batch ID or public hook token.
+- Pending approval is active work, not a completed run or an editor proposal.
+- Preserve initiating-user ownership, original deadline/steps, one credit and Stop fencing.
+- No Workflow adoption, SDK upgrade, real mutation or generic plugin framework.
 
-- Create `api/ai/paths/workspaces_{workspaceId}_sessions_{sessionId}_runs_{runId}_approvals_{approvalId}_decision.yaml`, schemas/parameters under `api/ai/components/`; modify `openapi.yaml`.
-- Create `apps/ai/src/ai/approval/{approval-policy,approval.types,approval.service}.ts` and `assistant-approvals.controller.ts`.
-- Modify task/run state types, persistence and migrations under `apps/ai/src/database/` as required; register migrations explicitly.
+## Verified baseline, not application implementation
 
-**Interfaces:** Pending approval with exact owner/call/input/revision/deadline; approve/deny submission; stable duplicate outcome; SDK-selected approval representation.
+Four retained compatibility cases exercise approve/deny with automatic/manual submission
+through real SDK 6 `Chat` and `DefaultChatTransport` to the same controlled HTTP route.
+IDs/input/decision survive, the response resolves the tool state and streams continued
+text. A separate application-transport test proves this currently rejects native
+approval continuation before network I/O.
 
-- [ ] Define the current tool policy matrix: reads automatic, no production mutation enabled, test-only sensitive tool for protocol verification.
-- [ ] Design one authoritative pending/decision store for the pre-Workflow runtime, with atomic decision consumption and stage 05 migration/removal mapping.
-- [ ] If introducing `awaiting-approval`, update all active-run indexes, admission/delete checks, reconciliation and response mappings so a waiting run still blocks another run.
-- [ ] Specify safe 404/409/expired/dependency-failure behavior without leaking inaccessible calls.
-- [ ] Generate with `nx gen api`, lint contracts and add only required explicit database migrations.
+Evidence: `packages/ui/src/lib/assistant-approval-compatibility.spec.ts`,
+`packages/ui/src/lib/assistant-transport.spec.ts`; 63 UI tests, UI typecheck and lint
+passed. Logs: `tmp/ai/approval-auto-submit-{tests,typecheck,lint}.log`.
+An initial mock omitted terminal tool output/next-step delimiting and repeatedly
+triggered automatic submission; the corrected fixture rejects a third request.
+This does not prove authenticated backend integration or WorkflowAgent compatibility.
 
-### Task 2: Connect SDK approval to authenticated application decisions
+## Task 1: Extend the existing run contract
 
-**Files:** Modify `assistant-runtime.ts`, tool composition, `assistant-stream.ts`, `approval.service.ts`, `assistant-approvals.controller.ts` and session transcript sanitization.
+**Files — modify:**
 
-**Interfaces:** Version-selected native approval request/response; exact pending call validation; one-shot decision claim and resume.
+- `api/ai/paths/workspaces_{workspaceId}_sessions_{sessionId}_runs.yaml`
+- `api/ai/openapi.yaml`, `api/ai/README.md`, `api/ai/tests/contracts.test.mjs`
+- `apps/ai/src/ai/chat-request.dto.ts`, `assistant-runs.controller.ts`
+- `api/openapi-ts.config.ts` only if needed to preserve SSE generation classification.
 
-- [ ] Record pending approval before exposing its actionable stream event.
-- [ ] Authenticate the initiator and recheck live write access; compare current stored call/input/revision/deadline before consuming a decision.
-- [ ] Preserve original tool input across schema transformations; do not sign or compare a different normalized payload accidentally.
-- [ ] Handle duplicate and conflicting decisions atomically across replicas; resume once without another credit debit.
-- [ ] Ensure denied, expired, cancelled and stale requests cannot execute; propagate failures instead of treating them as approval.
-- [ ] Sanitize saved approval parts and attribution; exclude live credentials and hook handles.
+**Files — create:** Named schemas under `api/ai/components/schemas/` for
+`SubmitAiApprovalResponse` and the mutually exclusive `AiRunRequest`.
+Generate clients/models rather than hand-editing them.
 
-### Task 3: Add approval UI separate from client executors
+**Interface:** Existing new-prompt body OR
+`{ runId, taskId, approvalId, approved }`, through the same POST route.
+Successful approval continuation returns the existing UI SSE protocol.
 
-**Files:** Create `packages/ui/src/components/assistant-approval.tsx` and `packages/ui/src/lib/assistant/approvals/{approval-presenter,approval-transport}.ts`; modify `assistant-view.tsx`, protocol/history rendering and hook wiring. Add per-action presenter files only when an action is selected.
+- [x] Specify named, closed schemas; one nonblank native approval ID, one boolean decision and the existing 512000-byte request limit. Keep new-prompt clients compatible.
+- [x] Reject bodies mixing prompt and decision purposes, extra identity/history/tool-input fields and malformed scope.
+- [x] Separate the legacy `POST .../messages` new-prompt alias from the expanded run dispatcher.
+- [x] Route approval bodies directly to their owner service, not admission; never append another user prompt or create another run.
+- [x] Specify safe errors and duplicate behavior: stable identical `approvalAlreadyApplied` conflict, conflicting `approvalDecisionConflict`, neither resuming twice.
+- [x] Run `nx gen api`, `nx lint api` and contract tests. Keep run requests classified as SSE; ordinary CRUD/cancel stay generated JSON operations.
 
-**Interfaces:** Typed approval card with bounded server preview; approve/deny callback via authenticated endpoint; pending/deciding/approved/denied/expired states mapped to the selected SDK.
+**Verification / exit:** Contract tests demonstrate both request shapes and reject mixed bodies. HTTP tests demonstrate new-prompt compatibility, direct owner dispatch and no admission for approval.
 
-- [ ] Show the precise target/effect and remaining validity; disable controls while deciding and on terminal states.
-- [ ] Route native approval responses through the application endpoint, not an unauthenticated hook URL or generic prompt message.
-- [ ] Keep backend execution out of browser handlers; no mutation fetch in a presenter.
-- [ ] Keep Accept/Discard and Commit controls independent in copy, state and tests.
-- [ ] Render historical approvals without active buttons that can resume saved tool parts.
+### Task 1 evidence and deliberate boundary
 
-### Task 4: Adversarial approval verification
+Named `AiRunRequest` branches reference `SendAiSessionMessage` and
+`SubmitAiApprovalResponse`; generated Nest models and client types/validators were
+regenerated from source. The operation ID and SSE classification remain unchanged.
+Runtime parsing rejects mixed bodies, forged context/history/input, invalid UUIDs,
+blank/oversized approval IDs, invalid booleans, obsolete approval arrays
+and oversized requests. Native IDs are not trimmed or rewritten.
 
-**Files:** Create `apps/ai/tests/approval.spec.ts`, UI approval tests and a test-only sensitive tool fixture; extend session-generation/access tests.
+`AssistantApprovalService` was created early only as the owner dispatch boundary.
+It currently rejects every valid decision with `409 approvalNotPending`; no pending
+approvals are issued. HTTP tests mock its eventual stream to prove dispatch and use
+the real fail-closed owner to prove present behavior. Tasks 2–3 must replace that gate
+with authorized pending-state consumption and SDK resumption; duplicate outcome codes
+are specified now, not implemented prematurely.
 
-- [ ] Reject another user, cross-workspace/run/call IDs, modified input, revoked access and expired approval.
-- [ ] Double-submit approve concurrently: one resume/side effect; approve-versus-deny race has one stable winner.
-- [ ] Deny: zero executor invocations; stop-before-decision: no revival or additional debit.
-- [ ] Simulate persistence failure before publishing approval and after decision claim; verify fenced recovery/compensation, not silent success.
-- [ ] Verify approval does not Accept, Discard or Commit document proposals.
-- [ ] Run relevant API/UI tests and affected typecheck/lint.
+Checks passed: `nx gen api`, `nx lint api`, five contract tests,
+`nx lint ai --fix`, `nx typecheck ai`, `nx typecheck packages/ui`,
+`nx build ai --configuration=production`, and uncached AI tests:
+**131 passed, 36 infrastructure-dependent skipped**. These skips are not atomicity
+evidence; no storage behavior changed in Task 1. Logs:
+`tmp/ai/stage04-task1-{generation,contract-lint,lint,typecheck,ui-typecheck,build,tests}.log`.
+No UI production transport change, new endpoint, task-store mutation or Workflow adoption.
 
-## Verification budget / exit
+### Follow-up: singular decision contract
 
-Stage 04 implementer owns authorization and one-shot decisions. Use deterministic sensitive-tool counters plus real-store concurrency for atomicity; a UI click test alone cannot establish it. No real mutation tool is required or authorized. Exit requires exact-call, initiator-only decisions, denial safety, native UI states and preserved accounting.
+The decision body is now `{ runId, taskId, approvalId, approved }`; approval arrays
+are rejected by strict HTTP parsing. Source schemas, generated models/clients, HTTP
+tests and this plan/spec agree. Obsolete generated batch models from this
+investigation were moved under `tmp/ai/stage04-obsolete-generated-models/`.
+Browser-result batching is unchanged.
+
+A fifth native compatibility case confirms the completion predicate returns false
+while a second approval remains unanswered, then true after both decisions. This
+does not implement multi-approval application support: Tasks 2–4 must enforce one
+pending backend approval per round and fail closed on unexpected multiplicity.
+
+Follow-up checks passed: API generation/lint and five contract tests, AI/UI
+typecheck/lint, production AI build, **131 AI tests passed (36 infrastructure skips)**
+and **64 UI tests passed**. Logs: `tmp/ai/stage04-single-*.log`. No pending-state,
+SDK-resume or UI transport implementation was added by this correction.
+
+## Task 2: Add pending approval to the existing state authority
+
+**Files — create:**
+
+- `apps/ai/src/ai/approval/approval.types.ts`
+- `apps/ai/src/ai/approval/approval-policy.ts`
+
+**Files — modify:** `assistant-task.types.ts`, `usage/assistant-task.service.ts`,
+`usage/assistant-task.scripts.ts`, `sessions/session-runs.service.ts`,
+`database/entities/ai-run.entity.ts`, session DTO/status mappings and
+`ai/ai.module.ts`. Add/register explicit database migrations only for required
+status/index changes under `apps/ai/src/database/migrations/`. Extend the existing
+`apps/ai/src/ai/approval/approval.service.ts` fail-closed owner rather than creating
+another service.
+
+**Interface:** One pending native approval with exact stored call/input, bounded
+preview, owner/run/task, revision and original deadline; atomic decision claim.
+Redis is the live authority; PostgreSQL is the run/history projection.
+
+- [ ] Define reads as automatic; existing browser handoffs unchanged; sensitive tool enabled only in test composition.
+- [ ] Add `awaiting-approval` to task/run lifecycle. Audit every active-status check, partial unique index, admission/delete guard, cancellation and expiry reconciliation.
+- [ ] Store original SDK call input separately from preview formatting; do not change what is approved through normalization.
+- [ ] Extend existing Lua/state transitions for pending registration and atomic single-decision claim. No parallel approval database engine.
+- [ ] Validate owner/run/task, exact pending approval ID, revision, deadline and prior decision under the atomic claim.
+- [ ] Retain the decision outcome for bounded retry detection; same decision is a stable conflict, opposite decision a distinct conflict, with no second execution.
+- [ ] Keep terminal/expired/cancelled tasks non-resumable; release waiting-stream concurrency and preserve accounting state.
+
+**Verification / exit:** Real Redis concurrent approve/approve and approve/deny tests establish one winning claim. Real PostgreSQL tests establish one active run while awaiting approval, blocked deletion and unchanged terminal outcomes.
+
+## Task 3: Connect SDK requests and responses to the state transitions
+
+**Files — modify:** `assistant-runtime.ts`, `assistant-stream.ts`,
+`tools/create-tools.ts`, `approval/approval.service.ts`,
+`sessions/session-transcript.ts` and shared compensation/accounting paths only as needed.
+**Files — create:** Deterministic sensitive-tool fixture under `apps/ai/tests/fixtures/`.
+
+**Interface:** SDK 6 `needsApproval`, native request parts, and server-constructed
+`tool-approval-response` messages continuing the existing run.
+
+- [ ] Use the real SDK approval protocol; do not create a model-callable permission-request tool.
+- [ ] Enforce one pending approval per model round before publishing actionable chunks; reject multiple approval requests without executor calls or silently dropping any request.
+- [ ] Intercept/buffer actionable request chunks until exact pending state and application checkpoint persist. Failure before persistence exposes no actionable card.
+- [ ] Finish the HTTP segment without marking the run completed; preserve remaining steps and original deadline.
+- [ ] Authenticate gateway identity, recheck live session write access and initiator before consuming a decision; do not trust echoed tool inputs or client history.
+- [ ] Reconstruct the SDK response using server-owned transcript and the stored approval ID/call/input.
+- [ ] Resume with a continuation lease, not a second billing reservation/debit; recheck permissions before the approved executor starts.
+- [ ] Denial produces zero executor invocations and lets the model continue; expiry/Stop/stale/conflicting decisions cannot revive work.
+- [ ] On failure after decision claim, fence/terminate and log compensation; never retry uncertain sensitive work as if exactly-once execution were guaranteed.
+- [ ] Persist sanitized attribution/native approval history without tokens, live hooks or executable reload state.
+
+**Verification / exit:** Fixture counter stays zero before approval and after denial; approval continues once. Fault injection covers pending persistence, projection failure, post-claim failure, lease failure and provider failure without extra credits or unsafe retries.
+
+## Task 4: Integrate native automatic submission with the runner
+
+**Files — modify:**
+
+- `packages/ui/src/lib/assistant/transport.ts`
+- `packages/ui/src/lib/assistant/runner.ts`
+- `packages/ui/src/lib/assistant/protocol.ts`
+- `packages/ui/src/hooks/use-assistant-chat.ts`
+- Existing transport, runner and approval compatibility specs.
+
+**Files — create:** A small `packages/ui/src/lib/assistant/approvals/approval-response.ts`
+helper only for extracting/validating native live decision parts; no second transport.
+
+**Interface:** Native `addToolApprovalResponse` invokes automatic submission through
+the existing transport. Runner retains the active run across approval waits and owns
+the resulting request/stream's cancellation and completion.
+
+- [ ] Add transport approval extraction before the user-prompt branch; accept exactly one fresh decision matching the current server-issued task/run and pending approval. Reject multiple pending/decided approvals instead of taking the first.
+- [ ] Send the Task 1 decision envelope to the existing `/runs` URL; preserve existing new-prompt and browser `/client-results` paths.
+- [ ] Use `lastAssistantMessageIsCompleteWithApprovalResponses` with a live runner fence; do not globally auto-submit browser tool outputs.
+- [ ] Introduce explicit waiting/deciding lifecycle while retaining the same task binding, deadline and AbortController ownership.
+- [ ] Refactor terminal cleanup so the first approval segment's finish does not clear the live task, mark proposals ready, or permit another prompt.
+- [ ] Track automatic request completion/errors in the same coordinator; settle once, including another approval round or later browser handoff.
+- [ ] Stop/dispose/timeout fences pending decisions and aborts active approval continuation, including races during request preparation.
+- [ ] Require the resumed stream to resolve the approval tool state; reject repeated automatic submissions rather than looping on old parts.
+
+**Verification / exit:** Real Chat plus controlled HTTP tests exercise approve/deny, rejection of unexpected multiple pending approvals, repeat single-approval rounds, mixed browser handoff, Stop-before-send and Stop-in-stream. Verify the native completion predicate waits for all approval parts, so this stage must enforce its single-pending invariant before cards are exposed. Native API causes the request—no custom card fetch. Saved history cannot submit a decision.
+
+## Task 5: Render approval without changing editor review
+
+**Files — create:** `packages/ui/src/components/assistant-approval.tsx` and a small
+`packages/ui/src/lib/assistant/approvals/approval-presenter.ts` for bounded preview
+mapping. Add action-specific presenters only when a real tool is separately selected.
+**Files — modify:** `assistant-view.tsx`, `assistant-history.ts` and relevant UI/browser tests.
+
+**Interface:** SDK-native approval state plus authorized server preview;
+Approve/Deny callbacks call `chat.addToolApprovalResponse({ id, approved })`.
+
+- [ ] Show exact target/effect and remaining validity, not raw arbitrary model markup.
+- [ ] Disable controls while deciding and after consumption, denial, cancellation or expiry.
+- [ ] Display historical approval/attribution without live controls or automatic resubmission after hydration.
+- [ ] Keep backend execution out of the presenter; no mutation request or direct Workflow hook.
+- [ ] Keep Approve/Deny distinct from Accept/Discard and Commit in labels, state and event handlers.
+- [ ] Verify keyboard access, meaningful button labels and visible pending/error states using existing UI primitives.
+
+**Verification / exit:** Card tests establish correct native callback/disabled states; real editor/browser fixture establishes approval does not accept, discard or commit proposals and preserves collaborator-safe review.
+
+## Task 6: Close the security/regression evidence and extension docs
+
+**Files — create/extend:** `apps/ai/tests/approval.spec.ts`, real-store approval cases,
+`service-boundaries.spec.ts`, `session-generation.spec.ts`, UI approval/runner/transport
+specs and `packages/ui/tests/browser/`. Update `apps/ai/AGENTS.md`,
+`HOW_TO_ADD_TOOLS.md`, `packages/ui/AGENTS.md`, API README and this plan/spec.
+
+- [ ] Reject another user, cross-workspace/session/run/task/approval IDs, revoked access, missing pending state, modified payload, unexpected multiple approvals and expired decisions.
+- [ ] Establish real-store single consumption, stable identical retry and approve-versus-deny conflict; count actual model/executor starts.
+- [ ] Verify awaiting approval blocks another run; Stop wins against late decisions; original deadline/steps and one credit remain unchanged.
+- [ ] Distinguish retry-safe decision consumption from at-least-once/uncertain tool execution; no product mutation claim without Stage 06.
+- [ ] Run API generation/contract lint/tests; AI/UI tests and typecheck/lint; affected production builds and focused real-editor browser evidence.
+- [ ] Provide disposable Redis/Postgres test endpoints for atomicity evidence. Skips do not pass that claim; record missing infrastructure as a limitation/blocker.
+- [ ] Record commands, versions, evidence paths, failures and final status. Document native registration and Stage 05 replacement mapping.
+
+## Verification budget and exit
+
+| Claim                                         | Owner                | Minimum decisive evidence                                                      |
+| --------------------------------------------- | -------------------- | ------------------------------------------------------------------------------ |
+| Native client response reaches existing route | Stage 04 implementer | Real Chat/HTTP transport approval and denial, no new URL                       |
+| Decision is initiator-only and one-shot       | Stage 04 implementer | HTTP scope tests plus real Redis concurrency and PostgreSQL active-run checks  |
+| Approval wait preserves lifecycle/accounting  | Stage 04 implementer | Runner Stop/expiry races plus lease/debit counters across backend continuation |
+| No denied/uncertain replayed side effect      | Stage 04 implementer | Executor counters and persistence/post-claim fault injection                   |
+| Editor review stays independent               | Stage 04 implementer | Focused real BlockNote/Yjs browser fixture plus history hydration checks       |
+
+Reuse unchanged evidence only with explicit scope. Do not count the SDK-only baseline
+as integrated application proof, or the browser fixture as authenticated live-stack proof.
+Exit requires all decisive claims, no dedicated approval endpoint, no new product mutation,
+and a recorded review of remaining deployment limitations. Stage 05 is not started here.

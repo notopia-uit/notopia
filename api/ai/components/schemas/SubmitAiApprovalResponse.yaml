@@ -1,0 +1,28 @@
+type: object
+additionalProperties: false
+description: >-
+  One native SDK decision for one server-recorded pending backend tool call.
+  At most 512000 UTF-8 JSON bytes. No replacement history, tool input or identity.
+  Gateway identity and the session path bind the initiator. No new admission or debit.
+  Pending approval persistence and SDK resumption are not yet enabled, so valid
+  submissions currently return 409 approvalNotPending without model/tool execution.
+properties:
+  runId:
+    type: string
+    format: uuid
+    examples: [00000000-0000-4000-8000-000000000114]
+  taskId:
+    type: string
+    format: uuid
+    examples: [00000000-0000-4000-8000-000000000115]
+  approvalId:
+    type: string
+    minLength: 1
+    maxLength: 200
+    pattern: '\S'
+    description: Exact native SDK approval ID; the server supplies the corresponding tool call and input.
+    examples: [approval-123]
+  approved:
+    type: boolean
+    examples: [true]
+required: [runId, taskId, approvalId, approved]

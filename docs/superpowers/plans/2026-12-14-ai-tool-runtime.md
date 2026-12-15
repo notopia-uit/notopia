@@ -9,8 +9,16 @@ Workflow release is approved by that work.
 
 Stage 03 was then separately authorized and completed on 2026-12-15: individual
 backend tools, fenced application action dispatch and editor bridge isolation,
-with real BlockNote/Yjs regression evidence. Stage 04 has not started. Stage 01's
+with real BlockNote/Yjs regression evidence. Stage 04 Task 1 was subsequently
+separately authorized and completed: native decision contract, strict parsing and
+existing-route dispatch. Approval remains fail-closed pending Tasks 2–3. Stage 01's
 production gate remains no-go.
+
+Stage 04 was replanned on 2026-12-15 after SDK 6 transport verification:
+native `addToolApprovalResponse` and automatic submission through the existing
+run route, with no dedicated approval endpoint. The rewritten spec/plan cover
+transport dispatch, server-owned decisions, runner lifecycle and independent
+editor review. Only Task 1 has since been authorized; the remaining tasks are plans.
 
 **Goal:** Prepare the AI assistant for more tools without growing a monolithic backend service or browser runner. Separate responsibilities, adopt native tool approval and a durable Workflow runtime, and establish retry-safe mutation boundaries.
 
@@ -34,6 +42,7 @@ Stages are review gates, not a requirement to deploy seven intermediate producti
 
 - Backend tools execute server reads and mutations. Frontend actions open editors and delegate document operations to the supported BlockNote executor. Approval presenters do not execute backend mutations.
 - Approve/Deny precedes a sensitive action. Accept/Discard reviews browser document suggestions. Commit persists a reviewed document through the existing product flow. These are different decisions.
+- Approval uses the native SDK response and existing authenticated run transport/route; no dedicated decision endpoint or separate approval transport.
 - Prefer one compatible SDK generation, evaluating SDK 7 first. SDK 6 is a deliberate verified fallback; a mixed assistant/editor stack requires demonstrated isolation, not casts or dependency overrides.
 - Workflow owns durable orchestration. PostgreSQL retains application sessions/runs/history; Redis retains accounting, throttle and concurrency controls. Do not retain two competing live-task state machines.
 - No new create/move/delete tool is selected here. Stage 06 provides safety requirements; its real product-tool slice is blocked until the user chooses one.

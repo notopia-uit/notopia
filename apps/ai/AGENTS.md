@@ -134,6 +134,17 @@ separate from the execution/error wrapper.
 timeout/disconnect/piping. `AiService` is only the temporary legacy `POST /ai`
 dispatcher. The legacy session-message handler delegates to admission too.
 
+Stage 04 Task 1 extends `POST .../:sessionId/runs` with a closed alternative body:
+`{ runId, taskId, approvalId, approved }`. One pending backend approval is allowed per
+round; future integration must fail closed on unexpected multiplicity, not discard
+other decisions. Browser-result batches remain unchanged. `parseRunRequest` validates
+scope, strict purpose separation, bounded/unique native IDs and request bytes.
+Decisions dispatch directly to `AssistantApprovalService`, not admission.
+The legacy POST messages alias remains prompt-only. No dedicated approval endpoint
+exists. Pending state and SDK resumption are not enabled yet: the approval owner
+returns 409 `approvalNotPending` without model/tool/billing activity. Do not mistake
+contract/dispatch tests for working end-to-end approval or atomic claim evidence.
+
 Name run creation explicitly: controller/admission `createRun`, result owner
 `resumeRun`. Assistant inputs live in `assistant-input.ts`, without editor-mode
 flags. `createFromConversation` is the admission path for server-loaded history

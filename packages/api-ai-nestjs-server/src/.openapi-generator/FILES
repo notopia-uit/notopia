@@ -32,6 +32,7 @@ models/ai-message-page.ts
 models/ai-message.ts
 models/ai-open-note-output.ts
 models/ai-open-note-result.ts
+models/ai-run-request.ts
 models/ai-run.ts
 models/ai-session-page.ts
 models/ai-session.ts
@@ -54,5 +55,6 @@ models/send-ai-session-message.ts
 models/stateless-ai-chat-messages-inner.ts
 models/stateless-ai-chat.ts
 models/stream-ai-request.ts
+models/submit-ai-approval-response.ts
 models/submit-ai-client-action-result.ts
 tsconfig.json

@@ -4,7 +4,7 @@ parameters:
 post:
   operationId: createAiSessionRun
   tags: [AiRunStream]
-  summary: Admit a new assistant run and stream its response
+  summary: Admit an assistant run or continue it with native approval decisions
   description: >-
     Handler and in-repository callers are migrated. Replaces POST session
     messages for new prompts. Requires workspace item write and AI allowance.
@@ -19,6 +19,15 @@ post:
     document snapshots in history.
     Disconnect still aborts generation; no durable reconnect is introduced.
     Entire request is limited to 512000 UTF-8 JSON bytes.
+    Alternatively accept a closed approval-decision envelope for an existing run,
+    without admitting a new run or charging another credit. Approval persistence
+    and resumption are not yet enabled; valid decisions currently fail closed with
+    409 approvalNotPending. Once enabled, only the initiating user with current
+    write access may decide one exact pending backend tool approval before its original
+    deadline. Identical consumed decisions return 409 approvalAlreadyApplied;
+    conflicting decisions return 409 approvalDecisionConflict. Neither starts a
+    second continuation. Stored server history and tool input remain authoritative.
+    The legacy POST session messages alias remains new-prompt-only.
   security:
     - Oauth2: [openid]
     - OIDC: [openid]
@@ -29,7 +38,7 @@ post:
     content:
       application/json:
         schema:
-          $ref: ../components/schemas/SendAiSessionMessage.yaml
+          $ref: ../components/schemas/AiRunRequest.yaml
   responses:
     '200':
       $ref: ../components/responses/Stream.yaml

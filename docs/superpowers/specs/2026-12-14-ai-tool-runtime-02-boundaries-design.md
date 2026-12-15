@@ -30,15 +30,14 @@ Shared context resolution and stream response plumbing may be small shared helpe
 
 All assistant run paths are nested under `/ai/workspaces/{workspaceId}/sessions/{sessionId}`:
 
-| Method/path                                             | Purpose / stage                                                      |
-| ------------------------------------------------------- | -------------------------------------------------------------------- |
-| `POST /ai/editor/generations`                           | Editor stream — 02                                                   |
-| `POST .../runs`                                         | New user prompt and run — 02                                         |
-| `POST .../runs/{runId}/client-results`                  | Exact recorded browser results — 02; durable transport refined in 05 |
-| `POST .../runs/{runId}/cancel`                          | Initiator cancellation — 02                                          |
-| `POST .../runs/{runId}/approvals/{approvalId}/decision` | Decision — 04                                                        |
-| `GET .../runs/{runId}`                                  | Authorized status — 05                                               |
-| `GET .../runs/{runId}/events`                           | Authorized reconnect stream if stage 01 proves this transport — 05   |
+| Method/path                            | Purpose / stage                                                      |
+| -------------------------------------- | -------------------------------------------------------------------- |
+| `POST /ai/editor/generations`          | Editor stream — 02                                                   |
+| `POST .../runs`                        | New user prompt/run — 02; native approval continuation envelope — 04 |
+| `POST .../runs/{runId}/client-results` | Exact recorded browser results — 02; durable transport refined in 05 |
+| `POST .../runs/{runId}/cancel`         | Initiator cancellation — 02                                          |
+| `GET .../runs/{runId}`                 | Authorized status — 05                                               |
+| `GET .../runs/{runId}/events`          | Authorized reconnect stream if stage 01 proves this transport — 05   |
 
 Endpoint names are the planning baseline. Stage 01 may require a reviewed transport adjustment, not a hidden compatibility hack. No endpoint is created for every internal server tool.
 

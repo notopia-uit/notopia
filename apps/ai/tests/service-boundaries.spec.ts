@@ -6,6 +6,7 @@ import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vites
 
 import { AiController } from '../src/ai/ai.controller';
 import { AiService } from '../src/ai/ai.service';
+import { AssistantApprovalService } from '../src/ai/approval/approval.service';
 import { AssistantAdmissionService } from '../src/ai/assistant-admission.service';
 import { AssistantCancellationService } from '../src/ai/assistant-cancellation.service';
 import { AssistantResultsService } from '../src/ai/assistant-results.service';
@@ -14,6 +15,7 @@ import {
   parseClientResults,
   parseEditorGeneration,
   parseRunCancellation,
+  parseRunRequest,
 } from '../src/ai/chat-request.dto';
 import { EditorGenerationController } from '../src/ai/editor-generation.controller';
 import { EditorGenerationService } from '../src/ai/editor-generation.service';
@@ -51,6 +53,9 @@ const stream = () =>
 const editor = { stream: vi.fn(stream) };
 const admission = { createRun: vi.fn(stream), createFromConversation: vi.fn(stream) };
 const results = { resumeRun: vi.fn(stream) };
+const approvalService = new AssistantApprovalService();
+const approvals = { resumeRun: vi.fn(approvalService.resumeRun.bind(approvalService)) };
+const approvalBody = { runId, taskId, approvalId: 'approval-1', approved: true };
 const cancellation = {
   cancelRun: vi.fn(() => Promise.resolve()),
   cancel: vi.fn(() => Promise.resolve()),
@@ -66,6 +71,7 @@ const cancellation = {
     { provide: AssistantAdmissionService, useValue: admission },
     { provide: AssistantResultsService, useValue: results },
     { provide: AssistantCancellationService, useValue: cancellation },
+    { provide: AssistantApprovalService, useValue: approvals },
   ],
 })
 class BoundaryTestModule {}
@@ -112,6 +118,65 @@ describe('responsibility-specific HTTP routes', () => {
     expect(admission.createRun).not.toHaveBeenCalled();
     expect(results.resumeRun).not.toHaveBeenCalled();
     expect(cancellation.cancelRun).not.toHaveBeenCalled();
+    expect(approvals.resumeRun).not.toHaveBeenCalled();
+  });
+
+  it('dispatches native approval to its owner through the existing run route, never admission', async () => {
+    approvals.resumeRun.mockImplementationOnce(stream);
+    const response = await post(`${base}/runs`, approvalBody);
+    expect(response.status).toBe(200);
+    expect(response.headers.get('content-type')).toContain('text/event-stream');
+    expect(await response.text()).toContain('[DONE]');
+    expect(approvals.resumeRun).toHaveBeenCalledWith(
+      { ...approvalBody, workspaceId, sessionId },
+      'writer',
+      expect.any(AbortSignal),
+      undefined
+    );
+    expect(admission.createRun).not.toHaveBeenCalled();
+    expect(results.resumeRun).not.toHaveBeenCalled();
+    const legacy = await post(`${base}/messages`, approvalBody);
+    expect(legacy.status).toBe(400);
+    await legacy.text();
+    expect(approvals.resumeRun).toHaveBeenCalledTimes(1);
+  });
+
+  it('fails closed before pending approval persistence/resumption is enabled', async () => {
+    const response = await post(`${base}/runs`, approvalBody);
+    expect(response.status).toBe(409);
+    expect(await response.text()).toContain('approvalNotPending');
+    expect(admission.createRun).not.toHaveBeenCalled();
+    expect(results.resumeRun).not.toHaveBeenCalled();
+    const unauthenticated = await post(`${base}/runs`, approvalBody, false);
+    expect(unauthenticated.status).toBe(401);
+    await unauthenticated.text();
+    expect(approvals.resumeRun).toHaveBeenCalledTimes(1);
+  });
+
+  it('rejects mixed or forged approval envelopes before invoking either owner', async () => {
+    for (const body of [
+      { ...approvalBody, message },
+      { ...approvalBody, messages: [message] },
+      { ...approvalBody, workspaceId },
+      { ...approvalBody, userId: 'other' },
+      { ...approvalBody, input: { destination: 'different' } },
+      { ...approvalBody, approved: 'true' },
+      { ...approvalBody, approvals: [{ id: 'approval-1', approved: false }] },
+      { runId, taskId, approvals: [{ id: 'approval-1', approved: true }] },
+      { ...approvalBody, runId: 'invalid' },
+      { ...approvalBody, taskId: 'invalid' },
+      { ...approvalBody, approvalId: ' ' },
+      { ...approvalBody, approvalId: '' },
+      { ...approvalBody, approvalId: 'a'.repeat(201) },
+      { runId, taskId, approvalId: 'approval-1' },
+      { runId, taskId, approved: true },
+    ]) {
+      const response = await post(`${base}/runs`, body);
+      expect(response.status).toBe(400);
+      await response.text();
+    }
+    expect(approvals.resumeRun).not.toHaveBeenCalled();
+    expect(admission.createRun).not.toHaveBeenCalled();
   });
 
   it('routes editor and saved-session admission directly to their owners, retaining legacy paths', async () => {
@@ -183,6 +248,24 @@ describe('responsibility-specific HTTP routes', () => {
 });
 
 describe('bound request validation and terminal cancellation', () => {
+  it('validates approval scope and byte bounds without trimming native IDs', async () => {
+    for (const [workspace, session] of [
+      ['bad', sessionId],
+      [workspaceId, 'bad'],
+    ]) {
+      await expect(parseRunRequest(approvalBody, workspace, session)).rejects.toMatchObject({
+        status: 400,
+      });
+    }
+    await expect(
+      parseRunRequest({ ...approvalBody, extra: 'a'.repeat(512000) }, workspaceId, sessionId)
+    ).rejects.toMatchObject({ status: 413 });
+    const body = { ...approvalBody, approvalId: ' approval-id ', approved: false };
+    await expect(parseRunRequest(body, workspaceId, sessionId)).resolves.toEqual({
+      purpose: 'approval',
+      body: { ...body, workspaceId, sessionId },
+    });
+  });
   it('rejects invalid binding, duplicate calls, blank call IDs and oversized bodies', async () => {
     expect(() => parseClientResults(resultBody, workspaceId, sessionId, 'invalid')).toThrow();
     for (const results of [
