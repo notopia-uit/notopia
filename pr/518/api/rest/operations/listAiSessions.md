@@ -53,11 +53,11 @@ Type: `object` (schema `ai_AiSessionPage`).
   - `updatedAt` (`string<date-time>`, required): Example: `2026-12-04T09:01:00Z`.
   - `lastActivityAt` (`string<date-time>`, required): Example: `2026-12-04T09:01:00Z`.
   - `version` (`integer`, required): Optimistic mutation version. Constraints: minimum: 1, maximum: 2147483647. Example: `1`.
-  - `activeRun` (`object`, schema `ai_AiRun`): Safe run summary, never a continuation credential. Only running and awaiting-client are active. An interrupted run cannot resume; send a new prompt with a new message ID. Historical tool calls must never be replayed, including unresolved editing calls.
+  - `activeRun` (`object`, schema `ai_AiRun`): Safe run summary, never a continuation credential. Running, awaiting-client and awaiting-approval are active. An interrupted run cannot resume; send a new prompt with a new message ID. Historical tool calls must never be replayed, including unresolved editing calls.
     - `id` (`string<uuid>`, required): Example: `00000000-0000-4000-8000-000000000112`.
     - `initiatedBy` (`string`, required): Constraints: minLength: 1, maxLength: 200. Example: `user-123`.
     - `promptMessageId` (`string`, required): Constraints: minLength: 1, maxLength: 200. Example: `prompt-123`.
-    - `status` (`string`, required): Possible values: `running`, `awaiting-client`, `completed`, `cancelled`, `failed`, `interrupted`. Example: `interrupted`.
+    - `status` (`string`, required): Possible values: `running`, `awaiting-client`, `awaiting-approval`, `completed`, `cancelled`, `failed`, `interrupted`. Example: `interrupted`.
     - `targetNoteId` (`string<uuid>`): Example: `00000000-0000-4000-8000-000000000113`.
     - `startedAt` (`string<date-time>`, required): Example: `2026-12-04T09:00:00Z`.
     - `finishedAt` (`string<date-time>`): Example: `2026-12-04T09:01:00Z`.
