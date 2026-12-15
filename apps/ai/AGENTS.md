@@ -122,6 +122,14 @@ There is no web proxy. `GET /ai/health` (alias of `/live`) and
 `POST /ai/editor/generations` delegates to `EditorGenerationService`; saved run
 admission, results and cancellation delegate directly to their respective services.
 `AssistantRuntime` contains the legacy model/checkpoint/handoff loop, not Workflow.
+Individual read factories and trusted context/guards live under `ai/tools/`;
+`create-tools.ts` composes tool sets explicitly, adding workspace discovery only for
+general chat. `createAssistantTools` owns all assistant registration: writer-only
+open-note and target-bound, allowlisted document operations. The stream consumes
+the prepared tool set without adding tools. The browser open-note definition lives
+under `tools/browser/`; `authorize-editing-target.ts` rechecks the target before
+publishing a pending call. `workspace-note.ts` owns shared scoped read lookups,
+separate from the execution/error wrapper.
 `AiRequestContext` owns shared trusted context; `AiStreamResponse` owns request-bound
 timeout/disconnect/piping. `AiService` is only the temporary legacy `POST /ai`
 dispatcher. The legacy session-message handler delegates to admission too.

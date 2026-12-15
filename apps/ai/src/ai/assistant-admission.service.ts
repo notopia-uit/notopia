@@ -13,8 +13,8 @@ import { UsageService } from '#/usage/usage.service';
 import type { AssistantConversation, CreateAssistantRun } from './assistant-input';
 import { AssistantRuntime, type AssistantExecution } from './assistant-runtime';
 import { AiRequestContext } from './request-context';
-import type { CustomToolDeps } from './tools/custom-tools';
-import { authorizeEditingTarget } from './tools/open-note';
+import { authorizeEditingTarget } from './tools/authorize-editing-target';
+import type { ToolContext } from './tools/tool-context';
 
 @Injectable()
 export class AssistantAdmissionService {
@@ -92,7 +92,7 @@ export class AssistantAdmissionService {
 
   private async prepare(
     body: AssistantConversation,
-    deps: CustomToolDeps,
+    deps: ToolContext,
     execution: AssistantExecution
   ) {
     const { userId, workspaceId, abortSignal } = deps;

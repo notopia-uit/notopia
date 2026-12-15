@@ -1,13 +1,14 @@
 import type { Chat } from '@ai-sdk/react';
 import type { UIMessage } from 'ai';
 
-import type { AssistantAiBridge } from './assistant-ai';
+import { executeClientActions } from './actions/execute-client-actions';
+import type { AssistantAiBridge } from './editor/blocknote-bridge';
+import type { AssistantEditorSession } from './editor/editor-session';
 import {
   completedAssistantResults,
   type AssistantContinuation,
   type AssistantTaskData,
-} from './assistant-protocol';
-import type { AssistantEditorSession } from './assistant-session';
+} from './protocol';
 
 export interface AssistantRunState {
   busy: boolean;
@@ -65,6 +66,8 @@ export class AssistantRunner<Editor> {
   async submit(message: UIMessage) {
     if (this.disposed || this.state.busy || this.state.review) return;
     const abort = new AbortController();
+    const reservedCalls = new Set<string>();
+    const previousMessages = new Set(this.options.chat.messages.map((entry) => entry.id));
     this.abort = abort;
     this.task = undefined;
     this.continuation = undefined;
@@ -91,38 +94,37 @@ export class AssistantRunner<Editor> {
         abort.signal.throwIfAborted();
         const continuation: AssistantContinuation = this.continuation;
         this.continuation = undefined;
+        const task = this.currentTask();
         if (
-          continuation.taskId !== this.currentTask()?.taskId ||
+          !task ||
+          continuation.taskId !== task.taskId ||
+          continuation.sessionId !== task.sessionId ||
+          continuation.runId !== task.runId ||
           Date.now() >= continuation.expiresAt
         )
           throw new Error('The assistant continuation expired.');
         const response = chat.lastMessage;
-        const calls = (response?.parts ?? []).filter(
-          (part) => part.type === 'tool-openNoteForEditing' && part.state === 'input-available'
-        );
-        if (calls.length > 1) throw new Error('The assistant requested multiple target notes.');
-        for (const call of calls) {
-          if (
-            !('input' in call) ||
-            !call.input ||
-            typeof call.input !== 'object' ||
-            !('noteId' in call.input) ||
-            typeof call.input.noteId !== 'string'
-          )
-            throw new Error('Invalid target note.');
-          const target = await session.open(call.input.noteId, abort.signal);
+        if (!response || response.role !== 'assistant' || previousMessages.has(response.id))
+          throw new Error('No fresh assistant action response is available.');
+        previousMessages.add(response.id);
+        const checkActive = () => {
           abort.signal.throwIfAborted();
-          if (!this.bridge) {
-            const bridge = await this.options.bridge(session.getReadyEditor(target.sessionId));
-            abort.signal.throwIfAborted();
-            this.bridge = bridge;
-          }
-          await chat.addToolOutput({
-            tool: 'openNoteForEditing',
-            toolCallId: call.toolCallId,
-            output: { noteId: target.noteId, ready: true },
-          });
-        }
+          if (this.disposed || this.abort !== abort || this.task !== task)
+            throw new Error('The assistant run has changed.');
+        };
+        await executeClientActions(response, reservedCalls, {
+          signal: abort.signal,
+          session,
+          checkActive,
+          prepareEditor: async (editor) => {
+            if (!this.bridge) {
+              const bridge = await this.options.bridge(editor);
+              checkActive();
+              this.bridge = bridge;
+            }
+          },
+          submitOutput: (output) => chat.addToolOutput(output),
+        });
         if (!session.target || !this.bridge)
           throw new Error('No live editing session is available.');
         const results = completedAssistantResults(chat.lastMessage);

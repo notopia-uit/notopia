@@ -5,7 +5,12 @@
 Stage 02 Tasks 1–4 were separately authorized and completed on 2026-12-15:
 split-route contracts, generated artifacts, owner services, handlers, caller
 migration and boundary verification. The legacy runtime is retained and no
-Workflow release or next-stage implementation is approved.
+Workflow release is approved by that work.
+
+Stage 03 was then separately authorized and completed on 2026-12-15: individual
+backend tools, fenced application action dispatch and editor bridge isolation,
+with real BlockNote/Yjs regression evidence. Stage 04 has not started. Stage 01's
+production gate remains no-go.
 
 **Goal:** Prepare the AI assistant for more tools without growing a monolithic backend service or browser runner. Separate responsibilities, adopt native tool approval and a durable Workflow runtime, and establish retry-safe mutation boundaries.
 

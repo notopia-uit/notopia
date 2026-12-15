@@ -1,8 +1,7 @@
 import { createOpenAICompatible } from '@ai-sdk/openai-compatible';
-import { toolDefinitionsToToolSet } from '@blocknote/xl-ai/server';
 import { Inject, Injectable, Logger, Optional } from '@nestjs/common';
 import type { ConfigType } from '@nestjs/config';
-import type { ToolSet, UIMessage } from 'ai';
+import type { UIMessage } from 'ai';
 
 import { llmConfig, usageConfig } from '#/config.factory';
 import { AiRunStatus } from '#/database/entities/ai-run.entity';
@@ -12,8 +11,9 @@ import { AssistantTaskService } from '#/usage/assistant-task.service';
 import { streamAssistantTask } from './assistant-stream';
 import type { AssistantTask } from './assistant-task.types';
 import type { ToolDefinitions } from './chat-request.dto';
-import { createCustomTools, type CustomToolDeps } from './tools/custom-tools';
-import { authorizeEditingTarget } from './tools/open-note';
+import { authorizeEditingTarget } from './tools/authorize-editing-target';
+import { createAssistantTools } from './tools/create-tools';
+import type { ToolContext } from './tools/tool-context';
 
 export interface AssistantExecution {
   binding?: RunBinding;
@@ -88,26 +88,21 @@ export class AssistantRuntime {
 
   stream(
     execution: { task: AssistantTask; binding?: RunBinding; release: () => Promise<void> },
-    deps: CustomToolDeps,
+    deps: ToolContext,
     canWrite: boolean,
     toolDefinitions?: ToolDefinitions
   ) {
     const task = execution.task;
     const save = this.checkpointWriter(task, execution.binding);
-    const tools: ToolSet = createCustomTools(deps);
-    delete tools.listWorkspaces;
-    if (task.targetNoteId)
-      Object.assign(
-        tools,
-        toolDefinitionsToToolSet(
-          (toolDefinitions as Parameters<typeof toolDefinitionsToToolSet>[0]) ?? {}
-        )
-      );
+    const tools = createAssistantTools(deps, {
+      canWrite,
+      targetNoteId: task.targetNoteId,
+      toolDefinitions,
+    });
     return streamAssistantTask({
       task,
       tools,
       signal: deps.abortSignal,
-      canEdit: canWrite,
       maxOutputTokens: this.config.maxOutputTokens,
       model: createOpenAICompatible({
         baseURL: this.llm.baseUrl,

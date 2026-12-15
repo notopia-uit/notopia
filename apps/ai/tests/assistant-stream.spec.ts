@@ -4,6 +4,7 @@ import { describe, expect, it } from 'vitest';
 
 import { streamAssistantTask } from '../src/ai/assistant-stream';
 import type { AssistantTask } from '../src/ai/assistant-task.types';
+import { createOpenNoteForEditing } from '../src/ai/tools/browser/open-note-for-editing';
 
 const noteId = '00000000-0000-4000-8000-000000000010';
 const task: AssistantTask = {
@@ -76,7 +77,6 @@ describe('assistant stream handoff', () => {
       task,
       model: viewerModel,
       tools: {},
-      canEdit: false,
       maxOutputTokens: 100,
       signal: new AbortController().signal,
       authorize: () => Promise.reject(new Error('Unexpected edit')),
@@ -97,7 +97,7 @@ describe('assistant stream handoff', () => {
     const stream = await streamAssistantTask({
       task,
       model: model(),
-      tools: {},
+      tools: { openNoteForEditing: createOpenNoteForEditing() },
       maxOutputTokens: 100,
       signal: new AbortController().signal,
       authorize: () => {
@@ -131,7 +131,7 @@ describe('assistant stream handoff', () => {
     const stream = await streamAssistantTask({
       task,
       model: model(),
-      tools: {},
+      tools: { openNoteForEditing: createOpenNoteForEditing() },
       maxOutputTokens: 100,
       signal: new AbortController().signal,
       authorize: () => Promise.reject(new Error('Access denied')),

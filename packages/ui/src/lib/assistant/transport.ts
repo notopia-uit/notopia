@@ -3,8 +3,8 @@ import type { CreateAiSessionRunData, SubmitAiClientActionResultData } from '@no
 import { createClient } from '@notopia-uit/api-gen/client';
 import { DefaultChatTransport } from 'ai';
 
-import { fetchAi } from './ai-transport';
-import { fetchAccessTokenClientSide } from './get-access-token-client-side';
+import { fetchAi } from '../ai-transport';
+import { fetchAccessTokenClientSide } from '../get-access-token-client-side';
 
 export function createAssistantTransport(api: string, workspaceId: string, sessionId?: string) {
   const root = api.replace(/\/$/, '');

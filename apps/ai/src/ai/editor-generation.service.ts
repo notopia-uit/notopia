@@ -21,7 +21,7 @@ import { UsageService } from '#/usage/usage.service';
 
 import type { BlockNoteChatBody } from './chat-request.dto';
 import { AiRequestContext } from './request-context';
-import { createCustomTools } from './tools/custom-tools';
+import { createGeneralChatTools, createReadTools } from './tools/create-tools';
 
 @Injectable()
 export class EditorGenerationService {
@@ -49,9 +49,10 @@ export class EditorGenerationService {
     );
     const tools: ToolSet = {
       ...clientTools,
-      ...createCustomTools(this.context.createToolContext(userId, workspaceId, signal)),
+      ...(Object.keys(clientTools).length
+        ? createReadTools(this.context.createToolContext(userId, workspaceId, signal))
+        : createGeneralChatTools(this.context.createToolContext(userId, workspaceId, signal))),
     };
-    if (Object.keys(clientTools).length) delete tools.listWorkspaces;
     let messages: Awaited<ReturnType<typeof convertToModelMessages>>;
     try {
       messages = await convertToModelMessages(injectDocumentStateMessages(body.messages));

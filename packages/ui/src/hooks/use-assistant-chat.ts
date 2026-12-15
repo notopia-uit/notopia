@@ -6,9 +6,12 @@ import type { UIMessage } from 'ai';
 import { useEffect, useState } from 'react';
 
 import { useAiApiUrl } from '../contexts/ai-context';
-import { AssistantRunner, type AssistantRunState } from '../lib/assistant-runner';
-import { AssistantEditorSession, type AssistantTarget } from '../lib/assistant-session';
-import { cancelAssistantTask, createAssistantTransport } from '../lib/assistant-transport';
+import {
+  AssistantEditorSession,
+  type AssistantTarget,
+} from '../lib/assistant/editor/editor-session';
+import { AssistantRunner, type AssistantRunState } from '../lib/assistant/runner';
+import { cancelAssistantTask, createAssistantTransport } from '../lib/assistant/transport';
 
 export interface AssistantChatOptions {
   sessionId: string;
@@ -32,7 +35,7 @@ export function useAssistantChat(workspaceId: string, options?: AssistantChatOpt
       chat,
       session,
       bridge: async (editor) => {
-        const { AssistantAiBridge } = await import('../lib/assistant-ai');
+        const { AssistantAiBridge } = await import('../lib/assistant/editor/blocknote-bridge');
         return new AssistantAiBridge(editor);
       },
       cancel: (taskId, task) => {

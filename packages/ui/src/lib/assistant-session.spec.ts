@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { AssistantEditorSession } from './assistant-session';
+import { AssistantEditorSession } from './assistant/editor/editor-session';
 
 describe('assistant editor readiness', () => {
   it('invalidates readiness while disconnected until resynchronized', async () => {

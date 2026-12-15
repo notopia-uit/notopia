@@ -94,6 +94,12 @@ and readable HTTP errors. Commit actions remain separate from collaborative pers
 committing updates the content available to search and the assistant.
 
 Workspace note editing uses `useAssistantChat`, `AssistantRunner`, and one shared Chat.
+The runner/protocol/transport live under `lib/assistant/`. Application-owned actions
+live in `assistant/actions/`, with a small explicit dispatcher; the runner coordinates
+lifecycle rather than parsing tool inputs. Reserve call IDs before awaiting execution,
+check abort/run fencing before output, and never dispatch saved history. The editor
+session and unchanged BlockNote request/executor/review integration live under
+`assistant/editor/`. BlockNote alone executes `applyDocumentOperations`.
 `AssistantEditorSession` gates execution on an authenticated, initially synced Hocuspocus
 room. The assistant transport sends server-issued continuation tokens and matching results,
 never replacement history. New prompts use session `/runs`; results and cancellation

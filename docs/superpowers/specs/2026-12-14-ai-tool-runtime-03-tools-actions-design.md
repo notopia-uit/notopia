@@ -1,6 +1,7 @@
 # AI Tool Runtime 03 — Tools and Client Actions Design
 
-**Status:** Proposed.
+**Status:** Implemented and verified 2026-12-15 under separate Stage 03 authorization.
+Stage 01 remains no-go; this extraction retains the existing SDK 6/Redis runtime.
 **Plan:** [Implementation](../plans/2026-12-14-ai-tool-runtime-03-tools-actions.md).
 **Depends on:** Stages 01–02.
 

@@ -8,8 +8,8 @@ import {
   savedMessages,
   savedSessions,
 } from './assistant-history';
-import { AssistantRunner } from './assistant-runner';
-import { AssistantEditorSession } from './assistant-session';
+import { AssistantEditorSession } from './assistant/editor/editor-session';
+import { AssistantRunner } from './assistant/runner';
 
 const message = (sequence: number, parts: unknown[] = []): AiMessage => ({
   id: `row-${sequence}`,

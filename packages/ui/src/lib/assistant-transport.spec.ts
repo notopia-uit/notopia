@@ -1,7 +1,7 @@
 import { Chat } from '@ai-sdk/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { cancelAssistantTask, createAssistantTransport } from './assistant-transport';
+import { cancelAssistantTask, createAssistantTransport } from './assistant/transport';
 
 vi.mock('./get-access-token-client-side', () => ({
   fetchAccessTokenClientSide: () => Promise.resolve('test-token'),

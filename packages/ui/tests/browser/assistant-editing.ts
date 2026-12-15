@@ -4,10 +4,10 @@ import { withCollaboration } from '@blocknote/core/yjs';
 import { AIExtension } from '@blocknote/xl-ai';
 import * as Y from 'yjs';
 
-import { AssistantAiBridge } from '../../src/lib/assistant-ai';
 import { savedChatMessages } from '../../src/lib/assistant-history';
-import { AssistantRunner } from '../../src/lib/assistant-runner';
-import { AssistantEditorSession } from '../../src/lib/assistant-session';
+import { AssistantAiBridge } from '../../src/lib/assistant/editor/blocknote-bridge';
+import { AssistantEditorSession } from '../../src/lib/assistant/editor/editor-session';
+import { AssistantRunner } from '../../src/lib/assistant/runner';
 import { verifySessionQueries } from './assistant-session-queries';
 
 try {
