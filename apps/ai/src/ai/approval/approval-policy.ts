@@ -1,4 +1,4 @@
-export function approvalPolicy(toolName: string, sensitiveTools: ReadonlySet<string>) {
+export function resolveToolExecutionPolicy(toolName: string, sensitiveTools: ReadonlySet<string>) {
   if (toolName === 'openNoteForEditing' || toolName === 'applyDocumentOperations') {
     return 'browser' as const;
   }

@@ -1,18 +1,18 @@
 import { describe, expect, it, vi } from 'vitest';
 
-import { approvalPolicy } from '../src/ai/approval/approval-policy';
+import { resolveToolExecutionPolicy } from '../src/ai/approval/approval-policy';
 import { AssistantTaskService } from '../src/usage/assistant-task.service';
 import type { UsageService } from '../src/usage/usage.service';
 
 describe('approval state boundary', () => {
   it('keeps reads automatic and browser actions separate from sensitive backend approval', () => {
     const sensitive = new Set(['sensitiveProof', 'getNote', 'openNoteForEditing']);
-    expect(approvalPolicy('getNote', sensitive)).toBe('automatic');
-    expect(approvalPolicy('readIndexedNoteContent', sensitive)).toBe('automatic');
-    expect(approvalPolicy('openNoteForEditing', sensitive)).toBe('browser');
-    expect(approvalPolicy('applyDocumentOperations', sensitive)).toBe('browser');
-    expect(approvalPolicy('sensitiveProof', sensitive)).toBe('approval');
-    expect(approvalPolicy('sensitiveProof', new Set())).toBe('automatic');
+    expect(resolveToolExecutionPolicy('getNote', sensitive)).toBe('automatic');
+    expect(resolveToolExecutionPolicy('readIndexedNoteContent', sensitive)).toBe('automatic');
+    expect(resolveToolExecutionPolicy('openNoteForEditing', sensitive)).toBe('browser');
+    expect(resolveToolExecutionPolicy('applyDocumentOperations', sensitive)).toBe('browser');
+    expect(resolveToolExecutionPolicy('sensitiveProof', sensitive)).toBe('approval');
+    expect(resolveToolExecutionPolicy('sensitiveProof', new Set())).toBe('automatic');
   });
 
   it('bounds previews, original input and steps before storage; never truncates the original input', async () => {
