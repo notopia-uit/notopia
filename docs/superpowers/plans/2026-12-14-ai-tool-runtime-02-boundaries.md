@@ -5,7 +5,7 @@
 **Depends on:** Stage 01 compatibility decision.
 **Architecture:** Thin controllers, responsibility-specific services, existing session/accounting owners and a replaceable assistant runtime.
 
-**Status:** Tasks 1–3 separately authorized and completed; Task 4 remains pending.
+**Status:** Tasks 1–4 separately authorized and completed; Stage 02 closed on 2026-12-15.
 Stage 01 remains production no-go. The new routes are mounted with the existing
 runtime; in-repository callers are migrated and Workflow adoption is not authorized.
 
@@ -132,18 +132,53 @@ for two prompts and two correctly bound cancellations. Transport tests additiona
 cover creation failure/retry, concurrent creation and Stop during creation.
 Logs: `tmp/ai/stage02-task3-*.log`. These are controlled-transport browser proofs,
 not live authentication, collaborative-provider or separate Commit evidence.
-Task 4's broader cross-boundary verification remains unchecked.
+Task 4's final cross-boundary evidence is recorded below.
 
 ### Task 4: Verify service and transport boundaries
 
 **Files:** Modify `apps/ai/tests/{request,stream,session-generation,assistant-admission,assistant-results,access}.spec.ts`, UI transport/runner tests and `apps/web/tests/assistant-route.test.mjs`.
 
-- [ ] Verify editor requests cannot enter assistant continuation paths, and assistant results cannot replace history.
-- [ ] Verify cross-workspace/run/initiator mismatches fail before work or credit consumption.
-- [ ] Verify duplicate admission and failed Redis reservation retain existing debit/compensation semantics.
-- [ ] Verify reader, writer and delete-only cases and unsaved-to-saved entry navigation.
-- [ ] Run affected tests plus `nx typecheck ai`, `nx lint ai --fix`, UI/web typecheck and lint; run generation checks after contract changes.
+- [x] Verify editor requests cannot enter assistant continuation paths, and assistant results cannot replace history.
+- [x] Verify cross-workspace/run/initiator mismatches fail before work or credit consumption.
+- [x] Verify duplicate admission and failed Redis reservation retain existing debit/compensation semantics.
+- [x] Verify reader, writer and delete-only cases and unsaved-to-saved entry navigation.
+- [x] Run affected tests plus `nx typecheck ai`, `nx lint ai --fix`, UI/web typecheck and lint; run generation checks after contract changes.
+
+**Task 4 evidence — 2026-12-15:** No production implementation or API contract
+changed in this task. Added five service-level failure cases and expanded the web
+browser fixture; corrected stale caller descriptions in `apps/ai/AGENTS.md`.
+
+| Claim                                                               | Evidence and limits                                                                                                                                                                                                                                                                                                                                                                           |
+| ------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Endpoints cannot cross responsibilities or replace history          | Existing real HTTP boundary tests reject editor continuation flags and result history/scope injection before owner invocation. Contract tests and UI transports enforce distinct envelopes.                                                                                                                                                                                                   |
+| Scope/initiator failures do not start model work or claim capacity  | New service tests reject conflicting workspace hints and failed run/initiator resolution before task claim, lease, reservation or checkpoint. Existing persistence/task tests establish actual scoped lookup, owner binding and one-shot token behavior.                                                                                                                                      |
+| Reservation failure does not create successful work or double debit | New failure injection covers reservation rejection and task creation failure after reservation: admitted run fails, provider/start remain untouched, and confirmed pre-start reservation releases with refund. Existing real Redis quota/dedup tests and PostgreSQL concurrent admission tests cover atomic storage semantics. An uncertain failed reservation is not automatically refunded. |
+| Capabilities remain independent                                     | Session HTTP tests cover read/write/delete independently; the existing real browser fixture checks delete without write, writer controls, remote active runs and lost access. Delete capability does not grant cancellation takeover.                                                                                                                                                         |
+| Unsaved entry retains a stable saved destination                    | Task 3 StrictMode/transport tests cover lazy shared creation and Stop during creation. Expanded web browser test creates one conversation from discovery, selects its saved URL, then Back/Forward restores it without repeated creation or generation.                                                                                                                                       |
+| Owners are real boundaries                                          | Source review confirms editor/run/result/cancel controllers call their responsible service, not `AiService`; only legacy `POST /ai` uses that small dispatcher. Legacy session-message POST directly delegates to admission.                                                                                                                                                                  |
+
+Fresh checks passed: AI **122 tests**, UI **52 tests**, seven combined API-contract/
+web-route tests, AI/UI/web typechecks, AI/UI/web lint, the expanded web browser
+fixture, and `git diff --check`. Logs: `tmp/ai/stage02-task4-*.log`.
+Browser fixtures initially collided over the shared Vite optimizer; running the web
+fixture alone after forced optimization passed without a product-code change.
+
+The fresh AI run skipped **36** infrastructure cases: Docker was stopped, and
+noninteractive sudo could not restart it. These skips are **not** passes.
+Reuse the earlier **153-test, zero-skip** PostgreSQL/Redis run in
+`tmp/ai/stage02-readability-infrastructure-tests.log`: production service/storage
+implementation, dependencies and those infrastructure cases are unchanged.
+The five new failure-injection cases passed in the fresh run. Task 3's real
+BlockNote/Yjs browser evidence is also reused because editor/runner code is
+unchanged. No claim is made about live authentication, provider cancellation,
+collaborative-provider synchronization or separate Commit.
 
 ## Verification budget / exit
 
 Stage 02 implementer owns route parity and service separation. Minimum evidence: targeted HTTP/transport tests and a source review proving controller → responsible service, not controller → old dispatcher. Reuse existing billing and persistence suites unless their owners change. Exit only when current callers have a documented migration path and no product entry point is lost.
+
+**Exit:** Stage 02's independently authorized boundary refactor is complete with
+the existing SDK 6/Redis runtime. Current callers use the split API; legacy adapter
+removal remains assigned to Stage 05 after consumer audit. Stage 01's production
+no-go is unchanged, and completing this stage does not authorize Stage 03 or a
+Workflow cutover.

@@ -300,6 +300,62 @@ describe('durable generation orchestration and failure boundaries', () => {
     expect(harness.usage.reserve).not.toHaveBeenCalled();
   });
 
+  it.each(['reservation', 'task-creation'] as const)(
+    'compensates an admitted run after %s fails without starting generation',
+    async (boundary) => {
+      const harness = setup();
+      if (boundary === 'reservation')
+        harness.usage.reserve.mockRejectedValueOnce(new Error('Redis reservation unavailable'));
+      else harness.tasks.create.mockRejectedValueOnce(new Error('Redis task unavailable'));
+
+      await expect(harness.send()).rejects.toThrow('Redis');
+      expect(harness.runs.admit).toHaveBeenCalledTimes(1);
+      expect(harness.status()).toBe(AiRunStatus.Failed);
+      expect(harness.start).not.toHaveBeenCalled();
+      expect(provider.model.doStreamCalls).toHaveLength(0);
+      if (boundary === 'reservation') {
+        expect(harness.tasks.create).not.toHaveBeenCalled();
+        expect(harness.release).not.toHaveBeenCalled();
+      } else expect(harness.release).toHaveBeenCalledExactlyOnceWith(true);
+    }
+  );
+
+  it.each(['workspace hint', 'missing run', 'wrong initiator'] as const)(
+    'rejects a continuation with %s before claiming or acquiring capacity',
+    async (boundary) => {
+      const harness = setup();
+      if (boundary !== 'workspace hint')
+        harness.runs.resume.mockRejectedValueOnce(new Error(boundary));
+      await expect(
+        harness.service.results.resumeRun(
+          {
+            workspaceId,
+            sessionId,
+            runId,
+            taskId: randomUUID(),
+            token: 'ticket',
+            results: [
+              {
+                toolCallId: 'open',
+                toolName: 'openNoteForEditing',
+                output: { noteId, ready: true },
+              },
+            ],
+          },
+          'writer',
+          new AbortController().signal,
+          boundary === 'workspace hint' ? randomUUID() : undefined
+        )
+      ).rejects.toThrow();
+      expect(harness.tasks.claim).not.toHaveBeenCalled();
+      expect(harness.tasks.finish).not.toHaveBeenCalled();
+      expect(harness.usage.reserve).not.toHaveBeenCalled();
+      expect(harness.usage.acquireContinuationLease).not.toHaveBeenCalled();
+      expect(harness.runs.checkpoint).not.toHaveBeenCalled();
+      expect(provider.model.doStreamCalls).toHaveLength(0);
+    }
+  );
+
   it.each(['partial', 'handoff', 'redis-handoff', 'terminal'] as const)(
     'does not publish a token or saved success after a %s write failure',
     async (boundary) => {

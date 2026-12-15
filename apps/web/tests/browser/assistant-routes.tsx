@@ -14,6 +14,7 @@ const first = '22222222-2222-4222-8222-222222222222';
 const second = '33333333-3333-4333-8333-333333333333';
 const missing = '44444444-4444-4444-8444-444444444444';
 const otherWorkspace = '55555555-5555-4555-8555-555555555555';
+const created = '66666666-6666-4666-8666-666666666666';
 
 function assert(value: unknown, message: string): asserts value {
   if (!value) throw new Error(message);
@@ -90,6 +91,7 @@ async function verifyRoutes() {
   let client = new QueryClient();
   let mutations = 0;
   let cancelRequests = 0;
+  let sessionCreations = 0;
   let promptText = '';
   const session = (id: string, workspaceId = workspace) => ({
     id,
@@ -108,6 +110,10 @@ async function verifyRoutes() {
       'Missing request authentication'
     );
     const path = new URL(request.url).pathname;
+    if (request.method === 'POST' && path.endsWith('/sessions')) {
+      sessionCreations++;
+      return Promise.resolve(Response.json(session(created), { status: 201 }));
+    }
     if (request.method === 'POST' && path.endsWith('/cancel')) {
       cancelRequests++;
       return Promise.resolve(new Response(null, { status: 204 }));
@@ -148,7 +154,7 @@ async function verifyRoutes() {
         Response.json({ code: 'notFound', message: 'Conversation unavailable.' }, { status: 404 })
       );
     }
-    const id = path.includes(second) ? second : first;
+    const id = path.includes(created) ? created : path.includes(second) ? second : first;
     return Promise.resolve(
       Response.json(
         path.endsWith('/messages')
@@ -278,6 +284,30 @@ async function verifyRoutes() {
     button('Continue')!.click();
     await until(() => location.pathname === assistantHref(workspace), 'approved Back to discovery');
     assert(cancelRequests > 0, 'Stop did not cancel the bound task');
+    await until(() => !!button('New conversation'), 'new-conversation entry');
+    button('New conversation')!.click();
+    await until(
+      () =>
+        location.pathname === assistantHref(workspace, created) && !!host.querySelector('textarea'),
+      'new conversation transitions to its saved route'
+    );
+    assert(sessionCreations === 1, 'New entry created duplicate sessions');
+    assert(mutations === 1, 'Creating/selecting a conversation started another generation');
+    history.back();
+    await until(
+      () => location.pathname === assistantHref(workspace),
+      'Back after session creation'
+    );
+    history.forward();
+    await until(
+      () =>
+        location.pathname === assistantHref(workspace, created) && !!host.querySelector('textarea'),
+      'Forward restores the created conversation'
+    );
+    assert(
+      sessionCreations === 1 && mutations === 1,
+      'Route restoration replayed creation or generation'
+    );
     history.pushState(null, '', assistantHref(otherWorkspace, first));
     render(otherWorkspace);
     await until(

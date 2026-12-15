@@ -88,10 +88,11 @@ history or client authorship. Load validated, bounded model context from Postgre
 `session-transcript.ts` strips transient task events, credentials and live document
 snapshots. Saved unresolved tools are display-only, not fresh model/browser requests.
 
-Existing callers still use `POST /ai` for continuations/cancellations, with paired
-`sessionId` and `runId` in addition to existing fields. New handlers also expose
+In-repository UI callers use split routes, with paired session/run path bindings.
+Legacy `POST /ai` remains a compatibility adapter using body `sessionId` and `runId`.
+Handlers expose
 `POST .../:sessionId/runs`, `POST .../runs/:runId/client-results` and
-`POST .../runs/:runId/cancel`; caller migration is separate. Both durable state and Redis must match the
+`POST .../runs/:runId/cancel`. Both durable state and Redis must match the
 workspace/session/run/initiating user. Redis remains the authority for one-shot tokens,
 expected calls, deadline/steps and accounting. Its revision is separate from the database
 revision. Stateless requests retain their existing path.
@@ -137,7 +138,8 @@ Requests contain `messages`, optional BlockNote `toolDefinitions`, and context s
 `workspaceId`, `noteId`, or `X-Workspace-Id`. Conflicting contexts are rejected. `noteId`
 is resolved using a user-aware note RPC. Without explicit context, exactly one accessible
 workspace is required; zero or multiple workspaces return 400 `workspaceRequired`.
-The web assistant sends workspaceId and editors (including previews) send noteId through the shared UI transport; other clients need to send context; do not infer billing from prompt text,
+The web assistant binds workspace/session/run in route paths; editors (including previews)
+send noteId through the shared UI transport. Legacy clients need explicit context; do not infer billing from prompt text,
 attached note labels, a model tool argument, or an untrusted Referer.
 
 HTTP trusts gateway-injected `x-forwarded-id`; the backend must not be exposed to untrusted

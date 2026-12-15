@@ -1,6 +1,6 @@
 # AI Tool Runtime 02 — API and Service Boundaries Design
 
-**Status:** Tasks 1–3 separately authorized and implemented: contracts, responsibility-specific services/handlers and caller migration. Task 4 verification remains pending. Legacy runtime retained; Stage 01 production no-go is unchanged.
+**Status:** Stage 02 completed on 2026-12-15 under separate authorization: contracts, responsibility-specific services/handlers, caller migration and boundary verification. Legacy runtime retained; Stage 01 production no-go is unchanged. Evidence and reuse limits are recorded in the plan.
 **Plan:** [Implementation](../plans/2026-12-14-ai-tool-runtime-02-boundaries.md).
 **Depends on:** Stage 01.
 
