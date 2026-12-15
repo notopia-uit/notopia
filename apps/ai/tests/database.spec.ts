@@ -108,7 +108,7 @@ describe.skipIf(!process.env.AI_TEST_POSTGRES_URL)('PostgreSQL AI session invari
   });
 
   it('applies to an empty database, reverts and reapplies with indexes and constraints', async () => {
-    expect(await datasource.runMigrations()).toHaveLength(1);
+    expect(await datasource.runMigrations()).toHaveLength(migrations.length);
     expect(await datasource.showMigrations()).toBe(false);
     const runner = datasource.createQueryRunner();
     try {
@@ -124,10 +124,28 @@ describe.skipIf(!process.env.AI_TEST_POSTGRES_URL)('PostgreSQL AI session invari
     );
     expect(indexes).toHaveLength(2);
     expect(indexes.map((row: { indexdef: string }) => row.indexdef).join(' ')).toContain('DESC');
-    await datasource.undoLastMigration();
+    for (const _migration of migrations) await datasource.undoLastMigration();
     expect(await datasource.query(`SELECT to_regclass('ai_sessions') AS name`)).toEqual([
       { name: null },
     ]);
+    expect(await datasource.runMigrations()).toHaveLength(migrations.length);
+    expect(await datasource.driver.createSchemaBuilder().log()).toMatchObject({ upQueries: [] });
+  });
+
+  it('refuses approval-schema rollback while an approval wait is active', async () => {
+    const parent = session();
+    await datasource.manager.insert(AiSessionEntity, parent);
+    const waiting = { ...run(parent.id), status: AiRunStatus.AwaitingApproval };
+    await datasource.manager.insert(AiRunEntity, waiting);
+    await expect(datasource.undoLastMigration()).rejects.toThrow();
+    expect((await datasource.manager.findOneByOrFail(AiRunEntity, { id: waiting.id })).status).toBe(
+      AiRunStatus.AwaitingApproval
+    );
+    await datasource.manager.update(AiRunEntity, waiting.id, {
+      status: AiRunStatus.Interrupted,
+      finishedAt: new Date(),
+    });
+    await datasource.undoLastMigration();
     expect(await datasource.runMigrations()).toHaveLength(1);
     expect(await datasource.driver.createSchemaBuilder().log()).toMatchObject({ upQueries: [] });
   });

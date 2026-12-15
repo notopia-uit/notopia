@@ -1512,7 +1512,7 @@ export const useCreateAiSessionMutation = (mutationOptions?: Partial<Omit<UseMut
 /**
  * Delete a shared conversation and its history
  *
- * Requires workspace item delete, independently of write. Hard-deletes messages and runs. A live running/awaiting-client run returns 409; deletion never cancels another user's task. Expired runs are reconciled before checking the conflict.
+ * Requires workspace item delete, independently of write. Hard-deletes messages and runs. A live running/awaiting-client/awaiting-approval run returns 409; deletion never cancels another user's task. Expired runs are reconciled before checking the conflict.
  */
 export const deleteAiSessionMutation = (options?: Partial<Options<DeleteAiSessionData>>): UseMutationOptions<DeleteAiSessionResponse, DeleteAiSessionError, Options<DeleteAiSessionData>> => {
     const mutationOptions: UseMutationOptions<DeleteAiSessionResponse, DeleteAiSessionError, Options<DeleteAiSessionData>> = {
@@ -1531,7 +1531,7 @@ export const deleteAiSessionMutation = (options?: Partial<Options<DeleteAiSessio
 /**
  * Delete a shared conversation and its history
  *
- * Requires workspace item delete, independently of write. Hard-deletes messages and runs. A live running/awaiting-client run returns 409; deletion never cancels another user's task. Expired runs are reconciled before checking the conflict.
+ * Requires workspace item delete, independently of write. Hard-deletes messages and runs. A live running/awaiting-client/awaiting-approval run returns 409; deletion never cancels another user's task. Expired runs are reconciled before checking the conflict.
  */
 export const useDeleteAiSessionMutation = (mutationOptions?: Partial<Omit<UseMutationOptions<DeleteAiSessionResponse, DeleteAiSessionError, Options<DeleteAiSessionData>>, 'mutationFn'>>) => useMutation({ ...deleteAiSessionMutation(), ...mutationOptions });
 

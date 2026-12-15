@@ -5,6 +5,7 @@ import { AiSessionEntity } from './ai-session.entity';
 export enum AiRunStatus {
   Running = 'running',
   AwaitingClient = 'awaiting-client',
+  AwaitingApproval = 'awaiting-approval',
   Completed = 'completed',
   Cancelled = 'cancelled',
   Failed = 'failed',
@@ -20,21 +21,21 @@ export enum AiRunStatus {
 @Unique('UQ_ai_runs_prompt', ['sessionId', 'promptMessageId'])
 @Index('UQ_ai_runs_active', ['sessionId'], {
   unique: true,
-  where: `"status" IN ('running', 'awaiting-client')`,
+  where: `"status" IN ('running', 'awaiting-client', 'awaiting-approval')`,
 })
 @Index('IDX_ai_runs_active_lease', ['leaseExpiresAt'], {
-  where: `"status" IN ('running', 'awaiting-client')`,
+  where: `"status" IN ('running', 'awaiting-client', 'awaiting-approval')`,
 })
 @Check(
   'CHK_ai_runs_status',
-  `"status" IN ('running', 'awaiting-client', 'completed', 'cancelled', 'failed', 'interrupted')`
+  `"status" IN ('running', 'awaiting-client', 'awaiting-approval', 'completed', 'cancelled', 'failed', 'interrupted')`
 )
 @Check('CHK_ai_runs_owner', `length("requestedBy") > 0`)
 @Check('CHK_ai_runs_prompt', `length("promptMessageId") > 0`)
 @Check('CHK_ai_runs_revision', `"revision" >= 1`)
 @Check(
   'CHK_ai_runs_finished',
-  `("status" IN ('running', 'awaiting-client') AND "finishedAt" IS NULL) OR ("status" IN ('completed', 'cancelled', 'failed', 'interrupted') AND "finishedAt" IS NOT NULL)`
+  `("status" IN ('running', 'awaiting-client', 'awaiting-approval') AND "finishedAt" IS NULL) OR ("status" IN ('completed', 'cancelled', 'failed', 'interrupted') AND "finishedAt" IS NOT NULL)`
 )
 @Check(
   'CHK_ai_runs_times',

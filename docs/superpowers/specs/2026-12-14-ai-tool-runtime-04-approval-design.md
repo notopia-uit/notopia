@@ -1,6 +1,6 @@
 # AI Tool Runtime 04 — Native Tool Approval Design
 
-**Status:** Task 1 separately authorized and implemented 2026-12-15: contract, strict parsing and existing-route dispatch. Pending-state/SDK/UI integration remains proposed; valid decisions currently fail closed.
+**Status:** Tasks 1–2 complete. Pending-state primitives and active-run migration passed real Redis/PostgreSQL verification on 2026-12-15 (178 tests, zero skips). SDK/UI integration remains proposed; valid HTTP decisions still fail closed.
 **Plan:** [Implementation](../plans/2026-12-14-ai-tool-runtime-04-approval.md).
 **Depends on:** Stages 02–03 complete; Stage 01 remains no-go. Starting this stage requires resolving that gate or separately authorizing the retained SDK 6/current-runtime path.
 

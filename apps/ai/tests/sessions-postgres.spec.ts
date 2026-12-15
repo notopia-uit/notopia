@@ -328,6 +328,76 @@ describe.skipIf(!process.env.AI_TEST_POSTGRES_URL)(
       ).resolves.toBeDefined();
     });
 
+    it('keeps approval waits active, scoped and cancellable across replicas', async () => {
+      const workspaceId = randomUUID();
+      const session = await service.create('writer', workspaceId, {});
+      const binding = await runs.admit(
+        'writer',
+        workspaceId,
+        session.id,
+        { id: randomUUID(), role: 'user', parts: [{ type: 'text', text: 'Proof' }] },
+        120000
+      );
+      await runs.checkpoint(binding, [], AiRunStatus.AwaitingApproval);
+      expect((await otherReplica.get('reader', workspaceId, session.id)).activeRun?.status).toBe(
+        'awaiting-approval'
+      );
+      await expect(
+        otherRuns.admit(
+          'writer',
+          workspaceId,
+          session.id,
+          { id: randomUUID(), role: 'user', parts: [{ type: 'text', text: 'Other' }] },
+          120000
+        )
+      ).rejects.toMatchObject({ status: 409 });
+      await expect(service.delete('deleter', workspaceId, session.id)).rejects.toMatchObject({
+        status: 409,
+      });
+      await expect(otherRuns.resume(binding.owner)).rejects.toMatchObject({ status: 409 });
+      await expect(
+        otherRuns.resume({ ...binding.owner, userId: 'other' }, false, AiRunStatus.AwaitingApproval)
+      ).rejects.toMatchObject({ status: 403 });
+      const resumed = await otherRuns.resume(binding.owner, false, AiRunStatus.AwaitingApproval);
+      expect(resumed.deadline).toBe(binding.deadline);
+      const cancelling = await runs.cancellationBinding(binding.owner);
+      await runs.checkpoint(cancelling!, [], AiRunStatus.Cancelled);
+      await expect(otherRuns.checkpoint(resumed, [], AiRunStatus.Running)).rejects.toMatchObject({
+        status: 409,
+      });
+      expect(await otherRuns.cancellationBinding(binding.owner)).toBeUndefined();
+    });
+
+    it('expires approval waits without extending the deadline or admitting stale checkpoints', async () => {
+      const workspaceId = randomUUID();
+      const session = await service.create('writer', workspaceId, {});
+      const binding = await runs.admit(
+        'writer',
+        workspaceId,
+        session.id,
+        { id: randomUUID(), role: 'user', parts: [{ type: 'text', text: 'Proof' }] },
+        120000
+      );
+      await runs.checkpoint(binding, [], AiRunStatus.AwaitingApproval);
+      await datasource.query(
+        `UPDATE "ai_runs" SET "startedAt" = now() - interval '2 minutes',
+        "leaseExpiresAt" = now() - interval '1 minute' WHERE id = $1`,
+        [binding.owner.runId]
+      );
+      await Promise.all([runs.reconcile(workspaceId, session.id), otherRuns.sweep()]);
+      const saved = await datasource.manager.findOneByOrFail(AiRunEntity, {
+        id: binding.owner.runId,
+      });
+      expect(saved.status).toBe(AiRunStatus.Interrupted);
+      expect(saved.errorCode).toBe('runExpired');
+      await expect(
+        otherRuns.resume(binding.owner, false, AiRunStatus.AwaitingApproval)
+      ).rejects.toMatchObject({ status: 409 });
+      await expect(runs.checkpoint(binding, [], AiRunStatus.Running)).rejects.toMatchObject({
+        status: 409,
+      });
+    });
+
     it('reconciles expired runs across replicas without extending the original lease', async () => {
       const workspaceId = randomUUID();
       const session = await service.create('writer', workspaceId, {});

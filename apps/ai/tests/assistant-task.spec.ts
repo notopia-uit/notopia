@@ -8,6 +8,7 @@ import { UsageService } from '../src/usage/usage.service';
 
 describe.skipIf(!process.env.AI_TEST_REDIS_URL)('assistant task admission', () => {
   const owner = { userId: randomUUID(), workspaceId: randomUUID() };
+  const accountingOwners = [owner];
   const config = {
     redisUrl: process.env.AI_TEST_REDIS_URL!,
     timeoutMs: 120000,
@@ -29,9 +30,11 @@ describe.skipIf(!process.env.AI_TEST_REDIS_URL)('assistant task admission', () =
   afterAll(async () => {
     if (!redis) return;
     if (owned.length) await redis.del(...owned.map((id) => `ai:task:${id}`));
-    const user = createHash('sha256').update(owner.userId).digest('hex');
-    const accounting = await redis.keys(`ai:*:${owner.workspaceId}:*`);
-    await redis.del(`ai:streams:${user}`, `ai:rate:${user}`, ...accounting);
+    for (const account of accountingOwners) {
+      const user = createHash('sha256').update(account.userId).digest('hex');
+      const accounting = await redis.keys(`ai:*:${account.workspaceId}:*`);
+      await redis.del(`ai:streams:${user}`, `ai:rate:${user}`, ...accounting);
+    }
     await redis.quit();
     usage.onModuleDestroy();
   });
@@ -43,6 +46,147 @@ describe.skipIf(!process.env.AI_TEST_REDIS_URL)('assistant task admission', () =
   const pending = [
     { toolCallId: 'open-1', toolName: 'openNoteForEditing', input: { noteId: owner.workspaceId } },
   ];
+  const approval = {
+    approvalId: 'approval-1',
+    toolCallId: 'call-1',
+    toolName: 'sensitiveProof',
+    input: { values: [], exact: ' unchanged ' },
+    preview: { title: 'Proof only', description: 'No product mutation' },
+  };
+  it.each([true, false])('claims approved=%s once under concurrent decisions', async (approved) => {
+    const task = await create();
+    const expiry = await redis.pexpiretime(`ai:task:${task.id}`);
+    const waiting = await tasks.registerApproval(task.id, 0, [], approval, 1);
+    expect(waiting).toMatchObject({
+      state: 'awaiting-approval',
+      revision: 1,
+      remainingSteps: 9,
+      deadline: task.deadline,
+      pendingApproval: approval,
+    });
+    expect(await redis.pexpiretime(`ai:task:${task.id}`)).toBe(expiry);
+    expect(await tasks.pendingApproval(owner, task.id)).toEqual(waiting);
+    const results = await Promise.allSettled([
+      tasks.claimApproval(owner, task.id, waiting.revision, approval.approvalId, approved),
+      tasks.claimApproval(owner, task.id, waiting.revision, approval.approvalId, approved),
+      tasks.claimApproval(owner, task.id, waiting.revision, approval.approvalId, !approved),
+    ]);
+    const successes = results.filter((result) => result.status === 'fulfilled');
+    expect(successes).toHaveLength(1);
+    const won = successes[0].value.approvalDecisions![approval.approvalId];
+    await expect(
+      tasks.claimApproval(owner, task.id, waiting.revision, approval.approvalId, won)
+    ).rejects.toMatchObject({ response: { code: 'approvalAlreadyApplied' } });
+    await expect(
+      tasks.claimApproval(owner, task.id, waiting.revision, approval.approvalId, !won)
+    ).rejects.toMatchObject({ response: { code: 'approvalDecisionConflict' } });
+    expect(successes[0].value).toMatchObject({
+      state: 'running',
+      revision: 2,
+      remainingSteps: 9,
+      pendingApproval: approval,
+    });
+  });
+  it('fences approval scope, revision, stale IDs and cancellation without consuming a valid decision', async () => {
+    const bound = { ...owner, sessionId: randomUUID(), runId: randomUUID() };
+    const task = await tasks.create(bound, randomUUID(), [], config);
+    owned.push(task.id);
+    const waiting = await tasks.registerApproval(task.id, 0, [], approval, 1);
+    for (const wrong of [
+      owner,
+      { ...bound, userId: 'other' },
+      { ...bound, workspaceId: randomUUID() },
+      { ...bound, sessionId: randomUUID() },
+      { ...bound, runId: randomUUID() },
+    ]) {
+      await expect(tasks.pendingApproval(wrong, task.id)).rejects.toThrow();
+      await expect(
+        tasks.claimApproval(wrong, task.id, 1, approval.approvalId, true)
+      ).rejects.toThrow();
+    }
+    await expect(
+      tasks.claimApproval(bound, task.id, 0, approval.approvalId, true)
+    ).rejects.toThrow();
+    await expect(tasks.claimApproval(bound, task.id, 1, 'forged', true)).rejects.toThrow();
+    await expect(tasks.claim(bound, task.id, 'not-a-browser-token')).rejects.toThrow();
+    await expect(
+      tasks.registerApproval(task.id, 1, [], { ...approval, approvalId: 'overwrite' }, 1)
+    ).rejects.toThrow();
+    expect((await tasks.pendingApproval(bound, task.id)).revision).toBe(waiting.revision);
+    await tasks.finish(bound, task.id, 'cancelled', waiting.revision);
+    await expect(
+      tasks.claimApproval(bound, task.id, 1, approval.approvalId, true)
+    ).rejects.toThrow();
+    await tasks.finish(bound, task.id, 'completed');
+    expect(JSON.parse((await redis.get(`ai:task:${task.id}`))!).state).toBe('cancelled');
+  });
+  it('retains decisions across rounds while rejecting expiry, reused IDs and exhausted steps', async () => {
+    const task = await create();
+    const waiting = await tasks.registerApproval(task.id, 0, [], approval, 1);
+    const claimed = await tasks.claimApproval(
+      owner,
+      task.id,
+      waiting.revision,
+      approval.approvalId,
+      true
+    );
+    await expect(
+      tasks.registerApproval(task.id, claimed.revision, [], approval, 1)
+    ).rejects.toThrow();
+    await expect(
+      tasks.registerApproval(task.id, claimed.revision, [], { ...approval, approvalId: 'next' }, 9)
+    ).rejects.toThrow();
+    const next = await tasks.registerApproval(
+      task.id,
+      claimed.revision,
+      [],
+      { ...approval, approvalId: 'next' },
+      1
+    );
+    expect(next.remainingSteps).toBe(8);
+    await expect(
+      tasks.claimApproval(owner, task.id, next.revision, approval.approvalId, true)
+    ).rejects.toMatchObject({ response: { code: 'approvalAlreadyApplied' } });
+    await redis.pexpireat(`ai:task:${task.id}`, Date.now() - 1);
+    await expect(tasks.pendingApproval(owner, task.id)).rejects.toThrow();
+    await expect(
+      tasks.claimApproval(owner, task.id, next.revision, 'next', false)
+    ).rejects.toThrow();
+  });
+  it('Stop fences concurrent approval consumption and cannot be overwritten by a late decision', async () => {
+    const task = await create();
+    const waiting = await tasks.registerApproval(task.id, 0, [], approval, 1);
+    await Promise.allSettled([
+      tasks.claimApproval(owner, task.id, waiting.revision, approval.approvalId, true),
+      tasks.finish(owner, task.id, 'cancelled'),
+    ]);
+    expect(JSON.parse((await redis.get(`ai:task:${task.id}`))!).state).toBe('cancelled');
+    await expect(
+      tasks.claimApproval(owner, task.id, waiting.revision, approval.approvalId, true)
+    ).rejects.toThrow();
+  });
+  it('releases waiting capacity and reacquires continuation capacity without another debit', async () => {
+    const account = { userId: randomUUID(), workspaceId: randomUUID() };
+    accountingOwners.push(account);
+    const reservation = await usage.reserve(account.workspaceId, account.userId, randomUUID(), 10);
+    await reservation.start();
+    const task = await tasks.create(account, randomUUID(), [], config);
+    owned.push(task.id);
+    const waiting = await tasks.registerApproval(task.id, 0, [], approval, 1);
+    await reservation.release();
+    const keys = await redis.keys(`ai:usage:${account.workspaceId}:*`);
+    expect(keys).toHaveLength(1);
+    const before = await Promise.all(keys.map((key) => redis.get(key)));
+    expect(before).toEqual(['1']);
+    await tasks.claimApproval(account, task.id, waiting.revision, approval.approvalId, true);
+    const lease = await usage.acquireContinuationLease(account.userId);
+    try {
+      expect(await Promise.all(keys.map((key) => redis.get(key)))).toEqual(before);
+    } finally {
+      await lease.release();
+      await tasks.finish(account, task.id, 'completed');
+    }
+  });
   it('claimIsSingleUse: parallel claims execute once', async () => {
     const task = await create();
     const ticket = await tasks.suspend(task.id, task.revision, [], pending, owner.workspaceId, 1);

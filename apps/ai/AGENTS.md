@@ -45,7 +45,7 @@ existing replicas require backward-compatible schema changes, and rollback does 
 `lockSessionForAppend` requires an active transaction, locks the workspace-scoped session,
 and allocates the next sequence from existing messages. Append under that same lock;
 never hold the transaction over model, Redis, gRPC or browser calls. The partial unique
-index admits one running/awaiting-client run per session. `SessionRunsService` admits the
+index admits one running/awaiting-client/awaiting-approval run per session. `SessionRunsService` admits the
 prompt and run atomically before Redis reservation, then persists checkpoints under the
 same parent lock. Never upsert a deleted session or run from a callback.
 
@@ -69,7 +69,7 @@ explicitly request `{ forUpdate: true }` within their transaction.
 Titles are trimmed and bounded to 200 characters. Creation defaults to `New conversation`;
 generation admission derives a deterministic title from the first prompt. Rename requires the
 current version under a session row lock. Deletion takes that same lock and rejects
-running/awaiting-client runs with 409; idle deletion cascades runs and messages.
+running/awaiting-client/awaiting-approval runs with 409; idle deletion cascades runs and messages.
 Session cursors preserve PostgreSQL microsecond activity ordering with ID tie-breaking.
 Message pages select newest sequences and return each page chronologically.
 History is render-only; do not restore tokens or execute its saved tool parts.
@@ -138,10 +138,19 @@ Stage 04 Task 1 extends `POST .../:sessionId/runs` with a closed alternative bod
 `{ runId, taskId, approvalId, approved }`. One pending backend approval is allowed per
 round; future integration must fail closed on unexpected multiplicity, not discard
 other decisions. Browser-result batches remain unchanged. `parseRunRequest` validates
-scope, strict purpose separation, bounded/unique native IDs and request bytes.
+scope, strict purpose separation, a bounded native approval ID and request bytes.
 Decisions dispatch directly to `AssistantApprovalService`, not admission.
 The legacy POST messages alias remains prompt-only. No dedicated approval endpoint
-exists. Pending state and SDK resumption are not enabled yet: the approval owner
+exists. Task 2 adds dormant Redis approval registration/read/claim primitives and the
+`awaiting-approval` run projection, including explicit constraints/index migration
+`database/migrations/1797292800000-AwaitingApproval.ts`. Atomic claims bind owner,
+session/run, approval ID and revision; preserve deadline/steps; retain identical/conflicting
+decision outcomes until task expiry. Input and preview stay separate, and nested input
+JSON remains opaque to Lua to preserve arrays. Cancellation fences pending approval too.
+These primitives do not authenticate HTTP requests or perform cross-store orchestration:
+Task 3 must check live write access before claim, persist the projection before exposing
+cards, release/reacquire concurrency and compensate failures without another debit.
+Pending issuance and SDK resumption are not enabled yet: the approval owner
 returns 409 `approvalNotPending` without model/tool/billing activity. Do not mistake
 contract/dispatch tests for working end-to-end approval or atomic claim evidence.
 

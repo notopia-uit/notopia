@@ -1,5 +1,7 @@
 import type { UIMessage } from 'ai';
 
+import type { PendingApproval } from './approval/approval.types';
+
 export type TaskOwner = {
   userId: string;
   workspaceId: string;
@@ -21,6 +23,8 @@ export type AssistantTask = {
   remainingSteps: number;
   targetNoteId?: string;
   pendingCalls: PendingClientCall[];
-  state: 'running' | 'awaiting-client' | TaskOutcome;
+  pendingApproval?: PendingApproval;
+  approvalDecisions?: Record<string, boolean>;
+  state: 'running' | 'awaiting-client' | 'awaiting-approval' | TaskOutcome;
   revision: number;
 };

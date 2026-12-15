@@ -680,7 +680,7 @@ export const zAiPaymentRequiredError = zAiError.and(z.object({
 }));
 
 /**
- * Safe run summary, never a continuation credential. Only running and awaiting-client are active. An interrupted run cannot resume; send a new prompt with a new message ID. Historical tool calls must never be replayed, including unresolved editing calls.
+ * Safe run summary, never a continuation credential. Running, awaiting-client and awaiting-approval are active. An interrupted run cannot resume; send a new prompt with a new message ID. Historical tool calls must never be replayed, including unresolved editing calls.
  */
 export const zAiAiRun = z.object({
     id: z.uuid(),
@@ -689,6 +689,7 @@ export const zAiAiRun = z.object({
     status: z.enum([
         'running',
         'awaiting-client',
+        'awaiting-approval',
         'completed',
         'cancelled',
         'failed',

@@ -11,7 +11,9 @@ Stage 03 was then separately authorized and completed on 2026-12-15: individual
 backend tools, fenced application action dispatch and editor bridge isolation,
 with real BlockNote/Yjs regression evidence. Stage 04 Task 1 was subsequently
 separately authorized and completed: native decision contract, strict parsing and
-existing-route dispatch. Approval remains fail-closed pending Tasks 2–3. Stage 01's
+existing-route dispatch. Task 2 pending-state primitives and the active-run migration
+passed real Redis/PostgreSQL verification (178 tests, zero skips). Approval remains
+fail-closed until Task 3 integration. Stage 01's
 production gate remains no-go.
 
 Stage 04 was replanned on 2026-12-15 after SDK 6 transport verification:

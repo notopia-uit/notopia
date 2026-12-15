@@ -13,7 +13,7 @@ import { lockSessionForAppend } from '../database/lock-session-for-append';
 import { runResponse } from './session-response';
 import { modelHistory, persistedMessage } from './session-transcript';
 
-const active = [AiRunStatus.Running, AiRunStatus.AwaitingClient];
+const active = [AiRunStatus.Running, AiRunStatus.AwaitingClient, AiRunStatus.AwaitingApproval];
 export type RunBinding = {
   owner: TaskOwner;
   revision: number;
@@ -183,7 +183,13 @@ export class SessionRunsService implements OnModuleInit, OnModuleDestroy {
     );
   }
 
-  async resume(owner: TaskOwner, cancelling = false): Promise<RunBinding> {
+  async resume(
+    owner: TaskOwner,
+    cancelling = false,
+    waitingStatus:
+      | AiRunStatus.AwaitingClient
+      | AiRunStatus.AwaitingApproval = AiRunStatus.AwaitingClient
+  ): Promise<RunBinding> {
     return this.datasource.transaction(async (manager) => {
       const session = await lockSessionForAppend(manager, owner.workspaceId, owner.sessionId!);
       if (!session) throw new AiError(404, 'notFound', 'Conversation not found.');
@@ -195,8 +201,7 @@ export class SessionRunsService implements OnModuleInit, OnModuleDestroy {
       if (!run) throw new AiError(404, 'notFound', 'Run not found.');
       if (run.requestedBy !== owner.userId)
         throw new AiError(403, 'forbidden', 'Only the initiating user can control this run.');
-      if (!(cancelling ? active.includes(run.status) : run.status === AiRunStatus.AwaitingClient))
-        this.stale();
+      if (!(cancelling ? active.includes(run.status) : run.status === waitingStatus)) this.stale();
       return {
         owner,
         revision: run.revision,

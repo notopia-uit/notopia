@@ -1,6 +1,6 @@
 # AI Tool Runtime 04 — Native Approval Implementation Plan
 
-**Status:** Task 1 separately authorized and completed 2026-12-15. Tasks 2–6 remain planned, not implemented. Approval is fail-closed until pending state and SDK resumption exist.
+**Status:** Tasks 1–2 complete. Task 2 separately authorized, implemented and verified with real Redis/PostgreSQL on 2026-12-15. Tasks 3–6 remain planned. Approval HTTP execution remains fail-closed.
 **Goal:** Native user approval through the existing chat/run transport, with secure continuation and independent editor review.
 **Spec:** [Design](../specs/2026-12-14-ai-tool-runtime-04-approval-design.md).
 **Depends on:** Stages 02–03 complete. Stage 01 remains no-go; resolve it or obtain separate authorization for SDK 6/current-runtime implementation.
@@ -112,8 +112,8 @@ SDK-resume or UI transport implementation was added by this correction.
 **Files — modify:** `assistant-task.types.ts`, `usage/assistant-task.service.ts`,
 `usage/assistant-task.scripts.ts`, `sessions/session-runs.service.ts`,
 `database/entities/ai-run.entity.ts`, session DTO/status mappings and
-`ai/ai.module.ts`. Add/register explicit database migrations only for required
-status/index changes under `apps/ai/src/database/migrations/`. Extend the existing
+`ai/ai.module.ts` only if needed. Add/register explicit database migrations only for required
+status/index changes under `apps/ai/database/migrations/`. Extend the existing
 `apps/ai/src/ai/approval/approval.service.ts` fail-closed owner rather than creating
 another service.
 
@@ -121,15 +121,66 @@ another service.
 preview, owner/run/task, revision and original deadline; atomic decision claim.
 Redis is the live authority; PostgreSQL is the run/history projection.
 
-- [ ] Define reads as automatic; existing browser handoffs unchanged; sensitive tool enabled only in test composition.
-- [ ] Add `awaiting-approval` to task/run lifecycle. Audit every active-status check, partial unique index, admission/delete guard, cancellation and expiry reconciliation.
-- [ ] Store original SDK call input separately from preview formatting; do not change what is approved through normalization.
-- [ ] Extend existing Lua/state transitions for pending registration and atomic single-decision claim. No parallel approval database engine.
-- [ ] Validate owner/run/task, exact pending approval ID, revision, deadline and prior decision under the atomic claim.
-- [ ] Retain the decision outcome for bounded retry detection; same decision is a stable conflict, opposite decision a distinct conflict, with no second execution.
-- [ ] Keep terminal/expired/cancelled tasks non-resumable; release waiting-stream concurrency and preserve accounting state.
+- [x] Define reads as automatic; existing browser handoffs unchanged; sensitive tool enabled only in test composition.
+- [x] Add `awaiting-approval` to task/run lifecycle. Audit every active-status check, partial unique index, admission/delete guard, cancellation and expiry reconciliation.
+- [x] Store original SDK call input separately from preview formatting; do not change what is approved through normalization.
+- [x] Extend existing Lua/state transitions for pending registration and atomic single-decision claim. No parallel approval database engine.
+- [x] Validate owner/run/task, exact pending approval ID, revision, deadline and prior decision under the atomic claim; real-store proof recorded below.
+- [x] Retain the decision outcome for bounded retry detection; same decision is a stable conflict, opposite decision a distinct conflict, with no second claim.
+- [x] Fence terminal/expired/cancelled pending tasks. Primitives do not touch accounting; Task 3 must release waiting-stream concurrency and use a continuation lease, not another reservation.
+- [x] Establish real Redis concurrency and PostgreSQL lifecycle/migration evidence before declaring Task 2 complete.
 
 **Verification / exit:** Real Redis concurrent approve/approve and approve/deny tests establish one winning claim. Real PostgreSQL tests establish one active run while awaiting approval, blocked deletion and unchanged terminal outcomes.
+
+### Task 2 implementation and verification boundary
+
+`AssistantTaskService.registerApproval`, `pendingApproval` and `claimApproval` extend
+the existing single-key Lua task authority. Registration is revision-fenced and stores
+one original call/input separately from its bounded preview; input/transcript JSON stays
+opaque to Lua. Claim increments revision, retains exact decision outcomes for the task's
+original TTL and never extends deadline or consumes another step. Wrong scope, stale
+revision/ID, expired state and cancelled pending work cannot claim. Repeated registration
+of a consumed ID is rejected; repeated single-approval rounds preserve earlier outcomes.
+
+The new registered migration updates status/finished constraints and both active-run
+indexes. Rollback refuses live approval waits rather than silently terminating them.
+Sessions treat approval waits as active for admission, summaries, deletion, cancellation,
+checkpoints and expiry. Browser-result continuation still requires `awaiting-client`;
+approval consumers explicitly request the new waiting status.
+
+Unit cases cover policy and bounds. Real-store cases passed for concurrent decisions,
+scope/revision fencing, Stop races, immutable expiry/steps, preserved input arrays,
+lease/debit behavior, active-run conflicts, deletion, cancellation, reconciliation and
+migration reversion. The fresh full suite passed **178 tests in 19 files, zero skips**.
+Only disposable PostgreSQL `17-alpine` and Redis `7-alpine` containers were used,
+bound to loopback ports 18436 and 18479; PostgreSQL data was tmpfs. No existing
+volume, full application stack or shared application database was touched.
+
+The first infrastructure run exposed test-state coupling: the new credit test
+incremented the shared fixture's monthly usage counter, invalidating older tests.
+It now has its own user/workspace accounting namespace and explicit cleanup.
+The full suite passed again after asserting exactly one original debit.
+
+Checks passed: `nx gen api`, `nx lint api`, five API contract tests,
+`nx lint ai --fix`, `nx typecheck ai`, `nx typecheck packages/ui`,
+`nx build ai --configuration=production`, and:
+
+```sh
+AI_TEST_POSTGRES_URL=postgres://stage04:stage04-local@127.0.0.1:18436/postgres \
+AI_TEST_REDIS_URL=redis://127.0.0.1:18479 \
+nx test ai --skip-nx-cache --output-style=static
+```
+
+Logs are `tmp/ai/stage04-task2-{generation,lint,typecheck,ui-typecheck,build,tests,infrastructure-tests}.log`.
+The earlier no-infrastructure run's skips are not the basis for closing this task;
+the final infrastructure log records the fresh 178-test result. Production build
+success is not a live image/provider or integrated approval claim.
+Both owned proof containers were stopped and removed after verification; the host
+Docker daemon was left unchanged. Whitespace and documentation-link checks passed.
+
+The HTTP approval service intentionally remains fail-closed. No pending cards, SDK
+resumption, model/tool execution or UI transport change is enabled by this task.
+Cross-store persistence/compensation and lease orchestration belong to Task 3.
 
 ## Task 3: Connect SDK requests and responses to the state transitions
 

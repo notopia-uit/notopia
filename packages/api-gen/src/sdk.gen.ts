@@ -1180,7 +1180,7 @@ export const createAiSession = <ThrowOnError extends boolean = false>(options: O
 /**
  * Delete a shared conversation and its history
  *
- * Requires workspace item delete, independently of write. Hard-deletes messages and runs. A live running/awaiting-client run returns 409; deletion never cancels another user's task. Expired runs are reconciled before checking the conflict.
+ * Requires workspace item delete, independently of write. Hard-deletes messages and runs. A live running/awaiting-client/awaiting-approval run returns 409; deletion never cancels another user's task. Expired runs are reconciled before checking the conflict.
  */
 export const deleteAiSession = <ThrowOnError extends boolean = false>(options: Options<DeleteAiSessionData, ThrowOnError>): RequestResult<DeleteAiSessionResponses, DeleteAiSessionErrors, ThrowOnError> => (options.client ?? client).delete<DeleteAiSessionResponses, DeleteAiSessionErrors, ThrowOnError>({
     security: [{
