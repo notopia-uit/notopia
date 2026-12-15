@@ -20,6 +20,7 @@ import {
   REGISTER_APPROVAL,
   READ_APPROVAL,
   CLAIM_APPROVAL,
+  CHECK_APPROVAL_EXECUTION,
 } from './assistant-task.scripts';
 import { UsageService } from './usage.service';
 
@@ -176,15 +177,47 @@ export class AssistantTaskService {
     return this.decode(raw);
   }
 
-  async pendingApproval(owner: TaskOwner, taskId: string) {
+  async pendingApproval(
+    owner: TaskOwner,
+    taskId: string,
+    decision?: { approvalId: string; approved: boolean }
+  ) {
     const raw = await this.usage.eval(
       READ_APPROVAL,
       [`ai:task:${taskId}`],
-      [owner.userId, owner.workspaceId, owner.sessionId ?? '', owner.runId ?? '']
+      [
+        owner.userId,
+        owner.workspaceId,
+        owner.sessionId ?? '',
+        owner.runId ?? '',
+        decision?.approvalId ?? '',
+        String(decision?.approved ?? false),
+      ]
     );
+    if (raw === 'approvalAlreadyApplied' || raw === 'approvalDecisionConflict')
+      throw new AiError(409, raw, 'This approval decision has already been consumed.');
     if (typeof raw !== 'string')
       throw new AiError(409, 'approvalNotPending', 'No approval is available for continuation.');
     return this.decode(raw);
+  }
+
+  async assertApprovalExecution(task: AssistantTask, toolCallId: string) {
+    const pending = task.pendingApproval;
+    if (!pending) this.invalid();
+    const allowed = await this.usage.eval(
+      CHECK_APPROVAL_EXECUTION,
+      [`ai:task:${task.id}`],
+      [
+        task.owner.userId,
+        task.owner.workspaceId,
+        task.owner.sessionId ?? '',
+        task.owner.runId ?? '',
+        task.revision,
+        pending.approvalId,
+        toolCallId,
+      ]
+    );
+    if (allowed !== 1) this.invalid();
   }
 
   async claimApproval(

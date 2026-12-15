@@ -66,7 +66,7 @@ detach/reconnect is Stage 05.
   throttling is 429. Internal/dependency failures are 500/503. Continuation and
   cancellation do not reserve another generation credit.
 
-## Native approval contract (Stage 04 Task 1)
+## Native approval contract and backend flow (Stage 04 Tasks 1–3)
 
 `POST .../sessions/{sessionId}/runs` accepts exactly one of two closed bodies:
 
@@ -84,17 +84,20 @@ accepted. The transport will extract decisions from native UI parts in a later t
 no separate approval endpoint or transport was added.
 
 The controller dispatches approval to `AssistantApprovalService`, never admission,
-and binds the gateway user and workspace/session path. **Pending approval persistence
-and SDK resumption are not implemented yet:** valid decisions currently return
-`409 approvalNotPending`; no model, tool, lease or billing work is started.
-Successful SSE dispatch is covered with a mocked owner, not claimed as live approval.
+and binds the gateway user and workspace/session path. It checks live write access,
+initiator and exact pending call, consumes one decision atomically, and reconstructs
+the native response from server-owned history. Missing/stale state fails closed.
+Continuation uses a lease, not another admission or debit. Sensitive executors recheck
+live access and Redis cancellation/revision fencing immediately before execution.
+Backend tests exercise native SDK streaming with real Redis/PostgreSQL and a
+deterministic sensitive test tool. No sensitive product tool or approval UI is enabled.
 The legacy `POST .../messages` alias remains new-prompt-only.
 
-Once state/resumption is implemented in Tasks 2–3, exact pending ownership, live write
-permission and the original deadline must be checked before the atomic claim.
+Exact pending ownership, live write permission and the original deadline are checked
+before the atomic claim.
 Identical consumed submissions return stable `409 approvalAlreadyApplied`;
 conflicting decisions return `409 approvalDecisionConflict`, with no second execution.
-Those outcomes are defined contracts, not implemented claim logic in Task 1.
+No retry replays a live stream or uncertain tool side effect.
 Generated Zod validators strip unknown properties;
 strict runtime parsing is authoritative for mixed bodies, scope and byte bounds.
 
@@ -139,8 +142,10 @@ Handler/caller verification cases for the remaining Stage 02 tasks:
 - `AssistantResultsService` owns one-shot claim, exact pending-output validation and
   continuation leases through `resumeRun`; it does not debit another generation.
 - `AssistantCancellationService` owns live permission checks and task/run cancellation.
-- `AssistantApprovalService` is the fail-closed decision dispatch boundary for
-  Stage 04 Task 1. It does not yet persist approvals or resume the SDK.
+- `AssistantApprovalService` owns authorized decision consumption, server-history
+  reconstruction, continuation leases and post-claim compensation. SDK streaming
+  persists Redis pending state and the PostgreSQL checkpoint before publishing
+  actionable approval chunks. Tool execution remains guarded separately.
 - `AssistantRuntime` contains the existing Redis-backed model loop, checkpoints,
   handoff and startup-failure compensation. Its `stream` takes prepared task/binding,
   release callback and authorized tool context, not HTTP bodies or preparation

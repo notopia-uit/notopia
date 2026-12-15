@@ -20,9 +20,8 @@ post:
     Disconnect still aborts generation; no durable reconnect is introduced.
     Entire request is limited to 512000 UTF-8 JSON bytes.
     Alternatively accept a closed approval-decision envelope for an existing run,
-    without admitting a new run or charging another credit. Approval persistence
-    and resumption are not yet enabled; valid decisions currently fail closed with
-    409 approvalNotPending. Once enabled, only the initiating user with current
+    without admitting a new run or charging another credit. Missing or stale pending
+    approvals fail closed with 409 approvalNotPending. Only the initiating user with current
     write access may decide one exact pending backend tool approval before its original
     deadline. Identical consumed decisions return 409 approvalAlreadyApplied;
     conflicting decisions return 409 approvalDecisionConflict. Neither starts a

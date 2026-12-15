@@ -13,6 +13,7 @@ import {
   type UIMessageChunk,
 } from 'ai';
 
+import type { PendingApproval } from './approval/approval.types';
 import type { AssistantTask, PendingClientCall, TaskOutcome } from './assistant-task.types';
 import { openNoteInput } from './tools/browser/open-note-for-editing';
 
@@ -32,6 +33,7 @@ interface AssistantStreamOptions {
   finish(outcome: TaskOutcome): Promise<void>;
   release(): Promise<void>;
   checkpoint?(messages: UIMessage[]): Promise<void>;
+  awaitApproval?(messages: UIMessage[], pending: PendingApproval, steps: number): Promise<void>;
 }
 
 export async function streamAssistantTask(
@@ -56,6 +58,16 @@ export async function streamAssistantTask(
   let persistenceError: unknown;
   const pending: PendingClientCall[] = [];
   const hidden = new Set<string>();
+  const resumedApproval =
+    task.pendingApproval && task.approvalDecisions?.[task.pendingApproval.approvalId] !== undefined;
+  const priorAssistant =
+    resumedApproval && task.messages.at(-1)?.role === 'assistant'
+      ? task.messages.at(-1)
+      : undefined;
+  const collect = (message: UIMessage) => [
+    ...(priorAssistant ? task.messages.slice(0, -1) : task.messages),
+    structuredClone(message),
+  ];
   const terminate = async (outcome: TaskOutcome) => {
     if (terminal) return;
     await options.finish(Date.now() >= task.deadline ? 'interrupted' : outcome);
@@ -93,8 +105,9 @@ export async function streamAssistantTask(
         });
         let stream = result.toUIMessageStream({
           generateMessageId: randomUUID,
+          ...(resumedApproval && { originalMessages: task.messages }),
           onFinish: ({ messages: recorded, isAborted }) => {
-            transcript = [...task.messages, ...recorded];
+            transcript = resumedApproval ? recorded : [...task.messages, ...recorded];
             failed ||= isAborted;
           },
           onError: (error) => {
@@ -112,11 +125,12 @@ export async function streamAssistantTask(
             let toolStates = '';
             for await (const message of readUIMessageStream({
               stream: snapshots,
+              ...(priorAssistant && { message: structuredClone(priorAssistant) }),
               onError: () => {
                 failed = true;
               },
             })) {
-              transcript = [...task.messages, structuredClone(message)];
+              transcript = collect(message);
               const bytes = JSON.stringify(message).length;
               const states = message.parts
                 .filter((part) => 'state' in part && part.state !== 'input-streaming')
@@ -140,9 +154,50 @@ export async function streamAssistantTask(
           });
         }
         let finishChunk: UIMessageChunk | undefined;
+        const approvalChunks: UIMessageChunk[] = [];
+        const approvalInputs = new Map<string, { toolName: string; input: unknown }>();
+        let approval: PendingApproval | undefined;
+        const approvalCalls = new Set<string>();
         for await (const chunk of stream) {
           signal.throwIfAborted();
           if (chunk.type === 'error' || chunk.type === 'abort') failed = true;
+          if (
+            chunk.type === 'tool-input-start' &&
+            options.tools[chunk.toolName]?.needsApproval === true
+          ) {
+            approvalCalls.add(chunk.toolCallId);
+            approvalChunks.push(chunk);
+            continue;
+          }
+          if (chunk.type === 'tool-input-delta' && approvalCalls.has(chunk.toolCallId)) {
+            approvalChunks.push(chunk);
+            continue;
+          }
+          if (
+            chunk.type === 'tool-input-available' &&
+            options.tools[chunk.toolName]?.needsApproval === true
+          ) {
+            approvalCalls.add(chunk.toolCallId);
+            approvalInputs.set(chunk.toolCallId, { toolName: chunk.toolName, input: chunk.input });
+            approvalChunks.push(chunk);
+            continue;
+          }
+          if (chunk.type === 'tool-approval-request') {
+            const call = approvalInputs.get(chunk.toolCallId);
+            if (approval || !call || !options.awaitApproval)
+              throw new Error('Exactly one supported backend approval is allowed per round');
+            approval = {
+              approvalId: chunk.approvalId,
+              toolCallId: chunk.toolCallId,
+              ...call,
+              preview: {
+                title: call.toolName,
+                description: 'Review this backend tool call before execution.',
+              },
+            };
+            approvalChunks.push(chunk);
+            continue;
+          }
           if (chunk.type === 'tool-input-start' && chunk.toolName === 'openNoteForEditing') {
             hidden.add(chunk.toolCallId);
             continue;
@@ -170,7 +225,21 @@ export async function streamAssistantTask(
         if (persistenceError) throw persistenceError;
         signal.throwIfAborted();
         if (failed) await terminate('failed');
-        else if (pending.length) {
+        else if (approval) {
+          if (pending.length || approvalInputs.size !== 1)
+            throw new Error('Backend approval cannot be combined with another pending action');
+          await options.awaitApproval!(transcript, approval, steps);
+          signal.throwIfAborted();
+          controller.enqueue({
+            type: 'data-assistant-approval',
+            data: { approvalId: approval.approvalId, preview: approval.preview },
+            transient: true,
+          });
+          for (const chunk of approvalChunks) controller.enqueue(chunk);
+          terminal = true;
+        } else if (approvalChunks.length) {
+          throw new Error('Backend approval request was incomplete');
+        } else if (pending.length) {
           const continuation = await options.suspend(transcript, pending, target, steps);
           signal.throwIfAborted();
           controller.enqueue({
@@ -182,6 +251,7 @@ export async function streamAssistantTask(
         } else await terminate('completed');
         if (!failed && finishChunk) controller.enqueue(finishChunk);
       } catch (error) {
+        abort.abort(error);
         await recording;
         logger.error({ err: error, taskId: task.id }, 'Assistant task stopped');
         try {

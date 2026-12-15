@@ -12,15 +12,17 @@ backend tools, fenced application action dispatch and editor bridge isolation,
 with real BlockNote/Yjs regression evidence. Stage 04 Task 1 was subsequently
 separately authorized and completed: native decision contract, strict parsing and
 existing-route dispatch. Task 2 pending-state primitives and the active-run migration
-passed real Redis/PostgreSQL verification (178 tests, zero skips). Approval remains
-fail-closed until Task 3 integration. Stage 01's
+passed real Redis/PostgreSQL verification (178 tests, zero skips). Task 3 backend
+native SDK issuance/resumption was separately authorized and completed, with
+193 real-infrastructure tests passing and zero skips. No sensitive product tool
+or UI approval flow is enabled. Stage 01's
 production gate remains no-go.
 
 Stage 04 was replanned on 2026-12-15 after SDK 6 transport verification:
 native `addToolApprovalResponse` and automatic submission through the existing
 run route, with no dedicated approval endpoint. The rewritten spec/plan cover
 transport dispatch, server-owned decisions, runner lifecycle and independent
-editor review. Only Task 1 has since been authorized; the remaining tasks are plans.
+editor review. Tasks 1–3 have since been authorized and completed; Tasks 4–6 remain plans.
 
 **Goal:** Prepare the AI assistant for more tools without growing a monolithic backend service or browser runner. Separate responsibilities, adopt native tool approval and a durable Workflow runtime, and establish retry-safe mutation boundaries.
 

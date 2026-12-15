@@ -1,6 +1,6 @@
 # AI Tool Runtime 04 — Native Approval Implementation Plan
 
-**Status:** Tasks 1–2 complete. Task 2 separately authorized, implemented and verified with real Redis/PostgreSQL on 2026-12-15. Tasks 3–6 remain planned. Approval HTTP execution remains fail-closed.
+**Status:** Tasks 1–3 separately authorized and complete on 2026-12-15. Native backend approval passed fresh real Redis/PostgreSQL verification. Tasks 4–6 remain planned; no sensitive product tool, UI approval integration or Workflow adoption.
 **Goal:** Native user approval through the existing chat/run transport, with secure continuation and independent editor review.
 **Spec:** [Design](../specs/2026-12-14-ai-tool-runtime-04-approval-design.md).
 **Depends on:** Stages 02–03 complete. Stage 01 remains no-go; resolve it or obtain separate authorization for SDK 6/current-runtime implementation.
@@ -192,18 +192,58 @@ Cross-store persistence/compensation and lease orchestration belong to Task 3.
 **Interface:** SDK 6 `needsApproval`, native request parts, and server-constructed
 `tool-approval-response` messages continuing the existing run.
 
-- [ ] Use the real SDK approval protocol; do not create a model-callable permission-request tool.
-- [ ] Enforce one pending approval per model round before publishing actionable chunks; reject multiple approval requests without executor calls or silently dropping any request.
-- [ ] Intercept/buffer actionable request chunks until exact pending state and application checkpoint persist. Failure before persistence exposes no actionable card.
-- [ ] Finish the HTTP segment without marking the run completed; preserve remaining steps and original deadline.
-- [ ] Authenticate gateway identity, recheck live session write access and initiator before consuming a decision; do not trust echoed tool inputs or client history.
-- [ ] Reconstruct the SDK response using server-owned transcript and the stored approval ID/call/input.
-- [ ] Resume with a continuation lease, not a second billing reservation/debit; recheck permissions before the approved executor starts.
-- [ ] Denial produces zero executor invocations and lets the model continue; expiry/Stop/stale/conflicting decisions cannot revive work.
-- [ ] On failure after decision claim, fence/terminate and log compensation; never retry uncertain sensitive work as if exactly-once execution were guaranteed.
-- [ ] Persist sanitized attribution/native approval history without tokens, live hooks or executable reload state.
+- [x] Use the real SDK approval protocol; do not create a model-callable permission-request tool.
+- [x] Enforce one pending approval per model round before publishing actionable chunks; reject multiple approval requests without executor calls or silently dropping any request.
+- [x] Intercept/buffer actionable request chunks until exact pending state and application checkpoint persist. Failure before persistence exposes no actionable card.
+- [x] Finish the HTTP segment without marking the run completed; preserve remaining steps and original deadline.
+- [x] Authenticate gateway identity, recheck live session write access and initiator before consuming a decision; do not trust echoed tool inputs or client history.
+- [x] Reconstruct the SDK response using server-owned transcript and the stored approval ID/call/input.
+- [x] Resume with a continuation lease, not a second billing reservation/debit; recheck permissions before the approved executor starts.
+- [x] Denial produces zero executor invocations and lets the model continue; expiry/Stop/stale/conflicting decisions cannot revive work.
+- [x] On failure after decision claim, fence/terminate and log compensation; never retry uncertain sensitive work as if exactly-once execution were guaranteed.
+- [x] Persist sanitized attribution/native approval history without tokens, live hooks or executable reload state.
 
 **Verification / exit:** Fixture counter stays zero before approval and after denial; approval continues once. Fault injection covers pending persistence, projection failure, post-claim failure, lease failure and provider failure without extra credits or unsafe retries.
+
+### Task 3 implementation and evidence
+
+`assistant-stream.ts` buffers sensitive input/approval chunks and publishes them only
+after Redis registration and the PostgreSQL waiting checkpoint succeed. Multiple
+approvals or a mixed browser/approval handoff fail closed. Waiting ends the HTTP
+segment, releases concurrency and preserves the same task/run, deadline and steps.
+The native continuation resolves the original assistant tool part rather than
+creating an unrelated result message.
+
+`AssistantApprovalService` validates live write access and initiating-user scope,
+checks pending/consumed outcomes, reconstructs the native decision from server
+messages, claims atomically, checkpoints and obtains a continuation lease.
+`guardApprovalTools` rechecks exact input, live access and Redis running/revision/
+approved-call fencing before execution. Failed registration/projection exposes no
+actionable card; post-claim failures terminate and log compensation instead of
+retrying uncertain work. Sanitized approval parts remain display-only in history.
+
+The sensitive tool exists only in `tests/fixtures/sensitive-tool.ts`, injected by
+test composition. Production tool composition and UI behavior remain unchanged.
+No SDK upgrade, Workflow integration or new product mutation was added.
+
+`tests/approval.spec.ts` covers approval/denial, successive rounds, fixed deadline/
+cumulative steps, unexpected multiplicity, Redis/projection/lease/provider failures,
+revoked access, wrong initiator, Stop-before-execution and sanitized history.
+Two integration cases use real Redis and PostgreSQL with fresh service instances:
+both decisions finish the same run, one original credit is recorded, denial executes
+nothing, approval executes once, and identical/opposite retries return their stable
+conflicts without another provider/executor start. Existing real-store tests cover
+expiry, claim concurrency and terminal cancellation fencing.
+
+The fresh full suite passed **193 tests in 20 files, zero skips** using isolated
+PostgreSQL `17-alpine` and Redis `7-alpine`, loopback ports 18436/18479 and tmpfs
+PostgreSQL storage. No existing volumes or full stack were used.
+Logs: `tmp/ai/stage04-task3-{tests,infrastructure-tests,lint,typecheck,generation,api-lint,build,ui-typecheck}.log`.
+The provider is deterministic `MockLanguageModelV3`; this does not establish live
+external-provider cancellation, browser approval lifecycle or Stage 01 deployment.
+API generation/lint and five contract cases, AI/UI typecheck, AI lint, production
+AI build, whitespace and documentation-link checks passed. Both owned containers
+were stopped and removed after verification; the host Docker daemon was left intact.
 
 ## Task 4: Integrate native automatic submission with the runner
 

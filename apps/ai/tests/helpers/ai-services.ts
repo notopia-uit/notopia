@@ -1,6 +1,7 @@
 import type { ConfigType } from '@nestjs/config';
 
 import { AiService } from '../../src/ai/ai.service';
+import { AssistantApprovalService } from '../../src/ai/approval/approval.service';
 import { AssistantAdmissionService } from '../../src/ai/assistant-admission.service';
 import { AssistantCancellationService } from '../../src/ai/assistant-cancellation.service';
 import { AssistantResultsService } from '../../src/ai/assistant-results.service';
@@ -44,12 +45,17 @@ export function createAiServices(
   );
   const results = new AssistantResultsService(runtime, tasks, usage, context, runs, sessions);
   const cancellation = new AssistantCancellationService(tasks, runs, sessions);
+  const approval =
+    runs && sessions
+      ? new AssistantApprovalService(runtime, tasks, usage, context, runs, sessions)
+      : undefined;
   const legacy = new AiService(editor, admission, results, cancellation);
   return {
     editor,
     admission,
     results,
     cancellation,
+    approval,
     runtime,
     context,
     streamRequest: legacy.streamRequest.bind(legacy),

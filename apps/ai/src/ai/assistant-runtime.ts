@@ -8,6 +8,7 @@ import { AiRunStatus } from '#/database/entities/ai-run.entity';
 import { SessionRunsService, type RunBinding } from '#/sessions/session-runs.service';
 import { AssistantTaskService } from '#/usage/assistant-task.service';
 
+import { guardApprovalTools } from './approval/approval-tools';
 import { streamAssistantTask } from './assistant-stream';
 import type { AssistantTask } from './assistant-task.types';
 import type { ToolDefinitions } from './chat-request.dto';
@@ -94,11 +95,16 @@ export class AssistantRuntime {
   ) {
     const task = execution.task;
     const save = this.checkpointWriter(task, execution.binding);
-    const tools = createAssistantTools(deps, {
-      canWrite,
-      targetNoteId: task.targetNoteId,
-      toolDefinitions,
-    });
+    const tools = guardApprovalTools(
+      createAssistantTools(deps, {
+        canWrite,
+        targetNoteId: task.targetNoteId,
+        toolDefinitions,
+      }),
+      task,
+      deps,
+      this.tasks
+    );
     return streamAssistantTask({
       task,
       tools,
@@ -111,6 +117,18 @@ export class AssistantRuntime {
       })(this.llm.model),
       authorize: (noteId, current) => authorizeEditingTarget(deps, noteId, current),
       checkpoint: execution.binding ? (messages) => save(messages, AiRunStatus.Running) : undefined,
+      awaitApproval: async (messages, pending, steps) => {
+        if (!execution.binding) throw new Error('Backend approval requires a saved session run');
+        const registered = await this.tasks.registerApproval(
+          task.id,
+          task.revision,
+          messages,
+          pending,
+          steps
+        );
+        task.revision = registered.revision;
+        await save(messages, AiRunStatus.AwaitingApproval, task.targetNoteId);
+      },
       suspend: async (messages, calls, target, steps) => {
         await save(messages, AiRunStatus.AwaitingClient, target);
         const continuation = await this.tasks.suspend(

@@ -136,23 +136,27 @@ dispatcher. The legacy session-message handler delegates to admission too.
 
 Stage 04 Task 1 extends `POST .../:sessionId/runs` with a closed alternative body:
 `{ runId, taskId, approvalId, approved }`. One pending backend approval is allowed per
-round; future integration must fail closed on unexpected multiplicity, not discard
+round; the backend fails closed on unexpected multiplicity rather than discarding
 other decisions. Browser-result batches remain unchanged. `parseRunRequest` validates
 scope, strict purpose separation, a bounded native approval ID and request bytes.
 Decisions dispatch directly to `AssistantApprovalService`, not admission.
 The legacy POST messages alias remains prompt-only. No dedicated approval endpoint
-exists. Task 2 adds dormant Redis approval registration/read/claim primitives and the
+exists. Task 2 adds Redis approval registration/read/claim primitives and the
 `awaiting-approval` run projection, including explicit constraints/index migration
 `database/migrations/1797292800000-AwaitingApproval.ts`. Atomic claims bind owner,
 session/run, approval ID and revision; preserve deadline/steps; retain identical/conflicting
 decision outcomes until task expiry. Input and preview stay separate, and nested input
 JSON remains opaque to Lua to preserve arrays. Cancellation fences pending approval too.
-These primitives do not authenticate HTTP requests or perform cross-store orchestration:
-Task 3 must check live write access before claim, persist the projection before exposing
-cards, release/reacquire concurrency and compensate failures without another debit.
-Pending issuance and SDK resumption are not enabled yet: the approval owner
-returns 409 `approvalNotPending` without model/tool/billing activity. Do not mistake
-contract/dispatch tests for working end-to-end approval or atomic claim evidence.
+Task 3 connects native SDK approval to these primitives: actionable tool/approval
+chunks are buffered until Redis registration and the PostgreSQL checkpoint succeed.
+The owner checks live session write access and initiator, reconstructs native decisions
+from server-owned history, claims atomically, checkpoints and reacquires a continuation
+lease without another debit. Post-claim failures terminate/fence rather than retry
+uncertain work. `guardApprovalTools` checks exact stored input, live access and Redis
+running-state/revision/decision fencing before an approved executor starts.
+History retains sanitized native approval parts for display, not executable reload state.
+Only deterministic test composition registers a sensitive backend tool; production
+reads/browser handoffs are unchanged. UI transport/runner integration remains Task 4.
 
 Name run creation explicitly: controller/admission `createRun`, result owner
 `resumeRun`. Assistant inputs live in `assistant-input.ts`, without editor-mode

@@ -20,6 +20,7 @@ import {
 import { EditorGenerationController } from '../src/ai/editor-generation.controller';
 import { EditorGenerationService } from '../src/ai/editor-generation.service';
 import { AiStreamResponse } from '../src/ai/stream-response';
+import { AiError } from '../src/common/ai-error';
 import { usageConfig } from '../src/config.factory';
 import { AiRunStatus } from '../src/database/entities/ai-run.entity';
 import type { SessionRunsService } from '../src/sessions/session-runs.service';
@@ -53,8 +54,11 @@ const stream = () =>
 const editor = { stream: vi.fn(stream) };
 const admission = { createRun: vi.fn(stream), createFromConversation: vi.fn(stream) };
 const results = { resumeRun: vi.fn(stream) };
-const approvalService = new AssistantApprovalService();
-const approvals = { resumeRun: vi.fn(approvalService.resumeRun.bind(approvalService)) };
+const approvals = {
+  resumeRun: vi.fn(() =>
+    Promise.reject(new AiError(409, 'approvalNotPending', 'No pending approval.'))
+  ),
+};
 const approvalBody = { runId, taskId, approvalId: 'approval-1', approved: true };
 const cancellation = {
   cancelRun: vi.fn(() => Promise.resolve()),
@@ -141,7 +145,7 @@ describe('responsibility-specific HTTP routes', () => {
     expect(approvals.resumeRun).toHaveBeenCalledTimes(1);
   });
 
-  it('fails closed before pending approval persistence/resumption is enabled', async () => {
+  it('preserves safe owner errors and guards approval requests before dispatch', async () => {
     const response = await post(`${base}/runs`, approvalBody);
     expect(response.status).toBe(409);
     expect(await response.text()).toContain('approvalNotPending');

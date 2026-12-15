@@ -11,7 +11,8 @@ info:
     Session CRUD/history and POST session messages are implemented. Responsibility-specific
     editor/run/result/cancel handlers and in-repository callers are migrated.
     The existing run route also validates and dispatches native approval decisions;
-    approval persistence/resumption is not yet enabled and fails closed.
+    server-owned pending state and native SDK resumption are implemented. No sensitive
+    product tool or approval UI is enabled; test composition verifies the backend flow.
   license:
     name: MIT
     url: https://github.com/notopia-uit/notopia/blob/main/LICENSE

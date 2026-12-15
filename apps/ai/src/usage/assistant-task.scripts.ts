@@ -83,8 +83,24 @@ if (task.owner.sessionId or '') ~= ARGV[3] or (task.owner.runId or '') ~= ARGV[4
 `;
 
 export const READ_APPROVAL = `${loadTask}${approvalOwner}
+if ARGV[5] and ARGV[5] ~= '' then
+  local decisions = cjson.decode(task.approvalDecisions or '{}')
+  local previous = decisions[ARGV[5]]
+  if previous ~= nil then
+    if previous == (ARGV[6] == 'true') then return 'approvalAlreadyApplied' end
+    return 'approvalDecisionConflict'
+  end
+end
 if task.state ~= 'awaiting-approval' or not task.pendingApproval then return nil end
 return raw
+`;
+
+export const CHECK_APPROVAL_EXECUTION = `${loadTask}${approvalOwner}
+if task.state ~= 'running' or task.revision ~= tonumber(ARGV[5]) or not task.pendingApproval then return nil end
+local pending = cjson.decode(task.pendingApproval)
+local decisions = cjson.decode(task.approvalDecisions or '{}')
+if pending.approvalId ~= ARGV[6] or pending.toolCallId ~= ARGV[7] or decisions[ARGV[6]] ~= true then return nil end
+return 1
 `;
 
 export const CLAIM_APPROVAL = `${loadTask}${approvalOwner}

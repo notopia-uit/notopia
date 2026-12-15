@@ -1,6 +1,6 @@
 # AI Tool Runtime 04 — Native Tool Approval Design
 
-**Status:** Tasks 1–2 complete. Pending-state primitives and active-run migration passed real Redis/PostgreSQL verification on 2026-12-15 (178 tests, zero skips). SDK/UI integration remains proposed; valid HTTP decisions still fail closed.
+**Status:** Tasks 1–3 complete on 2026-12-15. Native SDK issuance/resumption and pending-state orchestration passed real Redis/PostgreSQL verification (193 tests, zero skips). UI integration remains planned; no sensitive product tool or Workflow adoption.
 **Plan:** [Implementation](../plans/2026-12-14-ai-tool-runtime-04-approval.md).
 **Depends on:** Stages 02–03 complete; Stage 01 remains no-go. Starting this stage requires resolving that gate or separately authorizing the retained SDK 6/current-runtime path.
 
