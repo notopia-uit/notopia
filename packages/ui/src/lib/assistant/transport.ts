@@ -1,12 +1,21 @@
 import { cancelAiSessionRun, createAiSession } from '@notopia-uit/api-gen';
 import type { CreateAiSessionRunData, SubmitAiClientActionResultData } from '@notopia-uit/api-gen';
 import { createClient } from '@notopia-uit/api-gen/client';
-import { DefaultChatTransport } from 'ai';
+import { DefaultChatTransport, type UIMessage } from 'ai';
 
 import { fetchAi } from '../ai-transport';
 import { fetchAccessTokenClientSide } from '../get-access-token-client-side';
+import type { ApprovalDecision } from './approvals/approval-response';
 
-export function createAssistantTransport(api: string, workspaceId: string, sessionId?: string) {
+export function createAssistantTransport(
+  api: string,
+  workspaceId: string,
+  sessionId?: string,
+  approvalRequest?: (
+    messages: UIMessage[],
+    sessionId: string | undefined
+  ) => ApprovalDecision | undefined
+) {
   const root = api.replace(/\/$/, '');
   const client = createAssistantClient(root);
   let currentSession = sessionId;
@@ -32,7 +41,7 @@ export function createAssistantTransport(api: string, workspaceId: string, sessi
   };
   const sessionUrl = (id: string) =>
     `${root}/workspaces/${encodeURIComponent(workspaceId)}/sessions/${encodeURIComponent(id)}`;
-  return new DefaultChatTransport({
+  const transport = new DefaultChatTransport({
     api,
     headers: async () => ({ Authorization: `Bearer ${await fetchAccessTokenClientSide()}` }),
     fetch: (input, init) => {
@@ -40,6 +49,21 @@ export function createAssistantTransport(api: string, workspaceId: string, sessi
       return fetchAi(input, init);
     },
     prepareSendMessagesRequest: async ({ messages, body }) => {
+      if (body?.action !== 'continue') {
+        const decision = approvalRequest?.(messages, currentSession);
+        if (decision) {
+          if (!currentSession) throw new Error('The live assistant session is missing.');
+          return {
+            api: `${sessionUrl(currentSession)}/runs`,
+            body: {
+              runId: decision.runId,
+              taskId: decision.taskId,
+              approvalId: decision.approvalId,
+              approved: decision.approved,
+            } satisfies CreateAiSessionRunData['body'],
+          };
+        }
+      }
       if (body?.action === 'continue') {
         const { taskId, token, results, noteId, documentState, toolDefinitions, runId } = body;
         if (
@@ -91,6 +115,23 @@ export function createAssistantTransport(api: string, workspaceId: string, sessi
       };
     },
   });
+  return {
+    reconnectToStream: transport.reconnectToStream.bind(transport),
+    async sendMessages(options: Parameters<typeof transport.sendMessages>[0]) {
+      const signal = options.abortSignal;
+      if (!signal) return transport.sendMessages(options);
+      signal.throwIfAborted();
+      const stopped = Promise.withResolvers<never>();
+      const onAbort = () => stopped.reject(signal.reason);
+      signal.addEventListener('abort', onAbort, { once: true });
+      try {
+        // Auth preparation may outlive Stop; settle the SDK request without allowing a late fetch.
+        return await Promise.race([transport.sendMessages(options), stopped.promise]);
+      } finally {
+        signal.removeEventListener('abort', onAbort);
+      }
+    },
+  };
 }
 
 export async function cancelAssistantTask(

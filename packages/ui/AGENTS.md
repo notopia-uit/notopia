@@ -114,6 +114,20 @@ Resolve suggestions before another prompt or Commit. API/WebSocket URLs come fro
 The deterministic real-editor browser fixture lives in `tests/browser/`; setup and evidence
 limits are documented in `docs/ai/ASSISTANT_NOTE_EDITING.md`.
 
+Native backend approval uses the same Chat and `/runs` transport. Only a fresh
+server task plus bounded `data-assistant-approval` preview can enter the runner's
+`awaiting-approval` phase. The native completion predicate is fenced by that live
+coordinator; it does not auto-submit browser outputs or saved history. The transport
+extracts one matching native decision into `{ runId, taskId, approvalId, approved }`,
+never tool input/history. `approvals/approval-response.ts` validates the exact native
+part; `approval-continuation.ts` owns one automatic segment's completion and prevents
+resubmission unless its tool state is resolved. Keep the original task/deadline busy
+through waiting/deciding and subsequent browser/approval handoffs. Stop/dispose abort
+both waiting and automatic requests. Do not review proposals until the whole run
+settles. Approval cards are a separate integration task, not a new fetch path.
+Request preparation must settle on its SDK AbortSignal even if auth is stalled;
+keep the pre-fetch abort guard so late preparation never admits work after Stop.
+
 `AssistantSessionsView` is the reusable saved-conversation shell. Supply the authenticated
 user ID and workspace item capabilities, document URLs, and optional initial session ID /
 selection callback; web routing is owned by the consumer. Its query hook uses generated

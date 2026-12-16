@@ -248,8 +248,32 @@ describe('assistant browser orchestration', () => {
   it('stops a pending open and cancels the server task', async () => {
     const session = new AssistantEditorSession<object>(() => {});
     const cancelled: string[] = [];
-    const runner = new AssistantRunner({
-      chat: new Chat<UIMessage>({}),
+    let runner: AssistantRunner<object>;
+    const received = Promise.withResolvers<void>();
+    const chat = new Chat<UIMessage>({
+      onData: (part) => {
+        runner.onData(part);
+        received.resolve();
+      },
+      transport: {
+        reconnectToStream: () => Promise.resolve(null),
+        sendMessages: ({ abortSignal }) =>
+          Promise.resolve(
+            new ReadableStream({
+              start(controller) {
+                controller.enqueue({
+                  type: 'data-assistant-task',
+                  transient: true,
+                  data: { taskId: 'task', expiresAt: Date.now() + 60000 },
+                });
+                abortSignal?.addEventListener('abort', () => controller.close(), { once: true });
+              },
+            })
+          ),
+      },
+    });
+    runner = new AssistantRunner({
+      chat,
       session,
       cancel: (id) => {
         cancelled.push(id);
@@ -258,11 +282,14 @@ describe('assistant browser orchestration', () => {
       onChange: () => {},
       bridge: () => Promise.reject(new Error('Must not open')),
     });
-    runner.onData({
-      type: 'data-assistant-task',
-      data: { taskId: 'task', expiresAt: Date.now() + 60000 },
+    const submission = runner.submit({
+      id: 'prompt',
+      role: 'user',
+      parts: [{ type: 'text', text: 'Edit' }],
     });
+    await received.promise;
     await runner.stop();
+    await submission;
     expect(cancelled).toEqual(['task']);
     expect(session.target).toBeNull();
   });

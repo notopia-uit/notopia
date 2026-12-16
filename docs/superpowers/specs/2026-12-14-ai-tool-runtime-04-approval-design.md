@@ -1,6 +1,6 @@
 # AI Tool Runtime 04 — Native Tool Approval Design
 
-**Status:** Tasks 1–3 complete on 2026-12-15. Native SDK issuance/resumption and pending-state orchestration passed real Redis/PostgreSQL verification (193 tests, zero skips). UI integration remains planned; no sensitive product tool or Workflow adoption.
+**Status:** Tasks 1–4 complete (Task 4 on 2026-12-16). Native backend orchestration passed real Redis/PostgreSQL verification; automatic client continuation passed real Chat/HTTP and actual React-hook browser fixtures. Approval cards and final stage closure remain Tasks 5–6; no sensitive product tool or Workflow adoption.
 **Plan:** [Implementation](../plans/2026-12-14-ai-tool-runtime-04-approval.md).
 **Depends on:** Stages 02–03 complete; Stage 01 remains no-go. Starting this stage requires resolving that gate or separately authorizing the retained SDK 6/current-runtime path.
 
@@ -11,7 +11,8 @@ There is **no dedicated approval endpoint**, separate approval transport, or mod
 “ask permission” tool. Extend the existing assistant transport and run handler.
 Do not adopt Workflow or add a production mutation in this stage.
 
-The five responsibilities are:
+The five responsibilities below describe the original gaps and the implemented
+Task 1–4 behavior; card rendering remains separate:
 
 | Layer        | Current behavior                                                  | Required behavior                                                                       |
 | ------------ | ----------------------------------------------------------------- | --------------------------------------------------------------------------------------- |
@@ -31,8 +32,9 @@ Installed `ai 6.0.347` and `@ai-sdk/react 3.0.350` support:
 - `lastAssistantMessageIsCompleteWithApprovalResponses` as the automatic submission predicate.
 
 Approve and deny both passed through real `Chat` plus `DefaultChatTransport` to the
-same mock HTTP route; manual submission passed too. Existing application transport
-deliberately rejects this submission today. See the plan for evidence and limitations.
+same mock HTTP route; manual submission passed too. The application transport now
+accepts it only under a matching live runner fence; unowned native responses are
+rejected. See the plan for evidence and limitations.
 Do not copy the SDK 7 WorkflowAgent cookbook into the SDK 6 runtime.
 
 ## End-to-end flow

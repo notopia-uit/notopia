@@ -250,6 +250,8 @@ try {
   await verifySessionView();
   const { verifyUnsavedEntry } = await import('./assistant-unsaved-entry');
   await verifyUnsavedEntry();
+  const { verifyApprovalLifecycle } = await import('./assistant-approval-lifecycle');
+  await verifyApprovalLifecycle();
   document.getElementById('result')!.textContent = JSON.stringify({
     passed: true,
     historyHydrationWrites: historyWork,

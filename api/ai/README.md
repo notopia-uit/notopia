@@ -66,7 +66,7 @@ detach/reconnect is Stage 05.
   throttling is 429. Internal/dependency failures are 500/503. Continuation and
   cancellation do not reserve another generation credit.
 
-## Native approval contract and backend flow (Stage 04 Tasks 1–3)
+## Native approval contract and flow (Stage 04 Tasks 1–4)
 
 `POST .../sessions/{sessionId}/runs` accepts exactly one of two closed bodies:
 
@@ -75,12 +75,13 @@ detach/reconnect is Stage 05.
   `{ runId, taskId, approvalId, approved }`.
 
 The approval ID is a native SDK ID, nonblank and bounded to 200 characters.
-One decision addresses one pending backend tool approval. Future integration must
+One decision addresses one pending backend tool approval. Server and runner
 permit only one pending approval per round and reject unexpected multiplicity rather
 than silently selecting one. Browser-result batches are unchanged.
 Request size remains 512000 UTF-8 JSON bytes.
 Neither tool input nor history, identity, document state or workspace overrides are
-accepted. The transport will extract decisions from native UI parts in a later task;
+accepted. The existing transport extracts a fresh native decision only when the
+runner retains the matching live task/session and owns automatic submission;
 no separate approval endpoint or transport was added.
 
 The controller dispatches approval to `AssistantApprovalService`, never admission,
@@ -90,7 +91,9 @@ the native response from server-owned history. Missing/stale state fails closed.
 Continuation uses a lease, not another admission or debit. Sensitive executors recheck
 live access and Redis cancellation/revision fencing immediately before execution.
 Backend tests exercise native SDK streaming with real Redis/PostgreSQL and a
-deterministic sensitive test tool. No sensitive product tool or approval UI is enabled.
+deterministic sensitive test tool. Real Chat/HTTP and React-hook browser fixtures
+verify automatic decisions, repeated rounds and Stop fencing. No sensitive product
+tool or approval card is enabled; card rendering remains Task 5.
 The legacy `POST .../messages` alias remains new-prompt-only.
 
 Exact pending ownership, live write permission and the original deadline are checked

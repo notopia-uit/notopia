@@ -1,6 +1,6 @@
 # AI Tool Runtime 04 — Native Approval Implementation Plan
 
-**Status:** Tasks 1–3 separately authorized and complete on 2026-12-15. Native backend approval passed fresh real Redis/PostgreSQL verification. Tasks 4–6 remain planned; no sensitive product tool, UI approval integration or Workflow adoption.
+**Status:** Tasks 1–4 separately authorized and complete (Task 4 on 2026-12-16). Native backend approval passed real Redis/PostgreSQL verification; automatic client continuation passed real Chat/HTTP and React-hook browser fixtures. Tasks 5–6 remain planned; no sensitive product tool, approval card or Workflow adoption.
 **Goal:** Native user approval through the existing chat/run transport, with secure continuation and independent editor review.
 **Spec:** [Design](../specs/2026-12-14-ai-tool-runtime-04-approval-design.md).
 **Depends on:** Stages 02–03 complete. Stage 01 remains no-go; resolve it or obtain separate authorization for SDK 6/current-runtime implementation.
@@ -24,8 +24,8 @@
 Four retained compatibility cases exercise approve/deny with automatic/manual submission
 through real SDK 6 `Chat` and `DefaultChatTransport` to the same controlled HTTP route.
 IDs/input/decision survive, the response resolves the tool state and streams continued
-text. A separate application-transport test proves this currently rejects native
-approval continuation before network I/O.
+text. The original application-transport regression now verifies that native
+approval without a live runner fence is rejected before network I/O.
 
 Evidence: `packages/ui/src/lib/assistant-approval-compatibility.spec.ts`,
 `packages/ui/src/lib/assistant-transport.spec.ts`; 63 UI tests, UI typecheck and lint
@@ -276,23 +276,63 @@ No route, UI, credit/deadline policy or product-tool change; Task 4 remains unst
 - `packages/ui/src/hooks/use-assistant-chat.ts`
 - Existing transport, runner and approval compatibility specs.
 
-**Files — create:** A small `packages/ui/src/lib/assistant/approvals/approval-response.ts`
-helper only for extracting/validating native live decision parts; no second transport.
+**Files — create:** `packages/ui/src/lib/assistant/approvals/approval-response.ts`
+for extracting/validating native live decision parts, and `approval-continuation.ts`
+for one automatic segment's completion/fencing; no second transport.
 
 **Interface:** Native `addToolApprovalResponse` invokes automatic submission through
 the existing transport. Runner retains the active run across approval waits and owns
 the resulting request/stream's cancellation and completion.
 
-- [ ] Add transport approval extraction before the user-prompt branch; accept exactly one fresh decision matching the current server-issued task/run and pending approval. Reject multiple pending/decided approvals instead of taking the first.
-- [ ] Send the Task 1 decision envelope to the existing `/runs` URL; preserve existing new-prompt and browser `/client-results` paths.
-- [ ] Use `lastAssistantMessageIsCompleteWithApprovalResponses` with a live runner fence; do not globally auto-submit browser tool outputs.
-- [ ] Introduce explicit waiting/deciding lifecycle while retaining the same task binding, deadline and AbortController ownership.
-- [ ] Refactor terminal cleanup so the first approval segment's finish does not clear the live task, mark proposals ready, or permit another prompt.
-- [ ] Track automatic request completion/errors in the same coordinator; settle once, including another approval round or later browser handoff.
-- [ ] Stop/dispose/timeout fences pending decisions and aborts active approval continuation, including races during request preparation.
-- [ ] Require the resumed stream to resolve the approval tool state; reject repeated automatic submissions rather than looping on old parts.
+- [x] Add transport approval extraction before the user-prompt branch; accept exactly one fresh decision matching the current server-issued task/run and pending approval. Reject multiple pending/decided approvals instead of taking the first.
+- [x] Send the Task 1 decision envelope to the existing `/runs` URL; preserve existing new-prompt and browser `/client-results` paths.
+- [x] Use `lastAssistantMessageIsCompleteWithApprovalResponses` with a live runner fence; do not globally auto-submit browser tool outputs.
+- [x] Introduce explicit waiting/deciding lifecycle while retaining the same task binding, deadline and AbortController ownership.
+- [x] Refactor terminal cleanup so the first approval segment's finish does not clear the live task, mark proposals ready, or permit another prompt.
+- [x] Track automatic request completion/errors in the same coordinator; settle once, including another approval round or later browser handoff.
+- [x] Stop/dispose/timeout fences pending decisions and aborts active approval continuation, including races during request preparation.
+- [x] Require the resumed stream to resolve the approval tool state; reject repeated automatic submissions rather than looping on old parts.
 
 **Verification / exit:** Real Chat plus controlled HTTP tests exercise approve/deny, rejection of unexpected multiple pending approvals, repeat single-approval rounds, mixed browser handoff, Stop-before-send and Stop-in-stream. Verify the native completion predicate waits for all approval parts, so this stage must enforce its single-pending invariant before cards are exposed. Native API causes the request—no custom card fetch. Saved history cannot submit a decision.
+
+### Task 4 evidence — 2026-12-16
+
+`assistant-approval-runner.spec.ts` exercises real SDK Chat plus the application
+transport/runner: exact singular envelope on the same route, approve/deny, successive
+rounds, browser handoff before/after approval, rejected HTTP continuation, changed
+input/decision, multiplicity, foreign session, reused saved response, missing terminal
+tool output, consumed replay, Stop/dispose/expiry and Stop while auth/request preparation
+or the automatic stream is pending. The runner retains `busy` and its original
+deadline/binding; review is delayed until the entire run settles. Native callbacks
+cause the request, not an approval-specific fetch.
+
+- `nx test packages/ui --skip-nx-cache --output-style=static`: 85 tests, 11 files, zero skips.
+- `nx typecheck packages/ui`, `nx typecheck web`, `nx lint packages/ui --fix`: pass.
+- `nx build web`: pass; existing build warnings are unchanged.
+- `node packages/ui/tests/browser/run.mjs`: final run passes the real BlockNote/Yjs
+  fixture and new `assistant-approval-lifecycle.tsx`. The latter mounts the actual
+  hook under StrictMode from unsaved entry, creates one session, uses native
+  approve/deny, and checks the exact automatic envelope with no editor review.
+  Existing Accept/Discard, collaborator edits, Stop and zero history-hydration writes
+  remain covered. The first browser attempt hit an optimizer-invalidated dynamic
+  import during concurrent compilation; retry after compilation passed, with no
+  product/config workaround.
+- Logs: `tmp/ai/stage04-task4-{tests,typecheck,web-typecheck,lint,build-web,browser,browser-retry,browser-final}.log`.
+- Whitespace and relative Markdown links pass for all 17 changed files.
+  Owned Vite/Firefox process groups were stopped after the final browser proof.
+
+Backend/state code and contracts are unchanged; reuse the Task 3/refactor real-store
+evidence for those unchanged boundaries rather than claim a fresh infrastructure run.
+Controlled HTTP/browser fixtures do not prove live authenticated provider/editor
+collaboration or separate Commit. Task 5 cards and Task 6 release/security closure
+remain unstarted; Stage 01 remains no-go.
+
+A final race test exposed that stalled auth preparation could keep the SDK request
+pending after Stop and delay a subsequent run. The same transport now races request
+preparation against its SDK AbortSignal, removes the listener on settlement and keeps
+the pre-fetch abort guard. Late auth completion cannot fetch or deliver an old error
+into a newer approval coordinator. The regression stops a gated automatic request,
+starts another run before releasing the old gate, then completes the new decision.
 
 ## Task 5: Render approval without changing editor review
 

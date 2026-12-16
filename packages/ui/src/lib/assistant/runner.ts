@@ -2,18 +2,22 @@ import type { Chat } from '@ai-sdk/react';
 import type { UIMessage } from 'ai';
 
 import { executeClientActions } from './actions/execute-client-actions';
+import { ApprovalContinuation } from './approvals/approval-continuation';
 import type { AssistantAiBridge } from './editor/blocknote-bridge';
 import type { AssistantEditorSession } from './editor/editor-session';
 import {
   completedAssistantResults,
   type AssistantContinuation,
   type AssistantTaskData,
+  type AssistantApprovalData,
 } from './protocol';
 
 export interface AssistantRunState {
   busy: boolean;
   review: boolean;
   error?: Error;
+  phase?: 'running' | 'awaiting-approval' | 'deciding';
+  approval?: AssistantApprovalData;
 }
 type Bridge = Pick<AssistantAiBridge, 'prepare' | 'send' | 'review' | 'accept' | 'reject'>;
 
@@ -21,12 +25,17 @@ export class AssistantRunner<Editor> {
   state: AssistantRunState = { busy: false, review: false };
   private task?: AssistantTaskData;
   private continuation?: AssistantContinuation;
+  private approvalData?: AssistantApprovalData;
+  private approval?: ApprovalContinuation;
   private abort?: AbortController;
   private bridge?: Bridge;
   private deadlineTimer?: ReturnType<typeof setTimeout>;
   private disposed = false;
   private currentTask(): AssistantTaskData | undefined {
     return this.task;
+  }
+  private pendingSegment() {
+    return { continuation: this.continuation, approval: this.approvalData };
   }
 
   constructor(
@@ -49,9 +58,26 @@ export class AssistantRunner<Editor> {
   }
 
   onData(part: { type: string; data: unknown }) {
-    if (this.disposed || this.abort?.signal.aborted) return;
+    if (this.disposed || !this.abort || this.abort.signal.aborted || !this.state.busy) return;
     if (part.type === 'data-assistant-task') {
-      this.task = part.data as AssistantTaskData;
+      const next = part.data as AssistantTaskData;
+      if (
+        !next ||
+        typeof next.taskId !== 'string' ||
+        !next.taskId.trim() ||
+        typeof next.expiresAt !== 'number' ||
+        !Number.isFinite(next.expiresAt)
+      )
+        throw new Error('The assistant task binding is invalid.');
+      if (
+        this.task &&
+        (next.taskId !== this.task.taskId ||
+          next.sessionId !== this.task.sessionId ||
+          next.runId !== this.task.runId ||
+          next.expiresAt !== this.task.expiresAt)
+      )
+        throw new Error('The assistant run binding changed.');
+      this.task = next;
       clearTimeout(this.deadlineTimer);
       this.deadlineTimer = setTimeout(
         () => {
@@ -59,8 +85,65 @@ export class AssistantRunner<Editor> {
         },
         Math.max(0, this.task.expiresAt - Date.now())
       );
+    } else if (part.type === 'data-assistant-approval') {
+      const data = part.data as AssistantApprovalData;
+      if (
+        !this.task ||
+        !data ||
+        typeof data.approvalId !== 'string' ||
+        !data.approvalId.trim() ||
+        data.approvalId.length > 200 ||
+        this.approvalData ||
+        typeof data.preview?.title !== 'string' ||
+        typeof data.preview?.description !== 'string' ||
+        data.preview.title.length > 200 ||
+        data.preview.description.length > 2000
+      )
+        throw new Error('The live approval preview is invalid.');
+      this.approvalData = data;
     } else if (part.type === 'data-assistant-continuation')
       this.continuation = part.data as AssistantContinuation;
+  }
+
+  shouldSendApproval(messages: UIMessage[]): boolean {
+    if (
+      this.disposed ||
+      !this.abort ||
+      this.abort.signal.aborted ||
+      !this.state.busy ||
+      !this.approval
+    )
+      return false;
+    try {
+      if (!this.approval.shouldSubmit(messages)) return false;
+      this.update({ phase: 'deciding' });
+      return true;
+    } catch (error) {
+      this.approval.fail(error instanceof Error ? error : new Error('Invalid approval decision.'));
+      return false;
+    }
+  }
+
+  approvalRequest(messages: UIMessage[], sessionId: string | undefined) {
+    if (!this.approval) return undefined;
+    if (this.disposed || !this.abort || this.abort.signal.aborted)
+      throw new Error('The assistant approval was stopped.');
+    if (!sessionId || sessionId !== this.task?.sessionId)
+      throw new Error('The approval belongs to another assistant session.');
+    return this.approval.request(messages);
+  }
+
+  onFinish(result: {
+    message: UIMessage;
+    isAbort: boolean;
+    isDisconnect: boolean;
+    isError: boolean;
+  }) {
+    this.approval?.finish(result.message, result.isAbort || result.isDisconnect || result.isError);
+  }
+
+  onError(error: Error) {
+    this.approval?.fail(error);
   }
 
   async submit(message: UIMessage) {
@@ -71,7 +154,8 @@ export class AssistantRunner<Editor> {
     this.abort = abort;
     this.task = undefined;
     this.continuation = undefined;
-    this.update({ busy: true, error: undefined });
+    this.approvalData = undefined;
+    this.update({ busy: true, phase: 'running', approval: undefined, error: undefined });
     const { chat, session } = this.options;
     chat.clearError();
     try {
@@ -90,9 +174,34 @@ export class AssistantRunner<Editor> {
         );
       } else await chat.sendMessage(message);
       if (chat.error) throw chat.error;
-      while (this.continuation) {
+      while (true) {
         abort.signal.throwIfAborted();
-        const continuation: AssistantContinuation = this.continuation;
+        const { continuation, approval: data } = this.pendingSegment();
+        if (!continuation && !data) break;
+        if (data) {
+          if (continuation) throw new Error('Approval cannot be combined with browser actions.');
+          const response = chat.lastMessage;
+          const task = this.currentTask();
+          if (
+            !response ||
+            response.role !== 'assistant' ||
+            previousMessages.has(response.id) ||
+            !task?.sessionId ||
+            !task.runId
+          )
+            throw new Error('No fresh live approval response is available.');
+          this.approvalData = undefined;
+          const approval = new ApprovalContinuation(response, data.approvalId, task, abort.signal);
+          this.approval = approval;
+          this.update({ phase: 'awaiting-approval', approval: data });
+          await approval.finished;
+          abort.signal.throwIfAborted();
+          this.approval = undefined;
+          if (chat.error) throw chat.error;
+          this.update({ phase: 'running', approval: undefined });
+          continue;
+        }
+        if (!continuation) throw new Error('The assistant continuation is missing.');
         this.continuation = undefined;
         const task = this.currentTask();
         if (
@@ -170,9 +279,16 @@ export class AssistantRunner<Editor> {
         clearTimeout(this.deadlineTimer);
         this.task = undefined;
         this.continuation = undefined;
+        this.approval = undefined;
+        this.approvalData = undefined;
         if (!this.disposed) {
           if (this.bridge) this.bridge.review();
-          this.update({ busy: false, review: !!this.bridge });
+          this.update({
+            busy: false,
+            review: !!this.bridge,
+            phase: undefined,
+            approval: undefined,
+          });
         }
       }
     }
@@ -181,6 +297,7 @@ export class AssistantRunner<Editor> {
   async stop(error?: Error) {
     this.abort?.abort();
     this.continuation = undefined;
+    this.approvalData = undefined;
     clearTimeout(this.deadlineTimer);
     this.options.session.cancel();
     const task = this.task;

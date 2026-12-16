@@ -27,9 +27,16 @@ export function useAssistantChat(workspaceId: string, options?: AssistantChatOpt
     const chat = new Chat<UIMessage>({
       id: options?.sessionId ?? `workspace-assistant-${workspaceId}`,
       messages: options?.messages,
-      transport: createAssistantTransport(api, workspaceId, options?.sessionId),
-      sendAutomaticallyWhen: () => false,
+      transport: createAssistantTransport(
+        api,
+        workspaceId,
+        options?.sessionId,
+        (messages, sessionId) => runner.approvalRequest(messages, sessionId)
+      ),
+      sendAutomaticallyWhen: ({ messages }) => runner.shouldSendApproval(messages),
       onData: (part) => runner.onData(part),
+      onFinish: (result) => runner.onFinish(result),
+      onError: (error) => runner.onError(error),
     });
     const runner = new AssistantRunner({
       chat,

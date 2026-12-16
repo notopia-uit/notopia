@@ -34,7 +34,7 @@ function mockFetch() {
 }
 
 describe('session assistant transport', () => {
-  it('does not yet accept an SDK-native approval submission as a new run', async () => {
+  it('rejects an SDK-native approval submission without a live runner fence', async () => {
     const calls = mockFetch();
     await expect(
       createAssistantTransport(api, 'workspace', 'session').sendMessages({

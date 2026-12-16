@@ -14,8 +14,11 @@ separately authorized and completed: native decision contract, strict parsing an
 existing-route dispatch. Task 2 pending-state primitives and the active-run migration
 passed real Redis/PostgreSQL verification (178 tests, zero skips). Task 3 backend
 native SDK issuance/resumption was separately authorized and completed, with
-193 real-infrastructure tests passing and zero skips. No sensitive product tool
-or UI approval flow is enabled. Stage 01's
+193 real-infrastructure tests passing and zero skips. Task 4 was separately
+authorized and completed on 2026-12-16: native automatic submission through the
+existing transport, retained runner lifecycle, Stop fencing and actual React-hook
+browser verification. Approval cards and final stage closure remain Tasks 5–6.
+No sensitive product tool is enabled. Stage 01's
 production gate remains no-go.
 
 Stage 04 was replanned on 2026-12-15 after SDK 6 transport verification:

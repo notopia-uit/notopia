@@ -156,7 +156,9 @@ uncertain work. `guardApprovalTools` checks exact stored input, live access and 
 running-state/revision/decision fencing before an approved executor starts.
 History retains sanitized native approval parts for display, not executable reload state.
 Only deterministic test composition registers a sensitive backend tool; production
-reads/browser handoffs are unchanged. UI transport/runner integration remains Task 4.
+reads/browser handoffs are unchanged. Task 4 connects native automatic submission to
+the existing UI transport and live runner lifecycle; approval cards remain Task 5.
+No sensitive product tool is enabled by either task.
 
 Admission, browser-result and approval owners prepare their own stream inputs.
 Approval preparation returns the current decided assistant message explicitly as
