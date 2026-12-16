@@ -1,6 +1,6 @@
 # AI Tool Runtime 04 — Native Approval Implementation Plan
 
-**Status:** Tasks 1–4 separately authorized and complete (Task 4 on 2026-12-16). Native backend approval passed real Redis/PostgreSQL verification; automatic client continuation passed real Chat/HTTP and React-hook browser fixtures. Tasks 5–6 remain planned; no sensitive product tool, approval card or Workflow adoption.
+**Status:** Tasks 1–5 separately authorized and complete (Task 5 on 2026-12-16). Native backend approval passed real Redis/PostgreSQL verification; automatic client continuation and approval cards passed actual-view browser fixtures. Task 6 remains unstarted; no sensitive product tool or Workflow adoption. Stage 01 remains no-go.
 **Goal:** Native user approval through the existing chat/run transport, with secure continuation and independent editor review.
 **Spec:** [Design](../specs/2026-12-14-ai-tool-runtime-04-approval-design.md).
 **Depends on:** Stages 02–03 complete. Stage 01 remains no-go; resolve it or obtain separate authorization for SDK 6/current-runtime implementation.
@@ -344,14 +344,47 @@ mapping. Add action-specific presenters only when a real tool is separately sele
 **Interface:** SDK-native approval state plus authorized server preview;
 Approve/Deny callbacks call `chat.addToolApprovalResponse({ id, approved })`.
 
-- [ ] Show exact target/effect and remaining validity, not raw arbitrary model markup.
-- [ ] Disable controls while deciding and after consumption, denial, cancellation or expiry.
-- [ ] Display historical approval/attribution without live controls or automatic resubmission after hydration.
-- [ ] Keep backend execution out of the presenter; no mutation request or direct Workflow hook.
-- [ ] Keep Approve/Deny distinct from Accept/Discard and Commit in labels, state and event handlers.
-- [ ] Verify keyboard access, meaningful button labels and visible pending/error states using existing UI primitives.
+- [x] Show exact target/effect and remaining validity, not raw arbitrary model markup.
+- [x] Disable controls while deciding and after consumption, denial, cancellation or expiry.
+- [x] Display historical approval/attribution without live controls or automatic resubmission after hydration.
+- [x] Keep backend execution out of the presenter; no mutation request or direct Workflow hook.
+- [x] Keep Approve/Deny distinct from Accept/Discard and Commit in labels, state and event handlers.
+- [x] Verify keyboard access, meaningful button labels and visible pending/error states using existing UI primitives.
 
 **Verification / exit:** Card tests establish correct native callback/disabled states; real editor/browser fixture establishes approval does not accept, discard or commit proposals and preserves collaborator-safe review.
+
+### Task 5 evidence — 2026-12-16
+
+`approval-presenter.ts` maps bounded server previews and exact native JSON arguments
+to plain text. Missing or oversized arguments disable approval rather than silently
+truncating actionable details. No product mutation has been chosen: these are generic
+test-tool previews, not a claim of action-specific semantic mutation previews.
+`AssistantApproval` uses existing Card/Button primitives, fixed-deadline checks and
+single-click fencing; its only callback is `chat.addToolApprovalResponse`.
+The view requires matching live message and native approval IDs. Historical cards
+remain display-only even when the viewer gains write permission.
+
+- `nx test packages/ui --skip-nx-cache --output-style=static`: **91 passed**, zero skips.
+- `nx typecheck packages/ui`, `nx typecheck web`, `nx lint packages/ui --fix`
+  and `nx build web`: passed (existing lint warnings remain).
+- `node packages/ui/tests/browser/run.mjs`: passed with actual `AssistantView`
+  approve/deny, pending/error/expiry states, double clicks, read-only attribution,
+  escaped markup and history hydration. The real BlockNote/Yjs fixture keeps a
+  proposal pending while both decisions run; neither editor nor collaborator
+  document changes. Separate Discard still removes only the proposal and preserves
+  collaborator edits. No Commit request is made.
+- Temporary `tmp/ai/approval-keyboard.{html,tsx,mjs}` drives real Firefox keyboard
+  input: Tab order, details expansion, Deny with Enter, Approve with Space and
+  tabbing out without a focus trap all passed. The driver closes its own tab.
+
+Logs: `tmp/ai/stage04-task5-{tests,typecheck,web-typecheck,lint,build-web,browser-final,keyboard}.log`.
+Browser checks use controlled HTTP and deterministic test tools, not live identity,
+provider, collaborative server or a real Commit. Backend runtime/store code is
+unchanged; the prior 194-test real-store evidence remains applicable, not a fresh
+Task 5 infrastructure run. Task 6 still owns final security/regression closure.
+Test runner cleanup now closes its own browser context to avoid stale fixture tabs;
+cold optimizer/stale-tab failures during development were resolved before the final
+passing run without product or Vite configuration changes.
 
 ## Task 6: Close the security/regression evidence and extension docs
 

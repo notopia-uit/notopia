@@ -124,7 +124,11 @@ part; `approval-continuation.ts` owns one automatic segment's completion and pre
 resubmission unless its tool state is resolved. Keep the original task/deadline busy
 through waiting/deciding and subsequent browser/approval handoffs. Stop/dispose abort
 both waiting and automatic requests. Do not review proposals until the whole run
-settles. Approval cards are a separate integration task, not a new fetch path.
+settles. `AssistantApproval` renders bounded plain-text previews and exact JSON arguments;
+its only decision callback is the native Chat response, never a new fetch path.
+Controls require the live message/approval binding, complete preview and unexpired
+deadline. Historical cards are display-only, including after write permission changes.
+Approve/Deny must not accept, discard or commit editor proposals.
 Request preparation must settle on its SDK AbortSignal even if auth is stalled;
 keep the pre-fetch abort guard so late preparation never admits work after Stop.
 

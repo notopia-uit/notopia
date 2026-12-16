@@ -17,7 +17,7 @@ export interface AssistantRunState {
   review: boolean;
   error?: Error;
   phase?: 'running' | 'awaiting-approval' | 'deciding';
-  approval?: AssistantApprovalData;
+  approval?: AssistantApprovalData & { messageId: string; expiresAt: number };
 }
 type Bridge = Pick<AssistantAiBridge, 'prepare' | 'send' | 'review' | 'accept' | 'reject'>;
 
@@ -193,7 +193,10 @@ export class AssistantRunner<Editor> {
           this.approvalData = undefined;
           const approval = new ApprovalContinuation(response, data.approvalId, task, abort.signal);
           this.approval = approval;
-          this.update({ phase: 'awaiting-approval', approval: data });
+          this.update({
+            phase: 'awaiting-approval',
+            approval: { ...data, messageId: response.id, expiresAt: task.expiresAt },
+          });
           await approval.finished;
           abort.signal.throwIfAborted();
           this.approval = undefined;

@@ -17,7 +17,9 @@ native SDK issuance/resumption was separately authorized and completed, with
 193 real-infrastructure tests passing and zero skips. Task 4 was separately
 authorized and completed on 2026-12-16: native automatic submission through the
 existing transport, retained runner lifecycle, Stop fencing and actual React-hook
-browser verification. Approval cards and final stage closure remain Tasks 5–6.
+browser verification. Task 5 was separately authorized and completed on 2026-12-16:
+bounded approval cards, live-only native controls, historical attribution, real
+keyboard access and approval/editor-review independence. Task 6 remains unstarted.
 No sensitive product tool is enabled. Stage 01's
 production gate remains no-go.
 
@@ -25,7 +27,7 @@ Stage 04 was replanned on 2026-12-15 after SDK 6 transport verification:
 native `addToolApprovalResponse` and automatic submission through the existing
 run route, with no dedicated approval endpoint. The rewritten spec/plan cover
 transport dispatch, server-owned decisions, runner lifecycle and independent
-editor review. Tasks 1–3 have since been authorized and completed; Tasks 4–6 remain plans.
+editor review. Tasks 1–5 have since been authorized and completed; Task 6 remains planned.
 
 **Goal:** Prepare the AI assistant for more tools without growing a monolithic backend service or browser runner. Separate responsibilities, adopt native tool approval and a durable Workflow runtime, and establish retry-safe mutation boundaries.
 

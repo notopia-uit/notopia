@@ -50,6 +50,7 @@ import { nanoid } from 'nanoid';
 import { useEffect, useState } from 'react';
 import { lazy, Suspense, useCallback } from 'react';
 
+import { AssistantApproval } from './assistant-approval';
 import { AiUpgradeAction } from './billing/ai-upgrade-action';
 import { Alert, AlertTitle, AlertDescription } from './shadcn/alert';
 import { Button } from './shadcn/button';
@@ -228,6 +229,8 @@ export function AssistantView({
     session,
     chat,
     runner,
+    phase,
+    approval,
   } = useAssistantChat(
     workspaceId,
     conversation && {
@@ -329,6 +332,32 @@ export function AssistantView({
                             );
                           }
                           if (isToolUIPart(part)) {
+                            if (part.approval) {
+                              const live =
+                                !blocked &&
+                                isTyping &&
+                                approval?.messageId === message.id &&
+                                approval.approvalId === part.approval.id
+                                  ? approval
+                                  : undefined;
+                              return (
+                                <AssistantApproval
+                                  key={`${part.toolCallId}:${part.approval.id}`}
+                                  part={part}
+                                  live={live}
+                                  phase={phase}
+                                  initiatedBy={
+                                    saved &&
+                                    (saved.run.initiatedBy === conversation?.userId
+                                      ? 'you'
+                                      : `member ${saved.run.initiatedBy}`)
+                                  }
+                                  onDecision={(id, approved) =>
+                                    chat.addToolApprovalResponse({ id, approved })
+                                  }
+                                />
+                              );
+                            }
                             const label = toolLabels[getToolName(part)] ?? 'Use workspace tool';
                             const state =
                               part.state === 'output-available'

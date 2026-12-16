@@ -92,8 +92,10 @@ Continuation uses a lease, not another admission or debit. Sensitive executors r
 live access and Redis cancellation/revision fencing immediately before execution.
 Backend tests exercise native SDK streaming with real Redis/PostgreSQL and a
 deterministic sensitive test tool. Real Chat/HTTP and React-hook browser fixtures
-verify automatic decisions, repeated rounds and Stop fencing. No sensitive product
-tool or approval card is enabled; card rendering remains Task 5.
+verify automatic decisions, repeated rounds and Stop fencing. Approval cards now
+render bounded plain-text previews and exact arguments, with live-only native
+Approve/Deny controls and display-only history. They do not accept, discard or commit
+editor proposals. No sensitive product tool is enabled; final stage closure remains Task 6.
 The legacy `POST .../messages` alias remains new-prompt-only.
 
 Exact pending ownership, live write permission and the original deadline are checked

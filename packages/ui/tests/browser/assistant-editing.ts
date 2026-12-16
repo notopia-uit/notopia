@@ -251,7 +251,31 @@ try {
   const { verifyUnsavedEntry } = await import('./assistant-unsaved-entry');
   await verifyUnsavedEntry();
   const { verifyApprovalLifecycle } = await import('./assistant-approval-lifecycle');
-  await verifyApprovalLifecycle();
+  await bridge.prepare(new AbortController().signal);
+  editor.updateBlock('base', { content: 'Approval must leave this proposal pending' });
+  bridge.review();
+  collaborator.insertBlocks(
+    [{ id: 'approval-remote', type: 'paragraph', content: 'Collaborator during approval' }],
+    'remote2',
+    'after'
+  );
+  const proposalBeforeApproval = JSON.stringify(editor.document);
+  const sharedBeforeApproval = JSON.stringify(collaborator.document);
+  if (sharedBeforeApproval.includes('Approval must leave this proposal pending'))
+    throw new Error('The approval fixture did not isolate its pending editor proposal');
+  await verifyApprovalLifecycle(() => {
+    if (
+      JSON.stringify(editor.document) !== proposalBeforeApproval ||
+      JSON.stringify(collaborator.document) !== sharedBeforeApproval
+    )
+      throw new Error('Approve/Deny accepted, discarded or changed the editor proposal');
+  });
+  bridge.reject();
+  if (
+    JSON.stringify(editor.document).includes('Approval must leave this proposal pending') ||
+    !JSON.stringify(editor.document).includes('Collaborator during approval')
+  )
+    throw new Error('Independent Discard after approval lost collaborator data');
   document.getElementById('result')!.textContent = JSON.stringify({
     passed: true,
     historyHydrationWrites: historyWork,

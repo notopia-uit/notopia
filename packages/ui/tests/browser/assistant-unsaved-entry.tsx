@@ -64,7 +64,17 @@ export async function verifyUnsavedEntry() {
   async function until(predicate: () => boolean) {
     const deadline = Date.now() + 6000;
     while (!predicate()) {
-      if (Date.now() > deadline) throw new Error('Unsaved assistant entry timed out');
+      if (Date.now() > deadline)
+        throw new Error(
+          `Unsaved assistant entry timed out: ${JSON.stringify({
+            creations,
+            admissions,
+            cancellations,
+            error: controller?.runner.state.error?.message,
+            busy: controller?.runner.state.busy,
+            message: controller?.chat.lastMessage,
+          })}`
+        );
       await new Promise((resolve) => setTimeout(resolve, 20));
     }
   }

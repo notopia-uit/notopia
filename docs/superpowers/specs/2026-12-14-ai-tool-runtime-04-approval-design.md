@@ -1,6 +1,6 @@
 # AI Tool Runtime 04 — Native Tool Approval Design
 
-**Status:** Tasks 1–4 complete (Task 4 on 2026-12-16). Native backend orchestration passed real Redis/PostgreSQL verification; automatic client continuation passed real Chat/HTTP and actual React-hook browser fixtures. Approval cards and final stage closure remain Tasks 5–6; no sensitive product tool or Workflow adoption.
+**Status:** Tasks 1–5 complete (Task 5 on 2026-12-16). Native backend orchestration passed real Redis/PostgreSQL verification; automatic continuation and approval cards passed actual-view and real-editor browser fixtures. Final stage closure remains Task 6; no sensitive product tool or Workflow adoption. Stage 01 remains no-go.
 **Plan:** [Implementation](../plans/2026-12-14-ai-tool-runtime-04-approval.md).
 **Depends on:** Stages 02–03 complete; Stage 01 remains no-go. Starting this stage requires resolving that gate or separately authorizing the retained SDK 6/current-runtime path.
 
@@ -12,7 +12,7 @@ There is **no dedicated approval endpoint**, separate approval transport, or mod
 Do not adopt Workflow or add a production mutation in this stage.
 
 The five responsibilities below describe the original gaps and the implemented
-Task 1–4 behavior; card rendering remains separate:
+Task 1–5 behavior, including live-only card rendering:
 
 | Layer        | Current behavior                                                  | Required behavior                                                                       |
 | ------------ | ----------------------------------------------------------------- | --------------------------------------------------------------------------------------- |
