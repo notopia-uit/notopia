@@ -1,6 +1,6 @@
 # AI Tool Runtime 04 — Native Tool Approval Design
 
-**Status:** Tasks 1–5 complete (Task 5 on 2026-12-16). Native backend orchestration passed real Redis/PostgreSQL verification; automatic continuation and approval cards passed actual-view and real-editor browser fixtures. Final stage closure remains Task 6; no sensitive product tool or Workflow adoption. Stage 01 remains no-go.
+**Status:** Tasks 1–6 complete on 2026-12-16. Stage 04 passes for the separately authorized SDK 6/Redis implementation: final real PostgreSQL/Redis verification passed 196 tests with zero skips, including concurrent full-service decisions and executor fencing. Browser/build evidence and live-stack limitations are scoped in the plan. No sensitive product tool or Workflow adoption. Stage 01 remains no-go.
 **Plan:** [Implementation](../plans/2026-12-14-ai-tool-runtime-04-approval.md).
 **Depends on:** Stages 02–03 complete; Stage 01 remains no-go. Starting this stage requires resolving that gate or separately authorizing the retained SDK 6/current-runtime path.
 

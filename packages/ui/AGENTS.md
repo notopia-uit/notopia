@@ -129,6 +129,9 @@ its only decision callback is the native Chat response, never a new fetch path.
 Controls require the live message/approval binding, complete preview and unexpired
 deadline. Historical cards are display-only, including after write permission changes.
 Approve/Deny must not accept, discard or commit editor proposals.
+The generic card is not an action-specific semantic mutation preview. Before adding
+a real sensitive tool, review its target/effect presentation separately; never infer
+safe approval from truncated arguments or arbitrary model markup.
 Request preparation must settle on its SDK AbortSignal even if auth is stalled;
 keep the pre-fetch abort guard so late preparation never admits work after Stop.
 

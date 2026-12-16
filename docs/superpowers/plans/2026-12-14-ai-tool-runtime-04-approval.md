@@ -1,6 +1,6 @@
 # AI Tool Runtime 04 — Native Approval Implementation Plan
 
-**Status:** Tasks 1–5 separately authorized and complete (Task 5 on 2026-12-16). Native backend approval passed real Redis/PostgreSQL verification; automatic client continuation and approval cards passed actual-view browser fixtures. Task 6 remains unstarted; no sensitive product tool or Workflow adoption. Stage 01 remains no-go.
+**Status:** Tasks 1–6 complete on 2026-12-16. Stage 04 passes for the separately authorized SDK 6/Redis implementation: the final real PostgreSQL/Redis suite passed 196 tests with zero skips, including strengthened concurrent submissions and executor fencing. Unchanged browser/build evidence is explicitly scoped below. No sensitive product tool or Workflow adoption; Stage 01 remains no-go.
 **Goal:** Native user approval through the existing chat/run transport, with secure continuation and independent editor review.
 **Spec:** [Design](../specs/2026-12-14-ai-tool-runtime-04-approval-design.md).
 **Depends on:** Stages 02–03 complete. Stage 01 remains no-go; resolve it or obtain separate authorization for SDK 6/current-runtime implementation.
@@ -393,13 +393,84 @@ passing run without product or Vite configuration changes.
 specs and `packages/ui/tests/browser/`. Update `apps/ai/AGENTS.md`,
 `HOW_TO_ADD_TOOLS.md`, `packages/ui/AGENTS.md`, API README and this plan/spec.
 
-- [ ] Reject another user, cross-workspace/session/run/task/approval IDs, revoked access, missing pending state, modified payload, unexpected multiple approvals and expired decisions.
-- [ ] Establish real-store single consumption, stable identical retry and approve-versus-deny conflict; count actual model/executor starts.
-- [ ] Verify awaiting approval blocks another run; Stop wins against late decisions; original deadline/steps and one credit remain unchanged.
-- [ ] Distinguish retry-safe decision consumption from at-least-once/uncertain tool execution; no product mutation claim without Stage 06.
-- [ ] Run API generation/contract lint/tests; AI/UI tests and typecheck/lint; affected production builds and focused real-editor browser evidence.
-- [ ] Provide disposable Redis/Postgres test endpoints for atomicity evidence. Skips do not pass that claim; record missing infrastructure as a limitation/blocker.
-- [ ] Record commands, versions, evidence paths, failures and final status. Document native registration and Stage 05 replacement mapping.
+- [x] Audit rejection of another user, cross-workspace/session/run/task/approval IDs, revoked access, missing pending state, modified payload, unexpected multiple approvals and expired decisions.
+- [x] Establish the strengthened real-store single-consumption/executor-fence cases, stable identical retry and approve-versus-deny conflict; count actual model/executor starts.
+- [x] Audit active-run blocking, Stop/expiry, fixed budget and single credit against storage, SDK and runner evidence, including the final fresh real-store run.
+- [x] Distinguish retry-safe decision consumption from at-least-once/uncertain tool execution; no product mutation claim without Stage 06.
+- [x] Run API generation/contract lint/tests; AI/UI tests and typecheck/lint; affected production builds. Reuse unchanged Task 5 real-editor browser evidence explicitly.
+- [x] Provide disposable Redis/Postgres test endpoints for atomicity evidence. The final run passes with zero skips.
+- [x] Record commands, versions, evidence paths, failures and final status. Document native registration and Stage 05 replacement mapping.
+
+### Task 6 audit and verification record — 2026-12-16
+
+The audit changes tests and guidance only. No production implementation, dependency,
+contract shape or public endpoint changes. `HOW_TO_ADD_TOOLS.md` now documents literal
+native approval registration, explicit composition/risk review, one pending call,
+safe preview requirements, server-owned decision reconstruction and the Stage 05
+replacement boundary. In particular, unknown unmarked tool names classify as automatic;
+there is no automatic mutation-risk detector. No production mutation is registered.
+
+| Claim                                           | Evidence and disposition                                                                                                                                                                                                                                  |
+| ----------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Authenticated, closed decision envelope         | `service-boundaries.spec.ts` exercises gateway identity, 401, forged/mixed input rejection and the existing route. `approval.spec.ts` covers initiator/access rejection before claim and access recheck before execution.                                 |
+| Exact server-owned native call                  | `approval.spec.ts` rejects mutated input, native approval ID, call ID, tool name, duplicate calls and older assistant responses; fresh non-store cases pass. No client input/history is accepted.                                                         |
+| Single consumption and stable retry             | Fresh real-store tests cover concurrent identical/opposite Lua claims, concurrent full-service submissions across instances, approve/deny executor counts and stable consumed retry codes. Exactly one full-service submission wins.                      |
+| Executor-time fencing                           | Fresh direct real Redis tests require exact owner/session/run/revision/approval/call and an approved live claim, rejecting denial and Stop. SDK Stop tests prevent execution after cancellation.                                                          |
+| Active wait, budget and accounting              | Existing PostgreSQL tests cover active-run uniqueness, delete/admit blocking, initiator and expiry. Existing Redis/SDK tests cover cumulative steps, fixed TTL/deadline and one debit; client tests cover Stop during waiting, preparation and streaming. |
+| Independent editor review and historical safety | Reuse Task 5 actual-view and real BlockNote/Yjs browser evidence, native keyboard checks and historical read-only controls. Editor, runner, cards and browser fixture are unchanged in Task 6. Fresh UI tests pass.                                       |
+| No uncertain replay                             | SDK post-claim persistence/lease/provider faults and executor counts pass. Consuming one decision is not exactly-once I/O, rollback or permission to retry a mutation. Owning-service transactional idempotency remains Stage 06.                         |
+
+Fresh commands/results:
+
+- `nx gen api`, `nx lint api`: passed; regeneration leaves no tracked generated diff.
+- `node --test api/ai/tests/contracts.test.mjs apps/web/tests/assistant-route.test.mjs`:
+  **8 passed**, zero skips.
+- `nx test ai --skip-nx-cache --output-style=static`: **147 passed, 49 skipped**.
+  This initial no-infrastructure run is superseded for storage claims by the final
+  **196 passed, zero skips** real PostgreSQL/Redis run below.
+- `nx test packages/ui --skip-nx-cache --output-style=static`: **91 passed**, zero skips.
+- `nx run-many -t typecheck -p ai,packages/ui,web`, lint for all three projects,
+  `nx build ai --configuration=production` and `nx build web`: passed.
+
+Logs: `tmp/ai/stage04-task6-{generation,api-lint,contract-tests,ai-tests,ui-tests,typecheck,ai-lint,ui-lint,web-lint,build-ai,build-web}.log`.
+Installed versions: Node 26.13.1, pnpm 12.14.0, SDK `ai` 6.0.347,
+`@ai-sdk/react` 3.0.350, compatible provider 2.0.96 and BlockNote 0.55.0.
+
+The prior `tmp/ai/stream-refactor-infrastructure-tests.log` records **194 tests,
+zero skips** against real disposable PostgreSQL/Redis. Its unchanged application/store
+implementation and existing cases remain useful scoped evidence. The final fresh
+196-test run additionally covers the new executor-fence and concurrent full-service cases.
+Task 5 browser evidence is `tmp/ai/stage04-task5-browser-final.log` and
+`tmp/ai/stage04-task5-keyboard.log`; neither is authenticated live-stack/provider,
+collaborative-server or real Commit proof.
+
+**Resolved infrastructure blocker:** Docker was initially unavailable and the user
+chose to continue without it. The user subsequently started Docker and authorized
+the remaining tests. Docker 29.10.2 was available; only owned `--rm` containers
+`notopia-ai-stage04-final-postgres` (PostgreSQL 17 Alpine, tmpfs data) and
+`notopia-ai-stage04-final-redis` (Redis 7 Alpine) were created on loopback ports.
+The already-running development stack and its volumes were not used or modified.
+
+```sh
+AI_TEST_POSTGRES_URL=postgres://stage04:stage04-local@127.0.0.1:18436/postgres \
+AI_TEST_REDIS_URL=redis://127.0.0.1:18479 \
+nx test ai --skip-nx-cache --output-style=static
+```
+
+**Result:** 196 tests in 20 files passed, zero skips. Both approval/denial cases
+reject forged scope without consuming the valid wait, race two full-service
+submissions, assert one winner and one loser, verify one original credit and
+check provider/executor counts and stable retry outcomes. Direct Redis execution
+fences also pass. Log: `tmp/ai/stage04-task6-infrastructure-tests.log`.
+Both owned containers were stopped and automatically removed after verification.
+Docker and all pre-existing stack containers were left running.
+
+**Closure:** Stage 04 passes within this implementation/test scope. Native shared
+Chat, automatic submission, real-store atomicity and deterministic real-editor
+evidence do not establish live authenticated provider/collaboration/Commit behavior,
+retry-safe product mutations, actual production-image compatibility or Workflow
+adoption. Those remain separately gated; Stage 01 remains no-go. Stage 05 and
+production deployment are not authorized by closing Stage 04.
 
 ## Verification budget and exit
 

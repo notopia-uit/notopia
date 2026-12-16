@@ -50,3 +50,79 @@ reserves exact call IDs before asynchronous work; the action must check its live
 after awaits and before submitting output. Saved history is never an action queue.
 `applyDocumentOperations` remains owned by the supported BlockNote bridge under
 `assistant/editor/`; do not add a competing executor.
+
+## Approval-required backend tools
+
+No sensitive product tool is registered yet. `tests/fixtures/sensitive-tool.ts`
+demonstrates native approval without enabling a real mutation. Selecting a product
+tool and its retry-safe owning-service contract requires separate authorization.
+
+For an explicitly approved future extension:
+
+1. Add an individual backend factory with bounded input and a backend executor.
+   Register it explicitly in `createAssistantTools`; do not accept a client-supplied
+   definition for it or reuse an existing read/browser tool name.
+2. Mark the definition with literal `needsApproval: true`. The current composition,
+   buffering and execution guard deliberately recognize that literal. Function-based
+   approval policies are not supported by this integration. Unmarked unknown names
+   currently classify as automatic: classification is not automatic risk detection.
+   Review registration explicitly; never assume a mutation becomes sensitive by name.
+3. Keep authorization and target/version preconditions in the executor or owning
+   service as well. The common approval guard rechecks the trusted workspace's live
+   read/write access, exact stored tool input, call ID and Redis execution fence.
+   It does not replace action-specific authorization or transactional idempotency.
+4. Permit only one pending backend approval per model round. Multiple approvals or
+   mixed approval/browser waits fail closed before actionable approval publication.
+   The generic card displays the tool name and exact bounded JSON arguments.
+   A real mutation needs a reviewed action-specific effect/target preview; do not
+   invent one from arbitrary model text. Missing/oversized details disable approval.
+5. Extend backend, real-store and browser tests. Count provider and executor starts,
+   not merely successful HTTP responses. Cover denial, altered scope/input, revoked
+   access, consumed/reversed decisions, cancellation, expiry and post-claim failures.
+
+### Decision lifecycle
+
+The model's native request is buffered until Redis stores the original input/history,
+native approval/call IDs, revision, cumulative steps and original deadline, and
+PostgreSQL checkpoints `awaiting-approval`. The stream segment then releases capacity;
+the run remains active and blocks a second admission.
+
+The existing authenticated `POST .../sessions/:sessionId/runs` accepts the closed
+decision `{ runId, taskId, approvalId, approved }`. The UI uses native
+`chat.addToolApprovalResponse` and fenced automatic submission through its existing
+transport. No dedicated approval URL, extra batch identifier or client history is needed.
+Only the initiating user with current write access can decide. The server rebuilds the
+native response from stored history, consumes the decision atomically and acquires a
+continuation lease without another debit or deadline extension. Denial continues the
+model without running the sensitive executor.
+
+Identical consumed retries return `approvalAlreadyApplied`; opposite retries return
+`approvalDecisionConflict`. Concurrent losers can also encounter a stale application
+run before consumption. Neither response authorizes a second execution or automatic
+retry. Stop/expiry fences queued work; it cannot undo an executor already started.
+Redis and PostgreSQL are not one transaction: failures after consumption terminate and
+log compensation rather than replaying uncertain work. Single decision consumption
+does **not** establish exactly-once external side effects. Stage 06 must provide the
+selected owning service's idempotency/precondition contract before mutation retries.
+
+Saved approval history is display-only. Approve/Deny authorizes a backend attempt;
+Accept/Discard reviews browser proposals; Commit persists reviewed document changes.
+Never connect these handlers or restore a pending coordinator from history.
+
+### Stage 05 replacement boundary
+
+Workflow adoption is not enabled by this approval implementation or this guide.
+After its separate compatibility/release gate:
+
+| Current responsibility                                                          | Required replacement                                                                                                            |
+| ------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
+| Redis task transcript, pending approval, revision and one-shot decision scripts | One authoritative Workflow orchestration state and private resume operation, preserving exact-call binding and replay fencing   |
+| Redis fixed deadline/cumulative steps and cancellation fence                    | Equivalent workflow deadline, budget and cooperative cancellation/executor fencing                                              |
+| PostgreSQL session/run/messages and `awaiting-approval` projection              | Retain application history/ownership, with explicit workflow binding and cross-store reconciliation                             |
+| Redis rate/concurrency/monthly accounting                                       | Retain accounting; a resumed decision still must not reserve another credit                                                     |
+| Native Chat callback, runner coordinator and existing authenticated run route   | Preserve the public boundary; authenticate/authorize before private workflow resume, never expose a hook token as authorization |
+
+Replace the old orchestration authority rather than permanently running Redis and
+Workflow state machines in parallel. Test crash/retry/cancel recovery and document
+uncertain side effects before cutting over; a framework's durable wait is not a
+transaction across services.

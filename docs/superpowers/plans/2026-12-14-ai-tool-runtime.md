@@ -19,7 +19,11 @@ authorized and completed on 2026-12-16: native automatic submission through the
 existing transport, retained runner lifecycle, Stop fencing and actual React-hook
 browser verification. Task 5 was separately authorized and completed on 2026-12-16:
 bounded approval cards, live-only native controls, historical attribution, real
-keyboard access and approval/editor-review independence. Task 6 remains unstarted.
+keyboard access and approval/editor-review independence. Task 6 was subsequently
+authorized and completed after Docker became available: the final real-store suite
+passed 196 tests with zero skips, including concurrent full-service decisions and
+executor fencing. Stage 04 passes within the scoped SDK 6/Redis implementation;
+live-stack and production limitations remain recorded.
 No sensitive product tool is enabled. Stage 01's
 production gate remains no-go.
 
@@ -27,7 +31,7 @@ Stage 04 was replanned on 2026-12-15 after SDK 6 transport verification:
 native `addToolApprovalResponse` and automatic submission through the existing
 run route, with no dedicated approval endpoint. The rewritten spec/plan cover
 transport dispatch, server-owned decisions, runner lifecycle and independent
-editor review. Tasks 1–5 have since been authorized and completed; Task 6 remains planned.
+editor review. All six tasks are complete; Stage 05 has not started.
 
 **Goal:** Prepare the AI assistant for more tools without growing a monolithic backend service or browser runner. Separate responsibilities, adopt native tool approval and a durable Workflow runtime, and establish retry-safe mutation boundaries.
 

@@ -95,7 +95,9 @@ deterministic sensitive test tool. Real Chat/HTTP and React-hook browser fixture
 verify automatic decisions, repeated rounds and Stop fencing. Approval cards now
 render bounded plain-text previews and exact arguments, with live-only native
 Approve/Deny controls and display-only history. They do not accept, discard or commit
-editor proposals. No sensitive product tool is enabled; final stage closure remains Task 6.
+editor proposals. Stage 04's scoped verification is complete, including 196 real-store
+tests with zero skips. No sensitive product tool, Workflow adoption or production
+rollout is enabled by that result.
 The legacy `POST .../messages` alias remains new-prompt-only.
 
 Exact pending ownership, live write permission and the original deadline are checked
@@ -103,6 +105,9 @@ before the atomic claim.
 Identical consumed submissions return stable `409 approvalAlreadyApplied`;
 conflicting decisions return `409 approvalDecisionConflict`, with no second execution.
 No retry replays a live stream or uncertain tool side effect.
+Single-consumption approval is not exactly-once mutation execution. A concurrent
+loser may instead receive a stale-run conflict before claiming; neither case permits
+automatic retry of an uncertain side effect. No production mutation is registered.
 Generated Zod validators strip unknown properties;
 strict runtime parsing is authoritative for mixed bodies, scope and byte bounds.
 

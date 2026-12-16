@@ -410,9 +410,31 @@ describe('native backend approval orchestration', () => {
           new SessionRunsService(datasource),
           new SessionsService(datasource, permissions as any, runs)
         );
-        const continued = await drain(
-          await other.resumeRun(body, 'writer', new AbortController().signal)
+        for (const invalid of [
+          { body, userId: 'other' },
+          { body: { ...body, workspaceId: randomUUID() }, userId: 'writer' },
+          { body: { ...body, sessionId: randomUUID() }, userId: 'writer' },
+          { body: { ...body, runId: randomUUID() }, userId: 'writer' },
+          { body: { ...body, taskId: randomUUID() }, userId: 'writer' },
+          { body: { ...body, approvalId: 'forged' }, userId: 'writer' },
+        ]) {
+          await expect(
+            other.resumeRun(invalid.body, invalid.userId, new AbortController().signal)
+          ).rejects.toThrow();
+        }
+        expect(h.execute).not.toHaveBeenCalled();
+        expect(h.model.doStreamCalls).toHaveLength(1);
+        expect((await sessions.get('writer', workspaceId, session.id)).activeRun?.status).toBe(
+          'awaiting-approval'
         );
+        const submissions = await Promise.allSettled([
+          other.resumeRun(body, 'writer', new AbortController().signal),
+          other.resumeRun(body, 'writer', new AbortController().signal),
+        ]);
+        const winners = submissions.filter((result) => result.status === 'fulfilled');
+        expect(winners).toHaveLength(1);
+        expect(submissions.filter((result) => result.status === 'rejected')).toHaveLength(1);
+        const continued = await drain(winners[0].value);
         expect(continued.some((chunk) => chunk.type === 'error')).toBe(false);
         expect(h.execute).toHaveBeenCalledTimes(approved ? 1 : 0);
         const history = await sessions.messages('writer', workspaceId, session.id);
@@ -634,5 +656,12 @@ describe('native backend approval orchestration', () => {
     expect(() => applyApprovalDecision(mismatched, true)).toThrow(
       'Stored approval context does not match'
     );
+    for (const pending of [
+      { ...task.pendingApproval!, approvalId: 'another-native-id' },
+      { ...task.pendingApproval!, toolCallId: 'another-call' },
+      { ...task.pendingApproval!, toolName: 'another-tool' },
+    ]) {
+      expect(() => applyApprovalDecision({ ...task, pendingApproval: pending }, true)).toThrow();
+    }
   });
 });

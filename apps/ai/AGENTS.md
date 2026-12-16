@@ -160,7 +160,16 @@ reads/browser handoffs are unchanged. Task 4 connects native automatic submissio
 the existing UI transport and live runner lifecycle. Task 5 renders bounded approval
 cards with native callbacks, live-only controls and display-only historical attribution.
 Approval does not accept, discard or commit editor proposals. No sensitive product
-tool is enabled; final security/regression closure remains Task 6.
+tool is enabled. Task 6 closed the scoped security/regression review with a final
+196-test real PostgreSQL/Redis pass and zero skips; this does not authorize
+Workflow adoption, a product mutation or production rollout.
+
+Approval registration, execution/retry limits and the future Workflow replacement
+boundary are documented in `HOW_TO_ADD_TOOLS.md`. Use literal `needsApproval: true`
+for separately authorized sensitive backend factories; current unmarked unknown
+names classify as automatic, not automatically risk-reviewed. New sensitive tools
+must not reuse known read/browser names. Decision consumption is not exactly-once
+external I/O; no mutation retry without the owning service's idempotency contract.
 
 Admission, browser-result and approval owners prepare their own stream inputs.
 Approval preparation returns the current decided assistant message explicitly as

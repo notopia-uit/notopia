@@ -165,6 +165,46 @@ describe.skipIf(!process.env.AI_TEST_REDIS_URL)('assistant task admission', () =
       tasks.claimApproval(owner, task.id, waiting.revision, approval.approvalId, true)
     ).rejects.toThrow();
   });
+  it.each([true, false])(
+    'execution fencing requires a live exact approved claim (approved=%s)',
+    async (approved) => {
+      const bound = { ...owner, sessionId: randomUUID(), runId: randomUUID() };
+      const task = await tasks.create(bound, randomUUID(), [], config);
+      owned.push(task.id);
+      const waiting = await tasks.registerApproval(task.id, 0, [], approval, 1);
+      await expect(tasks.assertApprovalExecution(waiting, approval.toolCallId)).rejects.toThrow();
+      const claimed = await tasks.claimApproval(
+        bound,
+        task.id,
+        waiting.revision,
+        approval.approvalId,
+        approved
+      );
+      if (!approved) {
+        await expect(tasks.assertApprovalExecution(claimed, approval.toolCallId)).rejects.toThrow();
+        return;
+      }
+      await expect(
+        tasks.assertApprovalExecution(claimed, approval.toolCallId)
+      ).resolves.toBeUndefined();
+      for (const changed of [
+        { ...claimed, id: randomUUID() },
+        { ...claimed, revision: claimed.revision - 1 },
+        { ...claimed, pendingApproval: { ...approval, approvalId: 'forged' } },
+        ...[
+          { ...bound, userId: 'other' },
+          { ...bound, workspaceId: randomUUID() },
+          { ...bound, sessionId: randomUUID() },
+          { ...bound, runId: randomUUID() },
+        ].map((scope) => ({ ...claimed, owner: scope })),
+      ]) {
+        await expect(tasks.assertApprovalExecution(changed, approval.toolCallId)).rejects.toThrow();
+      }
+      await expect(tasks.assertApprovalExecution(claimed, 'forged-call')).rejects.toThrow();
+      await tasks.finish(bound, task.id, 'cancelled');
+      await expect(tasks.assertApprovalExecution(claimed, approval.toolCallId)).rejects.toThrow();
+    }
+  );
   it('releases waiting capacity and reacquires continuation capacity without another debit', async () => {
     const account = { userId: randomUUID(), workspaceId: randomUUID() };
     accountingOwners.push(account);
