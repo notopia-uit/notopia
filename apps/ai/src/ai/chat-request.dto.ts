@@ -32,6 +32,8 @@ const requestSchema = z.object({
     .optional(),
 });
 
+export type ToolDefinitions = z.infer<typeof requestSchema>['toolDefinitions'];
+
 export type BlockNoteChatBody = Omit<z.infer<typeof requestSchema>, 'messages'> & {
   messages: UIMessage[];
 };
@@ -156,4 +158,108 @@ export async function parseChatRequest(input: unknown): Promise<BlockNoteChatBod
       'Invalid messages, context, or tool definitions. End with a user prompt.'
     );
   }
+}
+
+const editorSchema = requestSchema.omit({ assistantMode: true }).strict();
+const clientResultSchema = z.discriminatedUnion('toolName', [
+  z.strictObject({
+    toolCallId: z
+      .string()
+      .min(1)
+      .max(200)
+      .refine((value) => Boolean(value.trim())),
+    toolName: z.literal('openNoteForEditing'),
+    output: z.strictObject({ noteId: z.uuid(), ready: z.literal(true) }),
+  }),
+  z.strictObject({
+    toolCallId: z
+      .string()
+      .min(1)
+      .max(200)
+      .refine((value) => Boolean(value.trim())),
+    toolName: z.literal('applyDocumentOperations'),
+    output: z.strictObject({ status: z.literal('ok') }),
+  }),
+]);
+const clientResultsSchema = continuationSchema
+  .omit({ action: true, workspaceId: true, sessionId: true, runId: true })
+  .extend({
+    results: z
+      .array(clientResultSchema)
+      .min(1)
+      .max(20)
+      .refine(
+        (results) => new Set(results.map((result) => result.toolCallId)).size === results.length
+      ),
+  });
+const runCancellationSchema = z.strictObject({ taskId: z.uuid() });
+const approvalResponseSchema = z.strictObject({
+  runId: z.uuid(),
+  taskId: z.uuid(),
+  approvalId: z
+    .string()
+    .min(1)
+    .max(200)
+    .refine((id) => Boolean(id.trim())),
+  approved: z.boolean(),
+});
+
+export type AssistantApprovalBody = z.infer<typeof approvalResponseSchema> & {
+  workspaceId: string;
+  sessionId: string;
+};
+
+export async function parseRunRequest(input: unknown, workspaceId: string, sessionId: string) {
+  parseBoundInput(z.strictObject({ workspaceId: z.uuid(), sessionId: z.uuid() }), {
+    workspaceId,
+    sessionId,
+  });
+  if (typeof input === 'object' && input !== null && 'approvalId' in input) {
+    const body: AssistantApprovalBody = {
+      ...parseBoundInput(approvalResponseSchema, input),
+      workspaceId,
+      sessionId,
+    };
+    return { purpose: 'approval' as const, body };
+  }
+  return { purpose: 'prompt' as const, body: await parseSessionMessage(input) };
+}
+
+function parseBoundInput<T>(schema: z.ZodType<T>, input: unknown) {
+  if (Buffer.byteLength(JSON.stringify(input) ?? '') > 512000)
+    throw new AiError(413, 'requestTooLarge', 'AI requests must be at most 500 KB.');
+  const parsed = schema.safeParse(input);
+  if (!parsed.success) throw new AiError(400, 'invalidAiRequest', 'Invalid AI request.');
+  return parsed.data;
+}
+
+function runContext(workspaceId: string, sessionId: string, runId: string) {
+  return parseBoundInput(
+    z.strictObject({ workspaceId: z.uuid(), sessionId: z.uuid(), runId: z.uuid() }),
+    { workspaceId, sessionId, runId }
+  );
+}
+
+export async function parseEditorGeneration(input: unknown) {
+  return parseChatRequest(parseBoundInput(editorSchema, input));
+}
+
+export function parseClientResults(
+  input: unknown,
+  workspaceId: string,
+  sessionId: string,
+  runId: string
+): AssistantContinuationBody {
+  const context = runContext(workspaceId, sessionId, runId);
+  return { ...parseBoundInput(clientResultsSchema, input), ...context, action: 'continue' };
+}
+
+export function parseRunCancellation(
+  input: unknown,
+  workspaceId: string,
+  sessionId: string,
+  runId: string
+): AssistantCancellationBody {
+  const context = runContext(workspaceId, sessionId, runId);
+  return { ...parseBoundInput(runCancellationSchema, input), ...context, action: 'cancel' };
 }

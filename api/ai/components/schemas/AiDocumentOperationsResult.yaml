@@ -1,0 +1,15 @@
+type: object
+additionalProperties: false
+properties:
+  toolCallId:
+    type: string
+    minLength: 1
+    maxLength: 200
+    examples: [call-edit-123]
+  toolName:
+    type: string
+    enum: [applyDocumentOperations]
+    examples: [applyDocumentOperations]
+  output:
+    $ref: ./AiDocumentOperationsOutput.yaml
+required: [toolCallId, toolName, output]

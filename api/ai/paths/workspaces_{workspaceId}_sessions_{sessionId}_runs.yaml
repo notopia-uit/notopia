@@ -1,0 +1,63 @@
+parameters:
+  - $ref: ../components/parameters/workspaceId.yaml
+  - $ref: ../components/parameters/sessionId.yaml
+post:
+  operationId: createAiSessionRun
+  tags: [AiRunStream]
+  summary: Admit an assistant run or continue it with native approval decisions
+  description: >-
+    Handler and in-repository callers are migrated. Replaces POST session
+    messages for new prompts. Requires workspace item write and AI allowance.
+    Validate the session and any note context before work or credit consumption.
+    Persist one new user prompt, admit at most one active run per session, and
+    load authoritative history from the server. Duplicate prompt IDs or an active
+    run return 409 without a new debit. One accepted generation costs one credit
+    across all continuations; deadline and cumulative step budget stay fixed.
+    The stream supplies the admitted run binding and transient task metadata.
+    Pending browser work supplies a one-shot proof for the complete pending batch,
+    only to the initiating browser. Never persist those credentials or live
+    document snapshots in history.
+    Disconnect still aborts generation; no durable reconnect is introduced.
+    Entire request is limited to 512000 UTF-8 JSON bytes.
+    Alternatively accept a closed approval-decision envelope for an existing run,
+    without admitting a new run or charging another credit. Missing or stale pending
+    approvals fail closed with 409 approvalNotPending. Only the initiating user with current
+    write access may decide one exact pending backend tool approval before its original
+    deadline. Identical consumed decisions return 409 approvalAlreadyApplied;
+    conflicting decisions return 409 approvalDecisionConflict. Neither starts a
+    second continuation. Stored server history and tool input remain authoritative.
+    The legacy POST session messages alias remains new-prompt-only.
+  security:
+    - Oauth2: [openid]
+    - OIDC: [openid]
+  parameters:
+    - $ref: ../components/parameters/workspaceHint.yaml
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          $ref: ../components/schemas/AiRunRequest.yaml
+  responses:
+    '200':
+      $ref: ../components/responses/Stream.yaml
+    '400':
+      $ref: ../../common/components/responses/BadRequestError.yaml
+    '401':
+      $ref: ../../common/components/responses/UnauthorizedError.yaml
+    '402':
+      $ref: ../../common/components/responses/PaymentRequired.yaml
+    '403':
+      $ref: ../../common/components/responses/ForbiddenError.yaml
+    '404':
+      $ref: ../../common/components/responses/NotFoundError.yaml
+    '409':
+      $ref: ../components/responses/Conflict.yaml
+    '413':
+      $ref: ../components/responses/RequestTooLarge.yaml
+    '429':
+      $ref: ../components/responses/Throttled.yaml
+    '500':
+      $ref: ../../common/components/responses/InternalServerError.yaml
+    '503':
+      $ref: ../components/responses/Unavailable.yaml

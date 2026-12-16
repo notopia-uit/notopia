@@ -58,6 +58,13 @@ export async function verifySessionView() {
                       state: 'input-available',
                       input: { noteId: 'note' },
                     },
+                    {
+                      type: 'tool-sensitiveProof',
+                      toolCallId: 'approval-call',
+                      state: 'approval-requested',
+                      input: { target: 'saved-note' },
+                      approval: { id: 'saved-approval' },
+                    },
                   ],
                 },
               ],
@@ -111,6 +118,14 @@ export async function verifySessionView() {
     )
       throw new Error('Read-only saved-tool state is incorrect');
     if (mutations) throw new Error('Displaying history mutated server state');
+    const approval = host.querySelector('[aria-label="Backend action approval"]');
+    if (
+      !approval ||
+      approval.querySelector('button') ||
+      !approval.textContent?.includes('member other') ||
+      !approval.textContent?.includes('saved or inactive')
+    )
+      throw new Error('Saved approval lost attribution or gained live controls');
     const historyButton = host.querySelector<HTMLButtonElement>(
       '[aria-label="Conversation history"]'
     )!;
@@ -122,6 +137,8 @@ export async function verifySessionView() {
     await until(() => document.activeElement === historyButton);
     render(true);
     await until(() => !!buttons().find((button) => button.textContent === 'Rename'));
+    if (host.querySelector('[aria-label="Backend action approval"] button') || mutations)
+      throw new Error('Write access activated a historical approval');
     buttons()
       .find((button) => button.textContent === 'Rename')!
       .click();

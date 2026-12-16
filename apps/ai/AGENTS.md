@@ -14,7 +14,7 @@ OpenRouter and OpenCode model configuration:
 
 | Module | Role |
 | --- | --- |
-| `ai/` | `POST /ai`, runtime validation, tool selection, AI SDK v6 UI-message stream |
+| `ai/` | Editor/run/result/cancel handlers, legacy `POST /ai`, runtime validation and AI SDK v6 streams |
 | `note/` | User-aware note metadata and workspace lookups over gRPC |
 | `authorization/` | Workspace discovery, read/write permission checks |
 | `billing/` | Uncached workspace entitlements and live upgrade plan lookup over gRPC |
@@ -45,7 +45,7 @@ existing replicas require backward-compatible schema changes, and rollback does 
 `lockSessionForAppend` requires an active transaction, locks the workspace-scoped session,
 and allocates the next sequence from existing messages. Append under that same lock;
 never hold the transaction over model, Redis, gRPC or browser calls. The partial unique
-index admits one running/awaiting-client run per session. `SessionRunsService` admits the
+index admits one running/awaiting-client/awaiting-approval run per session. `SessionRunsService` admits the
 prompt and run atomically before Redis reservation, then persists checkpoints under the
 same parent lock. Never upsert a deleted session or run from a callback.
 
@@ -69,7 +69,7 @@ explicitly request `{ forUpdate: true }` within their transaction.
 Titles are trimmed and bounded to 200 characters. Creation defaults to `New conversation`;
 generation admission derives a deterministic title from the first prompt. Rename requires the
 current version under a session row lock. Deletion takes that same lock and rejects
-running/awaiting-client runs with 409; idle deletion cascades runs and messages.
+running/awaiting-client/awaiting-approval runs with 409; idle deletion cascades runs and messages.
 Session cursors preserve PostgreSQL microsecond activity ordering with ID tie-breaking.
 Message pages select newest sequences and return each page chronologically.
 History is render-only; do not restore tokens or execute its saved tool parts.
@@ -88,11 +88,19 @@ history or client authorship. Load validated, bounded model context from Postgre
 `session-transcript.ts` strips transient task events, credentials and live document
 snapshots. Saved unresolved tools are display-only, not fresh model/browser requests.
 
-Session continuations/cancellations still use `POST /ai`, with paired `sessionId` and
-`runId` in addition to existing fields. Both durable state and Redis must match the
+In-repository UI callers use split routes, with paired session/run path bindings.
+Legacy `POST /ai` remains a compatibility adapter using body `sessionId` and `runId`.
+Handlers expose
+`POST .../:sessionId/runs`, `POST .../runs/:runId/client-results` and
+`POST .../runs/:runId/cancel`. Both durable state and Redis must match the
 workspace/session/run/initiating user. Redis remains the authority for one-shot tokens,
 expected calls, deadline/steps and accounting. Its revision is separate from the database
 revision. Stateless requests retain their existing path.
+
+Run-bound terminal cancellation is a no-op only with a matching, still-valid Redis
+task proof and current write/initiator authorization. Missing/expired task proof returns
+409; a run ID alone does not authorize cancellation. Missing scoped runs return 404,
+other initiators 403, and stale continuation state 409.
 
 Persist partial output in bounded checkpoints, server-tool outcomes, handoff and validated
 browser results, and terminal outcomes. Save the handoff before publishing a continuation
@@ -107,15 +115,87 @@ Reconciliation does not resume model work or restore an editor review.
 
 ## Request flow and context
 
-Browser → Traefik JWT middleware → `POST /ai` → LLM → AI SDK SSE response.
+Browser → Traefik JWT middleware → AI handler → LLM → AI SDK SSE response.
 There is no web proxy. `GET /ai/health` (alias of `/live`) and
 `/ai/health/{live,startup,ready}` remain unauthenticated.
+
+`POST /ai/editor/generations` delegates to `EditorGenerationService`; saved run
+admission, results and cancellation delegate directly to their respective services.
+`AssistantRuntime` contains the legacy model/checkpoint/handoff loop, not Workflow.
+Individual read factories and trusted context/guards live under `ai/tools/`;
+`create-tools.ts` composes tool sets explicitly, adding workspace discovery only for
+general chat. `createAssistantTools` owns all assistant registration: writer-only
+open-note and target-bound, allowlisted document operations. The stream consumes
+the prepared tool set without adding tools. The browser open-note definition lives
+under `tools/browser/`; `authorize-editing-target.ts` rechecks the target before
+publishing a pending call. `workspace-note.ts` owns shared scoped read lookups,
+separate from the execution/error wrapper.
+`AiRequestContext` owns shared trusted context; `AiStreamResponse` owns request-bound
+timeout/disconnect/piping. `AiService` is only the temporary legacy `POST /ai`
+dispatcher. The legacy session-message handler delegates to admission too.
+
+Stage 04 Task 1 extends `POST .../:sessionId/runs` with a closed alternative body:
+`{ runId, taskId, approvalId, approved }`. One pending backend approval is allowed per
+round; the backend fails closed on unexpected multiplicity rather than discarding
+other decisions. Browser-result batches remain unchanged. `parseRunRequest` validates
+scope, strict purpose separation, a bounded native approval ID and request bytes.
+Decisions dispatch directly to `AssistantApprovalService`, not admission.
+The legacy POST messages alias remains prompt-only. No dedicated approval endpoint
+exists. Task 2 adds Redis approval registration/read/claim primitives and the
+`awaiting-approval` run projection, including explicit constraints/index migration
+`database/migrations/1797292800000-AwaitingApproval.ts`. Atomic claims bind owner,
+session/run, approval ID and revision; preserve deadline/steps; retain identical/conflicting
+decision outcomes until task expiry. Input and preview stay separate, and nested input
+JSON remains opaque to Lua to preserve arrays. Cancellation fences pending approval too.
+Task 3 connects native SDK approval to these primitives: actionable tool/approval
+chunks are buffered until Redis registration and the PostgreSQL checkpoint succeed.
+The owner checks live session write access and initiator, reconstructs native decisions
+from server-owned history, claims atomically, checkpoints and reacquires a continuation
+lease without another debit. Post-claim failures terminate/fence rather than retry
+uncertain work. `guardApprovalTools` checks exact stored input, live access and Redis
+running-state/revision/decision fencing before an approved executor starts.
+History retains sanitized native approval parts for display, not executable reload state.
+Only deterministic test composition registers a sensitive backend tool; production
+reads/browser handoffs are unchanged. Task 4 connects native automatic submission to
+the existing UI transport and live runner lifecycle. Task 5 renders bounded approval
+cards with native callbacks, live-only controls and display-only historical attribution.
+Approval does not accept, discard or commit editor proposals. No sensitive product
+tool is enabled. Task 6 closed the scoped security/regression review with a final
+196-test real PostgreSQL/Redis pass and zero skips; this does not authorize
+Workflow adoption, a product mutation or production rollout.
+
+Approval registration, execution/retry limits and the future Workflow replacement
+boundary are documented in `HOW_TO_ADD_TOOLS.md`. Use literal `needsApproval: true`
+for separately authorized sensitive backend factories; current unmarked unknown
+names classify as automatic, not automatically risk-reviewed. New sensitive tools
+must not reuse known read/browser names. Decision consumption is not exactly-once
+external I/O; no mutation retry without the owning service's idempotency contract.
+
+Admission, browser-result and approval owners prepare their own stream inputs.
+Approval preparation returns the current decided assistant message explicitly as
+`assistantMessageToContinue`; the common stream must not infer request purpose from
+Redis decision flags. `streamAssistantTask` coordinates one HTTP segment.
+`stream/transcript.ts` owns snapshot recording, `stream/approval-request.ts` owns
+buffered approval chunks, and `stream/browser-handoff.ts` owns authorized editor calls.
+The outgoing response can request either kind of handoff regardless of its entry path.
+`SessionRunsService.controlBinding` checks scope/initiator even for terminal retries;
+it does not cancel or resume a run. Approval preparation validates only the current
+assistant response, never searches older responses for a matching approval.
+
+Name run creation explicitly: controller/admission `createRun`, result owner
+`resumeRun`. Assistant inputs live in `assistant-input.ts`, without editor-mode
+flags. `createFromConversation` is the admission path for server-loaded history
+and legacy sessionless input. The legacy dispatcher converts its editor-shaped
+envelope before entering admission. Owners prepare work explicitly; runtime
+`stream` accepts a prepared task, binding, release and authorized tool context,
+never a request-body union or preparation callback.
 
 Requests contain `messages`, optional BlockNote `toolDefinitions`, and context supplied as
 `workspaceId`, `noteId`, or `X-Workspace-Id`. Conflicting contexts are rejected. `noteId`
 is resolved using a user-aware note RPC. Without explicit context, exactly one accessible
 workspace is required; zero or multiple workspaces return 400 `workspaceRequired`.
-The web assistant sends workspaceId and editors (including previews) send noteId through the shared UI transport; other clients need to send context; do not infer billing from prompt text,
+The web assistant binds workspace/session/run in route paths; editors (including previews)
+send noteId through the shared UI transport. Legacy clients need explicit context; do not infer billing from prompt text,
 attached note labels, a model tool argument, or an untrusted Referer.
 
 HTTP trusts gateway-injected `x-forwarded-id`; the backend must not be exposed to untrusted

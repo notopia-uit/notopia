@@ -1,3 +1,4 @@
+import type { CreateAiEditorGenerationData } from '@notopia-uit/api-gen';
 import { DefaultChatTransport } from 'ai';
 
 import { AppError } from './errors';
@@ -36,8 +37,18 @@ export async function fetchAi(input: RequestInfo | URL, init?: RequestInit): Pro
 
 export function createAiTransport(api: string, context: { workspaceId?: string; noteId?: string }) {
   return new DefaultChatTransport({
-    api,
-    body: context,
+    api: `${api.replace(/\/$/, '')}/editor/generations`,
+    prepareSendMessagesRequest: ({ messages, body }) => ({
+      body: {
+        messages: messages.map((message) => {
+          if (message.role === 'system')
+            throw new Error('Editor messages must be user or assistant messages.');
+          return { ...message, role: message.role };
+        }),
+        ...context,
+        toolDefinitions: body?.toolDefinitions,
+      } satisfies CreateAiEditorGenerationData['body'],
+    }),
     headers: async () => ({ Authorization: `Bearer ${await fetchAccessTokenClientSide()}` }),
     fetch: fetchAi,
   });

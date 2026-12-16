@@ -1,10 +1,10 @@
 import { AiError } from '#/common/ai-error';
 
-import type { CustomToolDeps } from './custom-tools';
+import type { ToolContext } from './tool-context';
 
 export async function authorizeEditingTarget(
   deps: Pick<
-    CustomToolDeps,
+    ToolContext,
     'userId' | 'workspaceId' | 'authorization' | 'noteClient' | 'abortSignal'
   >,
   noteId: string,

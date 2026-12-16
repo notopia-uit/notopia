@@ -13,7 +13,7 @@ import { lockSessionForAppend } from '../database/lock-session-for-append';
 import { runResponse } from './session-response';
 import { modelHistory, persistedMessage } from './session-transcript';
 
-const active = [AiRunStatus.Running, AiRunStatus.AwaitingClient];
+const active = [AiRunStatus.Running, AiRunStatus.AwaitingClient, AiRunStatus.AwaitingApproval];
 export type RunBinding = {
   owner: TaskOwner;
   revision: number;
@@ -39,7 +39,7 @@ export class SessionRunsService implements OnModuleInit, OnModuleDestroy {
     clearInterval(this.timer);
   }
 
-  private async expire(manager: EntityManager, sessionId: string) {
+  private async expireOverdueRunsInSession(manager: EntityManager, sessionId: string) {
     await manager
       .createQueryBuilder()
       .update(AiRunEntity)
@@ -72,7 +72,7 @@ export class SessionRunsService implements OnModuleInit, OnModuleDestroy {
           where: { id: run.sessionId, workspaceId },
           lock: { mode: 'pessimistic_write' },
         });
-        if (session) await this.expire(manager, session.id);
+        if (session) await this.expireOverdueRunsInSession(manager, session.id);
       });
     }
   }
@@ -92,7 +92,7 @@ export class SessionRunsService implements OnModuleInit, OnModuleDestroy {
             where: { id: run.sessionId },
             lock: { mode: 'pessimistic_write' },
           });
-          if (session) await this.expire(manager, session.id);
+          if (session) await this.expireOverdueRunsInSession(manager, session.id);
         });
       }
     } finally {
@@ -111,7 +111,7 @@ export class SessionRunsService implements OnModuleInit, OnModuleDestroy {
     return this.datasource.transaction(async (manager) => {
       const locked = await lockSessionForAppend(manager, workspaceId, sessionId);
       if (!locked) throw new AiError(404, 'notFound', 'Conversation not found.');
-      await this.expire(manager, sessionId);
+      await this.expireOverdueRunsInSession(manager, sessionId);
       const run = await manager.findOneBy(AiRunEntity, { sessionId, status: In(active) });
       if (run)
         throw new AiError(409, 'activeRunConflict', 'This conversation has an active run.', {
@@ -183,22 +183,30 @@ export class SessionRunsService implements OnModuleInit, OnModuleDestroy {
     );
   }
 
-  async resume(owner: TaskOwner, cancelling = false): Promise<RunBinding> {
+  async resume(
+    owner: TaskOwner,
+    cancelling = false,
+    waitingStatus:
+      | AiRunStatus.AwaitingClient
+      | AiRunStatus.AwaitingApproval = AiRunStatus.AwaitingClient
+  ): Promise<RunBinding> {
     return this.datasource.transaction(async (manager) => {
       const session = await lockSessionForAppend(manager, owner.workspaceId, owner.sessionId!);
       if (!session) throw new AiError(404, 'notFound', 'Conversation not found.');
-      await this.expire(manager, session.session.id);
+      await this.expireOverdueRunsInSession(manager, session.session.id);
       const run = await manager.findOneBy(AiRunEntity, {
         id: owner.runId!,
         sessionId: owner.sessionId!,
-        requestedBy: owner.userId,
       });
-      if (
-        !run ||
-        !(cancelling ? active.includes(run.status) : run.status === AiRunStatus.AwaitingClient)
-      )
-        this.stale();
-      return { owner, revision: run.revision, deadline: run.leaseExpiresAt.getTime() };
+      if (!run) throw new AiError(404, 'notFound', 'Run not found.');
+      if (run.requestedBy !== owner.userId)
+        throw new AiError(403, 'forbidden', 'Only the initiating user can control this run.');
+      if (!(cancelling ? active.includes(run.status) : run.status === waitingStatus)) this.stale();
+      return {
+        owner,
+        revision: run.revision,
+        deadline: run.leaseExpiresAt.getTime(),
+      };
     });
   }
 
@@ -208,6 +216,23 @@ export class SessionRunsService implements OnModuleInit, OnModuleDestroy {
       'invalidTaskState',
       'This run is no longer active. Refresh the conversation.'
     );
+  }
+
+  async controlBinding(owner: TaskOwner): Promise<RunBinding | undefined> {
+    return this.datasource.transaction(async (manager) => {
+      const session = await lockSessionForAppend(manager, owner.workspaceId, owner.sessionId!);
+      if (!session) throw new AiError(404, 'notFound', 'Conversation not found.');
+      await this.expireOverdueRunsInSession(manager, owner.sessionId!);
+      const run = await manager.findOneBy(AiRunEntity, {
+        id: owner.runId!,
+        sessionId: owner.sessionId!,
+      });
+      if (!run) throw new AiError(404, 'notFound', 'Run not found.');
+      if (run.requestedBy !== owner.userId)
+        throw new AiError(403, 'forbidden', 'Only the initiating user can control this run.');
+      if (!active.includes(run.status)) return undefined;
+      return { owner, revision: run.revision, deadline: run.leaseExpiresAt.getTime() };
+    });
   }
 
   async checkpoint(

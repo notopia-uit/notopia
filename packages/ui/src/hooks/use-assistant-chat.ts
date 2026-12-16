@@ -6,9 +6,12 @@ import type { UIMessage } from 'ai';
 import { useEffect, useState } from 'react';
 
 import { useAiApiUrl } from '../contexts/ai-context';
-import { AssistantRunner, type AssistantRunState } from '../lib/assistant-runner';
-import { AssistantEditorSession, type AssistantTarget } from '../lib/assistant-session';
-import { cancelAssistantTask, createAssistantTransport } from '../lib/assistant-transport';
+import {
+  AssistantEditorSession,
+  type AssistantTarget,
+} from '../lib/assistant/editor/editor-session';
+import { AssistantRunner, type AssistantRunState } from '../lib/assistant/runner';
+import { cancelAssistantTask, createAssistantTransport } from '../lib/assistant/transport';
 
 export interface AssistantChatOptions {
   sessionId: string;
@@ -24,23 +27,29 @@ export function useAssistantChat(workspaceId: string, options?: AssistantChatOpt
     const chat = new Chat<UIMessage>({
       id: options?.sessionId ?? `workspace-assistant-${workspaceId}`,
       messages: options?.messages,
-      transport: createAssistantTransport(api, workspaceId, options?.sessionId),
-      sendAutomaticallyWhen: () => false,
+      transport: createAssistantTransport(
+        api,
+        workspaceId,
+        options?.sessionId,
+        (messages, sessionId) => runner.approvalRequest(messages, sessionId)
+      ),
+      sendAutomaticallyWhen: ({ messages }) => runner.shouldSendApproval(messages),
       onData: (part) => runner.onData(part),
+      onFinish: (result) => runner.onFinish(result),
+      onError: (error) => runner.onError(error),
     });
     const runner = new AssistantRunner({
       chat,
       session,
       bridge: async (editor) => {
-        const { AssistantAiBridge } = await import('../lib/assistant-ai');
+        const { AssistantAiBridge } = await import('../lib/assistant/editor/blocknote-bridge');
         return new AssistantAiBridge(editor);
       },
       cancel: (taskId, task) => {
-        if (!options) return cancelAssistantTask(api, workspaceId, taskId);
-        if (task?.sessionId !== options.sessionId || !task.runId)
+        if (!task?.sessionId || !task.runId || (options && task.sessionId !== options.sessionId))
           return Promise.reject(new Error('The live assistant run is missing.'));
         return cancelAssistantTask(api, workspaceId, taskId, {
-          sessionId: options.sessionId,
+          sessionId: task.sessionId,
           runId: task.runId,
         });
       },

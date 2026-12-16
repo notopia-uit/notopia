@@ -34,12 +34,14 @@
 ### Task 1: Gateway groups/roles + `RequireGroup` (Go and NestJS)
 
 **Files:**
+
 - Modify: `pkg/common/http/user.go`
 - Create: `pkg/common/http/group.go`
 - Modify: `apps/document/src/common/user.guard.ts`
 - Modify: `deploy/compose/infrastructure/traefik/dynamic/jwt-middleware.yaml` (add `X-Forwarded-Name: name` to `headerMap`)
 
 **Interfaces:**
+
 - Produces: `commonhttp.User{ID, Email, Name string; Groups, Roles []string}`, `commonhttp.RequireGroup(group string) gin.HandlerFunc`, `commonhttp.(*User).HasGroup(group string) bool`
 
 - [x] **Step 1: Go user parsing**
@@ -119,15 +121,15 @@ func RequireGroup(group string) gin.HandlerFunc {
 Replace `parseHeaderList` in `apps/document/src/common/user.guard.ts`:
 
 ```ts
-    const parseHeaderList = (header?: string): string[] => {
-      if (!header) return [];
-      try {
-        const parsed: unknown = JSON.parse(header);
-        return Array.isArray(parsed) ? parsed.filter((v): v is string => typeof v === 'string') : [];
-      } catch {
-        return [];
-      }
-    };
+const parseHeaderList = (header?: string): string[] => {
+  if (!header) return [];
+  try {
+    const parsed: unknown = JSON.parse(header);
+    return Array.isArray(parsed) ? parsed.filter((v): v is string => typeof v === 'string') : [];
+  } catch {
+    return [];
+  }
+};
 ```
 
 - [x] **Step 4: Build, lint, commit**
@@ -144,12 +146,14 @@ git commit -m "feat(common): parse gateway groups/roles as JSON and add RequireG
 ### Task 2: Identity config, service accounts, admin group
 
 **Files:**
+
 - Create: `pkg/common/config/identity.go`
 - Modify: `internal/note/config/config.go`, `internal/note/config/wire.go`, `cmd/note/.env`
 - Modify: `apps/document/src/config/config.ts`, `apps/document/src/config/config.factory.ts`, `apps/document/src/app.module.ts`, `apps/document/.env` (or the env file the app loads; check `apps/document/project.json` `run` target)
 - Modify: `deploy/compose/infrastructure/authentik-blueprints/users.yaml`
 
 **Interfaces:**
+
 - Produces: `commonconfig.Identity{AdminGroup, ServiceAccountUserID string}` provided by wire as `*commonconfig.Identity` in note; document `IDENTITY_CONFIG` token with `IdentityConfig { adminGroup: string; serviceAccountUserId: string }`.
 
 - [x] **Step 1: Go struct**
@@ -168,8 +172,7 @@ type Identity struct {
 
 `internal/note/config/config.go` `Config`: add
 `Identity commonconfig.Identity \`json:"identity" mapstructure:"identity" validate:"required" yaml:"identity"\``.
-`internal/note/config/wire.go`: add `"Identity"` to the `wire.FieldsOf(new(*Config), ...)` list.
-`cmd/note/.env`:
+`internal/note/config/wire.go`: add `"Identity"`to the`wire.FieldsOf(new(*Config), ...)`list.`cmd/note/.env`:
 
 ```
 NOTOPIA_NOTE_IDENTITY_SERVICE_ACCOUNT_USER_ID=1001
@@ -209,33 +212,33 @@ Add `identityConfig` to `ConfigModule.forRoot({ load: [...] })` in `app.module.t
 Append to `users.yaml` `entries` (same shape as `note-service`; no tokens):
 
 ```yaml
-  - model: authentik_core.user
-    id: document-service
-    identifiers:
-      pk: 1002
-    attrs:
-      username: document-service
-      name: Document Service
-      type: service_account
-      path: goauthentik.io/service-accounts
+- model: authentik_core.user
+  id: document-service
+  identifiers:
+    pk: 1002
+  attrs:
+    username: document-service
+    name: Document Service
+    type: service_account
+    path: goauthentik.io/service-accounts
 
-  - model: authentik_core.user
-    id: billing-service
-    identifiers:
-      pk: 1003
-    attrs:
-      username: billing-service
-      name: Billing Service
-      type: service_account
-      path: goauthentik.io/service-accounts
+- model: authentik_core.user
+  id: billing-service
+  identifiers:
+    pk: 1003
+  attrs:
+    username: billing-service
+    name: Billing Service
+    type: service_account
+    path: goauthentik.io/service-accounts
 
-  - model: authentik_core.group
-    id: notopia-admins
-    identifiers:
-      name: notopia-admins
-    attrs:
-      users:
-        - !Find [authentik_core.user, [username, admin]]
+- model: authentik_core.group
+  id: notopia-admins
+  identifiers:
+    name: notopia-admins
+  attrs:
+    users:
+      - !Find [authentik_core.user, [username, admin]]
 ```
 
 The `notopia-admins` group entry must come **after** the `admin` user entry.
@@ -257,10 +260,12 @@ git commit -m "feat: identity config, service accounts and notopia-admins group"
 ### Task 3: `pkg/cron` (gocron v2 + Redis lock)
 
 **Files:**
+
 - Create: `pkg/cron/cron.go`, `pkg/cron/locker.go`, `pkg/cron/cron_test.go`
 - Modify: `go.mod`, `go.sum`
 
 **Interfaces:**
+
 - Produces:
 
 ```go
@@ -500,11 +505,13 @@ git commit -m "feat(pkg): add cron scheduler with redis distributed lock"
 ### Task 4: NestJS locks setup (`packages/lib-server`)
 
 **Files:**
+
 - Create: `packages/lib-server/src/locks/redis-lock.store.ts`, `packages/lib-server/src/locks/locks-setup.module.ts`, `packages/lib-server/src/locks/index.ts`
 - Create: `packages/lib-server/src/locks/redis-lock.store.spec.ts`, `packages/lib-server/vitest.config.ts`
 - Modify: `packages/lib-server/package.json`, `pnpm-workspace.yaml` (catalog)
 
 **Interfaces:**
+
 - Produces: `@notopia-uit/lib-server/locks` exporting `LocksSetupModule.forRoot({ redisUrl?: string, ttl?: string }): DynamicModule`, `RedisLockStore`.
 
 - [x] **Step 1: Dependencies**
@@ -512,9 +519,9 @@ git commit -m "feat(pkg): add cron scheduler with redis distributed lock"
 `pnpm-workspace.yaml` catalog:
 
 ```yaml
-  "@nestjs/locks": "0.0.2"
-  "@nestjs/schedule": "12.0.2"
-  "ioredis": "5.11.1"
+'@nestjs/locks': '0.0.2'
+'@nestjs/schedule': '12.0.2'
+'ioredis': '5.11.1'
 ```
 
 `packages/lib-server/package.json`:
@@ -579,7 +586,9 @@ export class RedisLockStore implements LockStore {
   }
 
   async acquire(key: string, owner: string, ttl: number): Promise<LockAcquireResult> {
-    const token = Number(await this.redis.eval(ACQUIRE, 2, this.key(key), FENCING_COUNTER, owner, ttl));
+    const token = Number(
+      await this.redis.eval(ACQUIRE, 2, this.key(key), FENCING_COUNTER, owner, ttl)
+    );
     return token > 0 ? { acquired: true, fencingToken: token } : { acquired: false };
   }
 
@@ -690,9 +699,11 @@ git commit -m "feat(lib-server): add nestjs locks setup with redis store"
 ### Task 5: 402 contract (`api/common`)
 
 **Files:**
+
 - Create: `api/common/components/schemas/PaymentRequiredError.yaml`, `api/common/components/responses/PaymentRequired.yaml`
 
 **Interfaces:**
+
 - Produces: `$ref: ../../common/components/responses/PaymentRequired.yaml` usable from path files (plan 04); codes `featureNotInPlan`, `planLimitExceeded`.
 
 - [x] **Step 1: Schema and response**
@@ -739,10 +750,12 @@ git commit -m "feat(api): add PaymentRequired error contract"
 ### Task 5b: Billing notification schemas (`api/share`)
 
 **Files:**
+
 - Create: `api/share/components/schemas/SubscriptionChangedEvent.yaml`
 - Modify: `api/share/openapi.yaml`
 
 **Interfaces:**
+
 - Produces: `share.SubscriptionChangedEvent{WorkspaceId uuid.UUID; Plan, Status string}` (Go) and the TS type in `@notopia-uit/api-share-gen`. Used by billing (plan 03, publisher) and note (plan 04, SSE forwarder).
 
 - [x] **Step 1: Schemas**
@@ -778,6 +791,7 @@ git commit -m "feat(api): add billing notification event schemas"
 ### Task 6: Note `BatchGetNoteWorkspaces` RPC + document client
 
 **Files:**
+
 - Modify: `proto/note/note.proto`
 - Modify: `internal/note/infra/persistence/pgsqlc/note_read.sql`
 - Create: `internal/note/infra/persistence/pgreadmodel/notesworkspaces.go`
@@ -787,6 +801,7 @@ git commit -m "feat(api): add billing notification event schemas"
 - Modify: `apps/document/src/note/note.service.ts`
 
 **Interfaces:**
+
 - Produces: gRPC `note.NoteService/BatchGetNoteWorkspaces`; `app.BatchGetNoteWorkspacesQuery` (`commonhandler.Query[BatchGetNoteWorkspaces, map[uuid.UUID]uuid.UUID]`); TS `NoteService.batchGetNoteWorkspaces(noteIds: string[]): Promise<Map<string, string>>`.
 
 - [x] **Step 1: Proto**
@@ -981,12 +996,14 @@ git commit -m "feat(note): add BatchGetNoteWorkspaces gRPC"
 ### Task 7: Billing permissions in authorization
 
 **Files:**
+
 - Modify: `internal/authorization/app/policy.csv`, `internal/authorization/app/common.go`
 - Modify: `proto/authorization/authorization.proto`, `internal/authorization/controller/grpc/service.go`
 - Modify: `internal/authorization/app/hasworkspacepermission_test.go`
 - Modify: `internal/note/app/svc_authorization.go`, `internal/note/infra/service/authorization.go` (enum mapping, so the switch stays exhaustive)
 
 **Interfaces:**
+
 - Produces: `WORKSPACE_PERMISSION_BILLING_READ = 4`, `WORKSPACE_PERMISSION_BILLING_MANAGE = 5`; casbin actions `billing_read`, `billing_manage` on object `workspace`.
 
 - [x] **Step 1: Failing test rows**
@@ -1040,6 +1057,7 @@ git commit -m "feat(authorization): add billing_read and billing_manage permissi
 ### Task 8: Docs
 
 **Files:**
+
 - Modify: `pkg/AGENTS.md`, `internal/authorization/AGENTS.md`, `apps/document/AGENTS.md`
 
 - [x] **Step 1: Update**

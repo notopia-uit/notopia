@@ -1,7 +1,7 @@
 
 
 /**
- * Safe run summary, never a continuation credential. Only running and awaiting-client are active. An interrupted run cannot resume; send a new prompt with a new message ID. Historical tool calls must never be replayed, including unresolved editing calls.
+ * Safe run summary, never a continuation credential. Running, awaiting-client and awaiting-approval are active. An interrupted run cannot resume; send a new prompt with a new message ID. Historical tool calls must never be replayed, including unresolved editing calls.
  */
 export interface AiRun { 
   id: string;
@@ -19,6 +19,7 @@ export interface AiRun {
   export enum AiRunStatus {
     Running = 'running',
     AwaitingClient = 'awaiting-client',
+    AwaitingApproval = 'awaiting-approval',
     Completed = 'completed',
     Cancelled = 'cancelled',
     Failed = 'failed',

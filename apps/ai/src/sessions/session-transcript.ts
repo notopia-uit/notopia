@@ -51,7 +51,7 @@ export function persistedMessage(message: UIMessage): UIMessage {
       parts.push({ type: 'data-attached-note', data: attachedNote.parse(part.data) });
     } else if (
       part.type.startsWith('tool-') &&
-      toolNames.has(part.type.slice(5)) &&
+      (toolNames.has(part.type.slice(5)) || ('approval' in part && part.approval)) &&
       'toolCallId' in part &&
       'state' in part
     ) {
@@ -61,6 +61,9 @@ export function persistedMessage(message: UIMessage): UIMessage {
         state: part.state,
       };
       if ('input' in part) safe.input = publicJson(part.input);
+      if ('approval' in part && part.approval) {
+        safe.approval = publicJson(part.approval);
+      }
       if (part.state === 'output-available' && 'output' in part)
         safe.output = publicJson(part.output);
       if (part.state === 'output-error') safe.errorText = 'The tool did not complete.';

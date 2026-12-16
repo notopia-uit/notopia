@@ -20,7 +20,10 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 
 import { NavigationProvider } from '../contexts/navigation-context';
 import { useEditorState } from '../hooks/use-editor-state';
-import type { AssistantEditorSession, AssistantTarget } from '../lib/assistant-session';
+import type {
+  AssistantEditorSession,
+  AssistantTarget,
+} from '../lib/assistant/editor/editor-session';
 import { getAuthClient } from '../lib/auth-client';
 import { fetchAccessTokenClientSide } from '../lib/get-access-token-client-side';
 import { EditorCore } from './editor-core';

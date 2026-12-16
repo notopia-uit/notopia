@@ -8,8 +8,8 @@ import {
   savedMessages,
   savedSessions,
 } from './assistant-history';
-import { AssistantRunner } from './assistant-runner';
-import { AssistantEditorSession } from './assistant-session';
+import { AssistantEditorSession } from './assistant/editor/editor-session';
+import { AssistantRunner } from './assistant/runner';
 
 const message = (sequence: number, parts: unknown[] = []): AiMessage => ({
   id: `row-${sequence}`,
@@ -62,6 +62,14 @@ describe('shared assistant history', () => {
         },
         { type: 'data-assistant-task', data: { taskId: 'old' } },
         { type: 'data-assistant-continuation', data: { token: 'never-restore' } },
+        { type: 'data-assistant-approval', data: { approvalId: 'never-live', preview: {} } },
+        {
+          type: 'tool-sensitiveProof',
+          toolCallId: 'sensitive',
+          input: { value: 'saved' },
+          state: 'approval-requested',
+          approval: { id: 'historical-approval' },
+        },
       ]),
     ]);
     const chat = new Chat({
@@ -73,7 +81,11 @@ describe('shared assistant history', () => {
     });
     const runner = new AssistantRunner({ chat, session, bridge, cancel, onChange: () => {} });
     chat.messages = history;
-    expect(chat.messages[0].parts).toHaveLength(3);
+    expect(chat.messages[0].parts).toHaveLength(4);
+    expect(chat.messages[0].parts.at(-1)).toMatchObject({
+      state: 'approval-requested',
+      approval: { id: 'historical-approval' },
+    });
     expect(chat.messages[0].metadata).toBeUndefined();
     expect(session.target).toBeNull();
     expect(sendMessages).not.toHaveBeenCalled();

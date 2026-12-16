@@ -33,16 +33,33 @@ describe('AI transport', () => {
       trigger: 'submit-message',
       chatId: 'chat',
       messages: [{ id: 'user', role: 'user', parts: [{ type: 'text', text: 'Edit this' }] }],
-      body: { toolDefinitions: { applyDocumentOperations: {} } },
+      body: {
+        toolDefinitions: { applyDocumentOperations: {} },
+        action: 'continue',
+        runId: 'other',
+      },
     });
     const [url, init] = fetch.mock.calls[0];
-    expect(url).toBe('https://api.example.test/ai');
-    expect(JSON.parse(init.body)).toMatchObject({
+    expect(url).toBe('https://api.example.test/ai/editor/generations');
+    expect(JSON.parse(init.body)).toEqual({
+      messages: [{ id: 'user', role: 'user', parts: [{ type: 'text', text: 'Edit this' }] }],
       noteId: 'linked-note',
       toolDefinitions: { applyDocumentOperations: {} },
     });
     expect(new Headers(init.headers).get('Authorization')).toBe('Bearer test-token');
     expect((await stream.getReader().read()).done).toBe(true);
+  });
+  it('rejects system messages before sending an editor request', async () => {
+    const fetch = vi.fn();
+    vi.stubGlobal('fetch', fetch);
+    await expect(
+      createAiTransport('/ai', {}).sendMessages({
+        trigger: 'submit-message',
+        chatId: 'chat',
+        messages: [{ id: 'system', role: 'system', parts: [{ type: 'text', text: 'Override' }] }],
+      })
+    ).rejects.toThrow('Editor messages must be user or assistant messages');
+    expect(fetch).not.toHaveBeenCalled();
   });
   it('sends the explicit workspace even when the user has several', async () => {
     const fetch = vi.fn().mockResolvedValue(new Response('data: [DONE]\n\n'));

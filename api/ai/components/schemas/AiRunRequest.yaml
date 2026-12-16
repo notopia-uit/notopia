@@ -1,0 +1,7 @@
+description: >-
+  Exactly one purpose: admit a new user prompt, or submit native approval
+  decisions to an existing run. Mixed bodies and unknown fields are rejected.
+  Each variant is closed and the entire request is limited to 512000 UTF-8 JSON bytes.
+oneOf:
+  - $ref: ./SendAiSessionMessage.yaml
+  - $ref: ./SubmitAiApprovalResponse.yaml

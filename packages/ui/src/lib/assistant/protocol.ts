@@ -9,6 +9,10 @@ export interface AssistantTaskData {
 export interface AssistantContinuation extends AssistantTaskData {
   token: string;
 }
+export interface AssistantApprovalData {
+  approvalId: string;
+  preview: { title: string; description: string };
+}
 export interface AssistantResult {
   toolCallId: string;
   toolName: 'openNoteForEditing' | 'applyDocumentOperations';

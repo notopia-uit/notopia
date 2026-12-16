@@ -27,13 +27,20 @@ import {
 import { messageResponse, runResponse, sessionResponse } from './session-response';
 import { SessionRunsService } from './session-runs.service';
 
-const activeStatuses = [AiRunStatus.Running, AiRunStatus.AwaitingClient];
+const activeStatuses = [
+  AiRunStatus.Running,
+  AiRunStatus.AwaitingClient,
+  AiRunStatus.AwaitingApproval,
+];
+
 type WorkspacePermissions = Awaited<ReturnType<AuthorizationService['permissions']>>;
+
 export const SessionCapability = {
   Read: 'canRead',
   Write: 'canWrite',
   Delete: 'canDelete',
 } as const satisfies Record<string, keyof WorkspacePermissions>;
+
 type Capability = (typeof SessionCapability)[keyof typeof SessionCapability];
 
 @Injectable()

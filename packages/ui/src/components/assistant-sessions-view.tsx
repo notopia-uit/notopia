@@ -13,7 +13,7 @@ import {
   savedSessions,
   type AssistantCapabilities,
 } from '../lib/assistant-history';
-import type { AssistantRunState } from '../lib/assistant-runner';
+import type { AssistantRunState } from '../lib/assistant/runner';
 import { AssistantView, type AssistantController } from './assistant-view';
 import {
   AlertDialog,

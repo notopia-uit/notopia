@@ -83,7 +83,8 @@ props or infer a billing workspace from prompt text. The web workspace layout ow
 Other consumers, such as the editor sandbox, must wrap AI-enabled editor previews too.
 
 `lib/ai-transport.ts` shares authentication and HTTP error normalization between useChat and
-BlockNote. Successful SSE responses pass through untouched. `EditorAiError` subscribes to the
+BlockNote. Editor generation uses `/ai/editor/generations` with only editor context,
+messages and tool definitions. Successful SSE responses pass through untouched. `EditorAiError` subscribes to the
 BlockNote AI store to display specific errors beside the editor. Workspace chat can restore a
 failed prompt and stop generation; resubmitting creates a new message ID, because the backend
 rejects duplicate generation IDs. Keep chat/editor state scoped to its workspace/note.
@@ -93,14 +94,46 @@ and readable HTTP errors. Commit actions remain separate from collaborative pers
 committing updates the content available to search and the assistant.
 
 Workspace note editing uses `useAssistantChat`, `AssistantRunner`, and one shared Chat.
+The runner/protocol/transport live under `lib/assistant/`. Application-owned actions
+live in `assistant/actions/`, with a small explicit dispatcher; the runner coordinates
+lifecycle rather than parsing tool inputs. Reserve call IDs before awaiting execution,
+check abort/run fencing before output, and never dispatch saved history. The editor
+session and unchanged BlockNote request/executor/review integration live under
+`assistant/editor/`. BlockNote alone executes `applyDocumentOperations`.
 `AssistantEditorSession` gates execution on an authenticated, initially synced Hocuspocus
 room. The assistant transport sends server-issued continuation tokens and matching results,
-never replacement history. `AssistantAiBridge` uses BlockNote's exported full-document
+never replacement history. New prompts use session `/runs`; results and cancellation
+use the server-issued session/run binding. Session CRUD and cancellation use generated
+JSON helpers; streams use the typed AI transport. Unsaved entry lazily creates one
+session before the first prompt, deduplicates concurrent creation and reuses it;
+no session creation belongs in render or mount effects. Stop during creation must
+not admit a run afterward. `AssistantAiBridge` uses BlockNote's exported full-document
 request/executor helpers and fork-based accept/reject; do not implement snapshot rollback.
 Its guarded, delay-free executors prevent queued operations from running after Stop/review.
 Resolve suggestions before another prompt or Commit. API/WebSocket URLs come from web props.
 The deterministic real-editor browser fixture lives in `tests/browser/`; setup and evidence
 limits are documented in `docs/ai/ASSISTANT_NOTE_EDITING.md`.
+
+Native backend approval uses the same Chat and `/runs` transport. Only a fresh
+server task plus bounded `data-assistant-approval` preview can enter the runner's
+`awaiting-approval` phase. The native completion predicate is fenced by that live
+coordinator; it does not auto-submit browser outputs or saved history. The transport
+extracts one matching native decision into `{ runId, taskId, approvalId, approved }`,
+never tool input/history. `approvals/approval-response.ts` validates the exact native
+part; `approval-continuation.ts` owns one automatic segment's completion and prevents
+resubmission unless its tool state is resolved. Keep the original task/deadline busy
+through waiting/deciding and subsequent browser/approval handoffs. Stop/dispose abort
+both waiting and automatic requests. Do not review proposals until the whole run
+settles. `AssistantApproval` renders bounded plain-text previews and exact JSON arguments;
+its only decision callback is the native Chat response, never a new fetch path.
+Controls require the live message/approval binding, complete preview and unexpired
+deadline. Historical cards are display-only, including after write permission changes.
+Approve/Deny must not accept, discard or commit editor proposals.
+The generic card is not an action-specific semantic mutation preview. Before adding
+a real sensitive tool, review its target/effect presentation separately; never infer
+safe approval from truncated arguments or arbitrary model markup.
+Request preparation must settle on its SDK AbortSignal even if auth is stalled;
+keep the pre-fetch abort guard so late preparation never admits work after Stop.
 
 `AssistantSessionsView` is the reusable saved-conversation shell. Supply the authenticated
 user ID and workspace item capabilities, document URLs, and optional initial session ID /

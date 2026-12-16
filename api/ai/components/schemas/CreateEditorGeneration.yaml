@@ -1,0 +1,20 @@
+type: object
+additionalProperties: false
+description: >-
+  Request-bound editor generation, at most 512000 UTF-8 JSON bytes.
+  Messages carry transient editor context, not authoritative assistant session
+  history. Validate AI SDK UIMessages, reject remote file parts, and require a
+  final user message containing nonblank text. Resolve workspace from the optional
+  workspaceId, noteId and header; reject conflicting contexts. Acting identity
+  comes only from the gateway. Assistant mode, continuation and cancellation
+  fields are not accepted.
+properties:
+  workspaceId:
+    $ref: ./StatelessAiChat.yaml#/properties/workspaceId
+  noteId:
+    $ref: ./StatelessAiChat.yaml#/properties/noteId
+  messages:
+    $ref: ./StatelessAiChat.yaml#/properties/messages
+  toolDefinitions:
+    $ref: ./AiToolDefinitions.yaml
+required: [messages]

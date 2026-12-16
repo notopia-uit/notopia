@@ -2,10 +2,83 @@ import { Chat } from '@ai-sdk/react';
 import type { UIMessage, UIMessageChunk } from 'ai';
 import { describe, expect, it } from 'vitest';
 
-import { AssistantRunner } from './assistant-runner';
-import { AssistantEditorSession } from './assistant-session';
+import { AssistantEditorSession } from './assistant/editor/editor-session';
+import { AssistantRunner } from './assistant/runner';
 
 describe('assistant browser orchestration', () => {
+  it.each(['run mismatch', 'saved response'] as const)(
+    'does not dispatch an action from %s',
+    async (scenario) => {
+      const session = new AssistantEditorSession<object>(() => {});
+      let runner: AssistantRunner<object>;
+      const chat = new Chat<UIMessage>({
+        messages: [
+          {
+            id: 'saved',
+            role: 'assistant',
+            parts: [
+              {
+                type: 'tool-openNoteForEditing',
+                toolCallId: 'saved-call',
+                state: 'input-available',
+                input: { noteId: 'note' },
+              },
+            ],
+          },
+        ],
+        onData: (part) => runner.onData(part),
+        transport: {
+          reconnectToStream: () => Promise.resolve(null),
+          sendMessages: () =>
+            Promise.resolve(
+              new ReadableStream<UIMessageChunk>({
+                start(controller) {
+                  const expiresAt = Date.now() + 60000;
+                  controller.enqueue({
+                    type: 'data-assistant-task',
+                    data: { taskId: 'task', sessionId: 'session', runId: 'run', expiresAt },
+                    transient: true,
+                  });
+                  controller.enqueue({ type: 'start', messageId: 'saved' });
+                  controller.enqueue({
+                    type: 'tool-input-available',
+                    toolName: 'openNoteForEditing',
+                    toolCallId: 'saved-call',
+                    input: { noteId: 'note' },
+                  });
+                  controller.enqueue({ type: 'finish', finishReason: 'tool-calls' });
+                  controller.enqueue({
+                    type: 'data-assistant-continuation',
+                    data: {
+                      taskId: 'task',
+                      sessionId: 'session',
+                      runId: scenario === 'run mismatch' ? 'other' : 'run',
+                      token: 'token',
+                      expiresAt,
+                    },
+                    transient: true,
+                  });
+                  controller.close();
+                },
+              })
+            ),
+        },
+      });
+      runner = new AssistantRunner({
+        chat,
+        session,
+        bridge: () => Promise.reject(new Error('Must not create a bridge')),
+        cancel: () => Promise.resolve(),
+        onChange: () => {},
+      });
+      await runner.submit({ id: 'prompt', role: 'user', parts: [{ type: 'text', text: 'Edit' }] });
+      expect(runner.state.error?.message).toMatch(
+        scenario === 'run mismatch' ? /continuation expired/ : /fresh assistant/
+      );
+      expect(session.target).toBeNull();
+      await runner.dispose();
+    }
+  );
   it('can activate after Strict Mode cleanup and still stop on final unmount', async () => {
     let requests = 0;
     const chat = new Chat<UIMessage>({
@@ -175,8 +248,32 @@ describe('assistant browser orchestration', () => {
   it('stops a pending open and cancels the server task', async () => {
     const session = new AssistantEditorSession<object>(() => {});
     const cancelled: string[] = [];
-    const runner = new AssistantRunner({
-      chat: new Chat<UIMessage>({}),
+    let runner: AssistantRunner<object>;
+    const received = Promise.withResolvers<void>();
+    const chat = new Chat<UIMessage>({
+      onData: (part) => {
+        runner.onData(part);
+        received.resolve();
+      },
+      transport: {
+        reconnectToStream: () => Promise.resolve(null),
+        sendMessages: ({ abortSignal }) =>
+          Promise.resolve(
+            new ReadableStream({
+              start(controller) {
+                controller.enqueue({
+                  type: 'data-assistant-task',
+                  transient: true,
+                  data: { taskId: 'task', expiresAt: Date.now() + 60000 },
+                });
+                abortSignal?.addEventListener('abort', () => controller.close(), { once: true });
+              },
+            })
+          ),
+      },
+    });
+    runner = new AssistantRunner({
+      chat,
       session,
       cancel: (id) => {
         cancelled.push(id);
@@ -185,11 +282,14 @@ describe('assistant browser orchestration', () => {
       onChange: () => {},
       bridge: () => Promise.reject(new Error('Must not open')),
     });
-    runner.onData({
-      type: 'data-assistant-task',
-      data: { taskId: 'task', expiresAt: Date.now() + 60000 },
+    const submission = runner.submit({
+      id: 'prompt',
+      role: 'user',
+      parts: [{ type: 'text', text: 'Edit' }],
     });
+    await received.promise;
     await runner.stop();
+    await submission;
     expect(cancelled).toEqual(['task']);
     expect(session.target).toBeNull();
   });

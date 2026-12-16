@@ -4,12 +4,12 @@ import { simulateReadableStream, type UIMessage } from 'ai';
 import { MockLanguageModelV3 } from 'ai/test';
 import { describe, expect, it, vi } from 'vitest';
 
-import { AiService } from '../src/ai/ai.service';
 import type { AssistantTask } from '../src/ai/assistant-task.types';
 import { parseAiRequest, parseSessionMessage } from '../src/ai/chat-request.dto';
 import { AiRunStatus } from '../src/database/entities/ai-run.entity';
 import type { RunBinding } from '../src/sessions/session-runs.service';
 import { modelHistory, persistedMessage } from '../src/sessions/session-transcript';
+import { createAiServices } from './helpers/ai-services';
 
 const provider = vi.hoisted(() => ({ model: undefined as any }));
 vi.mock('@ai-sdk/openai-compatible', () => ({
@@ -201,7 +201,7 @@ function setup(handoff = false) {
   };
   const sessions = { authorize: vi.fn(() => Promise.resolve()) };
   const billing = { monthlyCredits: vi.fn(() => Promise.resolve(10)) };
-  const service = new AiService(
+  const service = createAiServices(
     { baseUrl: 'http://unused', apiKey: '', model: 'test' },
     {
       timeoutMs: 60000,
@@ -299,6 +299,62 @@ describe('durable generation orchestration and failure boundaries', () => {
     await expect(harness.send()).rejects.toThrow('Active run');
     expect(harness.usage.reserve).not.toHaveBeenCalled();
   });
+
+  it.each(['reservation', 'task-creation'] as const)(
+    'compensates an admitted run after %s fails without starting generation',
+    async (boundary) => {
+      const harness = setup();
+      if (boundary === 'reservation')
+        harness.usage.reserve.mockRejectedValueOnce(new Error('Redis reservation unavailable'));
+      else harness.tasks.create.mockRejectedValueOnce(new Error('Redis task unavailable'));
+
+      await expect(harness.send()).rejects.toThrow('Redis');
+      expect(harness.runs.admit).toHaveBeenCalledTimes(1);
+      expect(harness.status()).toBe(AiRunStatus.Failed);
+      expect(harness.start).not.toHaveBeenCalled();
+      expect(provider.model.doStreamCalls).toHaveLength(0);
+      if (boundary === 'reservation') {
+        expect(harness.tasks.create).not.toHaveBeenCalled();
+        expect(harness.release).not.toHaveBeenCalled();
+      } else expect(harness.release).toHaveBeenCalledExactlyOnceWith(true);
+    }
+  );
+
+  it.each(['workspace hint', 'missing run', 'wrong initiator'] as const)(
+    'rejects a continuation with %s before claiming or acquiring capacity',
+    async (boundary) => {
+      const harness = setup();
+      if (boundary !== 'workspace hint')
+        harness.runs.resume.mockRejectedValueOnce(new Error(boundary));
+      await expect(
+        harness.service.results.resumeRun(
+          {
+            workspaceId,
+            sessionId,
+            runId,
+            taskId: randomUUID(),
+            token: 'ticket',
+            results: [
+              {
+                toolCallId: 'open',
+                toolName: 'openNoteForEditing',
+                output: { noteId, ready: true },
+              },
+            ],
+          },
+          'writer',
+          new AbortController().signal,
+          boundary === 'workspace hint' ? randomUUID() : undefined
+        )
+      ).rejects.toThrow();
+      expect(harness.tasks.claim).not.toHaveBeenCalled();
+      expect(harness.tasks.finish).not.toHaveBeenCalled();
+      expect(harness.usage.reserve).not.toHaveBeenCalled();
+      expect(harness.usage.acquireContinuationLease).not.toHaveBeenCalled();
+      expect(harness.runs.checkpoint).not.toHaveBeenCalled();
+      expect(provider.model.doStreamCalls).toHaveLength(0);
+    }
+  );
 
   it.each(['partial', 'handoff', 'redis-handoff', 'terminal'] as const)(
     'does not publish a token or saved success after a %s write failure',

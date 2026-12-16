@@ -8,7 +8,6 @@ import { DataSource } from 'typeorm';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 
 import { migrations } from '../database/migrations';
-import { AiService } from '../src/ai/ai.service';
 import type { AuthorizationService } from '../src/authorization/authorization.service';
 import { AiMessageEntity, AiMessageRole } from '../src/database/entities/ai-message.entity';
 import { AiRunEntity, AiRunStatus } from '../src/database/entities/ai-run.entity';
@@ -17,6 +16,7 @@ import { lockSessionForAppend } from '../src/database/lock-session-for-append';
 import { SessionRunsService } from '../src/sessions/session-runs.service';
 import { AssistantTaskService } from '../src/usage/assistant-task.service';
 import { UsageService } from '../src/usage/usage.service';
+import { createAiServices } from './helpers/ai-services';
 
 const provider = vi.hoisted(() => ({ model: undefined as any }));
 vi.mock('@ai-sdk/openai-compatible', () => ({
@@ -328,6 +328,76 @@ describe.skipIf(!process.env.AI_TEST_POSTGRES_URL)(
       ).resolves.toBeDefined();
     });
 
+    it('keeps approval waits active, scoped and cancellable across replicas', async () => {
+      const workspaceId = randomUUID();
+      const session = await service.create('writer', workspaceId, {});
+      const binding = await runs.admit(
+        'writer',
+        workspaceId,
+        session.id,
+        { id: randomUUID(), role: 'user', parts: [{ type: 'text', text: 'Proof' }] },
+        120000
+      );
+      await runs.checkpoint(binding, [], AiRunStatus.AwaitingApproval);
+      expect((await otherReplica.get('reader', workspaceId, session.id)).activeRun?.status).toBe(
+        'awaiting-approval'
+      );
+      await expect(
+        otherRuns.admit(
+          'writer',
+          workspaceId,
+          session.id,
+          { id: randomUUID(), role: 'user', parts: [{ type: 'text', text: 'Other' }] },
+          120000
+        )
+      ).rejects.toMatchObject({ status: 409 });
+      await expect(service.delete('deleter', workspaceId, session.id)).rejects.toMatchObject({
+        status: 409,
+      });
+      await expect(otherRuns.resume(binding.owner)).rejects.toMatchObject({ status: 409 });
+      await expect(
+        otherRuns.resume({ ...binding.owner, userId: 'other' }, false, AiRunStatus.AwaitingApproval)
+      ).rejects.toMatchObject({ status: 403 });
+      const resumed = await otherRuns.resume(binding.owner, false, AiRunStatus.AwaitingApproval);
+      expect(resumed.deadline).toBe(binding.deadline);
+      const cancelling = await runs.controlBinding(binding.owner);
+      await runs.checkpoint(cancelling!, [], AiRunStatus.Cancelled);
+      await expect(otherRuns.checkpoint(resumed, [], AiRunStatus.Running)).rejects.toMatchObject({
+        status: 409,
+      });
+      expect(await otherRuns.controlBinding(binding.owner)).toBeUndefined();
+    });
+
+    it('expires approval waits without extending the deadline or admitting stale checkpoints', async () => {
+      const workspaceId = randomUUID();
+      const session = await service.create('writer', workspaceId, {});
+      const binding = await runs.admit(
+        'writer',
+        workspaceId,
+        session.id,
+        { id: randomUUID(), role: 'user', parts: [{ type: 'text', text: 'Proof' }] },
+        120000
+      );
+      await runs.checkpoint(binding, [], AiRunStatus.AwaitingApproval);
+      await datasource.query(
+        `UPDATE "ai_runs" SET "startedAt" = now() - interval '2 minutes',
+        "leaseExpiresAt" = now() - interval '1 minute' WHERE id = $1`,
+        [binding.owner.runId]
+      );
+      await Promise.all([runs.reconcile(workspaceId, session.id), otherRuns.sweep()]);
+      const saved = await datasource.manager.findOneByOrFail(AiRunEntity, {
+        id: binding.owner.runId,
+      });
+      expect(saved.status).toBe(AiRunStatus.Interrupted);
+      expect(saved.errorCode).toBe('runExpired');
+      await expect(
+        otherRuns.resume(binding.owner, false, AiRunStatus.AwaitingApproval)
+      ).rejects.toMatchObject({ status: 409 });
+      await expect(runs.checkpoint(binding, [], AiRunStatus.Running)).rejects.toMatchObject({
+        status: 409,
+      });
+    });
+
     it('reconciles expired runs across replicas without extending the original lease', async () => {
       const workspaceId = randomUUID();
       const session = await service.create('writer', workspaceId, {});
@@ -368,6 +438,26 @@ describe.skipIf(!process.env.AI_TEST_POSTGRES_URL)(
           60000
         )
       ).resolves.toBeDefined();
+    });
+
+    it('binds cancellation to the workspace, session and initiator without rewriting terminal runs', async () => {
+      const workspaceId = randomUUID();
+      const session = await service.create('writer', workspaceId, {});
+      const run = await seedRun(session.id);
+      const owner = { userId: 'writer', workspaceId, sessionId: session.id, runId: run.id };
+      await expect(runs.controlBinding(owner)).resolves.toBeUndefined();
+      await expect(
+        runs.controlBinding({ ...owner, userId: 'another-writer' })
+      ).rejects.toMatchObject({ status: 403 });
+      await expect(
+        runs.controlBinding({ ...owner, workspaceId: randomUUID() })
+      ).rejects.toMatchObject({ status: 404 });
+      await expect(runs.controlBinding({ ...owner, runId: randomUUID() })).rejects.toMatchObject({
+        status: 404,
+      });
+      const saved = await datasource.manager.findOneBy(AiRunEntity, { id: run.id });
+      expect(saved?.status).toBe(AiRunStatus.Completed);
+      expect(saved?.revision).toBe(run.revision);
     });
 
     it('rejects a duplicate prompt after completion and never resurrects a deleted session', async () => {
@@ -449,7 +539,7 @@ describe.skipIf(!process.env.AI_TEST_POSTGRES_URL)(
           provider.model = new MockLanguageModelV3({ doStream: [response(true), response(false)] });
           const monthlyCredits = vi.fn(() => Promise.resolve(1));
           const tasks = new AssistantTaskService(usage);
-          const ai = new AiService(
+          const ai = createAiServices(
             { baseUrl: 'http://unused', apiKey: '', model: 'test' },
             config,
             {
@@ -512,6 +602,23 @@ describe.skipIf(!process.env.AI_TEST_POSTGRES_URL)(
           expect(history.data).toHaveLength(3);
           expect(history.data.every((message) => message.run.status === 'completed')).toBe(true);
           expect(JSON.stringify(history)).not.toContain(ticket!.token);
+          expect(monthlyCredits).toHaveBeenCalledTimes(1);
+          const cancel = {
+            action: 'cancel' as const,
+            workspaceId,
+            sessionId: session.id,
+            runId: activeRun.id,
+            taskId: ticket!.taskId,
+          };
+          await ai.cancellation.cancelRun(cancel, userId);
+          await ai.cancellation.cancelRun(cancel, userId);
+          await expect(
+            ai.cancellation.cancelRun({ ...cancel, taskId: randomUUID() }, userId)
+          ).rejects.toMatchObject({ status: 409 });
+          const afterCancellation = await sessions.messages(userId, workspaceId, session.id);
+          expect(
+            afterCancellation.data.every((message) => message.run.status === 'completed')
+          ).toBe(true);
           expect(monthlyCredits).toHaveBeenCalledTimes(1);
           const keys = await redis.keys(`ai:usage:${workspaceId}:*`);
           expect(await redis.get(keys[0])).toBe('1');

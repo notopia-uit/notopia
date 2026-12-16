@@ -1,9 +1,9 @@
 import { describe, expect, it, vi } from 'vitest';
 
-import { AiService } from '../src/ai/ai.service';
 import type { BlockNoteChatBody } from '../src/ai/chat-request.dto';
-import { createCustomTools } from '../src/ai/tools/custom-tools';
-import { authorizeEditingTarget } from '../src/ai/tools/open-note';
+import { authorizeEditingTarget } from '../src/ai/tools/authorize-editing-target';
+import { createGeneralChatTools } from '../src/ai/tools/create-tools';
+import { createAiServices } from './helpers/ai-services';
 
 const workspaceId = '00000000-0000-4000-8000-000000000001';
 const other = '00000000-0000-4000-8000-000000000002';
@@ -28,7 +28,7 @@ const makeDeps = () => ({
 });
 const body = (extra = {}) => ({ messages: [], ...extra }) as BlockNoteChatBody;
 const service = (deps: ReturnType<typeof makeDeps>) =>
-  new AiService(
+  createAiServices(
     {} as any,
     {} as any,
     deps.noteClient as any,
@@ -105,7 +105,7 @@ describe('AI workspace authorization', () => {
   it('rechecks permissions before executing tools', async () => {
     const deps = makeDeps();
     deps.authorization.canRead.mockResolvedValue(false);
-    const tools = createCustomTools(deps as any);
+    const tools = createGeneralChatTools(deps as any);
     await expect(tools.searchNotes.execute!({ query: 'test', limit: 5 }, options)).rejects.toThrow(
       'access denied'
     );
@@ -114,7 +114,7 @@ describe('AI workspace authorization', () => {
   it('never reads indexed content from a note in another workspace', async () => {
     const deps = makeDeps();
     deps.noteClient.getNoteWorkspace.mockResolvedValue({ id: other });
-    const tools = createCustomTools(deps as any);
+    const tools = createGeneralChatTools(deps as any);
     await expect(tools.readIndexedNoteContent.execute!({ noteId }, options)).rejects.toThrow(
       'outside this workspace'
     );
@@ -123,7 +123,7 @@ describe('AI workspace authorization', () => {
   it('filters stale search hits using the live note service', async () => {
     const deps = makeDeps();
     deps.noteClient.getNote.mockResolvedValue(null);
-    const tools = createCustomTools(deps as any);
+    const tools = createGeneralChatTools(deps as any);
     expect(await tools.searchNotes.execute!({ query: 'test', limit: 5 }, options)).toEqual([]);
     expect(deps.search.searchNotes).toHaveBeenCalledWith({ query: 'test', limit: 5, workspaceId });
   });
