@@ -458,7 +458,7 @@ catalogs:
       version: 6.0.2
     nestjs-otel:
       specifier: ^8.1.1
-      version: 8.1.1
+      version: 8.1.2
     nestjs-pino:
       specifier: ^5.3.1
       version: 5.3.2
@@ -900,7 +900,7 @@ importers:
         version: 0.63.0
       nestjs-otel:
         specifier: 'catalog:'
-        version: 8.1.1(@nestjs/common@11.2.9(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@8.1.1))(@nestjs/core@11.2.9)(rxjs@7.8.2)
+        version: 8.1.2(@nestjs/common@11.2.9(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@8.1.1))(@nestjs/core@11.2.9)(rxjs@7.8.2)
       nestjs-pino:
         specifier: 'catalog:'
         version: 5.3.2(@nestjs/common@11.2.9(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@8.1.1))(@nestjs/core@11.2.9)(pino-http@11.0.0)(pino@10.4.0)(rxjs@7.8.2)
@@ -1081,7 +1081,7 @@ importers:
         version: 18.1.3
       nestjs-otel:
         specifier: 'catalog:'
-        version: 8.1.1(@nestjs/common@11.2.9(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@8.1.1))(@nestjs/core@11.2.9)(rxjs@7.8.2)
+        version: 8.1.2(@nestjs/common@11.2.9(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@8.1.1))(@nestjs/core@11.2.9)(rxjs@7.8.2)
       nestjs-pino:
         specifier: 'catalog:'
         version: 5.3.2(@nestjs/common@11.2.9(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@8.1.1))(@nestjs/core@11.2.9)(pino-http@11.0.0)(pino@10.4.0)(rxjs@7.8.2)
@@ -1241,7 +1241,7 @@ importers:
         version: 0.63.0
       nestjs-otel:
         specifier: 'catalog:'
-        version: 8.1.1(@nestjs/common@11.2.9(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@8.1.1))(@nestjs/core@11.2.9)(rxjs@7.8.2)
+        version: 8.1.2(@nestjs/common@11.2.9(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@8.1.1))(@nestjs/core@11.2.9)(rxjs@7.8.2)
       nestjs-pino:
         specifier: 'catalog:'
         version: 5.3.2(@nestjs/common@11.2.9(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@8.1.1))(@nestjs/core@11.2.9)(pino-http@11.0.0)(pino@10.4.0)(rxjs@7.8.2)
@@ -12521,8 +12521,8 @@ packages:
     engines: {node: '>=20.19.0'}
     hasBin: true
 
-  nestjs-otel@8.1.1:
-    resolution: {integrity: sha512-7JJuMCJcamiNC0xgDh745PZt8LQDaF6WmK+FaTEu74G1BM9Sbo4rTw4CHVKkHbxKynIUqzeaYN5m+rRdGsoRSg==}
+  nestjs-otel@8.1.2:
+    resolution: {integrity: sha512-aBQyUFwJQkbrKJI04swBG6pHF3DEc6gRPYOPfP5n2+/tncEJ/32ivySDpwcp2IHrYeHL13irU80oBuPBFFYs3A==}
     engines: {node: '>= 22'}
     peerDependencies:
       '@nestjs/common': ^11.2.7
@@ -28422,7 +28422,7 @@ snapshots:
       - react-devtools-core
       - utf-8-validate
 
-  nestjs-otel@8.1.1(@nestjs/common@11.2.9(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@8.1.1))(@nestjs/core@11.2.9)(rxjs@7.8.2):
+  nestjs-otel@8.1.2(@nestjs/common@11.2.9(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@8.1.1))(@nestjs/core@11.2.9)(rxjs@7.8.2):
     dependencies:
       '@nestjs/common': 11.2.9(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@8.1.1)
       '@nestjs/core': 11.2.9(@nestjs/common@11.2.9(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@8.1.1))(@nestjs/microservices@11.2.12)(@nestjs/platform-express@11.2.12)(reflect-metadata@0.2.2)(rxjs@7.8.2)
