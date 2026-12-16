@@ -16,17 +16,19 @@ text generation; Notopia supplies workspace permissions, note access, editing an
 
 For request and editing sequences, see [AI flows](./flows). For provider credentials and
 examples, see [OpenRouter and OpenCode](./model-providers).
+The opt-in [Workflow foundation](./workflow-operations) has separate migration,
+private-listener and encryption requirements; it does not yet orchestrate assistants.
 
 ## Use cases
 
-| Use case                           | Actor and outcome                                                                                                       | Important boundary                                                                                       |
-| ---------------------------------- | ----------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------- |
-| Ask about workspace notes          | A member asks the workspace assistant to find or summarize notes using authorized tools.                                | Search and indexed reads cover committed content, not necessarily the current editor state.              |
-| Generate in the editor             | A member invokes BlockNote AI with the current note context and reviews the proposed document operations.               | Editing requires workspace write access and is performed in the browser, not by the model server.        |
-| Edit a note from chat              | A member asks the assistant to open one existing note, generate changes against its live editor state, and review them. | The target is authorized before opening and rechecked on continuation; a task cannot switch targets.     |
-| Discover workspaces                | General chat can list the user's accessible workspaces.                                                                 | Other tools remain scoped to the validated request workspace; discovery does not change billing context. |
-| Resume or cancel an assistant task | The browser returns the expected client-tool results to continue, or cancels the task between streams.                  | Continuation tokens are one-shot; the deadline and step budget do not reset.                             |
-| Operate the service                | An operator applies AI database migrations, configures the provider and persistent Redis, and checks readiness.         | Readiness checks PostgreSQL and Redis, not the model, gRPC dependencies, or editing session.             |
+| Use case                           | Actor and outcome                                                                                                       | Important boundary                                                                                                     |
+| ---------------------------------- | ----------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
+| Ask about workspace notes          | A member asks the workspace assistant to find or summarize notes using authorized tools.                                | Search and indexed reads cover committed content, not necessarily the current editor state.                            |
+| Generate in the editor             | A member invokes BlockNote AI with the current note context and reviews the proposed document operations.               | Editing requires workspace write access and is performed in the browser, not by the model server.                      |
+| Edit a note from chat              | A member asks the assistant to open one existing note, generate changes against its live editor state, and review them. | The target is authorized before opening and rechecked on continuation; a task cannot switch targets.                   |
+| Discover workspaces                | General chat can list the user's accessible workspaces.                                                                 | Other tools remain scoped to the validated request workspace; discovery does not change billing context.               |
+| Resume or cancel an assistant task | The browser returns the expected client-tool results to continue, or cancels the task between streams.                  | Continuation tokens are one-shot; the deadline and step budget do not reset.                                           |
+| Operate the service                | An operator applies AI database migrations, configures the provider and persistent Redis, and checks readiness.         | Readiness checks PostgreSQL, Redis and the opt-in Workflow host, not the model, gRPC dependencies, or editing session. |
 
 Stateless initial generation requires workspace read access and an available billing
 allowance. Sending to a shared saved session additionally requires workspace write access.

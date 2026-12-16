@@ -24,6 +24,10 @@ catalogs:
     "@opentelemetry/sdk-metrics": "2.12.1"
     "@opentelemetry/sdk-trace-base": "2.12.1"
 catalog:
+  "workflow": "5.10.1"
+  "@workflow/nest": "5.2.5"
+  "@workflow/world-postgres": "5.6.3"
+  "@workflow/swc-plugin": "5.1.1"
   "@actions/cache": ~6.3.0
   "@actions/core": ~3.0.1
   "vitepress-plugin-tabs": "0.9.1"
@@ -167,6 +171,7 @@ overrides:
   "@nestjs/common": "catalog:"
   "@nestjs/core": "catalog:"
 allowBuilds:
+  cbor-extract: false
   "@openapitools/openapi-generator-cli": true
   "@parcel/watcher": true
   "@quobix/vacuum": false

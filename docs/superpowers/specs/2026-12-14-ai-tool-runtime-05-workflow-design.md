@@ -1,6 +1,11 @@
 # AI Tool Runtime 05 — Durable Workflow Design
 
-**Status:** Proposed; deployment blocked by stage 01 proof.
+**Status:** Task 1 foundation completed with separate authorization on 2026-12-16.
+The actual image contains transformed calls and prebuilt bundles; opt-in private
+workers, separate migrations, readiness, chart isolation and operational ownership
+are verified. It is disabled by default. Assistant runs still use SDK 6/Redis;
+Tasks 2–6 have not started. The broader Stage 01 production gate remains NO-GO,
+including real-provider cooperative cancellation. This is not rollout approval.
 **Plan:** [Implementation](../plans/2026-12-14-ai-tool-runtime-05-workflow.md).
 **Depends on:** Stages 01–04.
 

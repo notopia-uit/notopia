@@ -146,7 +146,11 @@ export class AssistantRuntime {
           steps
         );
         task.revision += 1;
-        return continuation;
+        return {
+          ...continuation,
+          sessionId: task.owner.sessionId,
+          runId: task.owner.runId,
+        };
       },
       finish: async (outcome) => {
         const status = {

@@ -1,4 +1,5 @@
 import { createRequire, isBuiltin } from 'module';
+import { execFileSync } from 'node:child_process';
 import { join } from 'path';
 
 import { NxAppRspackPlugin } from '@nx/rspack/app-plugin.js';
@@ -91,6 +92,26 @@ class ExternalizePlugin {
   }
 }
 
+class WorkflowBundlesPlugin {
+  apply(compiler: rspack.Compiler) {
+    for (const rule of compiler.options.module.rules) {
+      if (rule && typeof rule === 'object') {
+        rule.exclude = rule.exclude ? [rule.exclude, /\.workflow\.ts$/] : /\.workflow\.ts$/;
+      }
+    }
+    compiler.options.module.rules.unshift({
+      test: /\.workflow\.ts$/,
+      loader: join(__dirname, 'workflow-loader.cjs'),
+      type: 'javascript/auto',
+    });
+    compiler.hooks.afterEmit.tap('WorkflowBundlesPlugin', () => {
+      execFileSync(process.execPath, [join(__dirname, 'scripts/build-workflow.mjs')], {
+        stdio: 'inherit',
+      });
+    });
+  }
+}
+
 const isEsm = false;
 const tsConfigFile = join(__dirname, 'tsconfig.app.json');
 
@@ -157,6 +178,7 @@ const config: Configuration = {
   entry: {
     main: useHmr ? ['@rspack/core/hot/poll?1000', './src/main.ts'] : './src/main.ts',
     migrate: './src/migrate.ts',
+    'workflow-check': './src/workflow-check.ts',
   },
   output: {
     module: isEsm,
@@ -208,7 +230,7 @@ const config: Configuration = {
             },
           },
         ],
-        exclude: /node_modules/,
+        exclude: [/node_modules/, /\.workflow\.ts$/],
         type: isEsm ? ('javascript/esm' as const) : ('javascript/auto' as const),
       },
       {
@@ -248,6 +270,7 @@ const config: Configuration = {
       externalDependencies: 'none',
     }),
     new ExternalizePlugin(),
+    new WorkflowBundlesPlugin(),
     new rspack.NormalModuleReplacementPlugin(/file-type$/, require.resolve('./stub.js')),
     new rspack.IgnorePlugin({
       checkResource(resource) {

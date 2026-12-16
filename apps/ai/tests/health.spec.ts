@@ -1,10 +1,11 @@
 import type { Response } from 'express';
 import type { DataSource } from 'typeorm';
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { migrations } from '../database/migrations';
 import { HealthController } from '../src/health.controller';
 import type { UsageService } from '../src/usage/usage.service';
+import type { WorkflowHost } from '../src/workflow/workflow-host';
 
 function controller(
   pingRedis: () => Promise<void>,
@@ -17,6 +18,26 @@ function controller(
 }
 
 describe('AI health', () => {
+  afterEach(() => vi.unstubAllEnvs());
+
+  it('fails readiness while an enabled Workflow host is unavailable without leaking details', async () => {
+    vi.stubEnv('NOTOPIA_AI_WORKFLOW_ENABLED', 'true');
+    const status = vi.fn();
+    const health = new HealthController(
+      { pingRedis: vi.fn().mockResolvedValue(undefined) } as unknown as UsageService,
+      { query: vi.fn().mockResolvedValue([]) } as unknown as DataSource,
+      { isReady: vi.fn().mockResolvedValue(false) } as unknown as WorkflowHost
+    );
+    await expect(health.ready({ status } as unknown as Response)).resolves.toEqual({
+      status: 'down',
+      details: {
+        redis: { status: 'up' },
+        postgres: { status: 'up' },
+        workflow: { status: 'down' },
+      },
+    });
+    expect(status).toHaveBeenCalledWith(503);
+  });
   it('reports ready when Redis and PostgreSQL answer', async () => {
     const status = vi.fn();
     const health = controller(async () => {});

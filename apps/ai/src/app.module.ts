@@ -26,6 +26,7 @@ import { DatabaseModule } from './database/database.module';
 import { validate } from './env.validation';
 import { HealthController } from './health.controller';
 import { SessionsModule } from './sessions/sessions.module';
+import { WorkflowHost } from './workflow/workflow-host';
 
 @Module({
   imports: [
@@ -66,6 +67,7 @@ import { SessionsModule } from './sessions/sessions.module';
     SessionsModule,
   ],
   controllers: [HealthController],
+  providers: [WorkflowHost],
 })
 export class AppModule implements OnModuleInit {
   constructor(

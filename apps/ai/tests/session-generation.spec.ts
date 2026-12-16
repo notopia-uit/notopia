@@ -392,6 +392,11 @@ describe('durable generation orchestration and failure boundaries', () => {
     const harness = setup(true);
     for await (const chunk of (await harness.send())!) {
       if (chunk.type === 'data-assistant-continuation') {
+        expect(chunk.data).toMatchObject({
+          sessionId,
+          runId,
+          expiresAt: harness.binding.deadline,
+        });
         expect(harness.status()).toBe(AiRunStatus.AwaitingClient);
         expect(harness.saved.at(-1)?.parts).toEqual(
           expect.arrayContaining([

@@ -1,6 +1,8 @@
 import { z } from 'zod';
 
 export const envSchema = z.object({
+  NOTOPIA_AI_WORKFLOW_ENABLED: z.enum(['true', 'false']).default('false'),
+  NOTOPIA_AI_WORKFLOW_PORT: z.coerce.number().int().min(1024).max(65535).default(8087),
   NODE_ENV: z.enum(['test', 'production', 'development']).default('production'),
   NOTOPIA_AI_LOG_LEVEL: z
     .enum(['trace', 'debug', 'info', 'warn', 'error', 'fatal'])

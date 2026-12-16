@@ -23,6 +23,7 @@ OpenRouter and OpenCode model configuration:
 | `common/` | Gateway user guard, normalized HTTP errors |
 | `database/` | Explicit PostgreSQL entities and transactional message-sequence locking |
 | `sessions/` | Authorized CRUD/history, generation admission/checkpoints, run fencing and cleanup |
+| `workflow/` | Opt-in private runtime foundation; not yet assistant orchestration |
 
 ## Database
 
@@ -52,6 +53,27 @@ same parent lock. Never upsert a deleted session or run from a callback.
 Readiness checks PostgreSQL and Redis. Startup reads applied migration names without
 creating tables; a missing or pending migration fails closed. Liveness is dependency-free
 after the application has bootstrapped.
+
+## Workflow foundation
+
+`NOTOPIA_AI_WORKFLOW_ENABLED` defaults to `false`. When enabled, `WorkflowHost`
+requires server-side World PostgreSQL/encryption configuration, checks the pinned
+migration journal and starts a separate loopback-only listener on 8087. No callback
+controller is mounted on public 8086; never expose the private port through a
+Service, ingress or generic resume endpoint. Same-host/network-namespace processes
+are trusted and require restricted administrative access.
+
+Run the separate `workflow:migrate` / packaged World bootstrap job before workers.
+The pinned Graphile queue still runs its own migration check internally; do not
+claim that this routine was removed. Normal application migrations remain separate.
+Workflow code is plain `.workflow.ts`, transformed by the matching SWC loader and
+packaged with `.nestjs/workflow` bundles. Never serialize Nest providers, clients
+or secrets. The harmless `workflow-check.cjs` CLI is administrative verification,
+not a public tool.
+
+See [Workflow operations](../../docs/src/services/ai/workflow-operations.md) for
+keys, private networking, lifecycle, retention and backup ownership. Assistant
+tasks still use Redis; foundation readiness does not authorize runtime cutover.
 
 ## Shared sessions
 
@@ -108,6 +130,10 @@ token and the terminal outcome before emitting a successful stream finish. Datab
 writes are not atomic: failed persistence stops generation and attempts task invalidation;
 failed compensation is logged and falls back to lease reconciliation. Never refund an
 uncertain started generation. The original admission deadline is not extended.
+Run-bound browser continuation metadata must include the trusted task owner's
+`sessionId` and `runId`, as well as its original deadline. The runner rejects
+missing or mismatched bindings; do not relax that fence to accommodate a ticket
+that omits them.
 
 Expired active runs reconcile to interrupted on access and in batches of at most 100 on
 a 15-second periodic sweep. Each mutation rechecks under the parent lock across replicas.
@@ -265,6 +291,14 @@ AI uses service digit **6**: HTTP and health share port `8086`; dedicated Redis 
 published on `6376`, PostgreSQL on `5436`. Keep defaults, `.env`, Dockerfile and Traefik
 aligned when changing ports. The image must contain both entrypoints and production
 `typeorm`, `pg` and `kafkajs`; Docker build checks these artifacts/dependencies.
+
+Before a direct Docker build, run `nx run ai:prune --configuration=production`.
+This builds the service and prepares its deployment manifest, lockfile and copied
+workspace modules. The existing `docker:build` target already depends on this
+step, as do the other backend services. Build `apps/ai/Dockerfile` from the
+repository root. Its pnpm 10.33.2 frozen production install is verified against
+fresh Nx prune output; do not substitute the intermediate build-only manifest
+or add a custom lockfile rewrite.
 
 Back up AI PostgreSQL and Redis and test coordinated restore. Shared messages can contain
 sensitive note content; control access, encryption and backup expiry. Deletion cascades local

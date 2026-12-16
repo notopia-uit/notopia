@@ -5,7 +5,7 @@
 **Depends on:** Implementation authorization; no earlier stage.
 **Architecture:** Disposable proof first, then the smallest approved dependency/build change. No production workflow rollout.
 **Stack:** SDK 6 baseline retained; Workflow candidate investigated but not approved for production.
-**Status:** Compatibility investigation performed 2026-12-14; **NO-GO for downstream implementation**. See the decision record.
+**Status:** Compatibility investigation began 2026-12-14; **NO-GO for production Workflow cutover** remains. Separately authorized downstream foundation evidence is recorded below; it does not waive the remaining gate.
 
 ## Task status and decision
 
@@ -255,11 +255,17 @@ Raw results include `evidence/{registry.json,local-results.json,execution-recove
 
 1. **Infrastructure blocker resolved for investigation:** Docker, isolated Postgres/Redis, migrations, recovery, container execution, two-worker delivery and backup/restore passed. This is not authorization to start the full stack or reuse existing volumes.
 2. **Local compiler blocker resolved:** stale UI launcher preserved under disposable evidence; root compiler used successfully. Web build now passes without manifest/lockfile changes.
-3. **Actual image build fails:** the existing service image cannot finish its frozen production install because of the pnpm switch failure above. Resolve the application build/package-manager path deliberately, then prove actual service artifact startup with Workflow dependency/bundle packaging. The isolated candidate image does not clear this blocker.
-4. **Deployment boundary unverified:** production prefix, private callbacks, authenticated exact-call resume and World migration/operations need the real topology.
-5. **Real provider and live editor path unverified:** cancellation uses a mock provider; the deterministic browser fixture does not prove real collaborative-provider synchronization or separate Commit in an authenticated stack. No full-stack startup was performed.
+3. **Actual image foundation verified on 2026-12-16:** normal Nx prune and pnpm 10.33.2 frozen production installation work without a repair script. Subsequently authorized Task 1 adds the pinned Workflow transform and bundles to this real image. Both the non-root/read-only verification worker and actual application start successfully. See [Task 1 evidence](2026-12-14-ai-tool-runtime-05-workflow.md#completed-foundation-and-evidence).
+4. **Private foundation boundary verified, not assistant migration:** callbacks bind only loopback 8087. The actual public listener returns 404; the real gateway returns 401 unauthenticated and 404 with a fixture identity. Controlled World bootstrap, schema checks, independent readiness and bounded shutdown pass. Chart isolation and operations are defined/tested, not deployed to a live cluster. Durable assistant exact-call resume and real-provider cancellation remain outside this foundation.
+5. **Real provider/editor smoke now passes (2026-12-16):** separately authorized controlled live proof used the actual service image, Authentik/gateway, real configured provider and Hocuspocus editor. Native provider approval/denial passed; actual assistant editing, concurrent-edit Discard, Accept and a subsequent explicit Commit (200) passed. A missing trusted session/run binding in continuation metadata was repaired and regression-tested before rebuilding the image. Real-provider cooperative cancellation remains unverified; mock cancellation evidence does not establish it. See the [controlled live evidence](2026-12-14-ai-tool-runtime-05-workflow.md#controlled-authenticated-live-follow-up).
 
-Next decision: authorize a focused repair of the actual service package-manager/image path and a controlled authenticated live-stack/provider smoke, or accept this completed investigation as a no-go and keep later stages blocked. Do not mark Stage 01 passed by weakening its original acceptance criteria. Review the recorded evidence before changing the dependency catalog or releasing downstream stages.
+Image-build verification, controlled live smoke and separately authorized Stage
+05 Task 1 foundation are now complete. The actual image's private wait survives
+forced restart and resumes with persisted streaming; all 206 real-store AI tests
+pass with zero skips. Workflow is installed but disabled by default and does not
+own assistant runs. Real-provider cooperative cancellation and the integrated
+durable assistant path remain unproven. Do not mark Stage 01 passed by weakening
+its original acceptance criteria or confuse this foundation with assistant cutover.
 
 Cleanup: both owned Postgres/Redis containers were stopped and removed after the snapshot checks; the failed image-build container was removed. Raw evidence and the disposable database dump remain under `tmp/ai/compatibility/`. The host Docker daemon and proof images were left intact.
 

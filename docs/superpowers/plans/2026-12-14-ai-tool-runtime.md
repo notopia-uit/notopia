@@ -1,6 +1,12 @@
 # AI Tool Runtime — Planning Index
 
-**Status:** Stage 01 investigation continued with authorization: SDK 6/Workflow Postgres, Alpine candidate image, two-worker, restore and real-infrastructure AI tests pass. Actual service-image build fails and live-provider/editor evidence remains open, so its production gate is **no-go**. Later stages remain plans. No production rollout is authorized by this index.
+**Status:** Stage 01 investigation and separately authorized Stage 05 Task 1
+foundation now pass actual-image Workflow packaging/private-listener checks, real
+PostgreSQL restart/resume, full-service readiness, and authenticated gateway
+callback exclusion. The earlier real-provider/editor smoke also passed
+concurrent-edit Discard, Accept and separate explicit Commit. Real-provider
+cooperative cancellation remains unverified, so the broader production gate is
+**no-go**. No assistant cutover or production rollout is authorized by this index.
 
 Stage 02 Tasks 1–4 were separately authorized and completed on 2026-12-15:
 split-route contracts, generated artifacts, owner services, handlers, caller
@@ -31,7 +37,12 @@ Stage 04 was replanned on 2026-12-15 after SDK 6 transport verification:
 native `addToolApprovalResponse` and automatic submission through the existing
 run route, with no dedicated approval endpoint. The rewritten spec/plan cover
 transport dispatch, server-owned decisions, runner lifecycle and independent
-editor review. All six tasks are complete; Stage 05 has not started.
+editor review. All six tasks are complete. Stage 05 Task 1 was subsequently
+authorized and completed as an opt-in foundation: pinned runtime, actual-image
+bundles, private lifecycle, controlled migrations, chart isolation and operations
+guidance. Fresh real-store tests pass 206 cases with zero skips. Tasks 2–6 have
+not started; assistant orchestration is still Redis, not Workflow. The live
+proof's trusted continuation-binding repair is retained with a focused regression.
 
 **Goal:** Prepare the AI assistant for more tools without growing a monolithic backend service or browser runner. Separate responsibilities, adopt native tool approval and a durable Workflow runtime, and establish retry-safe mutation boundaries.
 

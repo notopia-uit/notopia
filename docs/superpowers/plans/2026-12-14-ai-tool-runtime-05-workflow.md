@@ -5,18 +5,181 @@
 **Depends on:** Stages 01–04; exact integration/version/security decisions recorded.
 **Architecture:** Plain workflow/steps, authenticated application adapters, separate application history and Redis accounting.
 
+**Status (2026-12-16):** Task 1 is complete under separate foundation authorization:
+pinned runtime, actual-image bundles, private lifecycle, controlled migration,
+readiness, deployment configuration and operational ownership are implemented and
+verified below. It is disabled by default and does not own assistant runs.
+Tasks 2–6 have not started. Stage 01's broader production gate remains **NO-GO**;
+in particular, real-provider cooperative cancellation is not established by this
+foundation proof. No assistant cutover or production rollout is authorized.
+
 ### Task 1: Install and package the proven runtime
 
 **Files:** Modify catalog/manifests/lockfile, `apps/ai/{rspack.config.ts,project.json,Dockerfile}`, `src/{app.module.ts,config.ts,config.factory.ts,env.validation.ts,health.controller.ts}`; create `src/workflow/` integration/configuration files selected by stage 01.
 
 **Interfaces:** Selected World lifecycle, private callback handlers, explicit migration entrypoint and readiness contract.
 
-- [ ] Apply only the stage 01 proven package/build integration; verify workflow and step bundles are included in the image.
-- [ ] Resolve runtime secrets/configuration server-side, outside serialized workflow arguments.
-- [ ] Implement worker startup/readiness/drain/shutdown and separate controlled migrations.
-- [ ] Read `deploy/compose/AGENTS.md` and chart guidance before infrastructure changes.
-- [ ] Update `deploy/compose/services/ai.yaml`, Traefik routing and the actual AI chart discovered under `deploy/` for private callbacks, network restrictions and migration jobs.
-- [ ] Define runtime data access, encryption, retention, backup and restore ownership; do not expose generic hook resume routes publicly.
+- [x] Verify the existing actual-image build path before changing runtime dependencies; retain normal Nx prune without a custom repair script.
+- [x] Apply the stage 01 proven package/build integration; verify workflow and step bundles are included in the actual image.
+- [x] Resolve runtime secrets/configuration server-side, outside serialized workflow arguments.
+- [x] Implement worker startup/readiness/drain/shutdown and separate controlled migrations.
+- [x] Read `deploy/compose/AGENTS.md` and chart guidance before infrastructure changes.
+- [x] Update Compose and the AI chart; verify existing Traefik routing without adding any public callback route. The private listener is loopback-only and absent from the Service/HTTPRoute.
+- [x] Define runtime data access, encryption, retention, backup and restore ownership; do not expose generic hook resume routes publicly.
+
+#### Completed foundation and evidence
+
+- Catalog/application pins: `workflow 5.10.1`, `@workflow/nest 5.2.5`,
+  `@workflow/world-postgres 5.6.3`, SWC plugin `5.1.1` for the existing core
+  `1.16.30`. Existing SDK/editor registry resolutions were not upgraded.
+- `workflow-loader.cjs` transforms only `.workflow.ts` call sites. The trailing
+  Rspack plugin installs that rule **after** Nx config replacement and generates
+  `.nestjs/workflow` bundles after emit. The normal Nx prune and Docker frozen
+  production install remain; no manifest/lockfile repair script was reintroduced.
+  Docker now checks the CLI, manifest, workflow and step bundles explicitly.
+- `WorkflowHost` is opt-in and uses a separate Nest listener on `127.0.0.1:8087`.
+  Public AI controllers remain on 8086. It requires a valid encryption key ring,
+  checks the pinned World migration journal and initialized queue, starts workers,
+  removes readiness before closing World, then closes the listener/connections.
+  Failed startup also closes allocated resources.
+- World bootstrap is a separate CLI/chart migration hook, never application
+  bootstrap. The pinned Graphile implementation still invokes its own queue
+  migration check at worker startup; this is not a claim that its internal
+  migration routine was removed. Bootstrap the identical image first and apply
+  least-privilege deployment roles.
+- Compose adds an opt-in, separate Workflow database. The chart remains disabled
+  by default; enabled rendering still exposes only 8086 and adds a separate
+  controlled World hook. Migration `envFrom` inherits the shared chart pattern;
+  use narrow Secret key references, not broad provider/encryption secret imports.
+- [Operations and ownership](../../src/services/ai/workflow-operations.md)
+  define key history, privileged access, retention approval, coordinated backup/
+  restore and release responsibilities. Automatic age pruning is deliberately off
+  until the data owner approves a window.
+
+Fresh evidence under `tmp/ai/stage05-foundation-*`:
+
+| Claim                               | Evidence                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
+| ----------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Production dependency/artifact path | Normal `nx run ai:prune --configuration=production`, then actual `apps/ai/Dockerfile` build; CommonJS CLI starts the transformed workflow from the packaged manifest.                                                                                                                                                                                                                                                                                                                                                                                         |
+| Real storage regression             | `AI_TEST_POSTGRES_URL=… AI_TEST_REDIS_URL=… nx test ai --skip-nx-cache --output-style=static`: **206 passed, 21 files, zero skips**.                                                                                                                                                                                                                                                                                                                                                                                                                          |
+| Migration/start/restart/security    | `AI_WORKFLOW_IMAGE=notopia-ai-foundation:local AI_WORKFLOW_POSTGRES_URL=… node --test apps/ai/tests/workflow-image.test.mjs`: passes against a **fresh disposable database**. Refuses an unmigrated schema, explicitly bootstraps it, runs a non-root/read-only worker, persists a private wait, survives SIGKILL, resumes privately and replays exactly `waiting`/`approved`. Another container cannot reach private port 8087. SIGTERM cleanup is bounded. Recovery uses an isolated-test stale-lock timeout of 5 seconds, not a production recommendation. |
+| Actual application DI/lifecycle     | The real `main.cjs`, with isolated application/World databases, Redis and Kafka, starts with Workflow enabled. Both gateway and direct readiness return 200. Independent World-table unavailability returns 503 with Redis/application PostgreSQL still up, then returns 200 after restoration (`readiness.json`). Normal shutdown finishes without forced kill (`shutdown.json`).                                                                                                                                                                            |
+| Public callback exclusion           | Direct public flow/webhook probes return 404. The real gateway's `/ai/.well-known/workflow/v1/flow` returns 401 without identity and 404 with a real fixture Authentik JWT (`public-boundary.json`). Root API-host requests without `/ai` are routed elsewhere, not to the private listener; no availability/security claim is inferred from that unrelated backend's 502.                                                                                                                                                                                    |
+| Chart and source checks             | Chart generation, lint and tests pass, including enabled migration and non-exposure assertions. AI lint/typecheck/build pass.                                                                                                                                                                                                                                                                                                                                                                                                                                 |
+
+The initial build experiments exposed two integration mistakes, both corrected:
+Nx replaced an earlier workflow loader rule, leaving untransformed call sites;
+and bundling rewrote direct `require.resolve` into a module ID. The trailing rule
+and runtime `createRequire` lookup now pass the actual image checks. A disposable
+Kafka tmpfs permission error and a test/private-listener port collision were
+fixture setup failures, not successful proof or production fixes.
+
+The final artifact also resolves its bundles/package journal independently of the
+current working directory; the read-only worker test runs from `/`. The image
+test refuses initialized World/queue storage before starting any worker, and
+that refusal was tested separately (`nonempty-db-rejection.log`).
+
+Cleanup is complete: all owned fixture/application/worker containers were removed,
+temporary encryption environment files were deleted, and the original 14 user
+containers remain running. No user volumes or notes were used by the foundation
+checks. `cleanup.json` records the final state. Docs build and UI typecheck pass.
+
+Limits: the foundation workflow carries only an ID and a harmless private
+decision. It does not call the model, access a user's note, reserve a credit,
+resume an assistant, expose a generic HTTP resume API, or replace Redis task
+authority. Forced termination can repeat steps. Chart rendering is not a
+live-cluster deployment or a production backup durability test. Real-provider
+abort/settlement remains a separate gate. Task 2 requires separate authorization.
+
+#### Prerequisite packaging evidence
+
+**Correction after comparison with document:** the earlier diagnosis mixed the
+intermediate build-only manifest with deployment output. A fresh build includes
+the root package-manager selection and workspace references; Nx prune then
+removes that selection and rewrites the workspace references for deployment.
+Both AI and document have this same sequence. Installing pnpm 12 in the image
+introduced a stricter local-dependency validation failure that did not establish
+a failure of the original pnpm 10 deployment path.
+
+The custom preparation script, its dedicated tests and extra `package` target
+were unnecessary and have been removed. AI's Dockerfile and target dependencies
+are restored to their original configuration. No manifest cleanup, lockfile
+rewrite, dependency change or library upgrade is retained.
+
+Fresh evidence under `tmp/ai/packaging-review-*`:
+
+- `nx run ai:prune --configuration=production --skip-nx-cache` passes.
+- `nx run document:prune --configuration=production --skip-nx-cache` passes.
+- AI's original Dockerfile with pnpm 10.33.2 completes its frozen production
+  install using fresh prune output, without the script.
+- Document's unchanged Dockerfile also completes its frozen production install
+  using fresh prune output. Search worker was compared by configuration only;
+  its image was not built.
+- The AI image loads production `typeorm`, `pg`, `kafkajs`, `@nestjs/core`
+  and `ai` without monorepo dependency fallback.
+
+For direct Docker builds, run Nx prune first. The existing Nx `docker:build`
+target already depends on prune. The root development package-manager pin does
+not by itself require replacing the version used for the generated deployment
+output; test the complete existing path before introducing a workaround.
+
+Dependency loading is not service startup, migration execution, callback security,
+Workflow lifecycle, provider cancellation or authenticated editor/Commit proof.
+The existing user stack and volumes were not modified or used by this check.
+Do not check the remaining Task 1 items or clear Stage 01 from this image build.
+
+#### Controlled authenticated live follow-up
+
+With separate user authorization, the actual packaged service image applied its
+application migrations, started and passed gateway readiness. The existing local
+Authentik, gateway, authorization, note, billing and document services were used
+with one disposable workspace/note and a separately authorized temporary local
+billing fixture. No Stripe request or existing-note edit was made.
+
+Evidence under `tmp/ai/stage05-task1-*`:
+
+- `provider-results.json`: the configured real provider completed native SDK 6
+  approval and denial rounds with a harmless local proof tool; approved executed
+  once and denied executed zero times. This is not a registered product mutation.
+- `live-summary.json` and `live-editor.json`: actual authenticated assistant UI
+  execution traversed the real gateway and collaborative document service.
+  Admission and two browser-result requests returned 200 with the same
+  task/session/run binding and original deadline.
+- `live-concurrent-before.json` / `live-concurrent-discard.json`: an independent
+  regular-note editor connected through Hocuspocus changed canonical content
+  during the proposal. Discard removed the suggestion while preserving the
+  collaborator's paragraph; no Commit request was sent by Discard.
+- `live-manual-commit-final.log`: Accept retained both the collaborator's content
+  and proposal B without sending Commit. A subsequent explicit Commit click sent
+  exactly one document Commit request, which returned 200.
+
+The live path revealed a genuine handoff bug: continuation metadata omitted the
+session/run binding required by the runner. `AssistantRuntime` now returns those
+identifiers from the trusted task owner, and the session-generation regression
+asserts the emitted binding and unchanged deadline. The actual production image
+was repackaged/rebuilt before repeating the live proof. No client fence was
+weakened.
+
+The focused AI suite passes 147 tests with 49 backing-service tests skipped;
+these skips are not fresh store evidence. The regression, AI typecheck/lint
+and normal image build pass. The live run used the earlier pnpm 12 workaround
+image; the later fresh original-path builds above establish that the workaround
+is unnecessary, not a second live-editor smoke. Two real-provider connection
+timeouts preceded the successful final manual-Commit attempt; an earlier delayed
+attempt encountered normal document auto-commit and was not counted as explicit
+Commit evidence.
+
+Cleanup completed: the temporary billing subscription/account and disposable
+workspace were deleted; temporary credential files were removed. Only owned
+application/browser processes, the proof AI container and the two infrastructure
+containers started for this proof were stopped. The original 14 user containers
+remain running; no volumes were removed. `live-cleanup.json` records deletion.
+
+**Historical live-smoke limit:** that earlier smoke did not prove Workflow
+packaging/private callbacks; the completed foundation above now covers those
+claims separately. It still does not prove cooperative cancellation of a real
+provider branch or authorize Task 2. The SDK 6/Redis assistant remains unchanged
+apart from the trusted handoff repair.
 
 ### Task 2: Persist application/runtime binding and reconciliation
 

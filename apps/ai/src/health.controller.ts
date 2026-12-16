@@ -4,6 +4,7 @@ import { DataSource } from 'typeorm';
 
 import { migrations } from '../database/migrations';
 import { UsageService } from './usage/usage.service';
+import { WorkflowHost } from './workflow/workflow-host';
 
 interface HealthResponse {
   status: 'up' | 'down';
@@ -14,7 +15,8 @@ interface HealthResponse {
 export class HealthController {
   constructor(
     private readonly usage: UsageService,
-    private readonly dataSource: DataSource
+    private readonly dataSource: DataSource,
+    private readonly workflow?: WorkflowHost
   ) {}
 
   @Get()
@@ -52,13 +54,18 @@ export class HealthController {
       this.usage.pingRedis(),
       this.dataSource.query('SELECT 1'),
     ]);
-    const down = redis.status === 'rejected' || postgres.status === 'rejected';
+    const workflowReady =
+      (await this.workflow?.isReady()) ?? process.env.NOTOPIA_AI_WORKFLOW_ENABLED !== 'true';
+    const down = redis.status === 'rejected' || postgres.status === 'rejected' || !workflowReady;
     if (down) {
       response.status(503);
     }
     return {
       status: down ? 'down' : 'up',
       details: {
+        ...(process.env.NOTOPIA_AI_WORKFLOW_ENABLED === 'true'
+          ? { workflow: { status: workflowReady ? ('up' as const) : ('down' as const) } }
+          : {}),
         redis: { status: redis.status === 'fulfilled' ? 'up' : 'down' },
         postgres: { status: postgres.status === 'fulfilled' ? 'up' : 'down' },
       },
