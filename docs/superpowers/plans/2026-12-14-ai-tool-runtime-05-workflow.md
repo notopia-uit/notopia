@@ -5,13 +5,19 @@
 **Depends on:** Stages 01–04; exact integration/version/security decisions recorded.
 **Architecture:** Plain workflow/steps, authenticated application adapters, separate application history and Redis accounting.
 
-**Status (2026-12-16):** Task 1 is complete under separate foundation authorization:
+**Status (2026-12-17):** Task 1's application/local foundation is complete under separate foundation authorization:
 pinned runtime, actual-image bundles, private lifecycle, controlled migration,
-readiness, deployment configuration and operational ownership are implemented and
+readiness, local Compose configuration and operational guidance are implemented and
 verified below. It is disabled by default and does not own assistant runs.
 Tasks 2–6 have not started. Stage 01's broader production gate remains **NO-GO**;
 in particular, real-provider cooperative cancellation is not established by this
 foundation proof. No assistant cutover or production rollout is authorized.
+
+**Kubernetes: UNDONE / out of scope (2026-12-17).** At the user's request,
+all Workflow chart/template/test/generated-schema changes and the migration Job
+were removed. Kubernetes integration is not this user's responsibility and will
+not be reintroduced without separate authorization. Earlier chart test results
+are historical evidence for withdrawn code, not a supported deployment feature.
 
 ### Task 1: Install and package the proven runtime
 
@@ -23,8 +29,9 @@ foundation proof. No assistant cutover or production rollout is authorized.
 - [x] Apply the stage 01 proven package/build integration; verify workflow and step bundles are included in the actual image.
 - [x] Resolve runtime secrets/configuration server-side, outside serialized workflow arguments.
 - [x] Implement worker startup/readiness/drain/shutdown and separate controlled migrations.
-- [x] Read `deploy/compose/AGENTS.md` and chart guidance before infrastructure changes.
-- [x] Update Compose and the AI chart; verify existing Traefik routing without adding any public callback route. The private listener is loopback-only and absent from the Service/HTTPRoute.
+- [x] Read `deploy/compose/AGENTS.md` before local infrastructure changes.
+- [x] Update Compose and verify existing Traefik routing without adding any public callback route. The private listener is loopback-only.
+- [ ] **UNDONE / OUT OF SCOPE:** Kubernetes chart configuration, migration Job and Workflow-specific chart tests; removed at the user's request on 2026-12-17.
 - [x] Define runtime data access, encryption, retention, backup and restore ownership; do not expose generic hook resume routes publicly.
 
 #### Completed foundation and evidence
@@ -42,15 +49,13 @@ foundation proof. No assistant cutover or production rollout is authorized.
   checks the pinned World migration journal and initialized queue, starts workers,
   removes readiness before closing World, then closes the listener/connections.
   Failed startup also closes allocated resources.
-- World bootstrap is a separate CLI/chart migration hook, never application
+- World bootstrap is a separate CLI command, never application
   bootstrap. The pinned Graphile implementation still invokes its own queue
   migration check at worker startup; this is not a claim that its internal
   migration routine was removed. Bootstrap the identical image first and apply
   least-privilege deployment roles.
-- Compose adds an opt-in, separate Workflow database. The chart remains disabled
-  by default; enabled rendering still exposes only 8086 and adds a separate
-  controlled World hook. Migration `envFrom` inherits the shared chart pattern;
-  use narrow Secret key references, not broad provider/encryption secret imports.
+- Compose adds an opt-in, separate Workflow database. No Workflow Kubernetes
+  configuration or migration hook is retained.
 - [Operations and ownership](../../src/services/ai/workflow-operations.md)
   define key history, privileged access, retention approval, coordinated backup/
   restore and release responsibilities. Automatic age pruning is deliberately off
@@ -66,6 +71,9 @@ Fresh evidence under `tmp/ai/stage05-foundation-*`:
 | Actual application DI/lifecycle     | The real `main.cjs`, with isolated application/World databases, Redis and Kafka, starts with Workflow enabled. Both gateway and direct readiness return 200. Independent World-table unavailability returns 503 with Redis/application PostgreSQL still up, then returns 200 after restoration (`readiness.json`). Normal shutdown finishes without forced kill (`shutdown.json`).                                                                                                                                                                            |
 | Public callback exclusion           | Direct public flow/webhook probes return 404. The real gateway's `/ai/.well-known/workflow/v1/flow` returns 401 without identity and 404 with a real fixture Authentik JWT (`public-boundary.json`). Root API-host requests without `/ai` are routed elsewhere, not to the private listener; no availability/security claim is inferred from that unrelated backend's 502.                                                                                                                                                                                    |
 | Chart and source checks             | Chart generation, lint and tests pass, including enabled migration and non-exposure assertions. AI lint/typecheck/build pass.                                                                                                                                                                                                                                                                                                                                                                                                                                 |
+
+The chart row above records the earlier test run only. That code was subsequently
+withdrawn on 2026-12-17; it is not part of the retained implementation.
 
 The initial build experiments exposed two integration mistakes, both corrected:
 Nx replaced an earlier workflow loader rule, leaving untransformed call sites;
@@ -87,8 +95,8 @@ checks. `cleanup.json` records the final state. Docs build and UI typecheck pass
 Limits: the foundation workflow carries only an ID and a harmless private
 decision. It does not call the model, access a user's note, reserve a credit,
 resume an assistant, expose a generic HTTP resume API, or replace Redis task
-authority. Forced termination can repeat steps. Chart rendering is not a
-live-cluster deployment or a production backup durability test. Real-provider
+authority. Forced termination can repeat steps. The withdrawn chart verification
+does not establish Kubernetes support or production backup durability. Real-provider
 abort/settlement remains a separate gate. Task 2 requires separate authorization.
 
 #### Prerequisite packaging evidence

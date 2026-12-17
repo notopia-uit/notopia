@@ -76,3 +76,10 @@ host listener supplies workspace-deletion events. `apps/ai/.env` points to these
 volume. Do not enable it when a host model server already occupies that port.
 See the [AI service documentation](../../docs/src/services/ai/index.md) for startup,
 model provider configuration and verification commands.
+
+The opt-in `ai-workflow` profile adds a separate `ai_workflow_postgresql` on
+loopback 5437. The runtime remains disabled by default. Apply the packaged World
+bootstrap separately, supply encryption keys through ignored local configuration,
+and keep the callback listener loopback-only on 8087. Existing Traefik routing
+continues to target public AI 8086; do not publish or route the private listener.
+See [Workflow operations](../../docs/src/services/ai/workflow-operations.md).

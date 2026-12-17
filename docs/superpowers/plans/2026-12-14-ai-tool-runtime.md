@@ -39,10 +39,12 @@ run route, with no dedicated approval endpoint. The rewritten spec/plan cover
 transport dispatch, server-owned decisions, runner lifecycle and independent
 editor review. All six tasks are complete. Stage 05 Task 1 was subsequently
 authorized and completed as an opt-in foundation: pinned runtime, actual-image
-bundles, private lifecycle, controlled migrations, chart isolation and operations
+bundles, private lifecycle, controlled CLI migrations, local Compose and operations
 guidance. Fresh real-store tests pass 206 cases with zero skips. Tasks 2–6 have
 not started; assistant orchestration is still Redis, not Workflow. The live
 proof's trusted continuation-binding repair is retained with a focused regression.
+Kubernetes work was **UNDONE / removed from scope on 2026-12-17** at the user's
+request; no Workflow chart configuration or migration Job is retained.
 
 **Goal:** Prepare the AI assistant for more tools without growing a monolithic backend service or browser runner. Separate responsibilities, adopt native tool approval and a durable Workflow runtime, and establish retry-safe mutation boundaries.
 

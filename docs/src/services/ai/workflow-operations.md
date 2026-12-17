@@ -28,9 +28,8 @@ Worker startup verifies every entry in the pinned World's migration journal and
 requires the queue schema before opening the listener. The pinned Graphile worker
 still invokes its own migration check; bootstrap the same image first and use
 least-privilege worker credentials. This is not an implementation that removes
-Graphile's internal migration routine. Prefer narrow Secret key references in
-chart `extraEnv`: migration hooks inherit `envFrom`, so broad imports can grant
-jobs unnecessary provider/encryption credentials.
+Graphile's internal migration routine. Give the migration command only its
+required database configuration, not unrelated provider or encryption credentials.
 
 Set `NOTOPIA_AI_WORKFLOW_ENABLED=true` and provide
 `WORKFLOW_POSTGRES_ENCRYPTION_KEYS` through a local ignored env file or deployment
@@ -43,16 +42,17 @@ Keys must have unique IDs, UTC cutoffs and 32-byte base64 values. Plaintext/null
 windows and key rings covering only future runs are rejected before connection.
 
 The Compose `ai-workflow` profile supplies a separate localhost:5437 database.
-Its development password must not be used outside local development. The AI chart
-opt-in value creates a separate World migration hook. The runtime is disabled by
-default, including existing deployments.
+Its development password must not be used outside local development. The runtime
+is disabled by default. Kubernetes integration was undone at the user's request
+on 2026-12-17 and is outside this work's scope: there is no retained Workflow chart
+option or migration Job. Use the explicit CLI bootstrap for local setup.
 
 ## Network and lifecycle boundary
 
 `WorkflowHost` starts a second Nest listener **only on 127.0.0.1:8087** (override
 the port with `NOTOPIA_AI_WORKFLOW_PORT`). World deliveries use this local URL.
-No callback controller is registered on public AI port 8086. Neither Traefik nor
-the Kubernetes Service/HTTPRoute forwards the private listener. Do not add a
+No callback controller is registered on public AI port 8086. Existing Traefik
+routing targets only the public listener. Do not add a
 published port, sidecar proxy or public webhook route. Containers sharing the
 network namespace and local host processes are trusted; restrict pod exec,
 port-forward and host access accordingly.
@@ -110,6 +110,6 @@ using shared storage.
   all workers have loaded the key. Removing a key early makes historical data
   unreadable.
 
-Build, chart rendering and disposable-container tests do not establish
+Build and disposable-container tests do not establish
 live-cluster network isolation, backup durability or exactly-once mutation
 execution. Those remain explicit rollout checks.

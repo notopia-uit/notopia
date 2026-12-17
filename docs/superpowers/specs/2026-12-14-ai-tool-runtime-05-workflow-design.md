@@ -2,10 +2,13 @@
 
 **Status:** Task 1 foundation completed with separate authorization on 2026-12-16.
 The actual image contains transformed calls and prebuilt bundles; opt-in private
-workers, separate migrations, readiness, chart isolation and operational ownership
+workers, separate CLI migrations, readiness and operational guidance
 are verified. It is disabled by default. Assistant runs still use SDK 6/Redis;
 Tasks 2–6 have not started. The broader Stage 01 production gate remains NO-GO,
 including real-provider cooperative cancellation. This is not rollout approval.
+**Scope update (2026-12-17):** Kubernetes changes are **UNDONE / out of scope**
+at the user's request. No Workflow chart option or migration Job is retained;
+Kubernetes integration requires separate ownership and authorization.
 **Plan:** [Implementation](../plans/2026-12-14-ai-tool-runtime-05-workflow.md).
 **Depends on:** Stages 01–04.
 
