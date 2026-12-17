@@ -116,7 +116,7 @@ export class RunReconciliationService implements OnModuleInit, OnModuleDestroy {
       for (const intent of cleanup) {
         const execution = await this.executions.find(intent.runId, intent.workflowRunId);
         if (execution && ['pending', 'running'].includes(execution.status))
-          await this.executions.cancel(execution.id);
+          await this.executions.cancel(execution.id, intent.runId);
         // Keep tombstones through the start window and SDK hook retention.
         if (intent.deadline.getTime() + 86400000 <= Date.now())
           await this.database.manager.delete(AiWorkflowCleanupEntity, { runId: intent.runId });

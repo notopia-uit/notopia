@@ -1,6 +1,7 @@
 import { getRun, resumeHook } from 'workflow/api';
 import { getWorld } from 'workflow/runtime';
 
+import { checkAssistant } from './workflow/assistant-check';
 import { foundationWorkflow } from './workflow/foundation.workflow';
 import { WorkflowExecutionService } from './workflow/workflow-execution.service';
 import { WorkflowHost } from './workflow/workflow-host';
@@ -26,7 +27,9 @@ async function main() {
   }
   if (!id) throw new Error('Usage: workflow-check.cjs start|lookup|resume|status|stream|head <id>');
   try {
-    if (command === 'start') {
+    if (command?.startsWith('assistant-')) {
+      await checkAssistant(command, id);
+    } else if (command === 'start') {
       const runId = await new WorkflowExecutionService().startOnce(
         id,
         Date.now() + 120000,

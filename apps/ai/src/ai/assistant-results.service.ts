@@ -1,10 +1,12 @@
 import { Injectable, Optional } from '@nestjs/common';
 
+import { AiError } from '#/common/ai-error';
 import { AiRunStatus } from '#/database/entities/ai-run.entity';
 import { SessionRunsService } from '#/sessions/session-runs.service';
 import { SessionsService, SessionCapability } from '#/sessions/sessions.service';
 import { AssistantTaskService } from '#/usage/assistant-task.service';
 import { UsageService } from '#/usage/usage.service';
+import { AssistantOrchestrationService } from '#/workflow/assistant-orchestration.service';
 
 import type { ResumeAssistantRun } from './assistant-input';
 import { applyAssistantResults } from './assistant-results';
@@ -21,7 +23,8 @@ export class AssistantResultsService {
     private readonly usage: UsageService,
     private readonly context: AiRequestContext,
     @Optional() private readonly runs?: SessionRunsService,
-    @Optional() private readonly sessions?: SessionsService
+    @Optional() private readonly sessions?: SessionsService,
+    @Optional() private readonly orchestration?: AssistantOrchestrationService
   ) {}
 
   async resumeRun(
@@ -30,6 +33,13 @@ export class AssistantResultsService {
     signal: AbortSignal,
     headerWorkspace?: string
   ) {
+    if (headerWorkspace && body.workspaceId && headerWorkspace !== body.workspaceId)
+      throw new AiError(400, 'invalidWorkspace', 'Workspace contexts do not match.');
+    if (
+      body.workspaceId &&
+      (await this.orchestration?.handles({ ...body, userId, workspaceId: body.workspaceId }))
+    )
+      return this.orchestration!.browserResponse({ ...body, action: 'continue' }, userId, signal);
     const execution: AssistantExecution = { started: false };
     try {
       await this.usage.throttle(userId);

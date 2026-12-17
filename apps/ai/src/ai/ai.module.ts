@@ -7,6 +7,8 @@ import { SearchModule } from '../search/search.module';
 import { SessionsModule } from '../sessions/sessions.module';
 import { AssistantTaskService } from '../usage/assistant-task.service';
 import { UsageService } from '../usage/usage.service';
+import { AssistantOrchestrationService } from '../workflow/assistant-orchestration.service';
+import { WorkflowRunsModule } from '../workflow/workflow-runs.module';
 import { AiController } from './ai.controller';
 import { AiService } from './ai.service';
 import { AssistantApprovalService } from './approval/approval.service';
@@ -21,7 +23,14 @@ import { AiRequestContext } from './request-context';
 import { AiStreamResponse } from './stream-response';
 
 @Module({
-  imports: [NoteModule, SearchModule, AuthorizationModule, BillingModule, SessionsModule],
+  imports: [
+    NoteModule,
+    SearchModule,
+    AuthorizationModule,
+    BillingModule,
+    SessionsModule,
+    WorkflowRunsModule,
+  ],
   controllers: [AiController, EditorGenerationController, AssistantRunsController],
   providers: [
     AiService,
@@ -35,6 +44,7 @@ import { AiStreamResponse } from './stream-response';
     AssistantRuntime,
     AssistantApprovalService,
     AiStreamResponse,
+    AssistantOrchestrationService,
   ],
   exports: [AiService, UsageService],
 })

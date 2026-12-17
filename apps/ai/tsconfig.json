@@ -2,7 +2,11 @@
   "extends": "../../tsconfig.base.json",
   "files": [],
   "include": [],
-  "compilerOptions": {},
+  "compilerOptions": {
+    "experimentalDecorators": true,
+    "emitDecoratorMetadata": true,
+    "paths": { "#/*": ["./src/*"] }
+  },
   "references": [
     {
       "path": "./tsconfig.app.json"

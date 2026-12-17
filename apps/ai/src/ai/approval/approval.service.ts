@@ -1,10 +1,12 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, Optional } from '@nestjs/common';
 
+import { AiError } from '#/common/ai-error';
 import { AiRunStatus } from '#/database/entities/ai-run.entity';
 import { SessionRunsService } from '#/sessions/session-runs.service';
 import { SessionCapability, SessionsService } from '#/sessions/sessions.service';
 import { AssistantTaskService } from '#/usage/assistant-task.service';
 import { UsageService } from '#/usage/usage.service';
+import { AssistantOrchestrationService } from '#/workflow/assistant-orchestration.service';
 
 import { AssistantRuntime, runMessages, type AssistantExecution } from '../assistant-runtime';
 import type { AssistantApprovalBody } from '../chat-request.dto';
@@ -19,7 +21,8 @@ export class AssistantApprovalService {
     private readonly usage: UsageService,
     private readonly context: AiRequestContext,
     private readonly runs: SessionRunsService,
-    private readonly sessions: SessionsService
+    private readonly sessions: SessionsService,
+    @Optional() private readonly orchestration?: AssistantOrchestrationService
   ) {}
 
   async resumeRun(
@@ -28,6 +31,10 @@ export class AssistantApprovalService {
     signal: AbortSignal,
     headerWorkspace?: string
   ) {
+    if (headerWorkspace && headerWorkspace !== body.workspaceId)
+      throw new AiError(400, 'invalidWorkspace', 'Workspace contexts do not match.');
+    if (await this.orchestration?.handles({ ...body, userId }))
+      return this.orchestration!.approvalResponse(body, userId, signal);
     const execution: AssistantExecution = { started: false };
     try {
       signal.throwIfAborted();

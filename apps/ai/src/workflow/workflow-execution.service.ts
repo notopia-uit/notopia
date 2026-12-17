@@ -1,5 +1,5 @@
 import { Injectable } from '@nestjs/common';
-import { getHookByToken, getRun, start } from 'workflow/api';
+import { getHookByToken, getRun, resumeHook, start } from 'workflow/api';
 import { HookConflictError, HookNotFoundError } from 'workflow/errors';
 
 import { AiError } from '../common/ai-error';
@@ -56,8 +56,21 @@ export class WorkflowExecutionService {
     return { id: workflowRunId, status, completedAt, exists: true as const };
   }
 
-  async cancel(workflowRunId: string) {
+  async cancel(workflowRunId: string, applicationRunId?: string) {
     const run = getRun(workflowRunId);
+    if (
+      applicationRunId &&
+      (await run.exists) &&
+      (await run.workflowName).endsWith('//assistantWorkflow')
+    ) {
+      try {
+        await resumeHook(`ai:stop:${applicationRunId}`, undefined);
+      } catch (error) {
+        if (!HookNotFoundError.is(error)) throw error;
+      }
+      // Do not hard-cancel a branch that must abort and settle cooperatively.
+      return;
+    }
     await run.cancel();
   }
 }

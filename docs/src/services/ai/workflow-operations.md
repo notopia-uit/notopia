@@ -111,10 +111,42 @@ application/runtime IDs and deadline, not note contents or public credentials.
 Do not purge them during a racing start. A rollback refuses active managed runs
 and retained cleanup intent; fence/drain, reconcile and back up first.
 
-Future orchestration must wait for its committed binding and call the live
+The internal durable assistant waits for its committed binding and calls the live
 execution fence before effects. Binding does not replace live authorization or
 owning-service idempotency, and SDK cancellation does not prove an already-running
 provider or external mutation has settled.
+
+### Internal durable assistant (not admission cutover)
+
+The workflow owns one fixed deadline and cumulative model-step budget. Server-side
+step factories build clients and resolve secrets; workflow arguments contain
+neither Nest providers nor credentials. Initial admission records/reserves one
+credit. Subsequent executing segments acquire capacity without another debit,
+and release it before a private approval/browser wait.
+
+Existing approval, client-result and Stop owners recognize only already-managed
+application runs. They preserve live write access, initiator and exact-call
+checks before private delivery. Context snapshots, hook tokens, consumed approval
+decisions and segment cursors are private World streams. Public continuation
+responses tail only the new segment; this does not add a replay/reconnect route.
+Disconnect detaches that reader, not the workflow. The UI/admission policy is
+unchanged until the separately authorized attachment/cutover tasks.
+
+Cancellation checkpoints the application fence before hook notification. The
+workflow aborts and awaits active provider/tool branches, then closes its output;
+the cleanup reconciler uses that cooperative stop path for assistant executions.
+Failed/cancelled runtime state does not roll back a completed external effect.
+Generation/resume steps disable automatic retries; owning-service idempotency
+is still required before introducing mutations.
+
+`workflow-check.cjs assistant-*` commands take a local JSON input file for
+privileged verification. They are not end-user handlers and must not be wrapped
+in an unauthenticated HTTP route. The opt-in
+`tests/workflow-assistant-image.spec.ts` refuses nonempty application/World
+databases, uses ephemeral encryption keys, and exercises controlled gRPC/provider
+servers with real stores. Its provider HTTP abort is not proof that a production
+model provider cancels accepted remote computation. Public admission remains Redis;
+Kubernetes integration remains out of scope.
 
 - **Platform operator:** owns database/network credentials, encryption key
   rotation, least-privilege administrative access, migration scheduling,

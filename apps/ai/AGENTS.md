@@ -23,7 +23,7 @@ OpenRouter and OpenCode model configuration:
 | `common/` | Gateway user guard, normalized HTTP errors |
 | `database/` | Explicit PostgreSQL entities and transactional message-sequence locking |
 | `sessions/` | Authorized CRUD/history, generation admission/checkpoints, run fencing and cleanup |
-| `workflow/` | Opt-in private runtime foundation; not yet assistant orchestration |
+| `workflow/` | Opt-in runtime, private binding/reconciliation and internal durable assistant; public admission is not cut over |
 
 ## Database
 
@@ -73,7 +73,21 @@ not a public tool.
 
 See [Workflow operations](../../docs/src/services/ai/workflow-operations.md) for
 keys, private networking, lifecycle, retention and backup ownership. Assistant
-tasks still use Redis; foundation readiness does not authorize runtime cutover.
+public admissions still use Redis; foundation readiness does not authorize runtime cutover.
+
+Stage 05 Task 3 adds `assistant.workflow.ts`, plain generation/resume/checkpoint
+steps and `AssistantOrchestrationService`. Existing approval/results/Stop owners
+dispatch only already managed records, without a new endpoint. No HTTP admission
+creates a durable run yet. Steps resolve clients/secrets locally, recheck live
+authorization and the original execution fence, use zero automatic effect retries,
+and acquire capacity only while executing. Private wait snapshots, boundary
+cursors and consumed decisions stay in World storage, never public history.
+Stop fences first; the workflow aborts and awaits provider/tool settlement before
+releasing capacity. Completion is checkpointed before its final stream chunk.
+`assistant-check` commands are privileged verification, not public admission.
+Do not infer safe reconnect/browser replay, actual-provider abort or exactly-once
+mutation from the deterministic packaged test. Tasks 4/5 still own attachment
+and admission cutover. Kubernetes remains out of scope.
 
 Stage 05 Task 2 adds internal `RunBindingService` / `RunReconciliationService`,
 not admission cutover. New nullable fields preserve private reservation/start/

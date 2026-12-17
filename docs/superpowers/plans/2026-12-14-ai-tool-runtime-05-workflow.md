@@ -10,7 +10,11 @@ pinned runtime, actual-image bundles, private lifecycle, controlled migration,
 readiness, local Compose configuration and operational guidance are implemented and
 verified below. It is disabled by default and does not own assistant runs.
 Task 2 was separately authorized and completed on 2026-12-17: private binding,
-recovery and deletion cleanup. Tasks 3–6 have not started. Stage 01's broader production gate remains **NO-GO**;
+recovery and deletion cleanup. Task 3's backend orchestration was separately
+authorized and completed on 2026-12-17, with actual-image restart/continuation,
+provider-HTTP cancellation and accounting evidence below. Tasks 4–6 have not
+started. Public admission still uses Redis; there is no runtime cutover.
+Stage 01's broader production gate remains **NO-GO**;
 in particular, real-provider cooperative cancellation is not established by this
 foundation proof. No assistant cutover or production rollout is authorized.
 
@@ -275,12 +279,88 @@ image-test key files, leaving the user's stack and Docker daemon unchanged.
 
 **Interfaces:** Serializable owner/run/budget/context references; explicit pending approval/browser call; exact result; terminal outcome. Secret and Nest DI objects never cross the step boundary.
 
-- [ ] Start one execution per admitted run with fixed deadline and cumulative model-step count.
-- [ ] Stream/checkpoint through the selected SDK/Workflow facilities; do not assume returning a workflow value streams it.
-- [ ] Suspend/resume through the existing authenticated approval and client-result services; validate owner, revision, call/input and deadline before private hook consumption.
-- [ ] Preserve one credit for admission and no second monthly debit on resume; acquire/release rate/concurrency leases around actual execution.
-- [ ] Disable unsafe retries around unproven side effects. Reads may retry only within the fixed budget and safe error policy.
-- [ ] Fence cancellation before signaling abort, wait for the active branch as supported, persist final state and reject late results.
+- [x] Start one execution per admitted run with fixed deadline and cumulative model-step count.
+- [x] Stream/checkpoint through the selected SDK/Workflow facilities; do not assume returning a workflow value streams it.
+- [x] Suspend/resume through the existing authenticated approval and client-result services; validate owner, revision, call/input and deadline before private hook consumption.
+- [x] Preserve one credit for admission and no second monthly debit on resume; acquire/release rate/concurrency leases around actual execution.
+- [x] Disable unsafe retries around unproven side effects. Reads may retry only within the fixed budget and safe error policy.
+- [x] Fence cancellation before signaling abort, wait for the active branch as supported, persist final state and reject late results.
+
+#### Task 3 implementation and evidence
+
+`assistant.workflow.ts` owns one original deadline, private stop hook and successive
+private decision/result hooks. Plain step inputs carry trusted owner/run,
+server-owned messages and budget; step-local factories resolve credentials and
+construct infrastructure adapters, not a Nest container. Generation and resume
+steps have zero automatic retries. New registration/debit occurs only at initial
+admission; each executing segment acquires its own accounting lease.
+
+`AssistantOrchestrationService` is an internal admission/continuation adapter.
+Existing approval, client-result and cancellation owners delegate **only already
+Workflow-managed records** to it, after preserving header checks. Live permission,
+initiator, exact call/input, original deadline and application execution fences
+are checked again before private hook delivery and tool execution. Consumed
+approval outcomes are retained in a private World stream for stable identical/
+opposite retry errors. A concurrent hook loser is rejected, not executed again.
+
+The private wait snapshot contains original context and hook routing; neither
+enters public chunks. A private segment boundary cursor lets an ordinary existing
+HTTP continuation return only its next SDK segment. This is not a reconnect API
+or permission to replay browser actions. Public `token` compatibility text is not
+a hook credential; authenticated exact pending-call state is authoritative here.
+The legacy Redis path still validates its real one-shot token.
+
+Stop persists the application fence first, then signals the private hook. The
+workflow aborts and awaits the running generation, including tracked provider
+and tool promises, before finalizing/releasing capacity. Cleanup signals this
+assistant workflow cooperatively instead of hard-cancelling its active branch.
+Terminal success is checkpointed before its final stream chunk is written.
+Already completed external effects are not undone; an SDK/remote process crash
+still does not imply exactly-once mutation.
+
+Fresh verification:
+
+- `AI_WORKFLOW_ASSISTANT_IMAGE=notopia-ai-orchestration:local
+  AI_WORKFLOW_ASSISTANT_POSTGRES_URL=… AI_WORKFLOW_POSTGRES_URL=…
+  AI_TEST_POSTGRES_URL=… AI_TEST_REDIS_URL=…
+  nx test ai --skip-nx-cache --output-style=static` passes the complete suite,
+  including the opt-in image test: **236 tests passed across 26 files, zero
+  skips**, recorded in `tmp/ai/stage05-task3-final-tests.log`.
+- The image test uses real World/application PostgreSQL and Redis, the real
+  packaged non-root/read-only worker, controlled gRPC protocol fixtures and an
+  actual local OpenAI-compatible streaming HTTP server. It survives SIGKILL
+  while awaiting a browser result, resumes through the authenticated application
+  adapter, emits only the next segment and records completion. Original deadline
+  and one monthly debit are unchanged by restart/resume.
+- A second prompt holds a provider HTTP response open. Stop disconnects that
+  response, waits for settled execution, leaves zero capacity leases, and records
+  cancellation. A third prompt verifies the same behavior at its fixed admission
+  deadline. Late/consumed results do not call the provider or debit again.
+- Native approval/denial tests use the real SDK and a test-only sensitive tool:
+  approved executes once, denied zero times; exact inputs, cumulative steps,
+  persistence-before-publish, multiple-call rejection and lease settlement are
+  asserted. Application-boundary tests separately cover dispatch, live revocation,
+  execution fencing, stable consumed decisions and server-owned initial history.
+- AI lint/typecheck, normal production prune and actual Dockerfile build pass.
+  Kubernetes, public API schemas, UI and SDK versions are unchanged.
+
+The initial packaged assistant exposed workspace protobuf imports that the
+foundation workflow did not exercise. The official builder now treats the
+monorepo as its local module root, bundling these workspace dependencies instead
+of leaving Node-unsafe extensionless imports. Shared TypeScript decorator/path
+settings are inherited by both application and Workflow builds. No protobuf
+generated source or custom post-build dependency patch was introduced.
+
+Limits: the HTTP provider and gRPC services are deterministic fixtures, not a
+fresh external-provider cancellation or live collaborative UI proof. Native
+approval is tested with controlled World writers; the actual-image recovery path
+uses the existing browser tool, without installing a fake production sensitive
+tool. Task 4 owns reconnect/fresh browser attachment; Task 5 owns admission
+cutover/removal of Redis task authority. Neither is started by Task 3.
+
+Cleanup removes the two owned tmpfs PostgreSQL/Redis containers and the image
+worker, plus its temporary input/key files. The user's existing stack, stores,
+notes and volumes are not used or stopped; Docker remains in its prior state.
 
 ### Task 4: Add status/reconnect and safe browser attachment
 

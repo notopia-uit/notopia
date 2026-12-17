@@ -45,7 +45,12 @@ was separately authorized and completed on 2026-12-17: private runtime binding,
 atomic start identity, revision/deadline-aware reconciliation and deletion cleanup.
 Fresh real-store verification passes 223 tests with zero skips; the actual image
 also preserves one start identity across forced restart and terminal retries.
-Tasks 3–6 have not started; assistant orchestration is still Redis, not Workflow. The live
+Task 3 was separately authorized and completed on 2026-12-17: internal durable
+assistant generation, private authenticated continuation, original-budget
+accounting, restart recovery and cooperative local-provider HTTP cancellation.
+The complete real-store suite plus packaged assistant image test pass:
+236 tests across 26 files, zero skips. Tasks 4–6 have not started; public assistant admission still uses Redis.
+No cutover, reconnect UI or production rollout is approved. The live
 proof's trusted continuation-binding repair is retained with a focused regression.
 Kubernetes work was **UNDONE / removed from scope on 2026-12-17** at the user's
 request; no Workflow chart configuration or migration Job is retained.
