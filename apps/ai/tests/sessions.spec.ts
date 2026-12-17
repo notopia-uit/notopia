@@ -126,6 +126,7 @@ describe('authorized CRUD HTTP boundary', () => {
     ),
     findOne: vi.fn(),
     findOneBy: vi.fn(),
+    findBy: vi.fn().mockResolvedValue([]),
     delete: vi.fn().mockResolvedValue({ affected: 1 }),
   };
   const datasource = {

@@ -9,8 +9,13 @@ import { databaseConfigSchema } from '../src/config';
 import { getDatabaseConfig } from '../src/config.factory';
 import { createDatasourceOptions } from '../src/database/database.provider';
 import { AiMessageEntity, AiMessageRole } from '../src/database/entities/ai-message.entity';
-import { AiRunEntity, AiRunStatus } from '../src/database/entities/ai-run.entity';
+import {
+  AiRunEntity,
+  AiRunStatus,
+  WorkflowBindingPhase,
+} from '../src/database/entities/ai-run.entity';
 import { AiSessionEntity } from '../src/database/entities/ai-session.entity';
+import { AiWorkflowCleanupEntity } from '../src/database/entities/ai-workflow-cleanup.entity';
 import { lockSessionForAppend } from '../src/database/lock-session-for-append';
 
 it('requires explicit AI-owned database configuration and disables startup schema writes', () => {
@@ -25,7 +30,12 @@ it('requires explicit AI-owned database configuration and disables startup schem
   const options = createDatasourceOptions({ databaseCfg });
   expect(options.synchronize).toBe(false);
   expect(options.migrationsRun).toBe(false);
-  expect(options.entities).toEqual([AiSessionEntity, AiRunEntity, AiMessageEntity]);
+  expect(options.entities).toEqual([
+    AiSessionEntity,
+    AiRunEntity,
+    AiMessageEntity,
+    AiWorkflowCleanupEntity,
+  ]);
 });
 
 it('reads database configuration without requiring model or Redis credentials', () => {
@@ -86,7 +96,7 @@ describe.skipIf(!process.env.AI_TEST_POSTGRES_URL)('PostgreSQL AI session invari
     const options = {
       type: 'postgres' as const,
       url: url.toString(),
-      entities: [AiSessionEntity, AiRunEntity, AiMessageEntity],
+      entities: [AiSessionEntity, AiRunEntity, AiMessageEntity, AiWorkflowCleanupEntity],
       migrations,
       synchronize: false,
       migrationsRun: false,
@@ -132,10 +142,14 @@ describe.skipIf(!process.env.AI_TEST_POSTGRES_URL)('PostgreSQL AI session invari
     expect(await datasource.driver.createSchemaBuilder().log()).toMatchObject({ upQueries: [] });
   });
 
-  it('refuses approval-schema rollback while an approval wait is active', async () => {
+  it('refuses binding-schema rollback while a managed approval wait is active', async () => {
     const parent = session();
     await datasource.manager.insert(AiSessionEntity, parent);
-    const waiting = { ...run(parent.id), status: AiRunStatus.AwaitingApproval };
+    const waiting = {
+      ...run(parent.id),
+      status: AiRunStatus.AwaitingApproval,
+      workflowPhase: WorkflowBindingPhase.Admitted,
+    };
     await datasource.manager.insert(AiRunEntity, waiting);
     await expect(datasource.undoLastMigration()).rejects.toThrow();
     expect((await datasource.manager.findOneByOrFail(AiRunEntity, { id: waiting.id })).status).toBe(

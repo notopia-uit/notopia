@@ -2,7 +2,7 @@ import { randomUUID } from 'node:crypto';
 
 import { Injectable, Logger, type OnModuleDestroy, type OnModuleInit } from '@nestjs/common';
 import type { UIMessage } from 'ai';
-import { DataSource, In, LessThanOrEqual, type EntityManager } from 'typeorm';
+import { DataSource, In, IsNull, LessThanOrEqual, type EntityManager } from 'typeorm';
 
 import type { TaskOwner } from '../ai/assistant-task.types';
 import { AiError } from '../common/ai-error';
@@ -10,6 +10,7 @@ import { AiMessageEntity, AiMessageRole } from '../database/entities/ai-message.
 import { AiRunEntity, AiRunStatus } from '../database/entities/ai-run.entity';
 import { AiSessionEntity } from '../database/entities/ai-session.entity';
 import { lockSessionForAppend } from '../database/lock-session-for-append';
+import { enqueueWorkflowCleanup } from '../workflow/run-binding.service';
 import { runResponse } from './session-response';
 import { modelHistory, persistedMessage } from './session-transcript';
 
@@ -51,6 +52,7 @@ export class SessionRunsService implements OnModuleInit, OnModuleDestroy {
       })
       .where('"sessionId" = :sessionId', { sessionId })
       .andWhere('"status" IN (:...active)', { active })
+      .andWhere('"workflowPhase" IS NULL')
       .andWhere('"leaseExpiresAt" <= CURRENT_TIMESTAMP')
       .execute();
   }
@@ -61,6 +63,7 @@ export class SessionRunsService implements OnModuleInit, OnModuleDestroy {
       .innerJoin(AiSessionEntity, 'session', 'session.id = run.sessionId')
       .where('session.workspaceId = :workspaceId', { workspaceId })
       .andWhere('run.status IN (:...active)', { active })
+      .andWhere('run.workflowPhase IS NULL')
       .andWhere('run.leaseExpiresAt <= CURRENT_TIMESTAMP')
       .orderBy('run.leaseExpiresAt', 'ASC')
       .limit(100);
@@ -82,7 +85,11 @@ export class SessionRunsService implements OnModuleInit, OnModuleDestroy {
     this.sweeping = true;
     try {
       const runs = await this.datasource.manager.find(AiRunEntity, {
-        where: { status: In(active), leaseExpiresAt: LessThanOrEqual(new Date()) },
+        where: {
+          status: In(active),
+          leaseExpiresAt: LessThanOrEqual(new Date()),
+          workflowPhase: IsNull(),
+        },
         take: 100,
         order: { leaseExpiresAt: 'ASC' },
       });
@@ -282,6 +289,10 @@ export class SessionRunsService implements OnModuleInit, OnModuleDestroy {
       if (targetNoteId) run.targetNoteId = targetNoteId;
       run.errorCode = errorCode ?? null;
       if (!active.includes(status)) run.finishedAt = new Date();
+      if (run.workflowPhase && !active.includes(status)) {
+        run.workflowPending = null;
+        if (status !== AiRunStatus.Completed) await enqueueWorkflowCleanup(manager, run);
+      }
       await manager.save(run);
       locked.session.lastActivityAt = new Date();
       await manager.save(locked.session);

@@ -4,7 +4,8 @@
 The actual image contains transformed calls and prebuilt bundles; opt-in private
 workers, separate CLI migrations, readiness and operational guidance
 are verified. It is disabled by default. Assistant runs still use SDK 6/Redis;
-Tasks 2–6 have not started. The broader Stage 01 production gate remains NO-GO,
+Task 2 binding/reconciliation was separately completed on 2026-12-17.
+Tasks 3–6 have not started. The broader Stage 01 production gate remains NO-GO,
 including real-provider cooperative cancellation. This is not rollout approval.
 **Scope update (2026-12-17):** Kubernetes changes are **UNDONE / out of scope**
 at the user's request. No Workflow chart option or migration Job is retained;
@@ -17,6 +18,15 @@ Kubernetes integration requires separate ownership and authorization.
 Workflow becomes the single authority for live assistant orchestration, waits, resume and cancellation. PostgreSQL application records retain sessions/runs/messages and user-visible outcomes; Redis retains quota/deduplication/rate/concurrency accounting. Remove the legacy Redis task/token machine from assistant execution rather than running both indefinitely.
 
 Application records bind `workspace/session/run/initiator` to a workflow execution identity, budgets, pending-call references and fencing revision. Runtime hooks are private implementation details, not public browser credentials. Workflow histories/streams may contain sensitive content and need access, retention, encryption and restore policy.
+
+Task 2 adds private reservation/start/bound phases and a unique runtime identity.
+The pinned SDK's atomic start hook is derived from the application run ID and
+retained through its original deadline plus one day; it is not a public token.
+Unknown accounting/start results are preserved, never speculatively recharged or
+refunded. Deadline-aware reconciliation projects only after parent locking and
+revision checks, with rotating bounded scans. Minimal cleanup tombstones survive
+session deletion to fence racing execution starts; no session is recreated.
+These adapters are not yet wired to assistant admission or model execution.
 
 The editor-generation path stays request-bound. Existing session history remains render-only.
 

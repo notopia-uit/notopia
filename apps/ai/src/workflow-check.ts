@@ -1,7 +1,8 @@
-import { start, getRun, resumeHook } from 'workflow/api';
+import { getRun, resumeHook } from 'workflow/api';
 import { getWorld } from 'workflow/runtime';
 
 import { foundationWorkflow } from './workflow/foundation.workflow';
+import { WorkflowExecutionService } from './workflow/workflow-execution.service';
 import { WorkflowHost } from './workflow/workflow-host';
 
 async function main() {
@@ -23,11 +24,18 @@ async function main() {
     }
     return;
   }
-  if (!id) throw new Error('Usage: workflow-check.cjs start|resume|status|stream|head <id>');
+  if (!id) throw new Error('Usage: workflow-check.cjs start|lookup|resume|status|stream|head <id>');
   try {
     if (command === 'start') {
-      const run = await start(foundationWorkflow, [id]);
-      console.info(JSON.stringify({ runId: run.runId }));
+      const runId = await new WorkflowExecutionService().startOnce(
+        id,
+        Date.now() + 120000,
+        foundationWorkflow,
+        [id]
+      );
+      console.info(JSON.stringify({ runId }));
+    } else if (command === 'lookup') {
+      console.info(JSON.stringify((await new WorkflowExecutionService().find(id)) ?? null));
     } else if (command === 'resume') {
       await resumeHook(`foundation:${id}`, { approved: true });
     } else if (command === 'status') {

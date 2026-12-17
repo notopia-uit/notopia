@@ -5,6 +5,7 @@ import type { DatabaseConfig } from '../config';
 import { AiMessageEntity } from './entities/ai-message.entity';
 import { AiRunEntity } from './entities/ai-run.entity';
 import { AiSessionEntity } from './entities/ai-session.entity';
+import { AiWorkflowCleanupEntity } from './entities/ai-workflow-cleanup.entity';
 
 export const createDatasourceOptions = ({
   databaseCfg,
@@ -22,7 +23,7 @@ export const createDatasourceOptions = ({
     username: databaseCfg.username,
     password: databaseCfg.password,
     database: databaseCfg.database,
-    entities: [AiSessionEntity, AiRunEntity, AiMessageEntity],
+    entities: [AiSessionEntity, AiRunEntity, AiMessageEntity, AiWorkflowCleanupEntity],
     synchronize: false,
     migrationsRun: false,
     connectTimeoutMS: 3000,

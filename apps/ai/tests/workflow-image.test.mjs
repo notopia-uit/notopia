@@ -78,6 +78,8 @@ test('packaged Workflow persists a private wait across forced restart', {
     await boot();
     const started = await command('start', id);
     const { runId } = JSON.parse(started.trim().split('\n').find((line) => line.startsWith('{"runId"')));
+    const duplicate = await command('start', id);
+    assert.equal(JSON.parse(duplicate.trim().split('\n').find((line) => line.startsWith('{"runId"'))).runId, runId);
     // A private hook has no externally routable webhook counterpart.
     const privateHook = await fetch(`http://127.0.0.1:8087/.well-known/workflow/v1/webhook/foundation:${id}`, {
       method: 'POST',
@@ -92,10 +94,20 @@ test('packaged Workflow persists a private wait across forced restart', {
     await docker('rm', name);
     await until(async () => !(await docker('ps', '-a', '--filter', `name=^/${name}$`, '--format', '{{.Names}}')).trim());
     await boot();
+    const recovered = await command('start', id);
+    assert.equal(JSON.parse(recovered.trim().split('\n').find((line) => line.startsWith('{"runId"'))).runId, runId);
+    assert.equal(JSON.parse((await command('lookup', id)).trim()).id, runId);
     await until(async () => {
       try { await command('resume', id); return true; } catch { return false; }
     });
     await until(async () => (await command('status', runId)).includes('"status":"completed"'));
+    const terminalRetry = await command('start', id);
+    assert.equal(JSON.parse(terminalRetry.trim().split('\n').find((line) => line.startsWith('{"runId"'))).runId, runId);
+    const terminal = JSON.parse((await command('lookup', id)).trim());
+    assert.equal(terminal.id, runId);
+    assert.equal(terminal.status, 'completed');
+    assert.equal(terminal.exists, true);
+    assert.ok(Number.isFinite(new Date(terminal.completedAt).getTime()));
     assert.deepEqual(JSON.parse((await command('stream', runId)).trim()), [
       { phase: 'waiting' }, { phase: 'approved' },
     ]);

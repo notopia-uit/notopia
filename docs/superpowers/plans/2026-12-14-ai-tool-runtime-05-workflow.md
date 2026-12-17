@@ -9,7 +9,8 @@
 pinned runtime, actual-image bundles, private lifecycle, controlled migration,
 readiness, local Compose configuration and operational guidance are implemented and
 verified below. It is disabled by default and does not own assistant runs.
-Tasks 2–6 have not started. Stage 01's broader production gate remains **NO-GO**;
+Task 2 was separately authorized and completed on 2026-12-17: private binding,
+recovery and deletion cleanup. Tasks 3–6 have not started. Stage 01's broader production gate remains **NO-GO**;
 in particular, real-provider cooperative cancellation is not established by this
 foundation proof. No assistant cutover or production rollout is authorized.
 
@@ -195,12 +196,78 @@ apart from the trusted handoff repair.
 
 **Interfaces:** Stable application admission identity ↔ workflow execution; fencing revision; start/pending/terminal projection and recoverable uncertain state.
 
-- [ ] Model binding and pending references without persisting public resume credentials.
-- [ ] Extend active-run uniqueness and deletion checks to every nonterminal wait state.
-- [ ] Handle crash after run admission, after quota reservation, after workflow start but before binding, and after runtime completion before application finish.
-- [ ] Reconcile by stable execution identity; never create a replacement run, duplicate model start or refund uncertain started work.
-- [ ] Fence workspace deletion and late callbacks under existing parent locks; never upsert deleted records.
-- [ ] Replace old fixed-expiry reconciliation semantics with deadline/runtime-aware rules while retaining bounded scans.
+- [x] Model binding and pending references without persisting public resume credentials.
+- [x] Preserve active-run uniqueness and deletion checks for every nonterminal wait state.
+- [x] Handle crash after run admission, after quota reservation, after workflow start but before binding, and after runtime completion before application finish.
+- [x] Reconcile by stable execution identity; never create a replacement run, duplicate model start or refund uncertain started work.
+- [x] Fence workspace deletion and late callbacks under existing parent locks; never upsert deleted records.
+- [x] Replace old fixed-expiry semantics for managed runs with deadline/runtime-aware reconciliation and bounded, rotating scans.
+
+#### Task 2 implementation and evidence
+
+**Completed 2026-12-17; not assistant cutover.** `RunBindingService`,
+`RunReconciliationService` and `WorkflowExecutionService` are internal adapters.
+No controller, public decision envelope, UI transport or admission owner has been
+switched to them. Existing assistant execution remains SDK 6 plus Redis.
+
+- The explicit `WorkflowRunBinding1797465600000` application migration adds nullable
+  `workflowPhase`, unique `workflowRunId` and a bounded pending reference
+  (`kind/toolCallId/approvalId`). Existing runs remain unmanaged. Neither public
+  history nor run summaries expose these private fields.
+- Phases are `admitted → reserving → reserved → starting → bound`. The caller must
+  persist `reserving` **before** contacting accounting, and confirm `reserved` only
+  after the original reservation is known to have started. An uncertain accounting
+  result is not retried, refunded or treated as confirmed by reconciliation.
+  Actual admission/accounting orchestration is Task 3.
+- Starting uses the pinned SDK's atomic `start({ hook })` identity
+  `ai:run:<applicationRunId>`, retained through the original deadline plus one day.
+  It is a private, derived identity, not an additional public action/batch ID.
+  Never open/dispose that reserved identity hook from the assistant workflow.
+  Concurrent calls resolve the original execution; uncertain SDK errors leave
+  the persisted start intent recoverable instead of admitting a replacement.
+- Reconciliation reads World outside the transaction, then locks the parent and
+  rechecks revision before binding or projecting terminal state. Known completion
+  before the deadline remains completion even when projection happens later.
+  Missing bound runs interrupt; World outages preserve uncertainty. A start
+  candidate with no created run is not falsely marked bound and can be fenced
+  through its SDK cancellation identity at expiry.
+- Existing active statuses/index cover running, approval and browser waits. The
+  legacy expiry sweep skips managed rows. The enabled reconciler checks at most
+  100 active rows and 100 cleanup intents per tick with rotating cursors; shutdown
+  awaits its background pass. Neither reconciliation nor cleanup accesses billing,
+  starts a model, extends the deadline or creates a new prompt.
+- `ai_workflow_cleanup` deliberately has no session foreign key. Workspace purge
+  and idle-session deletion retain minimal run/deadline/runtime references under
+  the same parent lock. Tombstones survive an early scan before a racing start
+  becomes visible and remain through the start-retention window. Cleanup cancels
+  discovered live executions; it does not restore application records.
+  `requireExecution` rejects deleted, terminal, expired or mismatched callbacks.
+- Application rollback refuses active managed runs or retained cleanup intents.
+  Drain/fence and reconcile first; schema rollback is not execution rollback.
+
+Verification (isolated stores and actual packaged artifact):
+
+Final fresh result: **223 tests passed across 23 files, zero skips**. The rebuilt
+image's restart/idempotent-start test also passes with zero skips; see
+`tmp/ai/stage05-task2-{infrastructure-tests,image-tests}.log`.
+
+| Claim                                                                   | Evidence                                                                                                                                                                                                                                                                                                                                                                                                 |
+| ----------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Migration/schema, scope, concurrent binding and all existing invariants | `AI_TEST_POSTGRES_URL=… AI_TEST_REDIS_URL=… nx test ai --skip-nx-cache --output-style=static`; fresh full-suite result is recorded in `tmp/ai/stage05-task2-infrastructure-tests.log`.                                                                                                                                                                                                                   |
+| Cross-store failure boundaries                                          | Real PostgreSQL with controlled World adapter faults covers unconfirmed reservation, lost start response, missed completion, outage, stale projection, runtime failure/cancel/missing, deadline, reserved candidate, deletion/start race, private pending references and fairness beyond 100 parked runs. No provider/tool execution is simulated as a durable assistant.                                |
+| Actual SDK idempotent identity                                          | Fresh disposable World/PostgreSQL plus rebuilt image: `AI_WORKFLOW_IMAGE=notopia-ai-binding:local AI_WORKFLOW_POSTGRES_URL=… node --test apps/ai/tests/workflow-image.test.mjs`. Repeating the same start before restart, after SIGKILL recovery and after completion returns the same execution ID; lookup finds its persisted completion timestamp and stream contains only one waiting/approved pair. |
+| Build and source boundaries                                             | AI lint/typecheck, normal production prune/build and actual Dockerfile frozen install pass. Public contracts and Kubernetes files are unchanged.                                                                                                                                                                                                                                                         |
+
+The database fault tests isolate application persistence from controlled World
+responses; the image test independently verifies the real SDK/World start identity.
+This is not proof of durable assistant generation, lease recovery, collaborative
+reconnect, cooperative provider cancellation or exactly-once external mutation.
+Those remain later tasks. Kubernetes stays explicitly out of scope.
+
+Verification used only two owned disposable containers with tmpfs PostgreSQL and
+isolated Redis, plus the test's owned image worker. No existing application store,
+workspace or volume was used. Cleanup removes those containers and temporary
+image-test key files, leaving the user's stack and Docker daemon unchanged.
 
 ### Task 3: Implement durable assistant orchestration
 

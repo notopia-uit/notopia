@@ -17,6 +17,7 @@ import { isGrpcError } from '../common/grpc';
 import { AiMessageEntity } from '../database/entities/ai-message.entity';
 import { AiRunEntity, AiRunStatus } from '../database/entities/ai-run.entity';
 import { AiSessionEntity } from '../database/entities/ai-session.entity';
+import { enqueueWorkflowCleanup } from '../workflow/run-binding.service';
 import {
   encodeCursor,
   messageCursor,
@@ -243,14 +244,27 @@ export class SessionsService {
           activeRun: runResponse(run),
         });
       }
+      for (const retained of await manager.findBy(AiRunEntity, { sessionId })) {
+        await enqueueWorkflowCleanup(manager, retained);
+      }
       await manager.delete(AiSessionEntity, { workspaceId, id: sessionId });
     });
   }
 
   async purgeWorkspace(workspaceId: string): Promise<void> {
     validateSessionIds(workspaceId);
-    // Session deletion takes the same row lock as an append; all dependent rows cascade.
-    // Late checkpoints may update/append existing sessions only, never upsert them.
-    await this.datasource.manager.delete(AiSessionEntity, { workspaceId });
+    await this.datasource.transaction(async (manager) => {
+      const sessions = await manager.find(AiSessionEntity, {
+        where: { workspaceId },
+        order: { id: 'ASC' },
+        lock: { mode: 'pessimistic_write' },
+      });
+      for (const session of sessions) {
+        for (const run of await manager.findBy(AiRunEntity, { sessionId: session.id })) {
+          await enqueueWorkflowCleanup(manager, run);
+        }
+        await manager.delete(AiSessionEntity, { id: session.id });
+      }
+    });
   }
 }

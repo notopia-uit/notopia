@@ -75,6 +75,20 @@ See [Workflow operations](../../docs/src/services/ai/workflow-operations.md) for
 keys, private networking, lifecycle, retention and backup ownership. Assistant
 tasks still use Redis; foundation readiness does not authorize runtime cutover.
 
+Stage 05 Task 2 adds internal `RunBindingService` / `RunReconciliationService`,
+not admission cutover. New nullable fields preserve private reservation/start/
+bound phases and one unique World execution. The pinned SDK atomic start hook
+is derived from the application run ID; never dispose/reuse that identity as a
+workflow wait hook. Reconciliation never reserves credits, starts a model or
+refunds uncertain work. It preserves the original deadline, checks revisions
+under parent locks and skips the old expiry path only for managed runs.
+
+`ai_workflow_cleanup` intentionally survives session cascades: workspace purge
+and idle-session deletion retain minimal cleanup intent so late starts can be
+fenced. Do not delete those records before the start-retention window. Call
+`requireExecution` before future worker effects, in addition to authorization.
+Application rollback refuses active managed runs or retained cleanup intent.
+
 ## Shared sessions
 
 `GET/POST /ai/workspaces/:workspaceId/sessions`, `GET/PATCH/DELETE .../:sessionId`,

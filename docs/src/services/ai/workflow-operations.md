@@ -1,8 +1,9 @@
 # Workflow foundation operations
 
 This is an opt-in foundation, **not assistant migration**. Assistant tasks still
-use Redis. Do not start Stage 05 Task 2 or drain legacy tasks merely because this
-listener is available.
+use Redis. Internal binding/reconciliation adapters are implemented, but no
+assistant admission has been switched to them. Do not drain legacy tasks merely
+because this listener is available.
 
 ## Build and start
 
@@ -70,6 +71,9 @@ external mutation idempotency remains an owning-service responsibility.
 
 The administrative `node workflow-check.cjs` CLI starts, resumes, inspects and
 reads the harmless foundation workflow. It has no public HTTP counterpart.
+Its `start <id>` uses the same atomic SDK start identity adapter as future
+application bindings; repeated checks with that ID resolve the original run.
+`lookup <id>` reads that binding from World without starting another run.
 It is not a product tool or a generic end-user resume API.
 The disposable image test requires a fresh empty database and an unused private
 listener port. It rejects an unmigrated schema, bootstraps explicitly, then tests
@@ -87,6 +91,30 @@ World/queue schema before starting any worker; that safeguard does not authorize
 using shared storage.
 
 ## Ownership, retention and recovery
+
+Application migration `WorkflowRunBinding1797465600000` is separate from World
+bootstrap. It adds private binding phases/pending references and the minimal
+`ai_workflow_cleanup` table. The enabled background reconciler checks bounded,
+rotating batches; unconfirmed reservations/start outcomes do not cause another
+credit debit, model start or automatic refund. Existing legacy runs retain their
+original expiry handling.
+
+The binding API names describe database markers: `markWorkflowManaged()` selects
+the Workflow-managed path, `markReservationStarted()` records an accounting
+attempt, and `markReservationConfirmed()` records confirmed success. The latter
+two do not reserve credits themselves; the future admission caller performs the
+accounting operation between them, then calls `ensureStarted()`.
+
+Deleted sessions/workspaces retain cleanup intent through the admission deadline
+plus one day, matching the SDK start-identity retention. These rows contain only
+application/runtime IDs and deadline, not note contents or public credentials.
+Do not purge them during a racing start. A rollback refuses active managed runs
+and retained cleanup intent; fence/drain, reconcile and back up first.
+
+Future orchestration must wait for its committed binding and call the live
+execution fence before effects. Binding does not replace live authorization or
+owning-service idempotency, and SDK cancellation does not prove an already-running
+provider or external mutation has settled.
 
 - **Platform operator:** owns database/network credentials, encryption key
   rotation, least-privilege administrative access, migration scheduling,

@@ -12,6 +12,20 @@ export enum AiRunStatus {
   Interrupted = 'interrupted',
 }
 
+export enum WorkflowBindingPhase {
+  Admitted = 'admitted',
+  Reserving = 'reserving',
+  Reserved = 'reserved',
+  Starting = 'starting',
+  Bound = 'bound',
+}
+
+export interface WorkflowPendingReference {
+  kind: 'approval' | 'browser';
+  toolCallId: string;
+  approvalId?: string;
+}
+
 @Entity('ai_runs')
 @ForeignKey(() => AiSessionEntity, ['sessionId'], ['id'], {
   name: 'FK_ai_runs_session',
@@ -19,6 +33,7 @@ export enum AiRunStatus {
 })
 @Unique('UQ_ai_runs_session_id', ['sessionId', 'id'])
 @Unique('UQ_ai_runs_prompt', ['sessionId', 'promptMessageId'])
+@Index('UQ_ai_runs_workflow', ['workflowRunId'], { unique: true })
 @Index('UQ_ai_runs_active', ['sessionId'], {
   unique: true,
   where: `"status" IN ('running', 'awaiting-client', 'awaiting-approval')`,
@@ -33,6 +48,14 @@ export enum AiRunStatus {
 @Check('CHK_ai_runs_owner', `length("requestedBy") > 0`)
 @Check('CHK_ai_runs_prompt', `length("promptMessageId") > 0`)
 @Check('CHK_ai_runs_revision', `"revision" >= 1`)
+@Check(
+  'CHK_ai_runs_workflow',
+  `("workflowPhase" IS NULL AND "workflowRunId" IS NULL AND "workflowPending" IS NULL)
+    OR ("workflowPhase" IS NOT NULL
+      AND "workflowPhase" IN ('admitted', 'reserving', 'reserved', 'starting', 'bound')
+      AND (("workflowPhase" = 'bound' AND "workflowRunId" IS NOT NULL)
+        OR ("workflowPhase" <> 'bound' AND "workflowRunId" IS NULL AND "workflowPending" IS NULL)))`
+)
 @Check(
   'CHK_ai_runs_finished',
   `("status" IN ('running', 'awaiting-client', 'awaiting-approval') AND "finishedAt" IS NULL) OR ("status" IN ('completed', 'cancelled', 'failed', 'interrupted') AND "finishedAt" IS NOT NULL)`
@@ -74,4 +97,13 @@ export class AiRunEntity {
 
   @Column({ type: 'varchar', length: 100, nullable: true })
   errorCode!: string | null;
+
+  @Column({ type: 'varchar', length: 20, nullable: true })
+  workflowPhase!: WorkflowBindingPhase | null;
+
+  @Column({ type: 'varchar', length: 200, nullable: true })
+  workflowRunId!: string | null;
+
+  @Column({ type: 'jsonb', nullable: true })
+  workflowPending!: WorkflowPendingReference | null;
 }

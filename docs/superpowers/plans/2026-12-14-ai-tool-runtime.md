@@ -40,8 +40,12 @@ transport dispatch, server-owned decisions, runner lifecycle and independent
 editor review. All six tasks are complete. Stage 05 Task 1 was subsequently
 authorized and completed as an opt-in foundation: pinned runtime, actual-image
 bundles, private lifecycle, controlled CLI migrations, local Compose and operations
-guidance. Fresh real-store tests pass 206 cases with zero skips. Tasks 2–6 have
-not started; assistant orchestration is still Redis, not Workflow. The live
+guidance. Its fresh real-store tests passed 206 cases with zero skips. Task 2
+was separately authorized and completed on 2026-12-17: private runtime binding,
+atomic start identity, revision/deadline-aware reconciliation and deletion cleanup.
+Fresh real-store verification passes 223 tests with zero skips; the actual image
+also preserves one start identity across forced restart and terminal retries.
+Tasks 3–6 have not started; assistant orchestration is still Redis, not Workflow. The live
 proof's trusted continuation-binding repair is retained with a focused regression.
 Kubernetes work was **UNDONE / removed from scope on 2026-12-17** at the user's
 request; no Workflow chart configuration or migration Job is retained.
