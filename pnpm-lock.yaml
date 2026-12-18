@@ -301,8 +301,8 @@ catalogs:
       specifier: 0.301.2
       version: 0.301.2
     '@redocly/cli':
-      specifier: ~2.82.0
-      version: 2.82.0
+      specifier: ~2.96.0
+      version: 2.96.0
     '@rsdoctor/rspack-plugin':
       specifier: ^1.6.4
       version: 1.6.5
@@ -831,7 +831,7 @@ importers:
         version: 2.42.2(@nestjs/microservices@11.2.12)(@nestjs/platform-express@11.2.12)(debug@4.4.3(supports-color@8.1.1))(supports-color@8.1.1)
       '@redocly/cli':
         specifier: 'catalog:'
-        version: 2.82.0
+        version: 2.96.0
       '@scalar/cli':
         specifier: 'catalog:'
         version: 2.21.0(@typescript/typescript6@6.0.2)(bare-buffer@3.7.1)(supports-color@8.1.1)
@@ -6581,9 +6581,9 @@ packages:
       react-dom:
         optional: true
 
-  '@redocly/cli@2.82.0':
-    resolution: {integrity: sha512-yyd53xbJgLRa1qyFhaxf9PxOnccjfWJmVRC7uqY7lRUhSq7Zo0id8lHLblpJKMjj4fE2t5zKDF3xml3hnBscJw==}
-    engines: {node: '>=22.12.0 || >=20.19.0 <21.0.0', npm: '>=10'}
+  '@redocly/cli@2.96.0':
+    resolution: {integrity: sha512-67WFFzKvfqaPVD6L5Q7sS2ZQM1nhdFBY4qalAcnKLofkUAverS/qU74Axqw14uXLis56G1ca1Yhgteau29bnWQ==}
+    engines: {node: '>=22.13.0', npm: '>=10'}
     hasBin: true
 
   '@reduxjs/toolkit@2.14.0':
@@ -21218,7 +21218,7 @@ snapshots:
       react: 19.3.1
       react-dom: 19.3.1(react@19.3.1)
 
-  '@redocly/cli@2.82.0': {}
+  '@redocly/cli@2.96.0': {}
 
   '@reduxjs/toolkit@2.14.0(@types/react@19.3.3)(react-redux@9.3.1(@types/react@19.3.3)(react@19.3.1)(redux@5.0.1))(react@19.3.1)':
     dependencies:
