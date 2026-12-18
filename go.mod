@@ -61,7 +61,7 @@ require (
 	go.opentelemetry.io/otel/trace v1.48.0
 	goauthentik.io/api/v3 v3.2026080.7
 	golang.org/x/sync v0.25.0
-	google.golang.org/grpc v1.85.1
+	google.golang.org/grpc v1.86.0
 	google.golang.org/protobuf v1.36.12
 	gorm.io/driver/postgres v1.6.3
 	gorm.io/gorm v1.31.2
