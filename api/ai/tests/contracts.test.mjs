@@ -27,11 +27,10 @@ function dereference(value) {
 const taskId = '00000000-0000-4000-8000-000000000115';
 const noteId = '00000000-0000-4000-8000-000000000113';
 
-test('split operations are authenticated closed contracts; legacy operations remain', () => {
+test('split operations are authenticated closed contracts; legacy mutations are removed', () => {
   for (const [path, operationId, schema] of operations) {
     const operation = spec.paths[path].post;
     assert.equal(operation.operationId, operationId);
-    assert.match(operation.description, /Handler and in-repository callers are migrated/);
     assert.deepEqual(operation.security, [{ Oauth2: ['openid'] }, { OIDC: ['openid'] }]);
     assert.equal(
       operation.requestBody.content['application/json'].schema.$ref,
@@ -47,11 +46,8 @@ test('split operations are authenticated closed contracts; legacy operations rem
     }
     assert.ok(operation.responses['413']);
   }
-  assert.equal(spec.paths['/ai'].post.operationId, 'streamAi');
-  assert.equal(
-    spec.paths['/ai/workspaces/{workspaceId}/sessions/{sessionId}/messages'].post.operationId,
-    'sendAiSessionMessage',
-  );
+  assert.equal(spec.paths['/ai'], undefined);
+  assert.equal(spec.paths['/ai/workspaces/{workspaceId}/sessions/{sessionId}/messages'].post, undefined);
   assert.deepEqual(
     Object.keys(spec.components.schemas.CancelAiRun.properties),
     ['taskId'],
@@ -147,10 +143,25 @@ test('native approval decisions reuse the existing run operation with named excl
     assert.equal(zCreateAiSessionRunBody.safeParse({ runId: noteId, taskId, ...invalid }).success, false);
   }
   assert.equal(Object.keys(spec.paths).some((path) => path.includes('/approvals')), false);
-  const legacy = spec.paths['/ai/workspaces/{workspaceId}/sessions/{sessionId}/messages'].post;
-  assert.equal(legacy.requestBody.content['application/json'].schema.$ref, '#/components/schemas/SendAiSessionMessage');
+   assert.equal(spec.paths['/ai/workspaces/{workspaceId}/sessions/{sessionId}/messages'].post, undefined);
   // Generated Zod strips extra properties; HTTP validation must enforce closed/exclusive bodies.
   assert.equal(zCreateAiSessionRunBody.safeParse({
     runId: noteId, taskId, approvalId: 'a', approved: true, userId: 'forged',
   }).success, true);
+});
+
+test('observation operations are read-only authenticated snapshots, not executable replay', () => {
+  for (const path of [`${base}/{runId}`, `${base}/{runId}/events`]) {
+    assert.deepEqual(spec.paths[path].get.security, [{ Oauth2: ['openid'] }, { OIDC: ['openid'] }]);
+    assert.equal(spec.paths[path].post, undefined);
+  }
+  const observation = spec.components.schemas.AiRunObservation;
+  assert.equal(observation.additionalProperties, false);
+  assert.deepEqual(observation.properties.displayOnly.not, { const: false });
+  assert.equal(observation.properties.hookToken, undefined);
+  assert.equal(observation.properties.token, undefined);
+  assert.match(sdk, /export const observeAiRunEvents = [^\n]+\.sse\.get/);
+  assert.doesNotMatch(hooks, /export const observeAiRunEvents(Query|Options|Infinite)/);
+  assert.match(hooks, /export const getAiRunStatusOptions/);
+  assert.match(spec.paths[`${base}/{runId}/events`].get.description, /display/i);
 });

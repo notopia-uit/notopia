@@ -1,32 +1,25 @@
-import { Inject, Injectable, Optional } from '@nestjs/common';
+import { Inject, Injectable, Logger } from '@nestjs/common';
 import type { ConfigType } from '@nestjs/config';
-import type { UIMessage } from 'ai';
 
-import { BillingService } from '#/billing/billing.service';
-import { usageConfig } from '#/config.factory';
-import { validateSessionIds } from '#/sessions/session-request';
-import { SessionRunsService, type RunBinding } from '#/sessions/session-runs.service';
-import { SessionsService, SessionCapability } from '#/sessions/sessions.service';
-import { AssistantTaskService } from '#/usage/assistant-task.service';
-import { UsageService } from '#/usage/usage.service';
-
-import type { AssistantConversation, CreateAssistantRun } from './assistant-input';
-import { AssistantRuntime, type AssistantExecution } from './assistant-runtime';
+import { usageConfig } from '../config.factory';
+import { validateSessionIds } from '../sessions/session-request';
+import { SessionRunsService } from '../sessions/session-runs.service';
+import { SessionCapability, SessionsService } from '../sessions/sessions.service';
+import { AssistantOrchestrationService } from '../workflow/assistant-orchestration.service';
+import { assistantSegmentStream } from '../workflow/assistant-stream';
+import type { CreateAssistantRun } from './assistant-input';
 import { AiRequestContext } from './request-context';
 import { authorizeEditingTarget } from './tools/authorize-editing-target';
-import type { ToolContext } from './tools/tool-context';
 
 @Injectable()
 export class AssistantAdmissionService {
+  private readonly logger = new Logger(AssistantAdmissionService.name);
   constructor(
     @Inject(usageConfig.KEY) private readonly config: ConfigType<typeof usageConfig>,
     private readonly context: AiRequestContext,
-    private readonly billing: BillingService,
-    private readonly usage: UsageService,
-    private readonly tasks: AssistantTaskService,
-    private readonly runtime: AssistantRuntime,
-    @Optional() private readonly runs?: SessionRunsService,
-    @Optional() private readonly sessions?: SessionsService
+    private readonly runs: SessionRunsService,
+    private readonly sessions: SessionsService,
+    private readonly orchestration: AssistantOrchestrationService
   ) {}
 
   async createRun(
@@ -37,10 +30,17 @@ export class AssistantAdmissionService {
     signal: AbortSignal,
     headerWorkspace?: string
   ) {
+    this.orchestration.requireAdmissions();
     validateSessionIds(workspaceId, sessionId);
-    await this.sessions!.authorize(userId, workspaceId, SessionCapability.Write);
+    await this.sessions.authorize(userId, workspaceId, SessionCapability.Write);
     await this.context.resolveWorkspace({ ...body, workspaceId }, userId, headerWorkspace);
-    const binding = await this.runs!.admit(
+    if (body.noteId)
+      await authorizeEditingTarget(
+        this.context.createToolContext(userId, workspaceId, signal),
+        body.noteId
+      );
+    signal.throwIfAborted();
+    const binding = await this.runs.admit(
       userId,
       workspaceId,
       sessionId,
@@ -48,73 +48,31 @@ export class AssistantAdmissionService {
       this.config.timeoutMs,
       body.noteId
     );
-    let messages: UIMessage[];
     try {
-      messages = await this.runs!.history(binding);
-    } catch (error) {
-      await this.runtime.failRun(binding, signal);
-      throw error;
-    }
-    return this.createFromConversation(
-      { workspaceId, noteId: body.noteId, toolDefinitions: body.toolDefinitions, messages },
-      userId,
-      signal,
-      headerWorkspace,
-      binding
-    );
-  }
-
-  async createFromConversation(
-    body: AssistantConversation,
-    userId: string,
-    signal: AbortSignal,
-    headerWorkspace?: string,
-    binding?: RunBinding
-  ) {
-    const execution: AssistantExecution = { binding, started: false };
-    try {
-      await this.usage.throttle(userId);
-      const workspaceId = await this.context.resolveWorkspace(body, userId, headerWorkspace);
-      const deps = this.context.createToolContext(userId, workspaceId, signal);
-      const { canWrite } = await deps.authorization.permissions(userId, workspaceId);
-      await this.prepare(body, deps, execution);
-      return await this.runtime.stream(
-        { task: execution.task!, binding, release: execution.release! },
-        deps,
-        canWrite,
-        body.toolDefinitions
+      const workflowRunId = await this.orchestration.start(
+        binding,
+        {
+          owner: { userId, workspaceId, sessionId, runId: binding.owner.runId! },
+          promptId: body.message.id,
+          messages: [],
+          deadline: binding.deadline,
+          remainingSteps: this.config.maxSteps,
+          targetNoteId: body.noteId,
+          toolDefinitions: body.toolDefinitions,
+        },
+        signal
       );
+      return assistantSegmentStream(workflowRunId, 0, signal);
     } catch (error) {
-      await this.runtime.cleanupFailedPreparation(execution, signal);
+      try {
+        await this.orchestration.admissionFailed(binding);
+      } catch (compensationError) {
+        this.logger.error(
+          { compensationError, runId: binding.owner.runId },
+          'Admission compensation failed'
+        );
+      }
       throw error;
     }
-  }
-
-  private async prepare(
-    body: AssistantConversation,
-    deps: ToolContext,
-    execution: AssistantExecution
-  ) {
-    const { userId, workspaceId, abortSignal } = deps;
-    if (body.noteId) await authorizeEditingTarget(deps, body.noteId);
-    const credits = await this.billing.monthlyCredits(workspaceId);
-    const reservation = await this.usage.reserve(
-      workspaceId,
-      userId,
-      body.messages.at(-1)!.id,
-      credits
-    );
-    execution.release = () => reservation.release(!execution.started);
-    execution.task = await this.tasks.create(
-      execution.binding?.owner ?? { userId, workspaceId },
-      body.messages.at(-1)!.id,
-      body.messages,
-      this.config,
-      execution.binding?.deadline
-    );
-    execution.task.targetNoteId = body.noteId;
-    abortSignal.throwIfAborted();
-    await reservation.start();
-    execution.started = true;
   }
 }

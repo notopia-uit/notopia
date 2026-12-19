@@ -1,0 +1,20 @@
+type: object
+additionalProperties: false
+required: [run, revision, displayOnly, messages]
+properties:
+  run:
+    $ref: ./AiRun.yaml
+  revision:
+    type: integer
+    minimum: 1
+    example: 3
+  displayOnly:
+    type: boolean
+    not:
+      const: false
+    description: Always true. Replayed observations never authorize browser execution or approval.
+    example: true
+  messages:
+    type: array
+    items:
+      $ref: ./AiMessage.yaml

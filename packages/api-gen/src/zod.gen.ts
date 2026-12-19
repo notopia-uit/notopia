@@ -588,6 +588,16 @@ export const zBillingCreatePriceRequest = z.object({
     currency: z.string()
 });
 
+export const zAiWorkspaceId = z.uuid();
+
+export const zAiNoteId = z.uuid();
+
+export const zAiMessages = z.array(z.object({
+    id: z.string().min(1).max(200),
+    role: z.enum(['user', 'assistant']),
+    parts: z.array(z.unknown()).min(1).max(200)
+})).min(1).max(100);
+
 export const zAiAiToolDefinitions = z.object({
     applyDocumentOperations: z.object({
         description: z.string().max(10000).optional(),
@@ -599,62 +609,13 @@ export const zAiAiToolDefinitions = z.object({
 });
 
 /**
- * Existing POST /ai compatibility contract, including BlockNote editor context. Maximum request size 512000 UTF-8 JSON bytes. Messages are validated AI SDK v6 UIMessages, limited to 100 messages and 200 parts each, without remote file parts. Last message must be a user message containing nonblank text. This route does not accept session history replacement or create durable conversations.
+ * Request-bound editor messages with a final nonblank user prompt. Remote files and conflicting workspace/note context are rejected.
  */
-export const zAiStatelessAiChat = z.object({
-    assistantMode: z.boolean().optional(),
-    workspaceId: z.uuid().optional(),
-    noteId: z.uuid().optional(),
-    messages: z.array(z.object({
-        id: z.string().min(1).max(200),
-        role: z.enum(['user', 'assistant']),
-        parts: z.array(z.unknown()).min(1).max(200)
-    })).min(1).max(100),
+export const zAiCreateEditorGeneration = z.object({
+    workspaceId: zAiWorkspaceId.optional(),
+    noteId: zAiNoteId.optional(),
+    messages: zAiMessages,
     toolDefinitions: zAiAiToolDefinitions.optional()
-});
-
-/**
- * Existing one-shot assistant continuation. Maximum request size 512000 UTF-8 JSON bytes. Results must have unique toolCallId values and match pending calls. Tokens are write-only, short-lived, and never included in saved history.
- */
-export const zAiAiContinuation = z.object({
-    workspaceId: z.uuid(),
-    taskId: z.uuid(),
-    sessionId: z.uuid().optional(),
-    runId: z.uuid().optional(),
-    action: z.enum(['continue']),
-    results: z.array(z.object({
-        toolCallId: z.string().min(1).max(200),
-        toolName: z.enum(['openNoteForEditing', 'applyDocumentOperations']),
-        output: z.unknown()
-    })).min(1).max(20),
-    noteId: z.uuid().optional(),
-    documentState: z.record(z.string(), z.unknown()).optional(),
-    toolDefinitions: zAiAiToolDefinitions.optional()
-});
-
-export const zAiWorkspaceId = z.uuid();
-
-export const zAiTaskId = z.uuid();
-
-/**
- * Required together with runId for durable runs; forbidden for stateless tasks
- */
-export const zAiSessionId = z.uuid();
-
-/**
- * Must match the server-side workspace/session/task/initiating-user binding
- */
-export const zAiRunId = z.uuid();
-
-/**
- * Only the initiating user may cancel. Durable runs require sessionId and runId together, matching the server-side workspace/session/task/user binding. Stateless tasks omit both. Delete permission alone does not authorize cancellation.
- */
-export const zAiAiCancellation = z.object({
-    workspaceId: zAiWorkspaceId,
-    taskId: zAiTaskId,
-    sessionId: zAiSessionId.optional(),
-    runId: zAiRunId.optional(),
-    action: z.enum(['cancel'])
 });
 
 export const zAiError = z.object({
@@ -699,24 +660,6 @@ export const zAiAiRun = z.object({
     startedAt: z.iso.datetime(),
     finishedAt: z.iso.datetime().optional(),
     errorCode: z.string().max(100).optional()
-});
-
-export const zAiNoteId = z.uuid();
-
-export const zAiMessages = z.array(z.object({
-    id: z.string().min(1).max(200),
-    role: z.enum(['user', 'assistant']),
-    parts: z.array(z.unknown()).min(1).max(200)
-})).min(1).max(100);
-
-/**
- * Request-bound editor generation, at most 512000 UTF-8 JSON bytes. Messages carry transient editor context, not authoritative assistant session history. Validate AI SDK UIMessages, reject remote file parts, and require a final user message containing nonblank text. Resolve workspace from the optional workspaceId, noteId and header; reject conflicting contexts. Acting identity comes only from the gateway. Assistant mode, continuation and cancellation fields are not accepted.
- */
-export const zAiCreateEditorGeneration = z.object({
-    workspaceId: zAiWorkspaceId.optional(),
-    noteId: zAiNoteId.optional(),
-    messages: zAiMessages,
-    toolDefinitions: zAiAiToolDefinitions.optional()
 });
 
 export const zAiAiSession = z.object({
@@ -804,7 +747,7 @@ export const zAiSendAiSessionMessage = z.object({
 });
 
 /**
- * One native SDK decision for one server-recorded pending backend tool call. At most 512000 UTF-8 JSON bytes. No replacement history, tool input or identity. Gateway identity and the session path bind the initiator. No new admission or debit. The server validates live access and exact pending state before consuming a decision. Missing or stale pending state returns 409 approvalNotPending. No sensitive product tool is enabled by this contract; SDK issuance/resumption is verified with test tools.
+ * One native approval decision for the initiating user's exact pending call. No replacement history or tool input; no new admission or debit.
  */
 export const zAiSubmitAiApprovalResponse = z.object({
     runId: z.uuid(),
@@ -821,6 +764,18 @@ export const zAiAiRunRequest = z.union([
     zAiSubmitAiApprovalResponse
 ]);
 
+export const zAiAiRunObservation = z.object({
+    run: zAiAiRun,
+    revision: z.int().gte(1),
+    displayOnly: z.boolean(),
+    messages: z.array(zAiAiMessage)
+});
+
+export const zAiTaskId = z.uuid();
+
+/**
+ * Compatibility text only; never a private Workflow hook or authorization proof
+ */
 export const zAiToken = z.string().min(32).max(200);
 
 export const zAiAiOpenNoteOutput = z.object({
@@ -858,7 +813,7 @@ export const zAiAiClientActionResult = z.union([
 export const zAiDocumentState = z.record(z.string(), z.unknown());
 
 /**
- * Submit the complete pending batch, at most 512000 UTF-8 JSON bytes. The one-shot token identifies the current server-recorded continuation; every pending call must appear exactly once, with no extra or duplicate toolCallId. Partial submissions are rejected, not accumulated. Path workspace/session/run, initiating user, task, current pending state and one-shot token must all match. Replayed/stale claims return 409 without another model call or debit. No messages/history, acting identity, action discriminator or body workspace/session/run overrides are accepted. The existing task/token proof is temporary until the Stage 05 runtime cutover.
+ * Complete pending batch: every recorded call exactly once, without extra calls or replacement history. The initiating user and run must match private pending state. Stale or replayed submissions return 409 without another debit.
  */
 export const zAiSubmitAiClientActionResult = z.object({
     taskId: zAiTaskId,
@@ -1006,27 +961,7 @@ export const zNoteWorkspaceTreeFolderWritable = z.object({
 });
 
 /**
- * Existing one-shot assistant continuation. Maximum request size 512000 UTF-8 JSON bytes. Results must have unique toolCallId values and match pending calls. Tokens are write-only, short-lived, and never included in saved history.
- */
-export const zAiAiContinuationWritable = z.object({
-    workspaceId: z.uuid(),
-    taskId: z.uuid(),
-    sessionId: z.uuid().optional(),
-    runId: z.uuid().optional(),
-    action: z.enum(['continue']),
-    token: z.string().min(32).max(200),
-    results: z.array(z.object({
-        toolCallId: z.string().min(1).max(200),
-        toolName: z.enum(['openNoteForEditing', 'applyDocumentOperations']),
-        output: z.unknown()
-    })).min(1).max(20),
-    noteId: z.uuid().optional(),
-    documentState: z.record(z.string(), z.unknown()).optional(),
-    toolDefinitions: zAiAiToolDefinitions.optional()
-});
-
-/**
- * Submit the complete pending batch, at most 512000 UTF-8 JSON bytes. The one-shot token identifies the current server-recorded continuation; every pending call must appear exactly once, with no extra or duplicate toolCallId. Partial submissions are rejected, not accumulated. Path workspace/session/run, initiating user, task, current pending state and one-shot token must all match. Replayed/stale claims return 409 without another model call or debit. No messages/history, acting identity, action discriminator or body workspace/session/run overrides are accepted. The existing task/token proof is temporary until the Stage 05 runtime cutover.
+ * Complete pending batch: every recorded call exactly once, without extra calls or replacement history. The initiating user and run must match private pending state. Stale or replayed submissions return 409 without another debit.
  */
 export const zAiSubmitAiClientActionResultWritable = z.object({
     taskId: zAiTaskId,
@@ -1103,12 +1038,12 @@ export const zAiLimitQuery = z.int().gte(1).lte(100).default(20);
 /**
  * Conversation belonging to the path workspace
  */
-export const zAiSessionId2 = z.uuid();
+export const zAiSessionId = z.uuid();
 
 /**
  * Run belonging to the path workspace and session
  */
-export const zAiRunId2 = z.uuid();
+export const zAiRunId = z.uuid();
 
 export const zGetDocumentAttachmentUploadUrlPath = z.object({
     documentId: zDocumentId
@@ -1692,21 +1627,6 @@ export const zStripeWebhookHeaders = z.object({
  */
 export const zStripeWebhookResponse = z.void();
 
-export const zStreamAiBody = z.union([
-    zAiStatelessAiChat,
-    zAiAiContinuationWritable,
-    zAiAiCancellation
-]);
-
-export const zStreamAiHeaders = z.object({
-    'X-Workspace-Id': z.uuid().optional()
-});
-
-export const zStreamAiResponse = z.union([
-    z.string(),
-    z.void()
-]);
-
 export const zCreateAiEditorGenerationBody = zAiCreateEditorGeneration;
 
 export const zCreateAiEditorGenerationHeaders = z.object({
@@ -1790,18 +1710,6 @@ export const zListAiSessionMessagesQuery = z.object({
  */
 export const zListAiSessionMessagesResponse = zAiAiMessagePage;
 
-export const zSendAiSessionMessageBody = zAiSendAiSessionMessage;
-
-export const zSendAiSessionMessagePath = z.object({
-    workspaceId: z.uuid(),
-    sessionId: z.uuid()
-});
-
-/**
- * AI SDK v6 UIMessage SSE stream, not a JSON message list. Use specialized AI SDK transport, not the generated JSON SDK, for consumption. Events are data JSON chunks ending with data [DONE]. Task/continuation data are transient and private to the initiating browser; never expose credentials through history. A disconnect aborts generation, not a resumable stream. Errors after headers use stream error parts; persisted partial output records the terminal outcome.
- */
-export const zSendAiSessionMessageResponse = z.string();
-
 export const zCreateAiSessionRunBody = zAiAiRunRequest;
 
 export const zCreateAiSessionRunHeaders = z.object({
@@ -1817,6 +1725,32 @@ export const zCreateAiSessionRunPath = z.object({
  * AI SDK v6 UIMessage SSE stream, not a JSON message list. Use specialized AI SDK transport, not the generated JSON SDK, for consumption. Events are data JSON chunks ending with data [DONE]. Task/continuation data are transient and private to the initiating browser; never expose credentials through history. A disconnect aborts generation, not a resumable stream. Errors after headers use stream error parts; persisted partial output records the terminal outcome.
  */
 export const zCreateAiSessionRunResponse = z.string();
+
+export const zGetAiRunStatusPath = z.object({
+    workspaceId: z.uuid(),
+    sessionId: z.uuid(),
+    runId: z.uuid()
+});
+
+/**
+ * Display-only snapshot
+ */
+export const zGetAiRunStatusResponse = zAiAiRunObservation;
+
+export const zObserveAiRunEventsHeaders = z.object({
+    'Last-Event-ID': z.int().gte(0).optional()
+});
+
+export const zObserveAiRunEventsPath = z.object({
+    workspaceId: z.uuid(),
+    sessionId: z.uuid(),
+    runId: z.uuid()
+});
+
+/**
+ * SSE snapshot events containing AiRunObservation; never native executable SDK chunks
+ */
+export const zObserveAiRunEventsResponse = z.string();
 
 export const zSubmitAiClientActionResultBody = zAiSubmitAiClientActionResultWritable;
 

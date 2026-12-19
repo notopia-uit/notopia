@@ -6,7 +6,6 @@ import { HookNotFoundError } from 'workflow/errors';
 import { applyApprovalDecision } from '../ai/approval/approval-response';
 import { applyAssistantResults } from '../ai/assistant-results';
 import type { AssistantTask } from '../ai/assistant-task.types';
-import type { TaskOwner } from '../ai/assistant-task.types';
 import type { AssistantApprovalBody } from '../ai/chat-request.dto';
 import type { AssistantContinuationBody } from '../ai/chat-request.dto';
 import { AuthorizationService } from '../authorization/authorization.service';
@@ -50,6 +49,21 @@ export class AssistantOrchestrationService {
       throw new AiError(409, 'invalidTaskState', 'Workflow is not enabled.');
   }
 
+  requireAdmissions() {
+    this.enabled();
+    if (process.env.NOTOPIA_AI_WORKFLOW_ADMISSIONS !== 'true')
+      throw new AiError(503, 'invalidTaskState', 'Assistant admissions are paused.');
+  }
+
+  async admissionFailed(binding: import('../sessions/session-runs.service').RunBinding) {
+    const run = await this.database.manager.findOneBy(AiRunEntity, {
+      id: binding.owner.runId,
+      sessionId: binding.owner.sessionId,
+    });
+    if (run && !run.workflowPhase)
+      await this.runs.checkpoint(binding, [], AiRunStatus.Failed, undefined, 'admissionFailed');
+  }
+
   private async authorize(owner: AssistantOwner) {
     this.enabled();
     await this.sessions.authorize(owner.userId, owner.workspaceId, SessionCapability.Write);
@@ -57,15 +71,6 @@ export class AssistantOrchestrationService {
     if (!permissions.canRead || !permissions.canWrite)
       throw new AiError(403, 'forbidden', 'Workspace write access is required.');
     await this.runs.controlBinding(owner);
-  }
-
-  async handles(owner: TaskOwner): Promise<boolean> {
-    if (!owner.sessionId || !owner.runId) return false;
-    const run = await this.database.manager.findOneBy(AiRunEntity, {
-      id: owner.runId,
-      sessionId: owner.sessionId,
-    });
-    return run?.workflowPhase != null;
   }
 
   async start(binding: RunBinding, input: AssistantWorkflowInput, signal: AbortSignal) {

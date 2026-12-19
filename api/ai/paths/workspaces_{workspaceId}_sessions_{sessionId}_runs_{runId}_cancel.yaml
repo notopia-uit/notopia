@@ -7,19 +7,10 @@ post:
   tags: [AiRun]
   summary: Cancel the initiating user's assistant run
   description: >-
-    Handler and in-repository callers are migrated. Replaces action=cancel
-    on POST /ai for session-bound tasks. Requires workspace item write plus the
-    original initiating user, including repeated requests. Match the path
-    workspace/session/run/task before cancellation; inaccessible/cross-workspace
-    IDs return 404, another initiator is forbidden, and a task mismatch returns 409.
-    Cancel live work and checkpoint its outcome. An already terminal authorized
-    run with a still-valid matching task proof returns 204 without changing its
-    outcome, starting work or debiting credit. An expired or unavailable task proof
-    returns 409; a run ID alone cannot establish task ownership.
-    Delete permission alone never permits cancellation or takeover.
-    Cancellation does not undo browser suggestions or completed side effects,
-    Accept/Discard review or separate Commit. No Workflow cutover is introduced.
-    Maximum request size 512000 UTF-8 JSON bytes.
+    Requires current write access, the original initiator and taskId equal to the
+    run ID. An authorized terminal run is a no-op; task mismatch returns 409.
+    Cancellation fences further work but does not undo completed effects or
+    replace Accept/Discard or Commit. Maximum body size is 512000 UTF-8 JSON bytes.
   security:
     - Oauth2: [openid]
     - OIDC: [openid]

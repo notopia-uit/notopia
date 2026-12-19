@@ -1,9 +1,9 @@
 import type { UIMessageChunk } from 'ai';
 import { FatalError, getWritable } from 'workflow';
 
-import { runMessages } from '../../ai/assistant-runtime';
 import { streamAssistantTask } from '../../ai/assistant-stream';
 import type { AssistantTask } from '../../ai/assistant-task.types';
+import { runMessages } from '../../ai/run-messages';
 import { authorizeEditingTarget } from '../../ai/tools/authorize-editing-target';
 import { createAssistantTools } from '../../ai/tools/create-tools';
 import { AiRunStatus } from '../../database/entities/ai-run.entity';

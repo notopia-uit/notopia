@@ -6,7 +6,8 @@ PostgreSQL restart/resume, full-service readiness, and authenticated gateway
 callback exclusion. The earlier real-provider/editor smoke also passed
 concurrent-edit Discard, Accept and separate explicit Commit. Real-provider
 cooperative cancellation remains unverified, so the broader production gate is
-**no-go**. No assistant cutover or production rollout is authorized by this index.
+**no-go**. The separately authorized Stage 05 implementation cutover is complete;
+this index does not authorize enabling admissions or a production rollout.
 
 Stage 02 Tasks 1–4 were separately authorized and completed on 2026-12-15:
 split-route contracts, generated artifacts, owner services, handlers, caller
@@ -49,9 +50,14 @@ Task 3 was separately authorized and completed on 2026-12-17: internal durable
 assistant generation, private authenticated continuation, original-budget
 accounting, restart recovery and cooperative local-provider HTTP cancellation.
 The complete real-store suite plus packaged assistant image test pass:
-236 tests across 26 files, zero skips. Tasks 4–6 have not started; public assistant admission still uses Redis.
-No cutover, reconnect UI or production rollout is approved. The live
-proof's trusted continuation-binding repair is retained with a focused regression.
+236 tests across 26 files, zero skips, at that milestone. Tasks 4–6 were then
+authorized and completed on 2026-12-18: display-only observation/reconnect,
+default-paused durable admission, explicit legacy drain/rollback, and removal of
+the Redis task authority and legacy routes. Fresh current verification passes
+181 AI tests across 24 files with zero skips, including actual-main image recovery,
+Stop, deadline and fail-closed generation crash. Retired Redis execution tests are
+replaced, not added to historical counts. UI tests pass 92 cases. Production
+admissions remain operator-controlled; no rollout is approved.
 Kubernetes work was **UNDONE / removed from scope on 2026-12-17** at the user's
 request; no Workflow chart configuration or migration Job is retained.
 

@@ -443,7 +443,7 @@ export function AssistantView({
                   onChange={(event) => setInput(event.currentTarget.value)}
                   aria-label="Message the workspace assistant"
                   placeholder="Ask about your notes…"
-                  disabled={review || blocked}
+                  disabled={review || blocked || phase === 'disconnected'}
                 />
               </PromptInputBody>
               <PromptInputFooter>
@@ -457,12 +457,15 @@ export function AssistantView({
                   )}
                 </PromptInputTools>
                 <PromptInputSubmit
-                  status={status}
+                  status={phase === 'disconnected' ? 'streaming' : status}
                   onStop={() => void runner.stop()}
-                  aria-label={isTyping ? 'Stop generating' : 'Send message'}
+                  aria-label={
+                    isTyping || phase === 'disconnected' ? 'Stop generating' : 'Send message'
+                  }
                   disabled={
-                    review ||
-                    (!isTyping && (blocked || (!input.trim() && attachedNotes.length === 0)))
+                    phase !== 'disconnected' &&
+                    (review ||
+                      (!isTyping && (blocked || (!input.trim() && attachedNotes.length === 0))))
                   }
                 />
               </PromptInputFooter>

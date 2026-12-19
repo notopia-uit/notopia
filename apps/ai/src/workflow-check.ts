@@ -1,8 +1,13 @@
+import { Redis } from 'ioredis';
+import { DataSource } from 'typeorm';
 import { getRun, resumeHook } from 'workflow/api';
 import { getWorld } from 'workflow/runtime';
 
+import { getDatabaseConfig, usageConfig } from './config.factory';
+import { createDatasourceOptions } from './database/database.provider';
 import { checkAssistant } from './workflow/assistant-check';
 import { foundationWorkflow } from './workflow/foundation.workflow';
+import { drainLegacy } from './workflow/legacy-drain';
 import { WorkflowExecutionService } from './workflow/workflow-execution.service';
 import { WorkflowHost } from './workflow/workflow-host';
 
@@ -10,6 +15,21 @@ async function main() {
   process.env.WORKFLOW_TARGET = 'custom';
   process.env.WORKFLOW_TARGET_WORLD = '@workflow/world-postgres';
   const [command, id] = process.argv.slice(2);
+  if (command === 'legacy-drain') {
+    if (id && id !== '--fence')
+      throw new Error('Use legacy-drain [--fence] after stopping old workers.');
+    const database = new DataSource(createDatasourceOptions({ databaseCfg: getDatabaseConfig() }));
+    const redis = new Redis(usageConfig().redisUrl, { lazyConnect: true, maxRetriesPerRequest: 1 });
+    try {
+      await database.initialize();
+      await redis.connect();
+      console.info(JSON.stringify(await drainLegacy(database, redis, id === '--fence')));
+    } finally {
+      redis.disconnect();
+      if (database.isInitialized) await database.destroy();
+    }
+    return;
+  }
   if (command === 'serve') {
     process.env.NOTOPIA_AI_WORKFLOW_ENABLED = 'true';
     const host = new WorkflowHost();

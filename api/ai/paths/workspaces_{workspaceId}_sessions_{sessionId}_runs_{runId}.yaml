@@ -1,0 +1,32 @@
+parameters:
+  - $ref: ../components/parameters/workspaceId.yaml
+  - $ref: ../components/parameters/sessionId.yaml
+  - $ref: ../components/parameters/runId.yaml
+get:
+  operationId: getAiRunStatus
+  tags: [AiRun]
+  summary: Read a display-only assistant run snapshot
+  description: >-
+    Requires workspace read. Returns sanitized saved messages and application revision,
+    never private hooks, continuation credentials or executable editor state.
+    Reading does not permit approval, cancellation or takeover. Reload does not restore
+    a collaborative fork; pending browser actions require the original live attachment
+    and otherwise expire at the original deadline.
+  security:
+    - Oauth2: [openid]
+    - OIDC: [openid]
+  responses:
+    '200':
+      description: Display-only snapshot
+      content:
+        application/json:
+          schema:
+            $ref: ../components/schemas/AiRunObservation.yaml
+    '400':
+      $ref: ../../common/components/responses/BadRequestError.yaml
+    '401':
+      $ref: ../../common/components/responses/UnauthorizedError.yaml
+    '403':
+      $ref: ../../common/components/responses/ForbiddenError.yaml
+    '404':
+      $ref: ../../common/components/responses/NotFoundError.yaml

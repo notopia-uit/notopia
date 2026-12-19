@@ -1,12 +1,11 @@
 # AI Tool Runtime 05 — Durable Workflow Design
 
-**Status:** Task 1 foundation completed with separate authorization on 2026-12-16.
-The actual image contains transformed calls and prebuilt bundles; opt-in private
-workers, separate CLI migrations, readiness and operational guidance
-are verified. It is disabled by default. Assistant runs still use SDK 6/Redis;
-Task 2 binding/reconciliation was separately completed on 2026-12-17.
-Task 3 backend orchestration was separately completed on 2026-12-17.
-Tasks 4–6 have not started; public admission remains on the legacy Redis runtime.
+**Status (2026-12-18):** Tasks 1–6 completed within application/local scope.
+Workflow is the sole assistant execution authority; Redis retains accounting only.
+Public admission uses the durable backend but is paused by default until explicit
+runtime/admission flags and an empty legacy inventory permit it. Real-store and
+actual-main image verification passes 181 tests without skips. UI/history reconnect
+is display-only, never SDK tool replay. This is not production rollout approval.
 The broader Stage 01 production gate remains NO-GO,
 including real-provider cooperative cancellation. This is not rollout approval.
 **Scope update (2026-12-17):** Kubernetes changes are **UNDONE / out of scope**
@@ -28,10 +27,11 @@ Unknown accounting/start results are preserved, never speculatively recharged or
 refunded. Deadline-aware reconciliation projects only after parent locking and
 revision checks, with rotating bounded scans. Minimal cleanup tombstones survive
 session deletion to fence racing execution starts; no session is recreated.
-Task 3 wires these adapters into the internal durable assistant, with private
-wait/decision streams and cooperative generation cancellation. Existing public
-continuation owners dispatch only records already managed by Workflow. Public
-admission is not cut over; reconnect and removal of legacy authority remain later tasks.
+Task 3 adds private waits/decision streams and cooperative generation cancellation.
+Tasks 4–6 wire public admission and continuation to that sole backend, remove the
+legacy facade/task machine, and add explicit drain/rollback guards. Historical
+execution-store tests are replaced by Workflow, real-image, drain and observer
+coverage; historical and current test counts are not additive.
 
 The editor-generation path stays request-bound. Existing session history remains render-only.
 
@@ -54,11 +54,16 @@ Admission/start/checkpoint/finish span stores and are not atomic. Persist explic
 
 ## Disconnect, reconnect and browser safety
 
-Target policy: an HTTP disconnect detaches an assistant viewer, not automatically the durable run. Explicit Stop is the cancellation request. Editor generation retains abort-on-disconnect.
+An HTTP disconnect detaches an assistant viewer, not automatically the durable run. Explicit Stop is the cancellation request. Editor generation retains abort-on-disconnect.
 
 Expose authorized status and reconnectable stream only after stage 01 proves ordering/cursors or equivalent replay semantics. Reconnect may replay display events, never browser effects. Historical messages cannot become a work queue. Pending browser actions require an authenticated fresh live handshake and the current owner; if no safe live editor can execute them before deadline, interrupt rather than silently recreate a review or replay document operations.
 
-Transport details and UI cleanup behavior must be demonstrated before cutover. If the selected runtime cannot provide safe reconnect, stop and request a reviewed policy change; do not silently fall back to abandoned background work.
+Status/events expose sanitized revision-cursored replacement snapshots. The UI
+uses authorized idle history polling, not executable SDK reconnect. Only the
+original live admission/continuation attachment may perform browser work; reload
+does not restore a fork or take over a pending editor. Missing browser work expires
+at the original deadline. Disconnect blocks new prompts and retains explicit Stop;
+dispose fences local actions and discards the fork without cancelling the server.
 
 ## Cancellation and deadlines
 

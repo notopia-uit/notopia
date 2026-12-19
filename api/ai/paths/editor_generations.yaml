@@ -3,13 +3,9 @@ post:
   tags: [AiEditorStream]
   summary: Generate an editor response
   description: >-
-    Handler and in-repository callers are migrated. Replaces the editor
-    branch of POST /ai, without assistant admission, continuation or cancellation.
-    Resolve and authorize workspace/note context, enforce supported editing tools,
-    throttle and reserve allowance before starting. One accepted generation costs
-    one credit. Original limits and startup-failure compensation remain unchanged.
-    Disconnect aborts generation; no durable reconnect or history replay.
-    Requests exceeding 512000 UTF-8 JSON bytes return 413.
+    Generate within an authorized editor context. One accepted generation costs
+    one credit. Disconnect aborts generation; there is no durable reconnect.
+    Maximum body size is 512000 UTF-8 JSON bytes.
   security:
     - Oauth2: [openid]
     - OIDC: [openid]

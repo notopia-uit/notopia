@@ -101,7 +101,7 @@ check abort/run fencing before output, and never dispatch saved history. The edi
 session and unchanged BlockNote request/executor/review integration live under
 `assistant/editor/`. BlockNote alone executes `applyDocumentOperations`.
 `AssistantEditorSession` gates execution on an authenticated, initially synced Hocuspocus
-room. The assistant transport sends server-issued continuation tokens and matching results,
+room. The assistant transport sends the trusted session/run binding and exact results,
 never replacement history. New prompts use session `/runs`; results and cancellation
 use the server-issued session/run binding. Session CRUD and cancellation use generated
 JSON helpers; streams use the typed AI transport. Unsaved entry lazily creates one
@@ -122,7 +122,7 @@ extracts one matching native decision into `{ runId, taskId, approvalId, approve
 never tool input/history. `approvals/approval-response.ts` validates the exact native
 part; `approval-continuation.ts` owns one automatic segment's completion and prevents
 resubmission unless its tool state is resolved. Keep the original task/deadline busy
-through waiting/deciding and subsequent browser/approval handoffs. Stop/dispose abort
+through waiting/deciding and subsequent browser/approval handoffs. Explicit Stop aborts
 both waiting and automatic requests. Do not review proposals until the whole run
 settles. `AssistantApproval` renders bounded plain-text previews and exact JSON arguments;
 its only decision callback is the native Chat response, never a new fetch path.
@@ -149,3 +149,15 @@ replacement history. Session switching offers Stop and Accept/Discard before dis
 old runner; accepting still does not Commit. History readers cannot send/rename/create,
 and delete capability is independent of write. An active remote run locks the composer
 without granting another browser cancellation or continuation rights.
+
+Workflow is the sole backend execution authority. The retained result `token`
+field is compatibility text, not a browser credential; private hook handles never
+reach this package. `dispose()` fences local queued actions and discards the fork
+but does not cancel the durable server run. HTTP/network disconnect enters a
+disconnected state: block new prompts and retain explicit Stop. The original
+deadline continues on the server. Editor generation remains request-bound.
+
+Do not reconnect SDK tool streams. `reconnectToStream()` returns null. Authorized
+saved-history polling is a display-only reconnect adapter; the optional backend
+status/events endpoints also produce replacement snapshots, never Chat input.
+Reload cannot restore a fork, execute a pending call, or gain approval rights.

@@ -16,7 +16,7 @@ export interface AssistantRunState {
   busy: boolean;
   review: boolean;
   error?: Error;
-  phase?: 'running' | 'awaiting-approval' | 'deciding';
+  phase?: 'running' | 'awaiting-approval' | 'deciding' | 'disconnected';
   approval?: AssistantApprovalData & { messageId: string; expiresAt: number };
 }
 type Bridge = Pick<AssistantAiBridge, 'prepare' | 'send' | 'review' | 'accept' | 'reject'>;
@@ -31,6 +31,7 @@ export class AssistantRunner<Editor> {
   private bridge?: Bridge;
   private deadlineTimer?: ReturnType<typeof setTimeout>;
   private disposed = false;
+  private detached = false;
   private currentTask(): AssistantTaskData | undefined {
     return this.task;
   }
@@ -139,19 +140,40 @@ export class AssistantRunner<Editor> {
     isDisconnect: boolean;
     isError: boolean;
   }) {
+    if (result.isDisconnect) this.detach();
     this.approval?.finish(result.message, result.isAbort || result.isDisconnect || result.isError);
   }
 
   onError(error: Error) {
+    if (error.name === 'TypeError' && /fetch|network|load failed/i.test(error.message))
+      this.detach();
     this.approval?.fail(error);
   }
 
+  private detach() {
+    this.detached = true;
+    this.abort?.abort(new Error('Assistant connection lost.'));
+    this.update({
+      phase: 'disconnected',
+      error: new Error(
+        'Connection lost. The server run continues until its deadline. Stop it before sending another prompt.'
+      ),
+    });
+  }
+
   async submit(message: UIMessage) {
-    if (this.disposed || this.state.busy || this.state.review) return;
+    if (
+      this.disposed ||
+      this.state.busy ||
+      this.state.review ||
+      this.state.phase === 'disconnected'
+    )
+      return;
     const abort = new AbortController();
     const reservedCalls = new Set<string>();
     const previousMessages = new Set(this.options.chat.messages.map((entry) => entry.id));
     this.abort = abort;
+    this.detached = false;
     this.task = undefined;
     this.continuation = undefined;
     this.approvalData = undefined;
@@ -268,7 +290,7 @@ export class AssistantRunner<Editor> {
           error: error instanceof Error ? error : new Error('The assistant task failed.'),
         });
       const task = this.currentTask();
-      if (task) {
+      if (task && !this.detached) {
         try {
           await this.options.cancel(task.taskId, task);
         } catch (cancelError) {
@@ -279,8 +301,10 @@ export class AssistantRunner<Editor> {
       }
     } finally {
       if (this.abort === abort) {
-        clearTimeout(this.deadlineTimer);
-        this.task = undefined;
+        if (!this.detached) {
+          clearTimeout(this.deadlineTimer);
+          this.task = undefined;
+        }
         this.continuation = undefined;
         this.approval = undefined;
         this.approvalData = undefined;
@@ -289,7 +313,7 @@ export class AssistantRunner<Editor> {
           this.update({
             busy: false,
             review: !!this.bridge,
-            phase: undefined,
+            phase: this.detached ? 'disconnected' : undefined,
             approval: undefined,
           });
         }
@@ -298,6 +322,7 @@ export class AssistantRunner<Editor> {
   }
 
   async stop(error?: Error) {
+    this.detached = false;
     this.abort?.abort();
     this.continuation = undefined;
     this.approvalData = undefined;
@@ -315,6 +340,7 @@ export class AssistantRunner<Editor> {
         this.update({ error: new Error(`Could not cancel the assistant task: ${String(cause)}`) });
       }
     }
+    this.update({ phase: undefined });
   }
 
   accept() {
@@ -338,7 +364,14 @@ export class AssistantRunner<Editor> {
   }
   async dispose() {
     this.disposed = true;
-    const stopping = this.stop();
+    this.detached = true;
+    this.abort?.abort();
+    clearTimeout(this.deadlineTimer);
+    this.task = undefined;
+    this.continuation = undefined;
+    this.approvalData = undefined;
+    this.options.session.cancel();
+    const stopping = this.options.chat.stop();
     this.reject();
     this.options.session.close();
     this.update({ busy: false, review: false });

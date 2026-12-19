@@ -116,7 +116,8 @@ export function createAssistantTransport(
     },
   });
   return {
-    reconnectToStream: transport.reconnectToStream.bind(transport),
+    // Reconnection is display-only via run observations/history, never executable SDK replay.
+    reconnectToStream: () => Promise.resolve(null),
     async sendMessages(options: Parameters<typeof transport.sendMessages>[0]) {
       const signal = options.abortSignal;
       if (!signal) return transport.sendMessages(options);

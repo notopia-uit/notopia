@@ -75,6 +75,7 @@ export async function checkAssistant(command: string, file: string) {
       console.info(
         JSON.stringify({
           status: run.status,
+          workflowRunId: run.workflowRunId,
           pending: run.workflowPending,
           deadline: run.leaseExpiresAt.getTime(),
         })

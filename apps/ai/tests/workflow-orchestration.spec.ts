@@ -281,40 +281,17 @@ describe('authenticated durable continuation boundary', () => {
     }
   });
 
-  it('existing approval/results/Stop owners dispatch only managed runs and preserve header fences', async () => {
+  it('approval/results/Stop owners delegate to the single runtime and preserve header fences', async () => {
     const { body, owner } = setup();
     const stream = () => new ReadableStream();
     const orchestration = {
-      handles: vi.fn().mockResolvedValue(true),
       approvalResponse: vi.fn().mockResolvedValue(stream()),
       browserResponse: vi.fn().mockResolvedValue(stream()),
       cancel: vi.fn().mockResolvedValue(undefined),
     };
-    const tasks = { claim: vi.fn(), pendingApproval: vi.fn(), finish: vi.fn() };
-    const approval = new AssistantApprovalService(
-      {} as any,
-      tasks as any,
-      {} as any,
-      {} as any,
-      {} as any,
-      {} as any,
-      orchestration as any
-    );
-    const results = new AssistantResultsService(
-      {} as any,
-      tasks as any,
-      {} as any,
-      {} as any,
-      undefined,
-      undefined,
-      orchestration as any
-    );
-    const cancel = new AssistantCancellationService(
-      tasks as any,
-      undefined,
-      undefined,
-      orchestration as any
-    );
+    const approval = new AssistantApprovalService(orchestration as any);
+    const results = new AssistantResultsService(orchestration as any);
+    const cancel = new AssistantCancellationService(orchestration as any);
     const signal = new AbortController().signal;
     await approval.resumeRun(body, owner.userId, signal);
     await results.resumeRun(
@@ -329,8 +306,5 @@ describe('authenticated durable continuation boundary', () => {
     await expect(approval.resumeRun(body, owner.userId, signal, randomUUID())).rejects.toThrow(
       'do not match'
     );
-    expect(tasks.claim).not.toHaveBeenCalled();
-    expect(tasks.pendingApproval).not.toHaveBeenCalled();
-    expect(tasks.finish).not.toHaveBeenCalled();
   });
 });

@@ -5,7 +5,6 @@ import { AiError } from '#/common/ai-error';
 
 const jsonSchema = z.object({ type: z.literal('object') }).passthrough();
 const requestSchema = z.object({
-  assistantMode: z.boolean().optional(),
   workspaceId: z.uuid().optional(),
   noteId: z.uuid().optional(),
   messages: z
@@ -69,27 +68,6 @@ const cancellationSchema = z.strictObject({ ...taskContext, action: z.literal('c
 
 export type AssistantContinuationBody = z.infer<typeof continuationSchema>;
 export type AssistantCancellationBody = z.infer<typeof cancellationSchema>;
-export type AiRequestBody =
-  | BlockNoteChatBody
-  | AssistantContinuationBody
-  | AssistantCancellationBody;
-
-export async function parseAiRequest(input: unknown): Promise<AiRequestBody> {
-  if (Buffer.byteLength(JSON.stringify(input) ?? '') > 512000) {
-    throw new AiError(413, 'requestTooLarge', 'AI requests must be at most 500 KB.');
-  }
-  if (typeof input === 'object' && input !== null && 'action' in input) {
-    const parsed = z
-      .discriminatedUnion('action', [continuationSchema, cancellationSchema])
-      .safeParse(input);
-    if (!parsed.success)
-      throw new AiError(400, 'invalidAiRequest', 'Invalid assistant task request.');
-    if (Boolean(parsed.data.sessionId) !== Boolean(parsed.data.runId))
-      throw new AiError(400, 'invalidAiRequest', 'Session and run must be supplied together.');
-    return parsed.data;
-  }
-  return parseChatRequest(input);
-}
 
 const sessionMessageSchema = z.strictObject({
   message: z.strictObject({
@@ -160,7 +138,7 @@ export async function parseChatRequest(input: unknown): Promise<BlockNoteChatBod
   }
 }
 
-const editorSchema = requestSchema.omit({ assistantMode: true }).strict();
+const editorSchema = requestSchema.strict();
 const clientResultSchema = z.discriminatedUnion('toolName', [
   z.strictObject({
     toolCallId: z

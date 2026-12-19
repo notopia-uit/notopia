@@ -18,12 +18,7 @@ import { AssistantApprovalService } from './approval/approval.service';
 import { AssistantAdmissionService } from './assistant-admission.service';
 import { AssistantCancellationService } from './assistant-cancellation.service';
 import { AssistantResultsService } from './assistant-results.service';
-import {
-  parseClientResults,
-  parseRunCancellation,
-  parseRunRequest,
-  parseSessionMessage,
-} from './chat-request.dto';
+import { parseClientResults, parseRunCancellation, parseRunRequest } from './chat-request.dto';
 import { AiStreamResponse } from './stream-response';
 
 @Controller('ai/workspaces/:workspaceId/sessions/:sessionId')
@@ -37,27 +32,6 @@ export class AssistantRunsController {
     private readonly response: AiStreamResponse,
     private readonly approvals: AssistantApprovalService
   ) {}
-
-  @Post('messages')
-  async legacyMessage(
-    @Body() input: unknown,
-    @ReqUser() user: User,
-    @Res() res: Response,
-    @Param('workspaceId') workspaceId: string,
-    @Param('sessionId') sessionId: string,
-    @Headers('x-workspace-id') headerWorkspace?: string
-  ): Promise<void> {
-    return this.response.respond(res, async (signal) =>
-      this.admission.createRun(
-        await parseSessionMessage(input),
-        user.id,
-        workspaceId,
-        sessionId,
-        signal,
-        headerWorkspace
-      )
-    );
-  }
 
   @Post('runs')
   async createRun(

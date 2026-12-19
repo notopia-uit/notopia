@@ -1,12 +1,8 @@
 type: object
 additionalProperties: false
 description: >-
-  One native SDK decision for one server-recorded pending backend tool call.
-  At most 512000 UTF-8 JSON bytes. No replacement history, tool input or identity.
-  Gateway identity and the session path bind the initiator. No new admission or debit.
-  The server validates live access and exact pending state before consuming a decision.
-  Missing or stale pending state returns 409 approvalNotPending. No sensitive product
-  tool is enabled by this contract; SDK issuance/resumption is verified with test tools.
+  One native approval decision for the initiating user's exact pending call.
+  No replacement history or tool input; no new admission or debit.
 properties:
   runId:
     type: string
@@ -15,7 +11,8 @@ properties:
   taskId:
     type: string
     format: uuid
-    examples: [00000000-0000-4000-8000-000000000115]
+    description: Must equal runId.
+    examples: [00000000-0000-4000-8000-000000000114]
   approvalId:
     type: string
     minLength: 1

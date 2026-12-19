@@ -1,0 +1,38 @@
+parameters:
+  - $ref: ../components/parameters/workspaceId.yaml
+  - $ref: ../components/parameters/sessionId.yaml
+  - $ref: ../components/parameters/runId.yaml
+get:
+  operationId: observeAiRunEvents
+  tags: [AiRunStream]
+  summary: Observe display-only saved run snapshots
+  description: >-
+    Display-only replacement snapshots, identified by application revision.
+    Last-Event-ID skips observed revisions; gaps return current saved state.
+    Access is rechecked while connected. Terminal state or 60 seconds closes
+    the stream. Disconnect detaches only this reader. Never replay these events
+    as tool execution, approval submission or editor state.
+  security:
+    - Oauth2: [openid]
+    - OIDC: [openid]
+  parameters:
+    - in: header
+      name: Last-Event-ID
+      schema:
+        type: integer
+        minimum: 0
+  responses:
+    '200':
+      description: SSE snapshot events containing AiRunObservation; never native executable SDK chunks
+      content:
+        text/event-stream:
+          schema:
+            type: string
+    '400':
+      $ref: ../../common/components/responses/BadRequestError.yaml
+    '401':
+      $ref: ../../common/components/responses/UnauthorizedError.yaml
+    '403':
+      $ref: ../../common/components/responses/ForbiddenError.yaml
+    '404':
+      $ref: ../../common/components/responses/NotFoundError.yaml

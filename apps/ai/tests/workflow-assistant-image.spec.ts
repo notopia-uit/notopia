@@ -23,6 +23,8 @@ it.skipIf(!image || !worldUrl || !appUrl || !redisUrl)(
   'packaged assistant resumes browser handoff after restart and settles Stop',
   async () => {
     const name = `notopia-ai-assistant-check-${process.pid}`;
+    const kafkaName = `${name}-kafka`;
+    const origin = 'http://127.0.0.1:18086';
     const directory = resolve('../../tmp/ai');
     await mkdir(directory, { recursive: true });
     const envFile = resolve(directory, `assistant-check-${process.pid}.env`);
@@ -124,6 +126,11 @@ it.skipIf(!image || !worldUrl || !appUrl || !redisUrl)(
       envFile,
       [
         'NOTOPIA_AI_WORKFLOW_ENABLED=true',
+        'NOTOPIA_AI_WORKFLOW_ADMISSIONS=true',
+        'NOTOPIA_AI_PORT=18086',
+        'NOTOPIA_AI_LOG_LEVEL=error',
+        'NOTOPIA_AI_KAFKA_BROKERS=127.0.0.1:19093',
+        `NOTOPIA_AI_KAFKA_GROUP_ID=proof-${randomUUID()}`,
         `WORKFLOW_POSTGRES_URL=${worldUrl}`,
         `WORKFLOW_POSTGRES_ENCRYPTION_KEYS=${JSON.stringify([{ id: 'test', from: '1970-01-01T00:00:00Z', key: randomBytes(32).toString('base64') }])}`,
         `WORKFLOW_POSTGRES_JOB_PREFIX=assistant-${randomUUID()}`,
@@ -191,10 +198,15 @@ it.skipIf(!image || !worldUrl || !appUrl || !redisUrl)(
         '--entrypoint',
         'node',
         image!,
-        '/app/workflow-check.cjs',
-        'serve'
+        '/app/main.cjs'
       );
-      await until(async () => (await docker('logs', name)).includes('"ready":true'));
+      await until(async () => {
+        try {
+          return (await fetch(origin + '/ai/health/ready')).status === 200;
+        } catch {
+          return false;
+        }
+      });
     };
     try {
       // Refuse shared storage before migrations or worker recovery.
@@ -231,18 +243,101 @@ it.skipIf(!image || !worldUrl || !appUrl || !redisUrl)(
           image!,
           path
         );
+      await docker(
+        'run',
+        '-d',
+        '--name',
+        kafkaName,
+        '--label',
+        'notopia.proof=workflow-assistant-image',
+        '--network',
+        'host',
+        '--tmpfs',
+        '/var/lib/redpanda/data:rw,mode=1777',
+        'docker.redpanda.com/redpandadata/redpanda:v26.2.8',
+        'redpanda',
+        'start',
+        '--mode',
+        'dev-container',
+        '--smp',
+        '1',
+        '--kafka-addr',
+        'internal://0.0.0.0:19093',
+        '--advertise-kafka-addr',
+        'internal://127.0.0.1:19093',
+        '--rpc-addr',
+        '0.0.0.0:33147',
+        '--advertise-rpc-addr',
+        '127.0.0.1:33147',
+        '--set',
+        'redpanda.admin=[{"address":"127.0.0.1","port":19644}]'
+      );
+      await until(async () => {
+        try {
+          return (await fetch('http://127.0.0.1:19644/v1/status/ready')).status === 200;
+        } catch {
+          return false;
+        }
+      });
       await boot();
-      const begin = async (timeoutMs?: number) => {
-        await input({
-          owner: { userId: 'proof-user', workspaceId },
-          timeoutMs,
-          prompt: {
-            id: randomUUID(),
-            role: 'user',
-            parts: [{ type: 'text', text: 'Open proof note' }],
-          },
+      const headers = { 'content-type': 'application/json', 'x-forwarded-id': 'proof-user' };
+      const sessionBase = `${origin}/ai/workspaces/${workspaceId}/sessions`;
+      const post = (url: string, body: unknown) =>
+        fetch(url, {
+          method: 'POST',
+          headers,
+          body: JSON.stringify(body),
         });
-        return json(await command('assistant-start', '/tmp/input.json'));
+      const begin = async (timeoutMs?: number) => {
+        const prompt = {
+          id: randomUUID(),
+          role: 'user',
+          parts: [{ type: 'text', text: 'Open proof note' }],
+        };
+        if (timeoutMs) {
+          await input({
+            owner: { userId: 'proof-user', workspaceId },
+            timeoutMs,
+            prompt,
+          });
+          return json(await command('assistant-start', '/tmp/input.json'));
+        }
+        const created = await post(sessionBase, {});
+        assert.equal(created.status, 201);
+        const session = await created.json();
+        const abort = new AbortController();
+        const response = await fetch(`${sessionBase}/${session.id}/runs`, {
+          method: 'POST',
+          headers,
+          signal: abort.signal,
+          body: JSON.stringify({ message: prompt }),
+        });
+        assert.equal(response.status, 200);
+        const reader = response.body!.getReader();
+        let content = '';
+        let task;
+        while (!task) {
+          const next = await reader.read();
+          assert.equal(next.done, false);
+          content += new TextDecoder().decode(next.value);
+          for (const line of content.split('\n')) {
+            if (!line.startsWith('data: {')) continue;
+            const chunk = JSON.parse(line.slice(6));
+            if (chunk.type === 'data-assistant-task') task = chunk.data;
+          }
+        }
+        // Lost HTTP attachment must not cancel the durable generation.
+        abort.abort();
+        await reader.cancel().catch(() => {});
+        const owner = {
+          userId: 'proof-user',
+          workspaceId,
+          sessionId: session.id,
+          runId: task.runId,
+        };
+        await input({ owner });
+        const state = json(await command('assistant-state', '/tmp/input.json'));
+        return { owner, runId: state.workflowRunId, deadline: task.expiresAt };
       };
       const started = await begin();
       const accounting = async () =>
@@ -272,6 +367,24 @@ it.skipIf(!image || !worldUrl || !appUrl || !redisUrl)(
       assert.equal(providerCalls, 1);
       await until(async () => (await accounting()).leases === 0);
       assert.equal((await accounting()).used, '1');
+      const statusUrl = `${sessionBase}/${started.owner.sessionId}/runs/${started.owner.runId}`;
+      assert.equal((await fetch(statusUrl)).status, 401);
+      const observed = await (await fetch(statusUrl, { headers })).json();
+      assert.equal(observed.displayOnly, true);
+      assert.equal(observed.run.status, 'awaiting-client');
+      assert.ok(!JSON.stringify(observed).includes('ai:wait:'));
+      const observerAbort = new AbortController();
+      const observation = await fetch(`${statusUrl}/events`, {
+        headers,
+        signal: observerAbort.signal,
+      });
+      const observer = observation.body!.getReader();
+      const observedChunk = new TextDecoder().decode((await observer.read()).value);
+      assert.ok(observedChunk.includes('event: snapshot'));
+      assert.ok(observedChunk.includes('"displayOnly":true'));
+      observerAbort.abort();
+      await observer.cancel().catch(() => {});
+      assert.equal(providerCalls, 1);
       await docker('kill', name);
       await docker('rm', name);
       await boot();
@@ -279,6 +392,7 @@ it.skipIf(!image || !worldUrl || !appUrl || !redisUrl)(
         ...started,
         body: {
           taskId: started.owner.runId,
+          token: 'workflow-owned-authenticated-result',
           noteId,
           results: [
             {
@@ -289,7 +403,15 @@ it.skipIf(!image || !worldUrl || !appUrl || !redisUrl)(
           ],
         },
       });
-      const resumedChunks = json(await command('assistant-results-stream', '/tmp/input.json'));
+      const resultInput = JSON.parse(
+        await (await import('node:fs/promises')).readFile(inputFile, 'utf8')
+      );
+      const continued = await post(`${statusUrl}/client-results`, resultInput.body);
+      assert.equal(continued.status, 200);
+      const resumedChunks = (await continued.text())
+        .split('\n')
+        .filter((line) => line.startsWith('data: {'))
+        .map((line) => JSON.parse(line.slice(6)));
       assert.ok(JSON.stringify(resumedChunks).includes('Done'));
       assert.equal(resumedChunks.filter((chunk) => chunk.type === 'finish').length, 1);
       assert.equal(
@@ -316,7 +438,15 @@ it.skipIf(!image || !worldUrl || !appUrl || !redisUrl)(
       const stopped = await begin();
       await until(() => activeRequests === 1);
       await input(stopped);
-      await command('assistant-cancel', '/tmp/input.json');
+      assert.equal(
+        (
+          await post(
+            `${sessionBase}/${stopped.owner.sessionId}/runs/${stopped.owner.runId}/cancel`,
+            { taskId: stopped.owner.runId }
+          )
+        ).status,
+        204
+      );
       await until(() => disconnected === 1 && activeRequests === 0);
       await until(async () => json(await command('status', stopped.runId)).status === 'completed');
       assert.equal(json(await command('assistant-state', '/tmp/input.json')).status, 'cancelled');
@@ -337,6 +467,22 @@ it.skipIf(!image || !worldUrl || !appUrl || !redisUrl)(
       assert.equal(expiredState.deadline, expired.deadline);
       assert.deepEqual(await accounting(), { used: '3', leases: 0 });
       assert.equal(providerCalls, 4);
+      // A killed effect-bearing step is not silently replayed. Its accounting
+      // lease may survive until its original TTL; do not force-release uncertain work.
+      const crashed = await begin();
+      await until(() => activeRequests === 1);
+      await input(crashed);
+      await docker('kill', name);
+      await docker('rm', name);
+      await until(() => disconnected === 3 && activeRequests === 0);
+      await boot();
+      await input(crashed);
+      await until(async () => json(await command('status', crashed.runId)).status === 'failed');
+      await until(
+        async () => json(await command('assistant-state', '/tmp/input.json')).status === 'failed'
+      );
+      assert.equal(providerCalls, 5);
+      assert.equal((await accounting()).used, '4');
     } catch (error) {
       const exists = (
         await docker('ps', '-a', '--filter', `name=^/${name}$`, '--format', '{{.Names}}')
@@ -352,6 +498,12 @@ it.skipIf(!image || !worldUrl || !appUrl || !redisUrl)(
         await docker('ps', '-a', '--filter', `name=^/${name}$`, '--format', '{{.Names}}')
       ).trim();
       if (exists === name) await docker('rm', '-f', name);
+      if (
+        (
+          await docker('ps', '-a', '--filter', `name=^/${kafkaName}$`, '--format', '{{.Names}}')
+        ).trim()
+      )
+        await docker('rm', '-f', kafkaName);
       provider.closeAllConnections();
       await new Promise<void>((done) => provider.close(() => done()));
       grpc.forceShutdown();

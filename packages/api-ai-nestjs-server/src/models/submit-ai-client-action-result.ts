@@ -3,10 +3,13 @@ import { AiClientActionResult } from './ai-client-action-result';
 
 
 /**
- * Submit the complete pending batch, at most 512000 UTF-8 JSON bytes. The one-shot token identifies the current server-recorded continuation; every pending call must appear exactly once, with no extra or duplicate toolCallId. Partial submissions are rejected, not accumulated. Path workspace/session/run, initiating user, task, current pending state and one-shot token must all match. Replayed/stale claims return 409 without another model call or debit. No messages/history, acting identity, action discriminator or body workspace/session/run overrides are accepted. The existing task/token proof is temporary until the Stage 05 runtime cutover.
+ * Complete pending batch: every recorded call exactly once, without extra calls or replacement history. The initiating user and run must match private pending state. Stale or replayed submissions return 409 without another debit.
  */
 export interface SubmitAiClientActionResult { 
   taskId: string;
+  /**
+   * Compatibility text only; never a private Workflow hook or authorization proof
+   */
   token: string;
   /**
    * Exact complete pending batch; toolCallId uniqueness is checked at runtime

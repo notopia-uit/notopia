@@ -7,18 +7,12 @@ post:
   tags: [AiRunStream]
   summary: Submit the pending browser-action batch and resume streaming
   description: >-
-    Handler and in-repository callers are migrated. Replaces action=continue
-    on POST /ai for session-bound tasks. Requires workspace item write and the
-    original initiating user. Validate the path workspace/session/run, task
-    and one-shot token against the current pending state; inaccessible/cross-workspace IDs
-    return 404, another initiator is forbidden, and stale/replayed claims return 409.
-    Validate all exact pending outputs and reauthorize the editing target before
-    resuming. No arbitrary messages, partial-result accumulation or history
-    replacement. Acquire continuation throttle/concurrency controls but never a
-    second credit debit; do not extend deadline or step budget. Subsequent pending
-    work issues a fresh one-shot proof through the initiating stream.
-    This is execution-result submission, not human approval or document Commit.
-    Disconnect aborts resumed generation. Maximum request size 512000 UTF-8 JSON bytes.
+    Submit every exact pending browser result once. Requires current write access,
+    the original initiator and matching workspace/session/run/target. Partial,
+    duplicate or stale results are rejected; history cannot be replaced.
+    Resumption does not debit another credit or extend the budget.
+    The token field is compatibility text, not a credential.
+    Disconnect detaches the reader. Maximum body size is 512000 UTF-8 JSON bytes.
   security:
     - Oauth2: [openid]
     - OIDC: [openid]

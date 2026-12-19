@@ -160,6 +160,54 @@ function setup(
 }
 
 describe('application native approval lifecycle', () => {
+  it('detaches on a network stream failure without cancelling the run, but permits explicit Stop', async () => {
+    let fail!: () => void;
+    const h = setup(
+      () =>
+        new Response(
+          new ReadableStream({
+            start(controller) {
+              const encoder = new TextEncoder();
+              controller.enqueue(
+                encoder.encode(
+                  `data: ${JSON.stringify({
+                    type: 'data-assistant-task',
+                    transient: true,
+                    data: {
+                      taskId: 'task',
+                      sessionId: 'session',
+                      runId: 'run',
+                      expiresAt: Date.now() + 60000,
+                    },
+                  })}\n\ndata: {"type":"start","messageId":"network-response"}\n\n`
+                )
+              );
+              fail = () => controller.error(new TypeError('Network connection lost'));
+            },
+          }),
+          {
+            headers: { 'content-type': 'text/event-stream', 'x-vercel-ai-ui-message-stream': 'v1' },
+          }
+        )
+    );
+    const sending = h.runner.submit(prompt);
+    await vi.waitFor(() => expect(h.chat.messages.length).toBeGreaterThan(1));
+    fail();
+    await sending;
+    expect(h.runner.state.phase).toBe('disconnected');
+    expect(h.cancellations).toEqual([]);
+    await h.runner.submit({ ...prompt, id: 'not-admitted' });
+    expect(h.requests).toHaveLength(1);
+    expect(
+      await createAssistantTransport(api, 'workspace', 'session').reconnectToStream({
+        chatId: 'session',
+      })
+    ).toBeNull();
+    await h.runner.stop();
+    await vi.waitFor(() => expect(h.cancellations).toEqual([{ taskId: 'task' }]));
+    expect(h.runner.state.phase).toBeUndefined();
+    await h.runner.dispose();
+  });
   it('does not switch a winning answer while request preparation is pending', async () => {
     const message: UIMessage = {
       id: 'response',
@@ -363,7 +411,9 @@ describe('application native approval lifecycle', () => {
       await h.chat.addToolApprovalResponse({ id: 'approval', approved: true });
       expect(h.requests).toHaveLength(1);
       expect(h.runner.state.busy).toBe(false);
-      await vi.waitFor(() => expect(h.cancellations).toEqual([{ taskId: 'task' }]));
+      await vi.waitFor(() =>
+        expect(h.cancellations).toEqual(reason === 'dispose' ? [] : [{ taskId: 'task' }])
+      );
       if (reason === 'deadline') expect(h.runner.state.error?.message).toMatch(/timed out/);
       await h.runner.dispose();
     }

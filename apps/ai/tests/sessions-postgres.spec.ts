@@ -1,9 +1,6 @@
 import 'reflect-metadata';
-import { createHash, randomUUID } from 'node:crypto';
+import { randomUUID } from 'node:crypto';
 
-import { simulateReadableStream } from 'ai';
-import { MockLanguageModelV3 } from 'ai/test';
-import { Redis } from 'ioredis';
 import { DataSource } from 'typeorm';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 
@@ -14,14 +11,6 @@ import { AiRunEntity, AiRunStatus } from '../src/database/entities/ai-run.entity
 import { AiSessionEntity } from '../src/database/entities/ai-session.entity';
 import { lockSessionForAppend } from '../src/database/lock-session-for-append';
 import { SessionRunsService } from '../src/sessions/session-runs.service';
-import { AssistantTaskService } from '../src/usage/assistant-task.service';
-import { UsageService } from '../src/usage/usage.service';
-import { createAiServices } from './helpers/ai-services';
-
-const provider = vi.hoisted(() => ({ model: undefined as any }));
-vi.mock('@ai-sdk/openai-compatible', () => ({
-  createOpenAICompatible: () => () => provider.model,
-}));
 import { SessionsService } from '../src/sessions/sessions.service';
 import { WorkspaceDeletedController } from '../src/sessions/workspace-deleted.controller';
 
@@ -479,162 +468,5 @@ describe.skipIf(!process.env.AI_TEST_POSTGRES_URL)(
       });
       expect(await datasource.manager.countBy(AiSessionEntity, { id: session.id })).toBe(0);
     });
-
-    it.skipIf(!process.env.AI_TEST_REDIS_URL)(
-      'continues a durable handoff with real Redis and one credit',
-      async () => {
-        const workspaceId = randomUUID();
-        const userId = randomUUID();
-        const noteId = randomUUID();
-        const redis = new Redis(process.env.AI_TEST_REDIS_URL!);
-        const config = {
-          redisUrl: process.env.AI_TEST_REDIS_URL!,
-          timeoutMs: 60000,
-          maxSteps: 3,
-          maxOutputTokens: 100,
-          requestsPerMinute: 100,
-          concurrentStreams: 2,
-        };
-        const usage = new UsageService(config);
-        let taskId: string | undefined;
-        const digest = createHash('sha256').update(userId).digest('hex');
-        try {
-          await vi.waitFor(() => usage.pingRedis());
-          const permissions = {
-            permissions: () => Promise.resolve({ canRead: true, canWrite: true, canDelete: true }),
-          } as unknown as AuthorizationService;
-          const sessions = new SessionsService(datasource, permissions, runs);
-          const session = await sessions.create(userId, workspaceId, {});
-          const response = (open: boolean) => ({
-            stream: simulateReadableStream({
-              initialDelayInMs: null,
-              chunkDelayInMs: null,
-              chunks: [
-                { type: 'stream-start', warnings: [] },
-                ...(open
-                  ? [
-                      {
-                        type: 'tool-call',
-                        toolCallId: 'open',
-                        toolName: 'openNoteForEditing',
-                        input: JSON.stringify({ noteId }),
-                      },
-                    ]
-                  : [
-                      { type: 'text-start', id: 'answer' },
-                      { type: 'text-delta', id: 'answer', delta: 'Opened' },
-                      { type: 'text-end', id: 'answer' },
-                    ]),
-                {
-                  type: 'finish',
-                  finishReason: { unified: open ? 'tool-calls' : 'stop', raw: 'stop' },
-                  usage: {
-                    inputTokens: { total: 1, noCache: 1, cacheRead: 0, cacheWrite: 0 },
-                    outputTokens: { total: 1, text: 1, reasoning: 0 },
-                  },
-                },
-              ] as any[],
-            }),
-          });
-          provider.model = new MockLanguageModelV3({ doStream: [response(true), response(false)] });
-          const monthlyCredits = vi.fn(() => Promise.resolve(1));
-          const tasks = new AssistantTaskService(usage);
-          const ai = createAiServices(
-            { baseUrl: 'http://unused', apiKey: '', model: 'test' },
-            config,
-            {
-              getNoteWorkspace: () => Promise.resolve({ id: workspaceId }),
-              getNote: () => Promise.resolve({ id: noteId, workspaceId }),
-            } as any,
-            {} as any,
-            permissions,
-            { monthlyCredits } as any,
-            usage,
-            tasks,
-            runs,
-            sessions
-          );
-          const initial = await ai.streamSessionRequest(
-            {
-              message: {
-                id: randomUUID(),
-                role: 'user',
-                parts: [{ type: 'text', text: 'Open note' }],
-              },
-            },
-            userId,
-            workspaceId,
-            session.id,
-            new AbortController().signal
-          );
-          let ticket: { taskId: string; token: string } | undefined;
-          for await (const chunk of initial!) {
-            if (chunk.type === 'data-assistant-task')
-              taskId = (chunk.data as { taskId: string }).taskId;
-            if (chunk.type === 'data-assistant-continuation') ticket = chunk.data as typeof ticket;
-          }
-          expect(ticket).toBeDefined();
-          const activeRun = (await sessions.get(userId, workspaceId, session.id)).activeRun!;
-          const continuation = await ai.streamRequest(
-            {
-              action: 'continue',
-              workspaceId,
-              sessionId: session.id,
-              runId: activeRun.id,
-              taskId: ticket!.taskId,
-              token: ticket!.token,
-              noteId,
-              results: [
-                {
-                  toolCallId: 'open',
-                  toolName: 'openNoteForEditing',
-                  output: { noteId, ready: true },
-                },
-              ],
-            },
-            userId,
-            new AbortController().signal
-          );
-          for await (const _chunk of continuation!) {
-            /* Drain the model stream. */
-          }
-          const history = await sessions.messages(userId, workspaceId, session.id);
-          expect(history.data).toHaveLength(3);
-          expect(history.data.every((message) => message.run.status === 'completed')).toBe(true);
-          expect(JSON.stringify(history)).not.toContain(ticket!.token);
-          expect(monthlyCredits).toHaveBeenCalledTimes(1);
-          const cancel = {
-            action: 'cancel' as const,
-            workspaceId,
-            sessionId: session.id,
-            runId: activeRun.id,
-            taskId: ticket!.taskId,
-          };
-          await ai.cancellation.cancelRun(cancel, userId);
-          await ai.cancellation.cancelRun(cancel, userId);
-          await expect(
-            ai.cancellation.cancelRun({ ...cancel, taskId: randomUUID() }, userId)
-          ).rejects.toMatchObject({ status: 409 });
-          const afterCancellation = await sessions.messages(userId, workspaceId, session.id);
-          expect(
-            afterCancellation.data.every((message) => message.run.status === 'completed')
-          ).toBe(true);
-          expect(monthlyCredits).toHaveBeenCalledTimes(1);
-          const keys = await redis.keys(`ai:usage:${workspaceId}:*`);
-          expect(await redis.get(keys[0])).toBe('1');
-        } finally {
-          const keys = await redis.keys(`ai:*:${workspaceId}:*`);
-          await redis.del(
-            `ai:streams:${digest}`,
-            `ai:rate:${digest}`,
-            `ai:attempts:${digest}`,
-            ...(taskId ? [`ai:task:${taskId}`] : []),
-            ...keys
-          );
-          await redis.quit();
-          usage.onModuleDestroy();
-        }
-      }
-    );
   }
 );

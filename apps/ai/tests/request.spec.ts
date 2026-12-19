@@ -1,12 +1,15 @@
 import { describe, expect, it } from 'vitest';
 
-import { parseAiRequest, parseChatRequest } from '../src/ai/chat-request.dto';
+import {
+  parseClientResults,
+  parseRunCancellation,
+  parseChatRequest,
+  parseEditorGeneration,
+} from '../src/ai/chat-request.dto';
 
 const prompt = { id: 'prompt', role: 'user', parts: [{ type: 'text', text: 'Find my notes' }] };
 
 const continuation = {
-  action: 'continue',
-  workspaceId: '00000000-0000-4000-8000-000000000110',
   taskId: '00000000-0000-4000-8000-000000000111',
   token: 'a'.repeat(43),
   results: [
@@ -17,23 +20,28 @@ const continuation = {
     },
   ],
 };
+const workspace = '00000000-0000-4000-8000-000000000110';
+const session = '00000000-0000-4000-8000-000000000113';
+const run = '00000000-0000-4000-8000-000000000114';
 
 describe('assistant request protocol', () => {
-  it('accepts a continuation without replacement history', async () => {
-    expect(await parseAiRequest(continuation)).toEqual(continuation);
-  });
-  it('accepts owner-scoped cancellation without a prompt', async () => {
-    const body = {
-      action: 'cancel',
-      workspaceId: continuation.workspaceId,
-      taskId: continuation.taskId,
-    };
-    expect(await parseAiRequest(body)).toEqual(body);
-  });
-  it('preserves explicit assistant opt-in', async () => {
-    expect(await parseAiRequest({ messages: [prompt], assistantMode: true })).toMatchObject({
-      assistantMode: true,
+  it('accepts scoped browser results without replacement history', () => {
+    expect(parseClientResults(continuation, workspace, session, run)).toMatchObject({
+      ...continuation,
+      workspaceId: workspace,
+      sessionId: session,
+      runId: run,
     });
+  });
+  it('accepts owner-scoped cancellation without a prompt', () => {
+    expect(
+      parseRunCancellation({ taskId: continuation.taskId }, workspace, session, run)
+    ).toMatchObject({ workspaceId: workspace, sessionId: session, runId: run });
+  });
+  it('rejects the removed multiplexed assistant flag at the editor boundary', async () => {
+    await expect(
+      parseEditorGeneration({ messages: [prompt], assistantMode: true })
+    ).rejects.toMatchObject({ status: 400 });
   });
   it.each([
     { ...continuation, messages: [prompt] },
@@ -42,13 +50,18 @@ describe('assistant request protocol', () => {
     { ...continuation, results: [...continuation.results, ...continuation.results] },
     { ...continuation, toolDefinitions: { openNoteForEditing: {} } },
     { action: 'unknown', messages: [prompt] },
-  ])('rejects malformed or injected continuation %#', async (body) => {
-    await expect(parseAiRequest(body)).rejects.toMatchObject({ status: 400 });
+  ])('rejects malformed or injected continuation %#', (body) => {
+    expect(() => parseClientResults(body, workspace, session, run)).toThrow();
   });
-  it('bounds fresh document state before resuming', async () => {
-    await expect(
-      parseAiRequest({ ...continuation, documentState: { content: 'a'.repeat(512001) } })
-    ).rejects.toMatchObject({ status: 413 });
+  it('bounds fresh document state before resuming', () => {
+    expect(() =>
+      parseClientResults(
+        { ...continuation, documentState: { content: 'a'.repeat(512001) } },
+        workspace,
+        session,
+        run
+      )
+    ).toThrow();
   });
 });
 

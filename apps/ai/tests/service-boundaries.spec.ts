@@ -4,8 +4,6 @@ import { NestFactory } from '@nestjs/core';
 import type { UIMessageChunk } from 'ai';
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { AiController } from '../src/ai/ai.controller';
-import { AiService } from '../src/ai/ai.service';
 import { AssistantApprovalService } from '../src/ai/approval/approval.service';
 import { AssistantAdmissionService } from '../src/ai/assistant-admission.service';
 import { AssistantCancellationService } from '../src/ai/assistant-cancellation.service';
@@ -22,10 +20,7 @@ import { EditorGenerationService } from '../src/ai/editor-generation.service';
 import { AiStreamResponse } from '../src/ai/stream-response';
 import { AiError } from '../src/common/ai-error';
 import { usageConfig } from '../src/config.factory';
-import { AiRunStatus } from '../src/database/entities/ai-run.entity';
-import type { SessionRunsService } from '../src/sessions/session-runs.service';
-import { SessionCapability, type SessionsService } from '../src/sessions/sessions.service';
-import type { AssistantTaskService } from '../src/usage/assistant-task.service';
+import type { AssistantOrchestrationService } from '../src/workflow/assistant-orchestration.service';
 
 const workspaceId = '00000000-0000-4000-8000-000000000001';
 const sessionId = '00000000-0000-4000-8000-000000000002';
@@ -66,9 +61,8 @@ const cancellation = {
 };
 
 @Module({
-  controllers: [AiController, EditorGenerationController, AssistantRunsController],
+  controllers: [EditorGenerationController, AssistantRunsController],
   providers: [
-    AiService,
     AiStreamResponse,
     { provide: usageConfig.KEY, useValue: { timeoutMs: 1000 } },
     { provide: EditorGenerationService, useValue: editor },
@@ -140,7 +134,7 @@ describe('responsibility-specific HTTP routes', () => {
     expect(admission.createRun).not.toHaveBeenCalled();
     expect(results.resumeRun).not.toHaveBeenCalled();
     const legacy = await post(`${base}/messages`, approvalBody);
-    expect(legacy.status).toBe(400);
+    expect(legacy.status).toBe(404);
     await legacy.text();
     expect(approvals.resumeRun).toHaveBeenCalledTimes(1);
   });
@@ -183,20 +177,25 @@ describe('responsibility-specific HTTP routes', () => {
     expect(admission.createRun).not.toHaveBeenCalled();
   });
 
-  it('routes editor and saved-session admission directly to their owners, retaining legacy paths', async () => {
-    for (const path of ['/ai/editor/generations', '/ai']) {
+  it('routes editor and admission directly, with legacy mutation paths removed', async () => {
+    for (const path of ['/ai/editor/generations']) {
       const response = await post(path, { workspaceId, messages: [message] });
       expect(response.status).toBe(200);
       expect(response.headers.get('content-type')).toContain('text/event-stream');
       expect(await response.text()).toContain('[DONE]');
     }
-    for (const path of [`${base}/runs`, `${base}/messages`]) {
+    for (const path of [`${base}/runs`]) {
       const response = await post(path, { message });
       expect(response.status).toBe(200);
       await response.text();
     }
-    expect(editor.stream).toHaveBeenCalledTimes(2);
-    expect(admission.createRun).toHaveBeenCalledTimes(2);
+    for (const path of ['/ai', `${base}/messages`]) {
+      const response = await post(path, { message });
+      expect(response.status).toBe(404);
+      await response.text();
+    }
+    expect(editor.stream).toHaveBeenCalledTimes(1);
+    expect(admission.createRun).toHaveBeenCalledTimes(1);
     expect(admission.createRun).toHaveBeenLastCalledWith(
       { message },
       'writer',
@@ -291,38 +290,25 @@ describe('bound request validation and terminal cancellation', () => {
     ).rejects.toMatchObject({ status: 413 });
   });
 
-  it('checks live permission and task ownership even for terminal no-ops, preserving outcomes', async () => {
-    const binding = {
-      owner: { userId: 'writer', workspaceId, sessionId, runId },
-      revision: 1,
-      deadline: Date.now() + 60000,
-    };
-    const runs = {
-      controlBinding: vi.fn().mockResolvedValue(undefined),
-      checkpoint: vi.fn().mockResolvedValue(undefined),
-    };
-    const tasks = { finish: vi.fn().mockResolvedValue(undefined) };
-    const sessions = { authorize: vi.fn().mockResolvedValue(undefined) };
+  it('requires the application run identity before delegating cancellation authorization', async () => {
+    const orchestration = { cancel: vi.fn().mockResolvedValue(undefined) };
     const service = new AssistantCancellationService(
-      tasks as unknown as AssistantTaskService,
-      runs as unknown as SessionRunsService,
-      sessions as unknown as SessionsService
+      orchestration as unknown as AssistantOrchestrationService
     );
-    const body = parseRunCancellation({ taskId }, workspaceId, sessionId, runId);
+    const body = parseRunCancellation({ taskId: runId }, workspaceId, sessionId, runId);
     await service.cancelRun(body, 'writer');
-    expect(sessions.authorize).toHaveBeenCalledWith('writer', workspaceId, SessionCapability.Write);
-    expect(tasks.finish).toHaveBeenCalledWith(binding.owner, taskId, 'cancelled');
-    expect(runs.checkpoint).not.toHaveBeenCalled();
-    runs.controlBinding.mockResolvedValue(binding);
-    await service.cancelRun(body, 'writer');
-    expect(runs.checkpoint).toHaveBeenCalledWith(binding, [], AiRunStatus.Cancelled);
-    tasks.finish.mockRejectedValueOnce(new Error('wrong task'));
-    runs.checkpoint.mockClear();
-    await expect(service.cancelRun(body, 'writer')).rejects.toThrow('wrong task');
-    expect(runs.checkpoint).not.toHaveBeenCalled();
-    tasks.finish.mockClear();
-    sessions.authorize.mockRejectedValueOnce(new Error('revoked'));
+    expect(orchestration.cancel).toHaveBeenCalledWith({
+      userId: 'writer',
+      workspaceId,
+      sessionId,
+      runId,
+    });
+    orchestration.cancel.mockRejectedValueOnce(new Error('revoked'));
     await expect(service.cancelRun(body, 'writer')).rejects.toThrow('revoked');
-    expect(tasks.finish).not.toHaveBeenCalled();
+    orchestration.cancel.mockClear();
+    await expect(service.cancelRun({ ...body, taskId }, 'writer')).rejects.toMatchObject({
+      status: 409,
+    });
+    expect(orchestration.cancel).not.toHaveBeenCalled();
   });
 });

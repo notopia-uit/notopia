@@ -16,8 +16,9 @@ text generation; Notopia supplies workspace permissions, note access, editing an
 
 For request and editing sequences, see [AI flows](./flows). For provider credentials and
 examples, see [OpenRouter and OpenCode](./model-providers).
-The opt-in [Workflow foundation](./workflow-operations) has separate migration,
-private-listener and encryption requirements; it does not yet orchestrate assistants.
+The [Workflow runtime](./workflow-operations) is the sole assistant execution
+authority. It requires separate migration, private-listener and encryption setup.
+New admissions are paused by default until an operator completes the legacy drain.
 
 ## Use cases
 
@@ -27,10 +28,10 @@ private-listener and encryption requirements; it does not yet orchestrate assist
 | Generate in the editor             | A member invokes BlockNote AI with the current note context and reviews the proposed document operations.               | Editing requires workspace write access and is performed in the browser, not by the model server.                      |
 | Edit a note from chat              | A member asks the assistant to open one existing note, generate changes against its live editor state, and review them. | The target is authorized before opening and rechecked on continuation; a task cannot switch targets.                   |
 | Discover workspaces                | General chat can list the user's accessible workspaces.                                                                 | Other tools remain scoped to the validated request workspace; discovery does not change billing context.               |
-| Resume or cancel an assistant task | The browser returns the expected client-tool results to continue, or cancels the task between streams.                  | Continuation tokens are one-shot; the deadline and step budget do not reset.                                           |
+| Resume or cancel an assistant task | The initiating browser returns exact results or explicitly stops its run.                                               | Private Workflow waits are server-owned; the original deadline and step budget never reset.                            |
 | Operate the service                | An operator applies AI database migrations, configures the provider and persistent Redis, and checks readiness.         | Readiness checks PostgreSQL, Redis and the opt-in Workflow host, not the model, gRPC dependencies, or editing session. |
 
-Stateless initial generation requires workspace read access and an available billing
+Request-bound editor generation requires workspace read access and an available billing
 allowance. Sending to a shared saved session additionally requires workspace write access.
 The [flows](./flows) describe authorization, accounting, and the handoff to the editor.
 
@@ -43,8 +44,9 @@ Browser assistant / BlockNote editor
         -> OpenAI-compatible model provider
         -> note + authorization + billing (gRPC)
         -> Meilisearch (committed note content)
-        -> Redis (usage, stream leases, continuation state)
+        -> Redis (usage and execution leases only)
         -> AI PostgreSQL (shared sessions and history)
+        -> Workflow PostgreSQL (execution, private waits and persisted streams)
         <- Kafka workspace-deletion events
     <- AI SDK UI-message stream (SSE)
 
@@ -65,16 +67,17 @@ Redis is shared state, not an optional cache.
 It must be persistent, standalone Redis 6.2+ with `noeviction`; the multi-key
 Lua operations do not support Redis Cluster.
 
-| Dependency          | Responsibility                                                                                 |
-| ------------------- | ---------------------------------------------------------------------------------------------- |
-| Note gRPC           | Resolve note metadata and its workspace using the requesting user                              |
-| Authorization gRPC  | Discover workspaces and check current read/write access                                        |
-| Billing gRPC        | Resolve the workspace's `ai_credits_monthly` allowance                                         |
-| Meilisearch         | Search and read bounded, indexed content from committed notes                                  |
-| AI Redis            | Atomically reserve credits, deduplicate prompts, throttle requests and store assistant tasks   |
-| AI PostgreSQL       | Own workspace sessions, same-session messages/runs, sequence and single-active-run constraints |
-| Kafka/Redpanda      | Deliver workspace-deletion events for idempotent local cleanup                                 |
-| Document/Hocuspocus | Authorize and synchronize the browser's live editing session                                   |
+| Dependency          | Responsibility                                                                                  |
+| ------------------- | ----------------------------------------------------------------------------------------------- |
+| Note gRPC           | Resolve note metadata and its workspace using the requesting user                               |
+| Authorization gRPC  | Discover workspaces and check current read/write access                                         |
+| Billing gRPC        | Resolve the workspace's `ai_credits_monthly` allowance                                          |
+| Meilisearch         | Search and read bounded, indexed content from committed notes                                   |
+| AI Redis            | Atomically reserve credits, deduplicate prompts, throttle requests and lease execution capacity |
+| Workflow PostgreSQL | Own durable execution, private waits and persisted progress                                     |
+| AI PostgreSQL       | Own workspace sessions, same-session messages/runs, sequence and single-active-run constraints  |
+| Kafka/Redpanda      | Deliver workspace-deletion events for idempotent local cleanup                                  |
+| Document/Hocuspocus | Authorize and synchronize the browser's live editing session                                    |
 
 ### Search, editing and persistence
 
@@ -96,23 +99,23 @@ suggestions alone is not a commit; automatic commits depend on the workspace's p
 
 ## HTTP contract
 
-`POST /ai` accepts AI SDK UI messages, not OpenAI Chat Completions messages. The browser
-uses the shared UI transport directly through Traefik; there is no Next.js AI proxy.
+The browser uses the shared authenticated transport directly through Traefik;
+there is no Next.js AI proxy. Under
+`/ai/workspaces/{workspaceId}/sessions/{sessionId}`:
 
-| Request                                                    | Purpose                                   |
-| ---------------------------------------------------------- | ----------------------------------------- |
-| `messages` with `workspaceId` or `noteId`                  | Start normal chat or an editor generation |
-| Same fields plus `assistantMode: true`                     | Start a bounded workspace assistant task  |
-| `action: 'continue'`, task/token and expected tool results | Resume that task after browser work       |
-| `action: 'cancel'`, workspace/task IDs                     | Invalidate the task; returns `204`        |
+| Endpoint                            | Purpose                                                                                |
+| ----------------------------------- | -------------------------------------------------------------------------------------- |
+| `POST /runs`                        | One new user `message`, or one native decision `{runId, taskId, approvalId, approved}` |
+| `POST /runs/{runId}/client-results` | Exact pending browser results and authorized live editor context                       |
+| `POST /runs/{runId}/cancel`         | Initiator Stop with `{taskId}`; returns 204                                            |
+| `GET /runs/{runId}`                 | Authorized display-only current snapshot                                               |
+| `GET /runs/{runId}/events`          | Revision-cursored replacement snapshots, never an executable tool stream               |
 
-Initial requests end with a nonempty user prompt and a unique message ID. Workspace context
-may also come from `X-Workspace-Id`; conflicting contexts are rejected. If no context is
-supplied, the user must have exactly one accessible workspace.
-
-Assistant continuations use one-shot Redis tokens bound to the task owner, workspace and
-expected calls. The server retains the authoritative transcript; clients cannot replace
-history on continuation. Continuations retain the original timeout and cumulative step budget.
+Editor generation uses `POST /ai/editor/generations`. Legacy `POST /ai` and
+session `POST /messages` have been removed; history `GET /messages` remains.
+Bodies cannot replace server history or acting identity. The retained client-result
+`token` field is compatibility text, not a credential or one-shot Redis proof;
+private Workflow hook handles are never sent to the browser.
 
 Traefik validates the user's JWT and injects `x-forwarded-id`. The service trusts that
 gateway header, so public requests must go through Traefik. A model-provider API key is
@@ -144,7 +147,7 @@ list, so clients should deduplicate and refresh it. History starts with the newe
 messages, returns each page in ascending sequence order, and supplies a cursor for older
 messages. History must be rendered without replaying editing tools.
 
-Deletion returns 204 and removes local messages/runs. A running or awaiting-client run
+Deletion returns 204 and removes local messages/runs. A running or waiting run
 instead returns 409 with safe active-run metadata. Delete permission grants neither
 cancellation nor takeover. Workspace-deletion events perform unconditional, idempotent
 cleanup, including active runs. Checkpoints must find and lock the existing
@@ -152,7 +155,7 @@ session instead of recreating deleted rows.
 
 ### Durable session generation
 
-`POST /ai/workspaces/{workspaceId}/sessions/{sessionId}/messages` requires write access
+`POST /ai/workspaces/{workspaceId}/sessions/{sessionId}/runs` requires write access
 and streams the existing AI UI-message protocol. Its body contains one new user `message`
 (`id`, `role: 'user'`, text/attached-note `parts`), with optional `noteId` and supported
 `toolDefinitions`. Client history, assistant output and authorship fields are rejected.
@@ -164,36 +167,35 @@ do not create history; admitted prompts retain an outcome even when subsequent s
 The model receives validated saved history bounded to 100 messages and 256,000 serialized
 bytes, independently of the full paged history.
 
-Continue/cancel requests still go to `POST /ai`. For session tasks, send both `sessionId`
-and `runId` alongside the existing workspace/task fields; continuation also requires the
-one-shot token and expected results. Only the initiating user with current write access
-may continue or cancel. Other members may read the shared history, not take over execution.
-The transient `data-assistant-task` event supplies the session/run binding.
-Stateless BlockNote and legacy assistant requests keep their existing behavior.
+Only the initiating user with current write access may continue or cancel.
+Other members may read shared history/status, not take over execution. The
+transient `data-assistant-task` event supplies the trusted binding. `taskId`
+equals the application run ID, not an authorization secret.
 
 Assistant checkpoints retain partial text, completed server-tool outcomes, browser
 handoff/results and terminal status. A handoff is saved before exposing its continuation
-token, and successful completion is saved before emitting the stream finish. A completed
+metadata, and successful completion is saved before emitting the stream finish. A completed
 editing tool is not proof that its suggestions were accepted or committed.
 Transient tokens, credentials and live editor snapshots are excluded from persisted parts.
 Saved pending tools remain render-only and are omitted from new model context; saved edit
 operations are not replayed into a fresh editor.
 
-Redis still owns execution tokens, accounting and the original deadline/step budget.
-PostgreSQL owns durable history; there is no distributed transaction between them.
-Persistence failure stops the stream and attempts task invalidation. Failed cleanup is
-logged, with the original lease bounding an abandoned run. Revision checks reject stale
-callbacks. Expired runs become interrupted on access or through a bounded, 15-second
-periodic sweep; reconciliation never resumes generation or editor review automatically.
+Workflow owns execution state, waits, fixed deadline and cumulative budget;
+Redis owns accounting only. Application PostgreSQL owns history and revision fences.
+There is no distributed transaction: stable start identities and bounded
+reconciliation preserve unknown outcomes without a replacement debit or refund.
+Deletion cleanup tombstones survive the session cascade and fence late executions.
 
-For the implementation walkthrough, start with `streamRequest` in
-`apps/ai/src/ai/ai.service.ts`. It selects ordinary chat, cancellation or assistant work.
-`streamAssistantRequest` checks access, prepares either a new task
-(`prepareNewAssistantTask`) or a continuation (`prepareAssistantContinuation`), then calls
-`streamPreparedAssistantTask`. That final helper connects streaming to the save, handoff
-and finish callbacks. `createRunCheckpointWriter` keeps saves in order. The request-local
-`AssistantExecution` object tracks acquired resources so setup failures still clean up
-correctly, including failures partway through preparation.
+Disconnect detaches the assistant reader; Stop explicitly cancels. Reload uses
+authorized display-only history polling, not SDK tool-stream replay. A new browser
+never restores a fork or executes saved pending actions; an unavailable original
+editor wait expires at the original deadline. Request-bound editor generation
+still aborts on disconnect.
+
+Read `AssistantAdmissionService.createRun`, then
+`AssistantOrchestrationService.start`, `assistant.workflow.ts`, and
+`steps/generate.workflow.ts`. The generation step reuses `streamAssistantTask`;
+`steps/checkpoint.workflow.ts` applies exact responses and terminal projections.
 
 ## Credits and limits
 
@@ -202,8 +204,8 @@ continuations of that assistant task do not fetch billing again or debit another
 
 - One started generation/task costs one Notopia credit, including its tool steps and continuations.
 - Usage resets at the start of each UTC calendar month, independently of subscription renewal.
-- Cancellation or failure before generation starts can refund the reservation. After start,
-  cancellation, provider failure and timeout retain the charge.
+- Started or uncertain durable reservations are not automatically refunded or retried.
+  Request-bound editor generation can refund a reservation proven not to have started.
 - Zero allowance prevents generation; `-1` means unlimited. Default plans currently give
   Free no AI credits and Plus/Pro an allowance, but runtime enforcement uses billing's values.
 - OpenRouter/OpenCode charges and Notopia credits are separate. A free provider model does
@@ -219,9 +221,9 @@ continuations of that assistant task do not fetch billing again or debit another
 
 ## Local setup
 
-For the Kubernetes integration and its database, Redis, credential, streaming,
-and edge-security prerequisites, see the
-[homelab operator runbook](https://github.com/notopia-uit/notopia/blob/main/deploy/k8s/clusters/homelab/README.md).
+Workflow Kubernetes integration is out of scope; no Workflow chart change is
+included. Follow the [runtime operations runbook](./workflow-operations) for local
+bootstrap, drain, private networking and explicitly enabling admissions.
 
 Run commands from the repository root. Follow the project's normal local infrastructure,
 Authentik and database setup first. Compose runs infrastructure; Nx runs application services.
