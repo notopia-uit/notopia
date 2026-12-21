@@ -123,8 +123,10 @@ Approval waiting uses the existing `awaiting-client` state. Approvals handle bac
 tools only; mixed approval/browser batches are unsupported and fail closed without
 a continuation ticket. Existing browser-only continuations remain separate.
 Tool permission checks still run at execution.
-Frontend approval controls are not implemented yet; backend enforcement must not be
-mistaken for a complete user-facing flow.
+The shared assistant UI records native Approve/Deny choices locally, then the runner
+submits the entire pending set once through `/assistant/approval` on the same Chat.
+Waiting keeps Stop active. Saved approval parts are display-only; never hydrate tickets
+from history or automatically retry an uncertain approval submission.
 There is no web proxy. `GET /ai/health` (alias of `/live`) and
 `/ai/health/{live,startup,ready}` remain unauthenticated.
 

@@ -83,9 +83,12 @@ content and can lag behind unsaved editor changes.
 
 All four server tools exposed to workspace assistant tasks require approval before
 execution. The backend emits native SDK approval parts and retains the pending calls
-under the existing task. In-editor generation is unchanged. Frontend Approve/Deny
-controls are not yet implemented, so this is currently a backend contract, not a
-complete interactive approval flow.
+under the existing task. The assistant shows each tool's input with Approve/Deny
+controls. Choices update the existing Chat locally; after every pending call has a
+decision, the runner submits one batch to `/ai/assistant/approval`. There is no extra
+Submit button or automatic retry. Stop and the original task deadline remain active
+while waiting. Saved approval requests are display-only, with no live controls.
+In-editor generation and browser-tool Accept/Discard/Commit remain unchanged.
 
 The workspace assistant can use `openNoteForEditing` to open one existing note beside the
 chat. After server authorization, the browser waits for an authenticated, synchronized
@@ -207,9 +210,9 @@ periodic sweep; reconciliation never resumes generation or editor review automat
 
 For the implementation walkthrough, start with the explicit handlers in
 `apps/ai/src/ai/ai.controller.ts` and `apps/ai/src/ai/ai.service.ts`.
-`streamAssistantRequest` checks access, prepares either a new task
-(`prepareNewAssistantTask`) or a continuation (`prepareAssistantContinuation`), then calls
-`streamPreparedAssistantTask`. That final helper connects streaming to the save, handoff
+The service's new-prompt, browser-continuation and approval entry points explicitly
+prepare their respective tasks before calling `streamPreparedAssistantTask`.
+That final helper connects streaming to the save, handoff
 and finish callbacks. `createRunCheckpointWriter` keeps saves in order. The request-local
 `AssistantExecution` object tracks acquired resources so setup failures still clean up
 correctly, including failures partway through preparation.

@@ -1,7 +1,7 @@
 # Assistant tool approval — implementation plan
 
-**Status:** Backend implemented and locally verified. Frontend work is
-planned only; it is not included in the current implementation.
+**Status:** Backend and frontend implemented and locally verified. Live-stack
+Redis/PostgreSQL and authenticated-provider verification remain outstanding.
 
 The user selected approval for **all server tools exposed to assistant tasks**,
 then confirmed assistant-only scope. Editor generation remains unchanged.
@@ -82,7 +82,7 @@ review first.
 - [x] Specify complete pending-set validation, including more than one approval
       and any response containing both approval and browser-tool parts. No call
       may be silently dropped, executed twice or implicitly approved.
-- [ ] Set the UI policy: explicit submission after all decisions for the pending
+- [x] Set the UI policy: explicit submission after all decisions for the pending
       approval set are recorded, with one in-flight submission. Do not combine
       manual sending with automatic sending for the same decision.
 
@@ -316,21 +316,21 @@ Primary files:
 
 Tasks:
 
-- [ ] Render native approval-requested parts as tool-specific, accessible
+- [x] Render native approval-requested parts as tool-specific, accessible
       Approve/Deny controls; show safe relevant input and pending/resolved state.
       Render text normally rather than filtering approval parts out of messages.
-- [ ] Record decisions using `addToolApprovalResponse`, then explicitly submit
+- [x] Record decisions using `addToolApprovalResponse`, then explicitly submit
       the complete decision set through the approval route once.
-- [ ] Extend the transport to send only identity/credential/decisions, not the
+- [x] Extend the transport to send only identity/credential/decisions, not the
       browser's full message history. Leave prompt and browser-result routing intact.
-- [ ] Adapt runner state so waiting for approval does not finish the task, start
+- [x] Adapt runner state so waiting for approval does not finish the task, start
       editor review, permit a conflicting prompt or disable Stop.
-- [ ] Reuse the existing Chat instance. Coordinate submission through the runner;
+- [x] Reuse the existing Chat instance. Coordinate submission through the runner;
       do not create a second Chat or introduce competing auto-send behavior.
-- [ ] Prevent duplicate clicks/submissions. Show denial, expiry, cancellation and
+- [x] Prevent duplicate clicks/submissions. Show denial, expiry, cancellation and
       failed submission clearly; do not blindly retry an uncertain consumed claim.
-- [ ] Show saved approval requests/outcomes without active controls or replay.
-- [ ] Leave in-editor generation, editor Accept/Discard and separate Commit
+- [x] Show saved approval requests/outcomes without active controls or replay.
+- [x] Leave in-editor generation, editor Accept/Discard and separate Commit
       semantics unchanged. Tool approval is not permission to commit a document.
 
 ## 4. Verification
@@ -349,30 +349,30 @@ No live provider or paid quota is needed for automated approval tests.
 | History cannot execute            | Reload/shared-session history has no actionable approval or tool replay                                                  |
 | Editor path is unaffected         | Shared factory/editor transport regression test with no new approval gating                                              |
 
-- [ ] Add backend HTTP/parser, stream, task claim and session persistence coverage
+- [x] Add backend HTTP/parser, stream, task claim and session persistence coverage
       for the approval contract and invariants above.
-- [ ] Add frontend control/transport/runner coverage, including multiple pending
+- [x] Add frontend control/transport/runner coverage, including multiple pending
       approvals and mixed-batch rejection.
 - [ ] Run the existing Redis/PostgreSQL integration tests when their dependencies
       are available; report skips as limitations, not evidence of persistence safety.
-- [ ] Manually verify approve, deny, Stop and history reload in the assistant UI;
-      smoke-test the existing browser editor handoff.
-- [ ] Run `nx lint ai --fix`, `nx lint packages/ui --fix`, `nx lint api`.
-- [ ] Run AI/UI tests and AI/UI/web typechecks. Add web lint/tests if web code changes.
-- [ ] Run `git diff --check`.
+- [x] Verify rendered approve, deny, Stop and saved history in the deterministic
+      browser fixture; rerun the existing real-editor handoff fixture.
+- [x] Run `nx lint ai --fix`, `nx lint packages/ui --fix`, `nx lint api`.
+- [x] Run AI/UI tests and AI/UI/web typechecks. Add web lint/tests if web code changes.
+- [x] Run `git diff --check`.
 
 ## 5. Documentation and completion
 
-- [ ] Update service endpoint/flow docs and `apps/ai/HOW_TO_ADD_TOOLS.md`.
-- [ ] Document selected tool policy, waiting behavior, decision endpoint and the
+- [x] Update service endpoint/flow docs and `apps/ai/HOW_TO_ADD_TOOLS.md`.
+- [x] Document selected tool policy, waiting behavior, decision endpoint and the
       distinction between approval, browser-tool completion and editor review.
-- [ ] Report modified endpoints, frontend behavior and verification limitations.
+- [x] Report modified endpoints, frontend behavior and verification limitations.
 
 Done means the assistant can request a decision, enforce it server-side while
 preventing duplicate submission/execution within its existing task, and present a clear frontend response, without
 changing the in-editor AI flow or reintroducing Workflow.
 
-## Backend delivery and remaining frontend work
+## Delivery and verification limits
 
 The user authorized backend implementation and explicitly selected all assistant
 server tools, excluding editor generation. The source contract and generated
@@ -384,7 +384,8 @@ Verification:
 - `nx gen api` and `nx lint api`: pass.
 - AI typecheck and `nx lint ai --fix`: pass.
 - AI tests after removing browser integration: 146 pass; 36 Redis/PostgreSQL-dependent tests skipped.
-- UI typecheck and regression tests: pass (47 tests).
+- UI typecheck and tests with frontend approval coverage: pass (57 tests).
+- Web typecheck: pass.
 - `git diff --check`: pass.
 
 The SDK mock-provider tests exercise all exposed server tools, native approve/deny,
@@ -394,7 +395,25 @@ continuation. Mixed-batch handoff was subsequently removed at the user's request
 regressions now check rejection instead. Zero-step suspension is no longer allowed.
 The infrastructure-dependent suites remain required before deployment.
 
-Frontend approval rendering, transport submission and live Chat/runner integration
-remain unimplemented. Their browser verification is still outstanding; existing
-UI regression tests do not establish that future integration. No frontend source,
-dependencies, versions, database migrations or Workflow components were changed.
+The user subsequently authorized frontend completion. Native controls record local
+choices on the existing Chat; the runner waits for the complete pending set and
+sends one decision-only request. Stop, disposal and the original deadline disable
+decisions and cancel the live task. Failed submissions are not automatically replayed.
+
+Frontend evidence:
+
+- Real SDK Chat/runner tests cover partial and concurrent choices, duplicate clicks,
+  blocked conflicting prompts, Stop/disposal, expiry, uncertain responses and inert history.
+- Transport tests verify the exact approval URL, authentication and body whitelist
+  for browser-memory and saved-session requests.
+- Firefox fixture `packages/ui/tests/browser/assistant-approval.html` exercises the
+  actual AssistantView, shared hook/runner and transport with deterministic SSE
+  responses: native controls, input display, local choices, one batch, denial, Stop
+  and render-only saved approval requests.
+- The existing real BlockNote/Yjs editor fixture passes, including Accept/Discard,
+  collaborative changes, browser continuation and saved-history safeguards.
+
+Logs are under `tmp/ai/approval-{complete-checks,frontend-lint,browser-results,editor-browser-regression}.log`.
+Browser responses are fixtures, not a live authenticated backend/provider. They do
+not establish real Redis/PostgreSQL durability, live gateway authentication or Commit
+RPC behavior. No dependencies, versions, migrations or Workflow components changed.

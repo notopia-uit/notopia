@@ -21,6 +21,49 @@ function mockFetch() {
 }
 
 describe('session assistant transport', () => {
+  it.each([undefined, 'session'])(
+    'routes approval decisions without history: session=%s',
+    async (sessionId) => {
+      const fetch = mockFetch();
+      const decisions = [{ id: 'approval', approved: false }];
+      await createAssistantTransport('/ai', 'workspace', sessionId).sendMessages({
+        ...request,
+        body: {
+          taskId: 'task',
+          token: 'ticket',
+          decisions,
+          sessionId: 'spoof',
+          runId: 'run',
+          messages: [prompt],
+          toolDefinitions: { private: true },
+          documentState: 'private',
+        },
+      });
+      expect(fetch.mock.calls[0][0]).toBe('/ai/assistant/approval');
+      expect(JSON.parse(fetch.mock.calls[0][1].body)).toEqual({
+        workspaceId: 'workspace',
+        taskId: 'task',
+        token: 'ticket',
+        decisions,
+        ...(sessionId && { sessionId, runId: 'run' }),
+      });
+      expect(new Headers(fetch.mock.calls[0][1].headers).get('authorization')).toBe(
+        'Bearer test-token'
+      );
+    }
+  );
+
+  it('rejects approval submission without a live session run', async () => {
+    const fetch = mockFetch();
+    await expect(
+      createAssistantTransport('/ai', 'workspace', 'session').sendMessages({
+        ...request,
+        body: { taskId: 'task', token: 'ticket', decisions: [{ id: 'approval', approved: true }] },
+      })
+    ).rejects.toThrow('live assistant run');
+    expect(fetch).not.toHaveBeenCalled();
+  });
+
   it('routes continuation results and live context without replacement history', async () => {
     const fetch = mockFetch();
     await createAssistantTransport('/ai', 'workspace').sendMessages({

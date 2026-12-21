@@ -98,6 +98,11 @@ room. The assistant transport sends server-issued continuation tokens and matchi
 never replacement history. `AssistantAiBridge` uses BlockNote's exported full-document
 request/executor helpers and fork-based accept/reject; do not implement snapshot rollback.
 Its guarded, delay-free executors prevent queued operations from running after Stop/review.
+Backend-tool approvals use native tool parts and `addToolApprovalResponse` on that same
+Chat. The runner keeps the task busy while collecting all choices, then sends one batch
+through `/assistant/approval`; automatic sending stays disabled. Tickets stay private to
+the live runner, never saved history. Stop/expiry/disposal disable controls and cancel.
+Do not retry an uncertain decision submission or gate browser editing tools this way.
 Resolve suggestions before another prompt or Commit. API/WebSocket URLs come from web props.
 The deterministic real-editor browser fixture lives in `tests/browser/`; setup and evidence
 limits are documented in `docs/ai/ASSISTANT_NOTE_EDITING.md`.

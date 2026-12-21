@@ -9,6 +9,21 @@ export function createAssistantTransport(api: string, workspaceId: string, sessi
     headers: async () => ({ Authorization: `Bearer ${await fetchAccessTokenClientSide()}` }),
     fetch: fetchAi,
     prepareSendMessagesRequest: ({ messages, body }) => {
+      if (body?.decisions) {
+        const { taskId, token, decisions, runId } = body;
+        if (sessionId && typeof runId !== 'string')
+          throw new Error('The live assistant run is missing.');
+        return {
+          api: `${api.replace(/\/$/, '')}/assistant/approval`,
+          body: {
+            workspaceId,
+            taskId,
+            token,
+            decisions,
+            ...(sessionId && { sessionId, runId }),
+          },
+        };
+      }
       if (body?.action === 'continue') {
         const { taskId, token, results, noteId, documentState, toolDefinitions, runId } = body;
         if (sessionId && typeof runId !== 'string')
