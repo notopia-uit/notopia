@@ -812,6 +812,30 @@ export type AiAiContinuation = {
     toolDefinitions?: AiAiToolDefinitions;
 };
 
+export type AiAiApproval = {
+    workspaceId: string;
+    taskId: string;
+    /**
+     * Supply together with runId for a saved-session task
+     */
+    sessionId?: string;
+    /**
+     * Supply together with sessionId for a saved-session task
+     */
+    runId?: string;
+    /**
+     * Existing single-use task credential from the live approval handoff
+     */
+    token: string;
+    /**
+     * Unique approval IDs covering exactly the server-owned pending approval set
+     */
+    decisions: Array<{
+        id: string;
+        approved: boolean;
+    }>;
+};
+
 export type AiWorkspaceId = string;
 
 export type AiTaskId = string;
@@ -3875,6 +3899,75 @@ export type ContinueAssistantTaskResponses = {
 };
 
 export type ContinueAssistantTaskResponse = ContinueAssistantTaskResponses[keyof ContinueAssistantTaskResponses];
+
+export type SubmitAssistantApprovalData = {
+    body: AiAiApproval;
+    headers?: {
+        /**
+         * Optional workspace hint; must agree with resolved request context
+         */
+        'X-Workspace-Id'?: string;
+    };
+    path?: never;
+    query?: never;
+    url: '/ai/assistant/approval';
+};
+
+export type SubmitAssistantApprovalErrors = {
+    /**
+     * Bad Request Error response
+     */
+    400: AiError;
+    /**
+     * Unauthorized Error response
+     */
+    401: {
+        [key: string]: unknown;
+    };
+    /**
+     * Forbidden Error response
+     */
+    403: AiError;
+    /**
+     * Not Found Error response
+     */
+    404: AiError;
+    /**
+     * Conflict: activeRunConflict, duplicateMessageId, staleSessionVersion, or invalidTaskState. No generation or additional charge is admitted. An active run blocks both new sends and deletion. Continuation replay/expiry is rejected.
+     */
+    409: {
+        code: 'activeRunConflict' | 'duplicateMessageId' | 'staleSessionVersion' | 'invalidTaskState';
+        message: string;
+        activeRun?: AiAiRun;
+    };
+    /**
+     * Request exceeds 512000 UTF-8 JSON bytes
+     */
+    413: AiError;
+    /**
+     * Per-user request or concurrent generation limit exceeded
+     */
+    429: AiError;
+    /**
+     * Internal Server Error response
+     */
+    500: AiError;
+    /**
+     * Required authorization, persistence, quota or model dependency unavailable; fail closed
+     */
+    503: AiError;
+};
+
+export type SubmitAssistantApprovalError = SubmitAssistantApprovalErrors[keyof SubmitAssistantApprovalErrors];
+
+export type SubmitAssistantApprovalResponses = {
+    /**
+     * AI SDK v6 UIMessage SSE stream, not a JSON message list. Use specialized AI SDK transport, not the generated JSON SDK, for consumption. Events are data JSON chunks ending with data [DONE]. Task/continuation data are transient and private to the initiating browser; never expose credentials through history. A disconnect aborts generation, not a resumable stream. Errors after headers use stream error parts; persisted partial output records the terminal outcome.
+     */
+    200: string;
+};
+
+export type SubmitAssistantApprovalResponse = SubmitAssistantApprovalResponses[keyof SubmitAssistantApprovalResponses];
 
 export type CancelAssistantTaskData = {
     body: AiAiCancellation;

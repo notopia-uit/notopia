@@ -32,6 +32,8 @@ paths:
     $ref: ./paths/assistant_chat.yaml
   /ai/assistant/continue:
     $ref: ./paths/assistant_continue.yaml
+  /ai/assistant/approval:
+    $ref: ./paths/assistant_approval.yaml
   /ai/assistant/cancel:
     $ref: ./paths/assistant_cancel.yaml
   /ai/workspaces/{workspaceId}/sessions:

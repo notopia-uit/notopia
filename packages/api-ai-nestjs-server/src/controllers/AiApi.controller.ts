@@ -2,7 +2,7 @@ import { Body, Controller, DefaultValuePipe, Post, Param, ParseIntPipe, ParseFlo
 import { Observable } from 'rxjs';
 import { Cookies, Headers } from '../decorators';
 import { AiApi } from '../api';
-import { AiCancellation, AiContinuation, StatelessAiChat,  } from '../models';
+import { AiApproval, AiCancellation, AiContinuation, StatelessAiChat,  } from '../models';
 
 @Controller()
 export class AiApiController {
@@ -26,6 +26,11 @@ export class AiApiController {
   @Post('/ai/editor/chat')
   streamEditorChat(@Body() statelessAiChat: StatelessAiChat, @Headers('X-Workspace-Id') xWorkspaceId: string | undefined, @Req() request: Request): string | Promise<string> | Observable<string> {
     return this.aiApi.streamEditorChat(statelessAiChat, xWorkspaceId, request);
+  }
+
+  @Post('/ai/assistant/approval')
+  submitAssistantApproval(@Body() aiApproval: AiApproval, @Headers('X-Workspace-Id') xWorkspaceId: string | undefined, @Req() request: Request): string | Promise<string> | Observable<string> {
+    return this.aiApi.submitAssistantApproval(aiApproval, xWorkspaceId, request);
   }
 
 } 

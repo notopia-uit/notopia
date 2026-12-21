@@ -674,6 +674,18 @@ export const zAiAiContinuation = z.object({
     toolDefinitions: zAiAiToolDefinitions.optional()
 });
 
+export const zAiAiApproval = z.object({
+    workspaceId: z.uuid(),
+    taskId: z.uuid(),
+    sessionId: z.uuid().optional(),
+    runId: z.uuid().optional(),
+    token: z.string().min(32).max(200),
+    decisions: z.array(z.object({
+        id: z.string().min(1).max(200),
+        approved: z.boolean()
+    })).min(1).max(20)
+});
+
 export const zAiWorkspaceId = z.uuid();
 
 export const zAiTaskId = z.uuid();
@@ -1615,6 +1627,17 @@ export const zContinueAssistantTaskHeaders = z.object({
  * AI SDK v6 UIMessage SSE stream, not a JSON message list. Use specialized AI SDK transport, not the generated JSON SDK, for consumption. Events are data JSON chunks ending with data [DONE]. Task/continuation data are transient and private to the initiating browser; never expose credentials through history. A disconnect aborts generation, not a resumable stream. Errors after headers use stream error parts; persisted partial output records the terminal outcome.
  */
 export const zContinueAssistantTaskResponse = z.string();
+
+export const zSubmitAssistantApprovalBody = zAiAiApproval;
+
+export const zSubmitAssistantApprovalHeaders = z.object({
+    'X-Workspace-Id': z.uuid().optional()
+});
+
+/**
+ * AI SDK v6 UIMessage SSE stream, not a JSON message list. Use specialized AI SDK transport, not the generated JSON SDK, for consumption. Events are data JSON chunks ending with data [DONE]. Task/continuation data are transient and private to the initiating browser; never expose credentials through history. A disconnect aborts generation, not a resumable stream. Errors after headers use stream error parts; persisted partial output records the terminal outcome.
+ */
+export const zSubmitAssistantApprovalResponse = z.string();
 
 export const zCancelAssistantTaskBody = zAiAiCancellation;
 

@@ -14,6 +14,8 @@ decorators/cookies-decorator.ts
 decorators/headers-decorator.ts
 decorators/index.ts
 index.ts
+models/ai-approval-decisions-inner.ts
+models/ai-approval.ts
 models/ai-attached-note-part-data.ts
 models/ai-attached-note-part.ts
 models/ai-cancellation.ts

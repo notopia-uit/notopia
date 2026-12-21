@@ -414,7 +414,7 @@ describe('durable generation orchestration and failure boundaries', () => {
     expect(chunks.some((chunk) => chunk.type === 'finish')).toBe(false);
   });
 
-  it('checkpoints a completed server tool before the final answer', async () => {
+  it('checkpoints a pending server approval instead of executing the tool', async () => {
     const harness = setup();
     const finish = {
       type: 'finish',
@@ -462,10 +462,11 @@ describe('durable generation orchestration and failure boundaries', () => {
       harness.saved.some((message) =>
         message.parts.some(
           (part) =>
-            part.type === 'tool-getNote' && 'state' in part && part.state === 'output-available'
+            part.type === 'tool-getNote' && 'state' in part && part.state === 'approval-requested'
         )
       )
     ).toBe(true);
-    expect(harness.status()).toBe(AiRunStatus.Completed);
+    expect(harness.status()).toBe(AiRunStatus.AwaitingClient);
+    expect(provider.model.doStreamCalls).toHaveLength(1);
   });
 });

@@ -1,0 +1,46 @@
+type: object
+additionalProperties: false
+required: [workspaceId, taskId, token, decisions]
+properties:
+  workspaceId:
+    type: string
+    format: uuid
+    example: 00000000-0000-4000-8000-000000000001
+  taskId:
+    type: string
+    format: uuid
+    example: 00000000-0000-4000-8000-000000000002
+  sessionId:
+    type: string
+    format: uuid
+    example: 00000000-0000-4000-8000-000000000003
+    description: Supply together with runId for a saved-session task
+  runId:
+    type: string
+    format: uuid
+    example: 00000000-0000-4000-8000-000000000004
+    description: Supply together with sessionId for a saved-session task
+  token:
+    type: string
+    minLength: 32
+    maxLength: 200
+    description: Existing single-use task credential from the live approval handoff
+    example: example-task-token-not-a-real-credential
+  decisions:
+    type: array
+    minItems: 1
+    maxItems: 20
+    description: Unique approval IDs covering exactly the server-owned pending approval set
+    items:
+      type: object
+      additionalProperties: false
+      required: [id, approved]
+      properties:
+        id:
+          type: string
+          minLength: 1
+          maxLength: 200
+          example: approval_read_note
+        approved:
+          type: boolean
+          example: true

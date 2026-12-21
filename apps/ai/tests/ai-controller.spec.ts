@@ -23,6 +23,12 @@ const continuation = {
   results: [{ toolCallId: 'open', toolName: 'openNoteForEditing', output: { ready: true } }],
 };
 const cancellation = { action: 'cancel', workspaceId, taskId };
+const approval = {
+  workspaceId,
+  taskId,
+  token: 'a'.repeat(43),
+  decisions: [{ id: 'approval', approved: true }],
+};
 
 function stream() {
   return Promise.resolve(
@@ -40,6 +46,7 @@ const service = {
   streamBlockNoteChat: vi.fn(stream),
   streamAssistantChat: vi.fn(stream),
   continueAssistantTask: vi.fn(stream),
+  submitAssistantApproval: vi.fn(stream),
   cancelAssistantTask: vi.fn().mockResolvedValue(undefined),
   streamSessionRequest: vi.fn(stream),
 };
@@ -120,6 +127,21 @@ describe('explicit AI HTTP endpoints', () => {
     expect(service.cancelAssistantTask).toHaveBeenCalledWith(cancellation, 'user', workspaceId);
   });
 
+  it('submits decisions only through the approval handler', async () => {
+    const response = await post('/assistant/approval', approval);
+    expect(response.status).toBe(200);
+    expect(response.headers.get('content-type')).toContain('text/event-stream');
+    await response.text();
+    expect(service.submitAssistantApproval).toHaveBeenCalledWith(
+      approval,
+      'user',
+      expect.any(AbortSignal),
+      workspaceId
+    );
+    expect(service.continueAssistantTask).not.toHaveBeenCalled();
+    expect(service.streamAssistantChat).not.toHaveBeenCalled();
+  });
+
   it('preserves the saved-session prompt route', async () => {
     const response = await post(`/workspaces/${workspaceId}/sessions/${sessionId}/messages`, {
       message: prompt,
@@ -141,6 +163,13 @@ describe('explicit AI HTTP endpoints', () => {
     ['/assistant/chat', { messages: [prompt], assistantMode: true }],
     ['/assistant/continue', cancellation],
     ['/assistant/cancel', continuation],
+    ['/assistant/approval', continuation],
+    ['/assistant/approval', { ...approval, messages: [prompt] }],
+    [
+      '/assistant/approval',
+      { ...approval, decisions: [...approval.decisions, ...approval.decisions] },
+    ],
+    ['/assistant/approval', { ...approval, sessionId }],
   ])('rejects a mismatched request on %s', async (path, body) => {
     const response = await post(path, body);
     expect(response.status).toBe(400);
@@ -148,15 +177,18 @@ describe('explicit AI HTTP endpoints', () => {
     for (const handler of Object.values(service)) expect(handler).not.toHaveBeenCalled();
   });
 
-  it.each(['/editor/chat', '/assistant/chat', '/assistant/continue', '/assistant/cancel'])(
-    'requires gateway identity on %s',
-    async (path) => {
-      const response = await post(path, {}, false);
-      expect(response.status).toBe(401);
-      await response.text();
-      for (const handler of Object.values(service)) expect(handler).not.toHaveBeenCalled();
-    }
-  );
+  it.each([
+    '/editor/chat',
+    '/assistant/chat',
+    '/assistant/continue',
+    '/assistant/cancel',
+    '/assistant/approval',
+  ])('requires gateway identity on %s', async (path) => {
+    const response = await post(path, {}, false);
+    expect(response.status).toBe(401);
+    await response.text();
+    for (const handler of Object.values(service)) expect(handler).not.toHaveBeenCalled();
+  });
 
   it('removes the multiplexed root route', async () => {
     const response = await post('', { messages: [prompt] });

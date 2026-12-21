@@ -3,12 +3,7 @@ import { createHash, randomBytes, randomUUID } from 'node:crypto';
 import { Injectable } from '@nestjs/common';
 import type { UIMessage } from 'ai';
 
-import type {
-  AssistantTask,
-  PendingClientCall,
-  TaskOutcome,
-  TaskOwner,
-} from '#/ai/assistant-task.types';
+import type { AssistantTask, PendingCall, TaskOutcome, TaskOwner } from '#/ai/assistant-task.types';
 import { AiError } from '#/common/ai-error';
 
 import { CLAIM_TASK, CREATE_TASK, FINISH_TASK, SUSPEND_TASK } from './assistant-task.scripts';
@@ -70,7 +65,7 @@ export class AssistantTaskService {
     taskId: string,
     revision: number,
     messages: UIMessage[],
-    pendingCalls: PendingClientCall[],
+    pendingCalls: PendingCall[],
     targetNoteId: string | undefined,
     stepsUsed: number
   ) {

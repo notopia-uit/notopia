@@ -25,6 +25,18 @@ live in `tool-context.ts`; reuse them rather than duplicating authorization/erro
 New data sources belong in top-level NestJS modules. Internal service calls use existing
 gRPC contracts; adding a tool must not silently add dependencies on public REST endpoints.
 
+Assistant assembly marks every exposed server tool `needsApproval: true`; leave the
+shared factory's `execute` intact. The SDK executes it only after validated decisions
+on `POST /ai/assistant/approval`. Editor generation uses the same factories without
+this policy. `listWorkspaces` remains excluded from assistant tasks.
+
+Approval requests suspend the existing task and emit `data-assistant-approval` with
+the one-shot ticket and `approvalIds`. The decision body contains workspace/task IDs,
+the ticket token, paired session/run IDs when applicable, and `decisions: [{ id,
+approved }]`. Clients cannot supply replacement history or tool inputs. Match the
+entire pending approval set before merging native `approval-responded` parts.
+Browser tools still use `/assistant/continue`; they are not server approvals.
+
 The AI service merges server tools with the allowlisted BlockNote client editing tool.
 Only `applyDocumentOperations` definitions are accepted and only for users with write
 permission. These operations execute in the browser. Reuse BlockNote's exported integration

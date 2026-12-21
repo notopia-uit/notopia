@@ -1,3 +1,5 @@
+export * from './ai-approval';
+export * from './ai-approval-decisions-inner';
 export * from './ai-attached-note-part';
 export * from './ai-attached-note-part-data';
 export * from './ai-cancellation';

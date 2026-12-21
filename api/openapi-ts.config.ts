@@ -12,6 +12,7 @@ export default defineConfig({
             (operation.path === '/ai/editor/chat' ||
               operation.path === '/ai/assistant/chat' ||
               operation.path === '/ai/assistant/continue' ||
+              operation.path === '/ai/assistant/approval' ||
               operation.path === '/ai/workspaces/{workspaceId}/sessions/{sessionId}/messages')
           ) {
             return [];

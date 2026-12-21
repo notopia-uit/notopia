@@ -14,7 +14,7 @@ OpenRouter and OpenCode model configuration:
 
 | Module | Role |
 | --- | --- |
-| `ai/` | Explicit editor/assistant/continuation/cancel routes, validation, tools, AI SDK v6 stream |
+| `ai/` | Explicit editor/assistant/approval/continuation/cancel routes, validation, tools, AI SDK v6 stream |
 | `note/` | User-aware note metadata and workspace lookups over gRPC |
 | `authorization/` | Workspace discovery, read/write permission checks |
 | `billing/` | Uncached workspace entitlements and live upgrade plan lookup over gRPC |
@@ -88,7 +88,8 @@ history or client authorship. Load validated, bounded model context from Postgre
 `session-transcript.ts` strips transient task events, credentials and live document
 snapshots. Saved unresolved tools are display-only, not fresh model/browser requests.
 
-Session continuations/cancellations use `POST /ai/assistant/continue` and
+Session approvals/continuations/cancellations use `POST /ai/assistant/approval`,
+`POST /ai/assistant/continue` and
 `POST /ai/assistant/cancel`, with paired `sessionId` and
 `runId` in addition to existing fields. Both durable state and Redis must match the
 workspace/session/run/initiating user. Redis remains the authority for one-shot tokens,
@@ -112,6 +113,18 @@ Browser → Traefik JWT middleware → explicit chat/continuation route → LLM 
 `POST /ai/editor/chat` owns in-editor generation; `POST /ai/assistant/chat` starts
 browser-memory assistant tasks. Saved-session prompts retain their messages route.
 There is no multiplexed `POST /ai` route or `assistantMode` request flag.
+Service entry points explicitly prepare new prompts, apply browser results, or
+apply approval decisions. Share context, task claiming, checkpoints and cleanup,
+not request-body dispatch between those flows.
+All exposed assistant server tools require native SDK approval. Shared editor tool
+factories remain ungated. Approval decisions accept only the exact retained pending
+set and existing single-use task credential; never accept client replacement history.
+Approval waiting uses the existing `awaiting-client` state. Approvals handle backend
+tools only; mixed approval/browser batches are unsupported and fail closed without
+a continuation ticket. Existing browser-only continuations remain separate.
+Tool permission checks still run at execution.
+Frontend approval controls are not implemented yet; backend enforcement must not be
+mistaken for a complete user-facing flow.
 There is no web proxy. `GET /ai/health` (alias of `/live`) and
 `/ai/health/{live,startup,ready}` remain unauthenticated.
 

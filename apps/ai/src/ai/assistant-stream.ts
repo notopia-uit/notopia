@@ -15,7 +15,12 @@ import {
 } from 'ai';
 import { z } from 'zod';
 
-import type { AssistantTask, PendingClientCall, TaskOutcome } from './assistant-task.types';
+import type {
+  AssistantTask,
+  PendingCall,
+  PendingClientCall,
+  TaskOutcome,
+} from './assistant-task.types';
 
 interface AssistantStreamOptions {
   task: AssistantTask;
@@ -27,7 +32,7 @@ interface AssistantStreamOptions {
   authorize(noteId: string, currentTarget?: string): Promise<string>;
   suspend(
     messages: UIMessage[],
-    calls: PendingClientCall[],
+    calls: PendingCall[],
     target: string | undefined,
     steps: number
   ): Promise<{ taskId: string; token: string; expiresAt: number }>;
@@ -44,6 +49,11 @@ export async function streamAssistantTask(
   const abort = new AbortController();
   const signal = AbortSignal.any([options.signal, abort.signal]);
   const messages = await convertToModelMessages(injectDocumentStateMessages(task.messages));
+  const lastAssistant = task.messages.at(-1);
+  const continuingApproval =
+    lastAssistant?.role === 'assistant' &&
+    lastAssistant.parts.some((part) => 'state' in part && part.state === 'approval-responded');
+  const prefix = continuingApproval ? task.messages.slice(0, -1) : task.messages;
   const timer = setTimeout(
     () => abort.abort(new Error('Assistant task expired')),
     Math.max(0, task.deadline - Date.now())
@@ -56,7 +66,8 @@ export async function streamAssistantTask(
   let transcript: UIMessage[] = [];
   let recording: Promise<void> | undefined;
   let persistenceError: unknown;
-  const pending: PendingClientCall[] = [];
+  const pending: PendingCall[] = [];
+  const serverCalls = new Map<string, PendingClientCall>();
   const hidden = new Set<string>();
   const terminate = async (outcome: TaskOutcome) => {
     if (terminal) return;
@@ -106,8 +117,9 @@ export async function streamAssistantTask(
         });
         let stream = result.toUIMessageStream({
           generateMessageId: randomUUID,
+          ...(continuingApproval && { originalMessages: task.messages }),
           onFinish: ({ messages: recorded, isAborted }) => {
-            transcript = [...task.messages, ...recorded];
+            transcript = continuingApproval ? recorded : [...task.messages, ...recorded];
             failed ||= isAborted;
           },
           onError: (error) => {
@@ -125,11 +137,12 @@ export async function streamAssistantTask(
             let toolStates = '';
             for await (const message of readUIMessageStream({
               stream: snapshots,
+              ...(continuingApproval && { message: structuredClone(lastAssistant) }),
               onError: () => {
                 failed = true;
               },
             })) {
-              transcript = [...task.messages, structuredClone(message)];
+              transcript = [...prefix, structuredClone(message)];
               const bytes = JSON.stringify(message).length;
               const states = message.parts
                 .filter((part) => 'state' in part && part.state !== 'input-streaming')
@@ -163,7 +176,8 @@ export async function streamAssistantTask(
           if (chunk.type === 'tool-input-delta' && hidden.has(chunk.toolCallId)) continue;
           if (chunk.type === 'tool-input-available') {
             if (chunk.toolName === 'openNoteForEditing') {
-              if (pending.length) throw new Error('Only one target handoff is allowed per step');
+              if (pending.some((call) => call.toolName === 'openNoteForEditing'))
+                throw new Error('Only one target handoff is allowed per step');
               const input = z.object({ noteId: z.uuid() }).parse(chunk.input);
               target = await options.authorize(input.noteId, target);
               pending.push({ toolCallId: chunk.toolCallId, toolName: chunk.toolName, input });
@@ -174,8 +188,21 @@ export async function streamAssistantTask(
                 toolName: chunk.toolName,
                 input: chunk.input,
               });
+            } else if (options.tools[chunk.toolName]?.needsApproval) {
+              serverCalls.set(chunk.toolCallId, {
+                toolCallId: chunk.toolCallId,
+                toolName: chunk.toolName,
+                input: chunk.input,
+              });
             }
           }
+          if (chunk.type === 'tool-approval-request') {
+            const call = serverCalls.get(chunk.toolCallId);
+            if (!call || pending.some((entry) => entry.toolCallId === chunk.toolCallId))
+              throw new Error('Unexpected assistant approval request');
+            pending.push({ ...call, approvalId: chunk.approvalId });
+          }
+          if (pending.length > 20) throw new Error('Too many pending assistant calls');
           if (chunk.type === 'finish') finishChunk = chunk;
           else controller.enqueue(chunk);
         }
@@ -184,13 +211,24 @@ export async function streamAssistantTask(
         signal.throwIfAborted();
         if (failed) await terminate('failed');
         else if (pending.length) {
+          const approvals = pending.filter((call) => 'approvalId' in call);
+          if (approvals.length && approvals.length !== pending.length)
+            throw new Error('Mixed approval and browser calls are not supported.');
           const continuation = await options.suspend(transcript, pending, target, steps);
           signal.throwIfAborted();
-          controller.enqueue({
-            type: 'data-assistant-continuation',
-            data: continuation,
-            transient: true,
-          });
+          controller.enqueue(
+            approvals.length
+              ? {
+                  type: 'data-assistant-approval',
+                  data: { ...continuation, approvalIds: approvals.map((call) => call.approvalId) },
+                  transient: true,
+                }
+              : {
+                  type: 'data-assistant-continuation',
+                  data: continuation,
+                  transient: true,
+                }
+          );
           terminal = true;
         } else await terminate('completed');
         if (!failed && finishChunk) controller.enqueue(finishChunk);

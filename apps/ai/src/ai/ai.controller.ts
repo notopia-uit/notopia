@@ -19,6 +19,7 @@ import { usageConfig } from '#/config.factory';
 
 import { AiService } from './ai.service';
 import {
+  parseAssistantApproval,
   parseAssistantCancellation,
   parseAssistantContinuation,
   parseChatRequest,
@@ -101,6 +102,24 @@ export class AiController {
       workspaceId
     );
     res.status(204).end();
+  }
+
+  @Post('assistant/approval')
+  @UseGuards(HttpUserGuard)
+  async approveAssistant(
+    @Body() input: unknown,
+    @ReqUser() user: User,
+    @Res() res: Response,
+    @Headers('x-workspace-id') workspaceId?: string
+  ): Promise<void> {
+    return this.respond(res, async (signal) =>
+      this.aiService.submitAssistantApproval(
+        await parseAssistantApproval(input),
+        user.id,
+        signal,
+        workspaceId
+      )
+    );
   }
 
   @Post('workspaces/:workspaceId/sessions/:sessionId/messages')

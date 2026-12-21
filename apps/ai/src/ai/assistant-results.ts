@@ -20,6 +20,7 @@ export function applyAssistantResults(
     );
   };
   if (
+    task.pendingCalls.some((call) => 'approvalId' in call) ||
     body.taskId !== task.id ||
     body.workspaceId !== task.owner.workspaceId ||
     body.sessionId !== task.owner.sessionId ||

@@ -64,6 +64,21 @@ export function persistedMessage(message: UIMessage): UIMessage {
       if (part.state === 'output-available' && 'output' in part)
         safe.output = publicJson(part.output);
       if (part.state === 'output-error') safe.errorText = 'The tool did not complete.';
+      if (
+        'approval' in part &&
+        part.approval &&
+        typeof part.approval.id === 'string' &&
+        part.approval.id.length > 0 &&
+        part.approval.id.length <= 200
+      ) {
+        safe.approval = {
+          id: part.approval.id,
+          ...('approved' in part.approval &&
+            typeof part.approval.approved === 'boolean' && {
+              approved: part.approval.approved,
+            }),
+        };
+      }
       parts.push(safe as UIMessage['parts'][number]);
     }
   }

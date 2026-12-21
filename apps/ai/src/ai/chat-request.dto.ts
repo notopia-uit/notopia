@@ -63,9 +63,32 @@ const continuationSchema = z.strictObject({
   toolDefinitions: requestSchema.shape.toolDefinitions,
 });
 const cancellationSchema = z.strictObject({ ...taskContext, action: z.literal('cancel') });
+const approvalSchema = z.strictObject({
+  ...taskContext,
+  token: z.string().min(32).max(200),
+  decisions: z
+    .array(z.strictObject({ id: z.string().min(1).max(200), approved: z.boolean() }))
+    .min(1)
+    .max(20)
+    .refine(
+      (decisions) => new Set(decisions.map((decision) => decision.id)).size === decisions.length
+    ),
+});
 
+export type AssistantApprovalBody = z.infer<typeof approvalSchema>;
 export type AssistantContinuationBody = z.infer<typeof continuationSchema>;
 export type AssistantCancellationBody = z.infer<typeof cancellationSchema>;
+export async function parseAssistantApproval(input: unknown): Promise<AssistantApprovalBody> {
+  if (Buffer.byteLength(JSON.stringify(input) ?? '') > 512000) {
+    throw new AiError(413, 'requestTooLarge', 'AI requests must be at most 500 KB.');
+  }
+  const parsed = await approvalSchema.safeParseAsync(input);
+  if (!parsed.success)
+    throw new AiError(400, 'invalidAiRequest', 'Invalid assistant approval request.');
+  if (Boolean(parsed.data.sessionId) !== Boolean(parsed.data.runId))
+    throw new AiError(400, 'invalidAiRequest', 'Session and run must be supplied together.');
+  return parsed.data;
+}
 export async function parseAssistantContinuation(
   input: unknown
 ): Promise<AssistantContinuationBody> {
