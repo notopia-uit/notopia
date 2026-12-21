@@ -9,10 +9,22 @@ const toolNames = new Set([
   'getNote',
   'getNoteWorkspace',
   'readIndexedNoteContent',
+  'batchGetNotes',
+  'batchReadIndexedNotes',
+  'readIndexedNoteContentRange',
+  'findInIndexedNote',
+  'getWorkspaceContext',
   'openNoteForEditing',
   'applyDocumentOperations',
 ]);
 const noteInput = z.strictObject({ noteId: z.uuid() });
+const batchNoteInput = z.strictObject({
+  noteIds: z
+    .array(z.uuid())
+    .min(1)
+    .max(10)
+    .refine((ids) => new Set(ids).size === ids.length),
+});
 const toolInputs: Record<string, z.ZodType> = {
   searchNotes: z.strictObject({
     query: z.string().min(1).max(1000),
@@ -21,6 +33,23 @@ const toolInputs: Record<string, z.ZodType> = {
   getNote: noteInput,
   getNoteWorkspace: noteInput,
   readIndexedNoteContent: noteInput,
+  batchGetNotes: batchNoteInput,
+  batchReadIndexedNotes: batchNoteInput,
+  readIndexedNoteContentRange: z.strictObject({
+    noteId: z.uuid(),
+    offset: z.number().int().min(0).max(100000000).optional(),
+    limit: z.number().int().min(1).max(20000).optional(),
+    sourceVersion: z
+      .string()
+      .regex(/^[a-f0-9]{64}$/)
+      .optional(),
+  }),
+  findInIndexedNote: z.strictObject({
+    noteId: z.uuid(),
+    text: z.string().min(1).max(500),
+    maxMatches: z.number().int().min(1).max(20).optional(),
+  }),
+  getWorkspaceContext: z.strictObject({}),
   openNoteForEditing: noteInput,
 };
 const privateKeys =

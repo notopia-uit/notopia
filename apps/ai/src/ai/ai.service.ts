@@ -39,6 +39,7 @@ import type {
   AssistantContinuationBody,
   BlockNoteChatBody,
 } from './chat-request.dto';
+import { createAssistantTools } from './tools/assistant-tools';
 import { createCustomTools, type CustomToolDeps } from './tools/custom-tools';
 import { authorizeEditingTarget } from './tools/open-note';
 
@@ -357,8 +358,7 @@ export class AiService {
   ) {
     const task = execution.task!;
     const save = this.createRunCheckpointWriter(task, execution.binding);
-    const tools: ToolSet = createCustomTools(deps);
-    delete tools.listWorkspaces;
+    const tools: ToolSet = createAssistantTools(deps);
     for (const serverTool of Object.values(tools)) serverTool.needsApproval = true;
     if (task.targetNoteId)
       Object.assign(

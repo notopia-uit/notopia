@@ -81,7 +81,16 @@ Server tools include `searchNotes`, `getNote`, `getNoteWorkspace`,
 exclude unavailable, trashed or out-of-workspace notes. Search results describe committed
 content and can lag behind unsaved editor changes.
 
-All four server tools exposed to workspace assistant tasks require approval before
+The assistant additionally exposes `batchGetNotes`, `batchReadIndexedNotes`,
+`readIndexedNoteContentRange`, `findInIndexedNote` and `getWorkspaceContext`.
+These five tools are not added to editor generation. Batch calls accept at most 10
+distinct note IDs; content batches split a total 30,000-character budget equally.
+Range reads return at most 20,000 UTF-16 code units and a text source version that
+subsequent reads can require. Literal search scans at most 1,000,000 UTF-16 code
+units and returns at most 20 bounded excerpts. All indexed text remains potentially stale.
+Workspace context reports only the server-selected workspace ID and caller capabilities.
+
+All nine server tools exposed to workspace assistant tasks require approval before
 execution. The backend emits native SDK approval parts and retains the pending calls
 under the existing task. The assistant shows each tool's input with Approve/Deny
 controls. Choices update the existing Chat locally; after every pending call has a

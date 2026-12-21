@@ -24,6 +24,13 @@ OpenRouter and OpenCode model configuration:
 | `database/` | Explicit PostgreSQL entities and transactional message-sequence locking |
 | `sessions/` | Authorized CRUD/history, generation admission/checkpoints, run fencing and cleanup |
 
+Assistant-only retrieval tools are assembled in `ai/tools/assistant-tools.ts`.
+The shared editor factory remains unchanged. Batches accept at most 10 distinct
+note IDs and share a 30,000-character content budget; range reads and literal
+search report UTF-16 offsets and indexed text versions. Never treat those versions
+as authoritative live document revisions. New tool names/input schemas must also
+be allowlisted in `sessions/session-transcript.ts` for safe saved history.
+
 ## Database
 
 `NOTOPIA_AI_DB_{HOST,PORT,USER,PASSWORD,NAME}` are required. Passwords belong in

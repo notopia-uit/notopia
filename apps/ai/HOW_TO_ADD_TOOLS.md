@@ -7,14 +7,19 @@ Never accept the acting user or billing workspace from model arguments.
 
 Existing tools:
 
-| Tool                     | Data source                                                                                   |
-| ------------------------ | --------------------------------------------------------------------------------------------- |
-| `listWorkspaces`         | Authorization gRPC; general chat only                                                         |
-| `openNoteForEditing`     | Assistant-only browser handoff; live note/workspace/write authorization before exposing input |
-| `searchNotes`            | Workspace-filtered Meilisearch, followed by live note checks                                  |
-| `getNote`                | User-aware note metadata gRPC; not document content                                           |
-| `getNoteWorkspace`       | User-aware note gRPC; restricted to the active workspace                                      |
-| `readIndexedNoteContent` | Last committed search content, at most 20,000 characters, marked potentially stale            |
+| Tool                          | Data source                                                                                             |
+| ----------------------------- | ------------------------------------------------------------------------------------------------------- |
+| `listWorkspaces`              | Authorization gRPC; general chat only                                                                   |
+| `openNoteForEditing`          | Assistant-only browser handoff; live note/workspace/write authorization before exposing input           |
+| `searchNotes`                 | Workspace-filtered Meilisearch, followed by live note checks                                            |
+| `getNote`                     | User-aware note metadata gRPC; not document content                                                     |
+| `getNoteWorkspace`            | User-aware note gRPC; restricted to the active workspace                                                |
+| `readIndexedNoteContent`      | Last committed search content, at most 20,000 characters, marked potentially stale                      |
+| `batchGetNotes`               | Assistant-only metadata for up to 10 distinct notes, with explicit missing results                      |
+| `batchReadIndexedNotes`       | Assistant-only committed text for up to 10 notes, sharing 30,000 characters equally                     |
+| `readIndexedNoteContentRange` | Assistant-only committed text ranges, at most 20,000 UTF-16 code units per call, source-version checked |
+| `findInIndexedNote`           | Assistant-only literal search, at most 20 matches within the first 1,000,000 UTF-16 code units          |
+| `getWorkspaceContext`         | Assistant-only active workspace ID and current caller read/write/delete capabilities                    |
 
 Use `tool()` from `ai`, bounded Zod schemas and the existing execution wrapper, which rechecks
 read permission and sanitizes failures. Return `null` for missing/trashed records. Check the
@@ -24,6 +29,13 @@ To add a server tool, create its factory in a separate file, accept `ToolContext
 live in `tool-context.ts`; reuse them rather than duplicating authorization/error handling.
 New data sources belong in top-level NestJS modules. Internal service calls use existing
 gRPC contracts; adding a tool must not silently add dependencies on public REST endpoints.
+
+Assistant-only factories are registered in `assistant-tools.ts`, not `custom-tools.ts`,
+so adding them does not change editor generation. Add their display names to the assistant
+view and their safe input schemas to `sessions/session-transcript.ts` so saved results
+remain visible and validated. Range and literal-search offsets use JavaScript UTF-16 code
+units. `sourceVersion` identifies the indexed text, not a live document or committed revision;
+pass it on later range reads to detect changed content. Missing index documents return null.
 
 Assistant assembly marks every exposed server tool `needsApproval: true`; leave the
 shared factory's `execute` intact. The SDK executes it only after validated decisions

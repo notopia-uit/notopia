@@ -27,7 +27,7 @@ const usage = {
   inputTokens: { total: 1, noCache: 1, cacheRead: 0, cacheWrite: 0 },
   outputTokens: { total: 1, text: 1, reasoning: 0 },
 };
-const serverCalls = [
+const serverCalls: { toolName: string; input: Record<string, unknown> }[] = [
   { toolName: 'searchNotes', input: { query: 'note', limit: 5 } },
   { toolName: 'getNote', input: { noteId } },
   { toolName: 'getNoteWorkspace', input: { noteId } },
@@ -137,6 +137,14 @@ function setup(calls = serverCalls, session = false) {
   const search = {
     searchNotes: vi.fn().mockResolvedValue([{ id: noteId }]),
     readIndexedNoteContent: vi.fn().mockResolvedValue({ noteId, content: 'Note' }),
+    readIndexedNoteSnapshot: vi.fn().mockResolvedValue({
+      noteId,
+      name: 'Note',
+      content: 'Note',
+      sourceVersion: 'a'.repeat(64),
+      source: 'committed-search-index',
+      mayBeStale: true,
+    }),
   };
   const reserve = vi.fn().mockResolvedValue({ start: vi.fn(), release: vi.fn() });
   const leaseRelease = vi.fn().mockResolvedValue(undefined);
@@ -207,6 +215,60 @@ function setup(calls = serverCalls, session = false) {
 }
 
 describe('assistant server tool approval', () => {
+  it.each([
+    { toolName: 'batchGetNotes', input: { noteIds: [noteId] } },
+    { toolName: 'batchReadIndexedNotes', input: { noteIds: [noteId] } },
+    { toolName: 'readIndexedNoteContentRange', input: { noteId, offset: 0, limit: 10 } },
+    { toolName: 'findInIndexedNote', input: { noteId, text: 'Note', maxMatches: 1 } },
+    { toolName: 'getWorkspaceContext', input: {} },
+  ])('gates new retrieval tool $toolName and executes only after approval', async (call) => {
+    for (const approved of [false, true]) {
+      const h = setup([call], true);
+      const first = await consume(await h.send());
+      expect(first.some((chunk) => chunk.type === 'error')).toBe(false);
+      expect(h.saved().pendingCalls).toHaveLength(1);
+      expect(h.note.getNote).not.toHaveBeenCalled();
+      expect(h.search.readIndexedNoteContent).not.toHaveBeenCalled();
+      expect(h.search.readIndexedNoteSnapshot).not.toHaveBeenCalled();
+      const second = await consume(
+        await h.service.submitAssistantApproval(
+          h.decision(approved),
+          'user',
+          new AbortController().signal
+        )
+      );
+      expect(second.some((chunk) => chunk.type === 'error')).toBe(false);
+      expect(
+        h.checkpoints.flatMap((entry) => entry.messages.flatMap((message) => message.parts))
+      ).toEqual(
+        expect.arrayContaining([
+          expect.objectContaining({
+            type: `tool-${call.toolName}`,
+            state: approved ? 'output-available' : 'output-denied',
+          }),
+        ])
+      );
+      expect(h.note.getNote).toHaveBeenCalledTimes(
+        approved && call.toolName !== 'getWorkspaceContext' ? 1 : 0
+      );
+      expect(h.saved().state).toBe('completed');
+      expect(h.reserve).toHaveBeenCalledTimes(1);
+      if (approved) {
+        const completed = h.checkpoints
+          .flatMap((entry) => entry.messages)
+          .findLast((message) =>
+            message.parts.some((part) => 'state' in part && part.state === 'output-available')
+          )!;
+        const history = await modelHistory([prompt, completed, { ...prompt, id: 'next' }]);
+        expect(history.flatMap((message) => message.parts)).toEqual(
+          expect.arrayContaining([
+            expect.objectContaining({ type: `tool-${call.toolName}`, state: 'output-available' }),
+          ])
+        );
+      }
+    }
+  });
+
   it.each([true, false])('gates all assistant server tools; approved=%s', async (approved) => {
     const h = setup(serverCalls, true);
     const first = await consume(await h.send());
