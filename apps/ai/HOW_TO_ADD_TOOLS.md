@@ -1,23 +1,27 @@
 # AI tools
 
-Tools live in `src/ai/tools/custom-tools.ts`. `createCustomTools` receives authenticated
+Each server tool lives in its own file under `src/ai/tools/`.
+`custom-tools.ts` assembles them through `createCustomTools`, which receives authenticated
 `userId`, the resolved billing `workspaceId`, service adapters, and the request abort signal.
 Never accept the acting user or billing workspace from model arguments.
 
 Existing tools:
 
-| Tool | Data source |
-| --- | --- |
-| `listWorkspaces` | Authorization gRPC; general chat only |
-| `openNoteForEditing` | Assistant-only browser handoff; live note/workspace/write authorization before exposing input |
-| `searchNotes` | Workspace-filtered Meilisearch, followed by live note checks |
-| `getNote` | User-aware note metadata gRPC; not document content |
-| `getNoteWorkspace` | User-aware note gRPC; restricted to the active workspace |
-| `readIndexedNoteContent` | Last committed search content, at most 20,000 characters, marked potentially stale |
+| Tool                     | Data source                                                                                   |
+| ------------------------ | --------------------------------------------------------------------------------------------- |
+| `listWorkspaces`         | Authorization gRPC; general chat only                                                         |
+| `openNoteForEditing`     | Assistant-only browser handoff; live note/workspace/write authorization before exposing input |
+| `searchNotes`            | Workspace-filtered Meilisearch, followed by live note checks                                  |
+| `getNote`                | User-aware note metadata gRPC; not document content                                           |
+| `getNoteWorkspace`       | User-aware note gRPC; restricted to the active workspace                                      |
+| `readIndexedNoteContent` | Last committed search content, at most 20,000 characters, marked potentially stale            |
 
 Use `tool()` from `ai`, bounded Zod schemas and the existing execution wrapper, which rechecks
 read permission and sanitizes failures. Return `null` for missing/trashed records. Check the
 note's live workspace before returning content; search data alone is not authoritative.
+To add a server tool, create its factory in a separate file, accept `ToolContext` from
+`tool-context.ts`, and register it in `createCustomTools`. Shared execution and note checks
+live in `tool-context.ts`; reuse them rather than duplicating authorization/error handling.
 New data sources belong in top-level NestJS modules. Internal service calls use existing
 gRPC contracts; adding a tool must not silently add dependencies on public REST endpoints.
 
