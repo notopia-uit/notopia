@@ -599,10 +599,9 @@ export const zAiAiToolDefinitions = z.object({
 });
 
 /**
- * Existing POST /ai compatibility contract, including BlockNote editor context. Maximum request size 512000 UTF-8 JSON bytes. Messages are validated AI SDK v6 UIMessages, limited to 100 messages and 200 parts each, without remote file parts. Last message must be a user message containing nonblank text. This route does not accept session history replacement or create durable conversations.
+ * Chat request shared by the explicit editor and browser-memory assistant routes. Maximum request size 512000 UTF-8 JSON bytes. Messages are validated AI SDK v6 UIMessages, limited to 100 messages and 200 parts each, without remote file parts. Last message must be a user message containing nonblank text. This route does not accept session history replacement or create durable conversations.
  */
 export const zAiStatelessAiChat = z.object({
-    assistantMode: z.boolean().optional(),
     workspaceId: z.uuid().optional(),
     noteId: z.uuid().optional(),
     messages: z.array(z.object({
@@ -611,6 +610,49 @@ export const zAiStatelessAiChat = z.object({
         parts: z.array(z.unknown()).min(1).max(200)
     })).min(1).max(100),
     toolDefinitions: zAiAiToolDefinitions.optional()
+});
+
+export const zAiError = z.object({
+    code: z.string(),
+    message: z.string(),
+    more_info: z.string().optional()
+});
+
+/**
+ * Error for a request blocked by the workspace plan. `code` is one of:
+ * - `featureNotInPlan` (details.kind=feature): the feature is not included in the plan
+ * - `planLimitExceeded` (details.kind=limit): the plan's usage limit has been reached
+ *
+ */
+export const zAiPaymentRequiredError = zAiError.and(z.object({
+    details: z.object({
+        kind: z.enum(['feature', 'limit']),
+        key: z.string(),
+        current: z.coerce.bigint().min(BigInt('-9223372036854775808'), { error: 'Invalid value: Expected int64 to be >= -9223372036854775808' }).max(BigInt('9223372036854775807'), { error: 'Invalid value: Expected int64 to be <= 9223372036854775807' }).optional(),
+        max: z.coerce.bigint().min(BigInt('-9223372036854775808'), { error: 'Invalid value: Expected int64 to be >= -9223372036854775808' }).max(BigInt('9223372036854775807'), { error: 'Invalid value: Expected int64 to be <= 9223372036854775807' }).optional(),
+        requiredPlan: z.enum(['plus', 'pro'])
+    }).optional()
+}));
+
+/**
+ * Safe run summary, never a continuation credential. Only running and awaiting-client are active. An interrupted run cannot resume; send a new prompt with a new message ID. Historical tool calls must never be replayed, including unresolved editing calls.
+ */
+export const zAiAiRun = z.object({
+    id: z.uuid(),
+    initiatedBy: z.string().min(1).max(200),
+    promptMessageId: z.string().min(1).max(200),
+    status: z.enum([
+        'running',
+        'awaiting-client',
+        'completed',
+        'cancelled',
+        'failed',
+        'interrupted'
+    ]),
+    targetNoteId: z.uuid().optional(),
+    startedAt: z.iso.datetime(),
+    finishedAt: z.iso.datetime().optional(),
+    errorCode: z.string().max(100).optional()
 });
 
 /**
@@ -655,49 +697,6 @@ export const zAiAiCancellation = z.object({
     sessionId: zAiSessionId.optional(),
     runId: zAiRunId.optional(),
     action: z.enum(['cancel'])
-});
-
-export const zAiError = z.object({
-    code: z.string(),
-    message: z.string(),
-    more_info: z.string().optional()
-});
-
-/**
- * Error for a request blocked by the workspace plan. `code` is one of:
- * - `featureNotInPlan` (details.kind=feature): the feature is not included in the plan
- * - `planLimitExceeded` (details.kind=limit): the plan's usage limit has been reached
- *
- */
-export const zAiPaymentRequiredError = zAiError.and(z.object({
-    details: z.object({
-        kind: z.enum(['feature', 'limit']),
-        key: z.string(),
-        current: z.coerce.bigint().min(BigInt('-9223372036854775808'), { error: 'Invalid value: Expected int64 to be >= -9223372036854775808' }).max(BigInt('9223372036854775807'), { error: 'Invalid value: Expected int64 to be <= 9223372036854775807' }).optional(),
-        max: z.coerce.bigint().min(BigInt('-9223372036854775808'), { error: 'Invalid value: Expected int64 to be >= -9223372036854775808' }).max(BigInt('9223372036854775807'), { error: 'Invalid value: Expected int64 to be <= 9223372036854775807' }).optional(),
-        requiredPlan: z.enum(['plus', 'pro'])
-    }).optional()
-}));
-
-/**
- * Safe run summary, never a continuation credential. Only running and awaiting-client are active. An interrupted run cannot resume; send a new prompt with a new message ID. Historical tool calls must never be replayed, including unresolved editing calls.
- */
-export const zAiAiRun = z.object({
-    id: z.uuid(),
-    initiatedBy: z.string().min(1).max(200),
-    promptMessageId: z.string().min(1).max(200),
-    status: z.enum([
-        'running',
-        'awaiting-client',
-        'completed',
-        'cancelled',
-        'failed',
-        'interrupted'
-    ]),
-    targetNoteId: z.uuid().optional(),
-    startedAt: z.iso.datetime(),
-    finishedAt: z.iso.datetime().optional(),
-    errorCode: z.string().max(100).optional()
 });
 
 export const zAiAiSession = z.object({
@@ -976,6 +975,11 @@ export const zBillingWorkspaceIdPath = z.uuid();
 export const zBillingTierPath = zBillingPlanTier;
 
 export const zBillingPriceIdPath = z.uuid();
+
+/**
+ * Optional workspace hint; must agree with resolved request context
+ */
+export const zAiWorkspaceHint = z.uuid();
 
 /**
  * Workspace containing the shared conversation
@@ -1579,20 +1583,49 @@ export const zStripeWebhookHeaders = z.object({
  */
 export const zStripeWebhookResponse = z.void();
 
-export const zStreamAiBody = z.union([
-    zAiStatelessAiChat,
-    zAiAiContinuationWritable,
-    zAiAiCancellation
-]);
+export const zStreamEditorChatBody = zAiStatelessAiChat;
 
-export const zStreamAiHeaders = z.object({
+export const zStreamEditorChatHeaders = z.object({
     'X-Workspace-Id': z.uuid().optional()
 });
 
-export const zStreamAiResponse = z.union([
-    z.string(),
-    z.void()
-]);
+/**
+ * AI SDK v6 UIMessage SSE stream, not a JSON message list. Use specialized AI SDK transport, not the generated JSON SDK, for consumption. Events are data JSON chunks ending with data [DONE]. Task/continuation data are transient and private to the initiating browser; never expose credentials through history. A disconnect aborts generation, not a resumable stream. Errors after headers use stream error parts; persisted partial output records the terminal outcome.
+ */
+export const zStreamEditorChatResponse = z.string();
+
+export const zStreamAssistantChatBody = zAiStatelessAiChat;
+
+export const zStreamAssistantChatHeaders = z.object({
+    'X-Workspace-Id': z.uuid().optional()
+});
+
+/**
+ * AI SDK v6 UIMessage SSE stream, not a JSON message list. Use specialized AI SDK transport, not the generated JSON SDK, for consumption. Events are data JSON chunks ending with data [DONE]. Task/continuation data are transient and private to the initiating browser; never expose credentials through history. A disconnect aborts generation, not a resumable stream. Errors after headers use stream error parts; persisted partial output records the terminal outcome.
+ */
+export const zStreamAssistantChatResponse = z.string();
+
+export const zContinueAssistantTaskBody = zAiAiContinuationWritable;
+
+export const zContinueAssistantTaskHeaders = z.object({
+    'X-Workspace-Id': z.uuid().optional()
+});
+
+/**
+ * AI SDK v6 UIMessage SSE stream, not a JSON message list. Use specialized AI SDK transport, not the generated JSON SDK, for consumption. Events are data JSON chunks ending with data [DONE]. Task/continuation data are transient and private to the initiating browser; never expose credentials through history. A disconnect aborts generation, not a resumable stream. Errors after headers use stream error parts; persisted partial output records the terminal outcome.
+ */
+export const zContinueAssistantTaskResponse = z.string();
+
+export const zCancelAssistantTaskBody = zAiAiCancellation;
+
+export const zCancelAssistantTaskHeaders = z.object({
+    'X-Workspace-Id': z.uuid().optional()
+});
+
+/**
+ * Initiating user's task cancelled
+ */
+export const zCancelAssistantTaskResponse = z.void();
 
 export const zListAiSessionsPath = z.object({
     workspaceId: z.uuid()

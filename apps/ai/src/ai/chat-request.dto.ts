@@ -5,7 +5,6 @@ import { AiError } from '#/common/ai-error';
 
 const jsonSchema = z.object({ type: z.literal('object') }).passthrough();
 const requestSchema = z.object({
-  assistantMode: z.boolean().optional(),
   workspaceId: z.uuid().optional(),
   noteId: z.uuid().optional(),
   messages: z
@@ -67,26 +66,32 @@ const cancellationSchema = z.strictObject({ ...taskContext, action: z.literal('c
 
 export type AssistantContinuationBody = z.infer<typeof continuationSchema>;
 export type AssistantCancellationBody = z.infer<typeof cancellationSchema>;
-export type AiRequestBody =
-  | BlockNoteChatBody
-  | AssistantContinuationBody
-  | AssistantCancellationBody;
-
-export async function parseAiRequest(input: unknown): Promise<AiRequestBody> {
+export async function parseAssistantContinuation(
+  input: unknown
+): Promise<AssistantContinuationBody> {
   if (Buffer.byteLength(JSON.stringify(input) ?? '') > 512000) {
     throw new AiError(413, 'requestTooLarge', 'AI requests must be at most 500 KB.');
   }
-  if (typeof input === 'object' && input !== null && 'action' in input) {
-    const parsed = z
-      .discriminatedUnion('action', [continuationSchema, cancellationSchema])
-      .safeParse(input);
-    if (!parsed.success)
-      throw new AiError(400, 'invalidAiRequest', 'Invalid assistant task request.');
-    if (Boolean(parsed.data.sessionId) !== Boolean(parsed.data.runId))
-      throw new AiError(400, 'invalidAiRequest', 'Session and run must be supplied together.');
-    return parsed.data;
+  const parsed = await continuationSchema.safeParseAsync(input);
+  if (!parsed.success)
+    throw new AiError(400, 'invalidAiRequest', 'Invalid assistant continuation request.');
+  if (Boolean(parsed.data.sessionId) !== Boolean(parsed.data.runId))
+    throw new AiError(400, 'invalidAiRequest', 'Session and run must be supplied together.');
+  return parsed.data;
+}
+
+export async function parseAssistantCancellation(
+  input: unknown
+): Promise<AssistantCancellationBody> {
+  if (Buffer.byteLength(JSON.stringify(input) ?? '') > 512000) {
+    throw new AiError(413, 'requestTooLarge', 'AI requests must be at most 500 KB.');
   }
-  return parseChatRequest(input);
+  const parsed = await cancellationSchema.safeParseAsync(input);
+  if (!parsed.success)
+    throw new AiError(400, 'invalidAiRequest', 'Invalid assistant cancellation request.');
+  if (Boolean(parsed.data.sessionId) !== Boolean(parsed.data.runId))
+    throw new AiError(400, 'invalidAiRequest', 'Session and run must be supplied together.');
+  return parsed.data;
 }
 
 const sessionMessageSchema = z.strictObject({
@@ -134,6 +139,13 @@ export async function parseChatRequest(input: unknown): Promise<BlockNoteChatBod
   try {
     if (Buffer.byteLength(JSON.stringify(input) ?? '') > 512000) {
       throw new AiError(413, 'requestTooLarge', 'AI requests must be at most 500 KB.');
+    }
+    if (
+      typeof input === 'object' &&
+      input !== null &&
+      ('action' in input || 'assistantMode' in input)
+    ) {
+      throw new Error('Use the dedicated endpoint for this request.');
     }
     const body = requestSchema.parse(input);
     const messages = await validateUIMessages({ messages: body.messages });

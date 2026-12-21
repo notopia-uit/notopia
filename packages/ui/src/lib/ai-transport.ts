@@ -36,7 +36,7 @@ export async function fetchAi(input: RequestInfo | URL, init?: RequestInit): Pro
 
 export function createAiTransport(api: string, context: { workspaceId?: string; noteId?: string }) {
   return new DefaultChatTransport({
-    api,
+    api: `${api.replace(/\/$/, '')}/editor/chat`,
     body: context,
     headers: async () => ({ Authorization: `Bearer ${await fetchAccessTokenClientSide()}` }),
     fetch: fetchAi,

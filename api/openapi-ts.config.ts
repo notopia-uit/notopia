@@ -9,7 +9,9 @@ export default defineConfig({
         getKind: (operation) => {
           if (
             operation.method === 'post' &&
-            (operation.path === '/ai' ||
+            (operation.path === '/ai/editor/chat' ||
+              operation.path === '/ai/assistant/chat' ||
+              operation.path === '/ai/assistant/continue' ||
               operation.path === '/ai/workspaces/{workspaceId}/sessions/{sessionId}/messages')
           ) {
             return [];

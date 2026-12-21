@@ -1,0 +1,38 @@
+post:
+  operationId: cancelAssistantTask
+  tags: [Ai]
+  summary: Cancel the initiating user's assistant task
+  description: >-
+    Invalidates the existing task. Saved-session tasks require sessionId and runId
+    together, workspace write access and the original initiating user.
+    Does not grant cancellation takeover or refund uncertain started generation.
+  security:
+    - Oauth2: [openid]
+    - OIDC: [openid]
+  parameters:
+    - $ref: ../components/parameters/WorkspaceHint.yaml
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          $ref: ../components/schemas/AiCancellation.yaml
+  responses:
+    '204':
+      description: Initiating user's task cancelled
+    '400':
+      $ref: ../../common/components/responses/BadRequestError.yaml
+    '401':
+      $ref: ../../common/components/responses/UnauthorizedError.yaml
+    '403':
+      $ref: ../../common/components/responses/ForbiddenError.yaml
+    '404':
+      $ref: ../../common/components/responses/NotFoundError.yaml
+    '409':
+      $ref: ../components/responses/Conflict.yaml
+    '413':
+      $ref: ../components/responses/RequestTooLarge.yaml
+    '500':
+      $ref: ../../common/components/responses/InternalServerError.yaml
+    '503':
+      $ref: ../components/responses/Unavailable.yaml

@@ -5,7 +5,7 @@ import { fetchAccessTokenClientSide } from './get-access-token-client-side';
 
 export function createAssistantTransport(api: string, workspaceId: string, sessionId?: string) {
   return new DefaultChatTransport({
-    api,
+    api: `${api.replace(/\/$/, '')}/assistant/chat`,
     headers: async () => ({ Authorization: `Bearer ${await fetchAccessTokenClientSide()}` }),
     fetch: fetchAi,
     prepareSendMessagesRequest: ({ messages, body }) => {
@@ -14,7 +14,7 @@ export function createAssistantTransport(api: string, workspaceId: string, sessi
         if (sessionId && typeof runId !== 'string')
           throw new Error('The live assistant run is missing.');
         return {
-          api,
+          api: `${api.replace(/\/$/, '')}/assistant/continue`,
           body: {
             action: 'continue',
             workspaceId,
@@ -40,7 +40,7 @@ export function createAssistantTransport(api: string, workspaceId: string, sessi
           },
         };
       }
-      return { body: { ...body, workspaceId, assistantMode: true, messages } };
+      return { body: { ...body, workspaceId, messages } };
     },
   });
 }
@@ -51,7 +51,7 @@ export async function cancelAssistantTask(
   taskId: string,
   binding?: { sessionId: string; runId: string }
 ) {
-  await fetchAi(api, {
+  await fetchAi(`${api.replace(/\/$/, '')}/assistant/cancel`, {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',

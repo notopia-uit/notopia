@@ -1,6 +1,10 @@
 import { describe, expect, it } from 'vitest';
 
-import { parseAiRequest, parseChatRequest } from '../src/ai/chat-request.dto';
+import {
+  parseAssistantCancellation,
+  parseAssistantContinuation,
+  parseChatRequest,
+} from '../src/ai/chat-request.dto';
 
 const prompt = { id: 'prompt', role: 'user', parts: [{ type: 'text', text: 'Find my notes' }] };
 
@@ -20,7 +24,7 @@ const continuation = {
 
 describe('assistant request protocol', () => {
   it('accepts a continuation without replacement history', async () => {
-    expect(await parseAiRequest(continuation)).toEqual(continuation);
+    expect(await parseAssistantContinuation(continuation)).toEqual(continuation);
   });
   it('accepts owner-scoped cancellation without a prompt', async () => {
     const body = {
@@ -28,12 +32,17 @@ describe('assistant request protocol', () => {
       workspaceId: continuation.workspaceId,
       taskId: continuation.taskId,
     };
-    expect(await parseAiRequest(body)).toEqual(body);
+    expect(await parseAssistantCancellation(body)).toEqual(body);
   });
-  it('preserves explicit assistant opt-in', async () => {
-    expect(await parseAiRequest({ messages: [prompt], assistantMode: true })).toMatchObject({
-      assistantMode: true,
-    });
+  it('rejects actions on the wrong endpoint', async () => {
+    await expect(parseAssistantCancellation(continuation)).rejects.toMatchObject({ status: 400 });
+    await expect(
+      parseAssistantContinuation({
+        action: 'cancel',
+        workspaceId: continuation.workspaceId,
+        taskId: continuation.taskId,
+      })
+    ).rejects.toMatchObject({ status: 400 });
   });
   it.each([
     { ...continuation, messages: [prompt] },
@@ -43,11 +52,14 @@ describe('assistant request protocol', () => {
     { ...continuation, toolDefinitions: { openNoteForEditing: {} } },
     { action: 'unknown', messages: [prompt] },
   ])('rejects malformed or injected continuation %#', async (body) => {
-    await expect(parseAiRequest(body)).rejects.toMatchObject({ status: 400 });
+    await expect(parseAssistantContinuation(body)).rejects.toMatchObject({ status: 400 });
   });
   it('bounds fresh document state before resuming', async () => {
     await expect(
-      parseAiRequest({ ...continuation, documentState: { content: 'a'.repeat(512001) } })
+      parseAssistantContinuation({
+        ...continuation,
+        documentState: { content: 'a'.repeat(512001) },
+      })
     ).rejects.toMatchObject({ status: 413 });
   });
 });
@@ -71,6 +83,8 @@ describe('AI request validation', () => {
   });
   it.each([
     { messages: [] },
+    { messages: [prompt], assistantMode: true },
+    { messages: [prompt], action: 'continue' },
     {
       messages: [
         {

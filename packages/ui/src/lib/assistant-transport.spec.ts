@@ -21,7 +21,7 @@ function mockFetch() {
 }
 
 describe('session assistant transport', () => {
-  it('preserves legacy continuation results and live context without replacement history', async () => {
+  it('routes continuation results and live context without replacement history', async () => {
     const fetch = mockFetch();
     await createAssistantTransport('/ai', 'workspace').sendMessages({
       ...request,
@@ -35,6 +35,7 @@ describe('session assistant transport', () => {
         toolDefinitions: {},
       },
     });
+    expect(fetch.mock.calls[0][0]).toBe('/ai/assistant/continue');
     expect(JSON.parse(fetch.mock.calls[0][1].body)).toEqual({
       action: 'continue',
       workspaceId: 'workspace',
@@ -62,7 +63,7 @@ describe('session assistant transport', () => {
     expect(JSON.parse(fetch.mock.calls[0][1].body)).toEqual({ message: prompt, noteId: 'note' });
   });
 
-  it('uses the original endpoint for continuation with live run binding and without history', async () => {
+  it('uses the continuation endpoint with live run binding and without history', async () => {
     const fetch = mockFetch();
     await createAssistantTransport('/ai', 'workspace', 'session').sendMessages({
       ...request,
@@ -77,7 +78,7 @@ describe('session assistant transport', () => {
         messages: [prompt],
       },
     });
-    expect(fetch.mock.calls[0][0]).toBe('/ai');
+    expect(fetch.mock.calls[0][0]).toBe('/ai/assistant/continue');
     expect(JSON.parse(fetch.mock.calls[0][1].body)).toEqual({
       action: 'continue',
       workspaceId: 'workspace',
@@ -100,6 +101,7 @@ describe('session assistant transport', () => {
   it('binds cancellation to the live session/run and retains keepalive', async () => {
     const fetch = mockFetch();
     await cancelAssistantTask('/ai', 'workspace', 'task', { sessionId: 'session', runId: 'run' });
+    expect(fetch.mock.calls[0][0]).toBe('/ai/assistant/cancel');
     expect(JSON.parse(fetch.mock.calls[0][1].body)).toEqual({
       action: 'cancel',
       workspaceId: 'workspace',
@@ -110,12 +112,12 @@ describe('session assistant transport', () => {
     expect(fetch.mock.calls[0][1].keepalive).toBe(true);
   });
 
-  it('preserves the legacy assistant contract without a session', async () => {
+  it('uses the assistant chat endpoint without a mode flag for a browser-memory conversation', async () => {
     const fetch = mockFetch();
     await createAssistantTransport('/ai', 'workspace').sendMessages(request);
+    expect(fetch.mock.calls[0][0]).toBe('/ai/assistant/chat');
     expect(JSON.parse(fetch.mock.calls[0][1].body)).toEqual({
       workspaceId: 'workspace',
-      assistantMode: true,
       messages: [prompt],
     });
   });

@@ -94,15 +94,19 @@ suggestions alone is not a commit; automatic commits depend on the workspace's p
 
 ## HTTP contract
 
-`POST /ai` accepts AI SDK UI messages, not OpenAI Chat Completions messages. The browser
+The chat endpoints accept AI SDK UI messages, not OpenAI Chat Completions messages. The browser
 uses the shared UI transport directly through Traefik; there is no Next.js AI proxy.
 
-| Request                                                    | Purpose                                   |
-| ---------------------------------------------------------- | ----------------------------------------- |
-| `messages` with `workspaceId` or `noteId`                  | Start normal chat or an editor generation |
-| Same fields plus `assistantMode: true`                     | Start a bounded workspace assistant task  |
-| `action: 'continue'`, task/token and expected tool results | Resume that task after browser work       |
-| `action: 'cancel'`, workspace/task IDs                     | Invalidate the task; returns `204`        |
+| Endpoint                      | Request and purpose                                                                  |
+| ----------------------------- | ------------------------------------------------------------------------------------ |
+| `POST /ai/editor/chat`        | `messages` with `workspaceId` or `noteId`; in-editor generation                      |
+| `POST /ai/assistant/chat`     | Same chat fields; start a browser-memory workspace assistant task                    |
+| `POST /ai/assistant/continue` | `action: 'continue'`, task/token and expected browser-tool results; resume that task |
+| `POST /ai/assistant/cancel`   | `action: 'cancel'`, workspace/task IDs; invalidate the task, returning `204`         |
+
+The old multiplexed `POST /ai` route is removed. Chat requests no longer accept
+`assistantMode`; the route selects editor or assistant behavior. UI consumers still
+configure the `/ai` base URL; shared transports append the appropriate route.
 
 Initial requests end with a nonempty user prompt and a unique message ID. Workspace context
 may also come from `X-Workspace-Id`; conflicting contexts are rejected. If no context is
@@ -162,7 +166,7 @@ do not create history; admitted prompts retain an outcome even when subsequent s
 The model receives validated saved history bounded to 100 messages and 256,000 serialized
 bytes, independently of the full paged history.
 
-Continue/cancel requests still go to `POST /ai`. For session tasks, send both `sessionId`
+Continue/cancel requests use the dedicated assistant routes above. For session tasks, send both `sessionId`
 and `runId` alongside the existing workspace/task fields; continuation also requires the
 one-shot token and expected results. Only the initiating user with current write access
 may continue or cancel. Other members may read the shared history, not take over execution.

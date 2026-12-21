@@ -33,7 +33,6 @@ import { applyAssistantResults } from './assistant-results';
 import { streamAssistantTask } from './assistant-stream';
 import type { AssistantTask, TaskOwner } from './assistant-task.types';
 import type {
-  AiRequestBody,
   AssistantCancellationBody,
   AssistantContinuationBody,
   BlockNoteChatBody,
@@ -101,8 +100,8 @@ export class AiService {
       await this.failRun(binding, signal);
       throw error;
     }
-    return this.streamRequest(
-      { ...body, workspaceId, messages, assistantMode: true },
+    return this.streamAssistantChat(
+      { ...body, workspaceId, messages },
       userId,
       signal,
       headerWorkspace,
@@ -131,24 +130,26 @@ export class AiService {
     }
   }
 
-  async streamRequest(
-    body: AiRequestBody,
+  async streamAssistantChat(
+    body: BlockNoteChatBody,
     userId: string,
     signal: AbortSignal,
     headerWorkspace?: string,
     initialBinding?: RunBinding
-  ): Promise<ReadableStream<UIMessageChunk> | null> {
-    if (!('action' in body) && !body.assistantMode) {
-      return this.streamBlockNoteChat(body, userId, signal, headerWorkspace);
-    }
-    if ('action' in body && body.action === 'cancel') {
-      await this.cancelAssistantTask(body, userId, headerWorkspace);
-      return null;
-    }
+  ): Promise<ReadableStream<UIMessageChunk>> {
     return this.streamAssistantRequest(body, userId, signal, headerWorkspace, initialBinding);
   }
 
-  private async cancelAssistantTask(
+  async continueAssistantTask(
+    body: AssistantContinuationBody,
+    userId: string,
+    signal: AbortSignal,
+    headerWorkspace?: string
+  ): Promise<ReadableStream<UIMessageChunk>> {
+    return this.streamAssistantRequest(body, userId, signal, headerWorkspace);
+  }
+
+  async cancelAssistantTask(
     body: AssistantCancellationBody,
     userId: string,
     headerWorkspace?: string

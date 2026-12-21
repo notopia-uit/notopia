@@ -13,7 +13,7 @@ The model then receives the live BlockNote document, rather than the indexed sna
 ## Request flow and credits
 
 ```text
-User prompt (assistantMode: true)
+User prompt (POST /ai/assistant/chat or the saved-session messages route)
   -> authorization + billing allowance + one Redis credit reservation
   -> model search/read -> authorized openNoteForEditing
   -> Redis stores transcript, expected calls, target and hashed one-shot token
@@ -30,20 +30,20 @@ generation costs one credit even if stopped or the provider fails. Only a reserv
 not to have started is refunded. An expired, consumed, cancelled, or owner-mismatched token
 cannot resume a task. A continuation cannot inject a new prompt or replace server history.
 
-The existing authenticated `POST /ai` accepts three branches:
+The authenticated assistant endpoints have separate responsibilities:
 
 ```ts
-// Start: ordinary UI messages ending in a new user prompt.
-{ assistantMode: true, workspaceId, messages }
+// POST /ai/assistant/chat: UI messages ending in a new user prompt.
+{ workspaceId, messages }
 
-// Continue: token comes from transient data-assistant-continuation SSE metadata.
+// POST /ai/assistant/continue: token comes from data-assistant-continuation SSE metadata.
 {
   action: 'continue', workspaceId, taskId, token,
   results: [{ toolCallId, toolName: 'openNoteForEditing', output: { noteId, ready: true } }],
   noteId, documentState, toolDefinitions,
 }
 
-// Cancel, including between streams; returns 204.
+// POST /ai/assistant/cancel: including between streams; returns 204.
 { action: 'cancel', workspaceId, taskId }
 ```
 
@@ -55,7 +55,8 @@ input, and rechecks access on continuation. Viewers can use read-only chat.
 Saved shared conversations use `AssistantSessionsView` in the UI package. Creating and
 sending requires workspace item write; readers can inspect history without executing it.
 The new prompt goes to `/ai/workspaces/{workspaceId}/sessions/{sessionId}/messages`.
-Continuation/cancel still use `/ai`, with the live task's paired `sessionId` and `runId`.
+Continuation/cancel use the dedicated assistant routes, with the live task's paired
+`sessionId` and `runId`. In-editor generation uses `/ai/editor/chat`.
 The web app mounts this reusable component at `/workspace/{workspaceId}/assistant` for
 discovery and `/workspace/{workspaceId}/assistant/{sessionId}` for shared deep links.
 The persistent layout supplies authenticated viewer identity, capability hints and service

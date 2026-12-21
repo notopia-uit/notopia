@@ -716,10 +716,9 @@ export type AiAiToolDefinitions = {
 };
 
 /**
- * Existing POST /ai compatibility contract, including BlockNote editor context. Maximum request size 512000 UTF-8 JSON bytes. Messages are validated AI SDK v6 UIMessages, limited to 100 messages and 200 parts each, without remote file parts. Last message must be a user message containing nonblank text. This route does not accept session history replacement or create durable conversations.
+ * Chat request shared by the explicit editor and browser-memory assistant routes. Maximum request size 512000 UTF-8 JSON bytes. Messages are validated AI SDK v6 UIMessages, limited to 100 messages and 200 parts each, without remote file parts. Last message must be a user message containing nonblank text. This route does not accept session history replacement or create durable conversations.
  */
 export type AiStatelessAiChat = {
-    assistantMode?: boolean;
     workspaceId?: string;
     noteId?: string;
     messages: Array<{
@@ -730,6 +729,54 @@ export type AiStatelessAiChat = {
     }>;
     toolDefinitions?: AiAiToolDefinitions;
     [key: string]: unknown;
+};
+
+export type AiError = {
+    /**
+     * Error code
+     */
+    code: string;
+    /**
+     * Human-readable error message
+     */
+    message: string;
+    /**
+     * URL with more information about the error
+     */
+    more_info?: string;
+};
+
+/**
+ * Error for a request blocked by the workspace plan. `code` is one of:
+ * - `featureNotInPlan` (details.kind=feature): the feature is not included in the plan
+ * - `planLimitExceeded` (details.kind=limit): the plan's usage limit has been reached
+ *
+ */
+export type AiPaymentRequiredError = AiError & {
+    details?: {
+        kind: 'feature' | 'limit';
+        key: string;
+        current?: bigint;
+        max?: bigint;
+        requiredPlan: 'plus' | 'pro';
+    };
+};
+
+/**
+ * Safe run summary, never a continuation credential. Only running and awaiting-client are active. An interrupted run cannot resume; send a new prompt with a new message ID. Historical tool calls must never be replayed, including unresolved editing calls.
+ */
+export type AiAiRun = {
+    id: string;
+    initiatedBy: string;
+    promptMessageId: string;
+    status: 'running' | 'awaiting-client' | 'completed' | 'cancelled' | 'failed' | 'interrupted';
+    targetNoteId?: string;
+    startedAt: Date;
+    finishedAt?: Date;
+    /**
+     * Safe public code, never provider errors, credentials or tool payloads
+     */
+    errorCode?: string;
 };
 
 /**
@@ -788,54 +835,6 @@ export type AiAiCancellation = {
     sessionId?: AiSessionId;
     runId?: AiRunId;
     action: 'cancel';
-};
-
-export type AiError = {
-    /**
-     * Error code
-     */
-    code: string;
-    /**
-     * Human-readable error message
-     */
-    message: string;
-    /**
-     * URL with more information about the error
-     */
-    more_info?: string;
-};
-
-/**
- * Error for a request blocked by the workspace plan. `code` is one of:
- * - `featureNotInPlan` (details.kind=feature): the feature is not included in the plan
- * - `planLimitExceeded` (details.kind=limit): the plan's usage limit has been reached
- *
- */
-export type AiPaymentRequiredError = AiError & {
-    details?: {
-        kind: 'feature' | 'limit';
-        key: string;
-        current?: bigint;
-        max?: bigint;
-        requiredPlan: 'plus' | 'pro';
-    };
-};
-
-/**
- * Safe run summary, never a continuation credential. Only running and awaiting-client are active. An interrupted run cannot resume; send a new prompt with a new message ID. Historical tool calls must never be replayed, including unresolved editing calls.
- */
-export type AiAiRun = {
-    id: string;
-    initiatedBy: string;
-    promptMessageId: string;
-    status: 'running' | 'awaiting-client' | 'completed' | 'cancelled' | 'failed' | 'interrupted';
-    targetNoteId?: string;
-    startedAt: Date;
-    finishedAt?: Date;
-    /**
-     * Safe public code, never provider errors, credentials or tool payloads
-     */
-    errorCode?: string;
 };
 
 export type AiAiSession = {
@@ -1168,6 +1167,11 @@ export type BillingWorkspaceIdPath = string;
 export type BillingTierPath = BillingPlanTier;
 
 export type BillingPriceIdPath = string;
+
+/**
+ * Optional workspace hint; must agree with resolved request context
+ */
+export type AiWorkspaceHint = string;
 
 /**
  * Workspace containing the shared conversation
@@ -3657,8 +3661,8 @@ export type StripeWebhookResponses = {
 
 export type StripeWebhookResponse = StripeWebhookResponses[keyof StripeWebhookResponses];
 
-export type StreamAiData = {
-    body: AiStatelessAiChat | AiAiContinuationWritable | AiAiCancellation;
+export type StreamEditorChatData = {
+    body: AiStatelessAiChat;
     headers?: {
         /**
          * Optional workspace hint; must agree with resolved request context
@@ -3667,10 +3671,10 @@ export type StreamAiData = {
     };
     path?: never;
     query?: never;
-    url: '/ai';
+    url: '/ai/editor/chat';
 };
 
-export type StreamAiErrors = {
+export type StreamEditorChatErrors = {
     /**
      * Bad Request Error response
      */
@@ -3719,20 +3723,223 @@ export type StreamAiErrors = {
     503: AiError;
 };
 
-export type StreamAiError = StreamAiErrors[keyof StreamAiErrors];
+export type StreamEditorChatError = StreamEditorChatErrors[keyof StreamEditorChatErrors];
 
-export type StreamAiResponses = {
+export type StreamEditorChatResponses = {
     /**
      * AI SDK v6 UIMessage SSE stream, not a JSON message list. Use specialized AI SDK transport, not the generated JSON SDK, for consumption. Events are data JSON chunks ending with data [DONE]. Task/continuation data are transient and private to the initiating browser; never expose credentials through history. A disconnect aborts generation, not a resumable stream. Errors after headers use stream error parts; persisted partial output records the terminal outcome.
      */
     200: string;
+};
+
+export type StreamEditorChatResponse = StreamEditorChatResponses[keyof StreamEditorChatResponses];
+
+export type StreamAssistantChatData = {
+    body: AiStatelessAiChat;
+    headers?: {
+        /**
+         * Optional workspace hint; must agree with resolved request context
+         */
+        'X-Workspace-Id'?: string;
+    };
+    path?: never;
+    query?: never;
+    url: '/ai/assistant/chat';
+};
+
+export type StreamAssistantChatErrors = {
+    /**
+     * Bad Request Error response
+     */
+    400: AiError;
+    /**
+     * Unauthorized Error response
+     */
+    401: {
+        [key: string]: unknown;
+    };
+    /**
+     * Feature or limit not included in the workspace plan
+     */
+    402: AiPaymentRequiredError;
+    /**
+     * Forbidden Error response
+     */
+    403: AiError;
+    /**
+     * Not Found Error response
+     */
+    404: AiError;
+    /**
+     * Conflict: activeRunConflict, duplicateMessageId, staleSessionVersion, or invalidTaskState. No generation or additional charge is admitted. An active run blocks both new sends and deletion. Continuation replay/expiry is rejected.
+     */
+    409: {
+        code: 'activeRunConflict' | 'duplicateMessageId' | 'staleSessionVersion' | 'invalidTaskState';
+        message: string;
+        activeRun?: AiAiRun;
+    };
+    /**
+     * Request exceeds 512000 UTF-8 JSON bytes
+     */
+    413: AiError;
+    /**
+     * Per-user request or concurrent generation limit exceeded
+     */
+    429: AiError;
+    /**
+     * Internal Server Error response
+     */
+    500: AiError;
+    /**
+     * Required authorization, persistence, quota or model dependency unavailable; fail closed
+     */
+    503: AiError;
+};
+
+export type StreamAssistantChatError = StreamAssistantChatErrors[keyof StreamAssistantChatErrors];
+
+export type StreamAssistantChatResponses = {
+    /**
+     * AI SDK v6 UIMessage SSE stream, not a JSON message list. Use specialized AI SDK transport, not the generated JSON SDK, for consumption. Events are data JSON chunks ending with data [DONE]. Task/continuation data are transient and private to the initiating browser; never expose credentials through history. A disconnect aborts generation, not a resumable stream. Errors after headers use stream error parts; persisted partial output records the terminal outcome.
+     */
+    200: string;
+};
+
+export type StreamAssistantChatResponse = StreamAssistantChatResponses[keyof StreamAssistantChatResponses];
+
+export type ContinueAssistantTaskData = {
+    body: AiAiContinuationWritable;
+    headers?: {
+        /**
+         * Optional workspace hint; must agree with resolved request context
+         */
+        'X-Workspace-Id'?: string;
+    };
+    path?: never;
+    query?: never;
+    url: '/ai/assistant/continue';
+};
+
+export type ContinueAssistantTaskErrors = {
+    /**
+     * Bad Request Error response
+     */
+    400: AiError;
+    /**
+     * Unauthorized Error response
+     */
+    401: {
+        [key: string]: unknown;
+    };
+    /**
+     * Forbidden Error response
+     */
+    403: AiError;
+    /**
+     * Not Found Error response
+     */
+    404: AiError;
+    /**
+     * Conflict: activeRunConflict, duplicateMessageId, staleSessionVersion, or invalidTaskState. No generation or additional charge is admitted. An active run blocks both new sends and deletion. Continuation replay/expiry is rejected.
+     */
+    409: {
+        code: 'activeRunConflict' | 'duplicateMessageId' | 'staleSessionVersion' | 'invalidTaskState';
+        message: string;
+        activeRun?: AiAiRun;
+    };
+    /**
+     * Request exceeds 512000 UTF-8 JSON bytes
+     */
+    413: AiError;
+    /**
+     * Per-user request or concurrent generation limit exceeded
+     */
+    429: AiError;
+    /**
+     * Internal Server Error response
+     */
+    500: AiError;
+    /**
+     * Required authorization, persistence, quota or model dependency unavailable; fail closed
+     */
+    503: AiError;
+};
+
+export type ContinueAssistantTaskError = ContinueAssistantTaskErrors[keyof ContinueAssistantTaskErrors];
+
+export type ContinueAssistantTaskResponses = {
+    /**
+     * AI SDK v6 UIMessage SSE stream, not a JSON message list. Use specialized AI SDK transport, not the generated JSON SDK, for consumption. Events are data JSON chunks ending with data [DONE]. Task/continuation data are transient and private to the initiating browser; never expose credentials through history. A disconnect aborts generation, not a resumable stream. Errors after headers use stream error parts; persisted partial output records the terminal outcome.
+     */
+    200: string;
+};
+
+export type ContinueAssistantTaskResponse = ContinueAssistantTaskResponses[keyof ContinueAssistantTaskResponses];
+
+export type CancelAssistantTaskData = {
+    body: AiAiCancellation;
+    headers?: {
+        /**
+         * Optional workspace hint; must agree with resolved request context
+         */
+        'X-Workspace-Id'?: string;
+    };
+    path?: never;
+    query?: never;
+    url: '/ai/assistant/cancel';
+};
+
+export type CancelAssistantTaskErrors = {
+    /**
+     * Bad Request Error response
+     */
+    400: AiError;
+    /**
+     * Unauthorized Error response
+     */
+    401: {
+        [key: string]: unknown;
+    };
+    /**
+     * Forbidden Error response
+     */
+    403: AiError;
+    /**
+     * Not Found Error response
+     */
+    404: AiError;
+    /**
+     * Conflict: activeRunConflict, duplicateMessageId, staleSessionVersion, or invalidTaskState. No generation or additional charge is admitted. An active run blocks both new sends and deletion. Continuation replay/expiry is rejected.
+     */
+    409: {
+        code: 'activeRunConflict' | 'duplicateMessageId' | 'staleSessionVersion' | 'invalidTaskState';
+        message: string;
+        activeRun?: AiAiRun;
+    };
+    /**
+     * Request exceeds 512000 UTF-8 JSON bytes
+     */
+    413: AiError;
+    /**
+     * Internal Server Error response
+     */
+    500: AiError;
+    /**
+     * Required authorization, persistence, quota or model dependency unavailable; fail closed
+     */
+    503: AiError;
+};
+
+export type CancelAssistantTaskError = CancelAssistantTaskErrors[keyof CancelAssistantTaskErrors];
+
+export type CancelAssistantTaskResponses = {
     /**
      * Initiating user's task cancelled
      */
     204: void;
 };
 
-export type StreamAiResponse = StreamAiResponses[keyof StreamAiResponses];
+export type CancelAssistantTaskResponse = CancelAssistantTaskResponses[keyof CancelAssistantTaskResponses];
 
 export type ListAiSessionsData = {
     body?: never;

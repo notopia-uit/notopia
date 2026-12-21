@@ -14,7 +14,7 @@ OpenRouter and OpenCode model configuration:
 
 | Module | Role |
 | --- | --- |
-| `ai/` | `POST /ai`, runtime validation, tool selection, AI SDK v6 UI-message stream |
+| `ai/` | Explicit editor/assistant/continuation/cancel routes, validation, tools, AI SDK v6 stream |
 | `note/` | User-aware note metadata and workspace lookups over gRPC |
 | `authorization/` | Workspace discovery, read/write permission checks |
 | `billing/` | Uncached workspace entitlements and live upgrade plan lookup over gRPC |
@@ -88,7 +88,8 @@ history or client authorship. Load validated, bounded model context from Postgre
 `session-transcript.ts` strips transient task events, credentials and live document
 snapshots. Saved unresolved tools are display-only, not fresh model/browser requests.
 
-Session continuations/cancellations still use `POST /ai`, with paired `sessionId` and
+Session continuations/cancellations use `POST /ai/assistant/continue` and
+`POST /ai/assistant/cancel`, with paired `sessionId` and
 `runId` in addition to existing fields. Both durable state and Redis must match the
 workspace/session/run/initiating user. Redis remains the authority for one-shot tokens,
 expected calls, deadline/steps and accounting. Its revision is separate from the database
@@ -107,7 +108,10 @@ Reconciliation does not resume model work or restore an editor review.
 
 ## Request flow and context
 
-Browser → Traefik JWT middleware → `POST /ai` → LLM → AI SDK SSE response.
+Browser → Traefik JWT middleware → explicit chat/continuation route → LLM → AI SDK SSE response.
+`POST /ai/editor/chat` owns in-editor generation; `POST /ai/assistant/chat` starts
+browser-memory assistant tasks. Saved-session prompts retain their messages route.
+There is no multiplexed `POST /ai` route or `assistantMode` request flag.
 There is no web proxy. `GET /ai/health` (alias of `/live`) and
 `/ai/health/{live,startup,ready}` remain unauthenticated.
 
@@ -143,8 +147,8 @@ A crash or uncertain Redis write is conservatively not refunded automatically.
 
 Last user message IDs deduplicate requests per user/workspace/month. A duplicate returns 409
 without another debit or replaying a response. Retry/regenerate with a new user message ID.
-Initial requests must end with a user prompt. Workspace assistant requests opt in with
-`assistantMode: true`. Their tool-result continuations use `action: 'continue'`, a one-shot
+Initial requests must end with a user prompt. Workspace assistant requests use
+`POST /ai/assistant/chat`. Their tool-result continuations use `action: 'continue'`, a one-shot
 Redis token, and exactly the recorded tool results; replacement history is rejected.
 Continuations acquire rate/concurrency leases without another monthly debit or billing check.
 The original deadline and cumulative model-step budget remain fixed. `action: 'cancel'`

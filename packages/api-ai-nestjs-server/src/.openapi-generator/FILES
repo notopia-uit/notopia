@@ -40,5 +40,4 @@ models/send-ai-session-message-message.ts
 models/send-ai-session-message.ts
 models/stateless-ai-chat-messages-inner.ts
 models/stateless-ai-chat.ts
-models/stream-ai-request.ts
 tsconfig.json
