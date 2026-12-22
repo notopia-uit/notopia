@@ -84,6 +84,33 @@ export interface BatchGetNoteWorkspacesResponse_WorkspaceIdsEntry {
   value: string;
 }
 
+export interface GetWorkspaceTreeRequest {
+  userId: string;
+  workspaceId: string;
+  rootFolderId?:
+    | string
+    | undefined;
+  /** Descendant folder levels below the selected root; the root is also returned. */
+  depth: number;
+}
+
+export interface GetWorkspaceTreeResponse {
+  root: WorkspaceTreeFolder | undefined;
+}
+
+export interface WorkspaceTreeFolder {
+  id: string;
+  name: string;
+  icon?: string | undefined;
+  notes: WorkspaceTreeNote[];
+  children: WorkspaceTreeFolder[];
+}
+
+export interface WorkspaceTreeNote {
+  id: string;
+  name: string;
+}
+
 export const NOTE_PACKAGE_NAME = "note";
 
 wrappers[".google.protobuf.Timestamp"] = {
@@ -799,6 +826,278 @@ export const BatchGetNoteWorkspacesResponse_WorkspaceIdsEntry: MessageFns<
   },
 };
 
+function createBaseGetWorkspaceTreeRequest(): GetWorkspaceTreeRequest {
+  return { userId: "", workspaceId: "", depth: 0 };
+}
+
+export const GetWorkspaceTreeRequest: MessageFns<GetWorkspaceTreeRequest> = {
+  encode(message: GetWorkspaceTreeRequest, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
+    if (message.userId !== "") {
+      writer.uint32(10).string(message.userId);
+    }
+    if (message.workspaceId !== "") {
+      writer.uint32(18).string(message.workspaceId);
+    }
+    if (message.rootFolderId !== undefined) {
+      writer.uint32(26).string(message.rootFolderId);
+    }
+    if (message.depth !== 0) {
+      writer.uint32(32).uint32(message.depth);
+    }
+    return writer;
+  },
+
+  decode(input: BinaryReader | Uint8Array, length?: number): GetWorkspaceTreeRequest {
+    const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
+    const previousRecursionDepth = (reader as any).__tsProtoDecodeDepth ?? 0;
+    if (previousRecursionDepth >= 100) {
+      throw new globalThis.Error("protobuf decode recursion limit exceeded");
+    }
+    (reader as any).__tsProtoDecodeDepth = previousRecursionDepth + 1;
+    try {
+      const end = length === undefined ? reader.len : reader.pos + length;
+      const message = createBaseGetWorkspaceTreeRequest();
+      while (reader.pos < end) {
+        const tag = reader.uint32();
+        switch (tag >>> 3) {
+          case 1: {
+            if (tag !== 10) {
+              break;
+            }
+
+            message.userId = reader.string();
+            continue;
+          }
+          case 2: {
+            if (tag !== 18) {
+              break;
+            }
+
+            message.workspaceId = reader.string();
+            continue;
+          }
+          case 3: {
+            if (tag !== 26) {
+              break;
+            }
+
+            message.rootFolderId = reader.string();
+            continue;
+          }
+          case 4: {
+            if (tag !== 32) {
+              break;
+            }
+
+            message.depth = reader.uint32();
+            continue;
+          }
+        }
+        if ((tag & 7) === 4 || tag === 0) {
+          break;
+        }
+        reader.skip(tag & 7);
+      }
+      return message;
+    } finally {
+      (reader as any).__tsProtoDecodeDepth = previousRecursionDepth;
+    }
+  },
+};
+
+function createBaseGetWorkspaceTreeResponse(): GetWorkspaceTreeResponse {
+  return { root: undefined };
+}
+
+export const GetWorkspaceTreeResponse: MessageFns<GetWorkspaceTreeResponse> = {
+  encode(message: GetWorkspaceTreeResponse, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
+    if (message.root !== undefined) {
+      WorkspaceTreeFolder.encode(message.root, writer.uint32(10).fork()).join();
+    }
+    return writer;
+  },
+
+  decode(input: BinaryReader | Uint8Array, length?: number): GetWorkspaceTreeResponse {
+    const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
+    const previousRecursionDepth = (reader as any).__tsProtoDecodeDepth ?? 0;
+    if (previousRecursionDepth >= 100) {
+      throw new globalThis.Error("protobuf decode recursion limit exceeded");
+    }
+    (reader as any).__tsProtoDecodeDepth = previousRecursionDepth + 1;
+    try {
+      const end = length === undefined ? reader.len : reader.pos + length;
+      const message = createBaseGetWorkspaceTreeResponse();
+      while (reader.pos < end) {
+        const tag = reader.uint32();
+        switch (tag >>> 3) {
+          case 1: {
+            if (tag !== 10) {
+              break;
+            }
+
+            message.root = WorkspaceTreeFolder.decode(reader, reader.uint32());
+            continue;
+          }
+        }
+        if ((tag & 7) === 4 || tag === 0) {
+          break;
+        }
+        reader.skip(tag & 7);
+      }
+      return message;
+    } finally {
+      (reader as any).__tsProtoDecodeDepth = previousRecursionDepth;
+    }
+  },
+};
+
+function createBaseWorkspaceTreeFolder(): WorkspaceTreeFolder {
+  return { id: "", name: "", notes: [], children: [] };
+}
+
+export const WorkspaceTreeFolder: MessageFns<WorkspaceTreeFolder> = {
+  encode(message: WorkspaceTreeFolder, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
+    if (message.id !== "") {
+      writer.uint32(10).string(message.id);
+    }
+    if (message.name !== "") {
+      writer.uint32(18).string(message.name);
+    }
+    if (message.icon !== undefined) {
+      writer.uint32(26).string(message.icon);
+    }
+    for (const v of message.notes) {
+      WorkspaceTreeNote.encode(v!, writer.uint32(34).fork()).join();
+    }
+    for (const v of message.children) {
+      WorkspaceTreeFolder.encode(v!, writer.uint32(42).fork()).join();
+    }
+    return writer;
+  },
+
+  decode(input: BinaryReader | Uint8Array, length?: number): WorkspaceTreeFolder {
+    const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
+    const previousRecursionDepth = (reader as any).__tsProtoDecodeDepth ?? 0;
+    if (previousRecursionDepth >= 100) {
+      throw new globalThis.Error("protobuf decode recursion limit exceeded");
+    }
+    (reader as any).__tsProtoDecodeDepth = previousRecursionDepth + 1;
+    try {
+      const end = length === undefined ? reader.len : reader.pos + length;
+      const message = createBaseWorkspaceTreeFolder();
+      while (reader.pos < end) {
+        const tag = reader.uint32();
+        switch (tag >>> 3) {
+          case 1: {
+            if (tag !== 10) {
+              break;
+            }
+
+            message.id = reader.string();
+            continue;
+          }
+          case 2: {
+            if (tag !== 18) {
+              break;
+            }
+
+            message.name = reader.string();
+            continue;
+          }
+          case 3: {
+            if (tag !== 26) {
+              break;
+            }
+
+            message.icon = reader.string();
+            continue;
+          }
+          case 4: {
+            if (tag !== 34) {
+              break;
+            }
+
+            message.notes.push(WorkspaceTreeNote.decode(reader, reader.uint32()));
+            continue;
+          }
+          case 5: {
+            if (tag !== 42) {
+              break;
+            }
+
+            message.children.push(WorkspaceTreeFolder.decode(reader, reader.uint32()));
+            continue;
+          }
+        }
+        if ((tag & 7) === 4 || tag === 0) {
+          break;
+        }
+        reader.skip(tag & 7);
+      }
+      return message;
+    } finally {
+      (reader as any).__tsProtoDecodeDepth = previousRecursionDepth;
+    }
+  },
+};
+
+function createBaseWorkspaceTreeNote(): WorkspaceTreeNote {
+  return { id: "", name: "" };
+}
+
+export const WorkspaceTreeNote: MessageFns<WorkspaceTreeNote> = {
+  encode(message: WorkspaceTreeNote, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
+    if (message.id !== "") {
+      writer.uint32(10).string(message.id);
+    }
+    if (message.name !== "") {
+      writer.uint32(18).string(message.name);
+    }
+    return writer;
+  },
+
+  decode(input: BinaryReader | Uint8Array, length?: number): WorkspaceTreeNote {
+    const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
+    const previousRecursionDepth = (reader as any).__tsProtoDecodeDepth ?? 0;
+    if (previousRecursionDepth >= 100) {
+      throw new globalThis.Error("protobuf decode recursion limit exceeded");
+    }
+    (reader as any).__tsProtoDecodeDepth = previousRecursionDepth + 1;
+    try {
+      const end = length === undefined ? reader.len : reader.pos + length;
+      const message = createBaseWorkspaceTreeNote();
+      while (reader.pos < end) {
+        const tag = reader.uint32();
+        switch (tag >>> 3) {
+          case 1: {
+            if (tag !== 10) {
+              break;
+            }
+
+            message.id = reader.string();
+            continue;
+          }
+          case 2: {
+            if (tag !== 18) {
+              break;
+            }
+
+            message.name = reader.string();
+            continue;
+          }
+        }
+        if ((tag & 7) === 4 || tag === 0) {
+          break;
+        }
+        reader.skip(tag & 7);
+      }
+      return message;
+    } finally {
+      (reader as any).__tsProtoDecodeDepth = previousRecursionDepth;
+    }
+  },
+};
+
 export interface NoteServiceClient {
   /** NOTE: maybe this will be replaced with batch get */
 
@@ -814,6 +1113,8 @@ export interface NoteServiceClient {
     request: BatchGetNoteWorkspacesRequest,
     metadata?: Metadata,
   ): Observable<BatchGetNoteWorkspacesResponse>;
+
+  getWorkspaceTree(request: GetWorkspaceTreeRequest, metadata?: Metadata): Observable<GetWorkspaceTreeResponse>;
 }
 
 export interface NoteServiceController {
@@ -843,11 +1144,22 @@ export interface NoteServiceController {
     | Promise<BatchGetNoteWorkspacesResponse>
     | Observable<BatchGetNoteWorkspacesResponse>
     | BatchGetNoteWorkspacesResponse;
+
+  getWorkspaceTree(
+    request: GetWorkspaceTreeRequest,
+    metadata?: Metadata,
+  ): Promise<GetWorkspaceTreeResponse> | Observable<GetWorkspaceTreeResponse> | GetWorkspaceTreeResponse;
 }
 
 export function NoteServiceControllerMethods() {
   return function (constructor: Function) {
-    const grpcMethods: string[] = ["getNoteName", "getNote", "getWorkspaceByNote", "batchGetNoteWorkspaces"];
+    const grpcMethods: string[] = [
+      "getNoteName",
+      "getNote",
+      "getWorkspaceByNote",
+      "batchGetNoteWorkspaces",
+      "getWorkspaceTree",
+    ];
     for (const method of grpcMethods) {
       const descriptor: any = Reflect.getOwnPropertyDescriptor(constructor.prototype, method);
       GrpcMethod("NoteService", method)(constructor.prototype[method], method, descriptor);
@@ -909,6 +1221,17 @@ export const NoteServiceService = {
     responseDeserialize: (value: Buffer): BatchGetNoteWorkspacesResponse =>
       BatchGetNoteWorkspacesResponse.decode(value),
   },
+  getWorkspaceTree: {
+    path: "/note.NoteService/GetWorkspaceTree" as const,
+    requestStream: false as const,
+    responseStream: false as const,
+    requestSerialize: (value: GetWorkspaceTreeRequest): Buffer =>
+      Buffer.from(GetWorkspaceTreeRequest.encode(value).finish()),
+    requestDeserialize: (value: Buffer): GetWorkspaceTreeRequest => GetWorkspaceTreeRequest.decode(value),
+    responseSerialize: (value: GetWorkspaceTreeResponse): Buffer =>
+      Buffer.from(GetWorkspaceTreeResponse.encode(value).finish()),
+    responseDeserialize: (value: Buffer): GetWorkspaceTreeResponse => GetWorkspaceTreeResponse.decode(value),
+  },
 } as const;
 
 export interface NoteServiceServer extends UntypedServiceImplementation {
@@ -918,6 +1241,7 @@ export interface NoteServiceServer extends UntypedServiceImplementation {
   /** NOTE: what, where is this used? */
   getWorkspaceByNote: handleUnaryCall<GetWorkspaceByNoteRequest, GetWorkspaceByNoteResponse>;
   batchGetNoteWorkspaces: handleUnaryCall<BatchGetNoteWorkspacesRequest, BatchGetNoteWorkspacesResponse>;
+  getWorkspaceTree: handleUnaryCall<GetWorkspaceTreeRequest, GetWorkspaceTreeResponse>;
 }
 
 function toTimestamp(date: Date): Timestamp {

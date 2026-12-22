@@ -1,0 +1,172 @@
+# Assistant move-note browser tool
+
+**Status:** Plan for review; implementation not yet authorized.
+**Design specification:** [Move-note design](../specs/2026-12-22-assistant-move-note-design.md).
+**Sequence:** Phase 2 of 2, after tree discovery.
+
+## Ordered implementation tasks
+
+The linked specification owns the behavior and state transitions. This document
+owns implementation order and evidence. Do not mark tasks complete from design
+review alone.
+
+### 1. Backend client-tool contract
+
+- [ ] Add the explicit `moveNote` input and result schemas in the assistant tool
+      and continuation contracts. Update OpenAPI source/generated artifacts if
+      needed, never generated files directly.
+- [ ] In `apps/ai/src/ai/assistant-stream.ts`, validate note/destination scope
+      before exposing the call; accept exactly one move call and reject mixed
+      move/editor/approval batches before issuing a ticket.
+- [ ] In `assistant-results.ts`, validate strict output and exact pending-call
+      identity. Separate editor-only note/document-state requirements from the
+      move branch without weakening them.
+- [ ] Extend saved-transcript sanitization and UI labels without making history
+      executable. Test malformed inputs/results, scope, one-use claims and the
+      unchanged editor and approval paths.
+
+### 2. Workspace preview owner
+
+- [ ] Introduce the smallest shared workspace-scoped preview state connecting
+      runner, `workspace-sidebar.tsx` and `tree-view.tsx`. Inspect their mounting
+      boundary before selecting the provider location; do not use global state
+      that survives workspace changes.
+- [ ] Resolve current note/source/destination labels and identity from trusted
+      workspace data. Reject unavailable targets and avoid same-folder requests.
+- [ ] Add visible preview/highlights and keyboard-accessible Confirm/Decline.
+      Preview does not mutate the real tree. Tokens stay private to the runner.
+
+### 3. Existing runner and mutation integration
+
+- [ ] Extend `assistant-protocol.ts` result types and
+      `assistant-transport.ts`'s explicit continuation whitelist.
+- [ ] Add a distinct move branch to `assistant-runner.ts` before its editor-only
+      session/bridge requirement. Keep the same Chat and manual continuation.
+- [ ] On Confirm, use the existing authenticated move mutation with exactly one
+      note and no folders. Prevent repeated submissions and refresh authoritative
+      tree state on success. On Decline, skip mutation.
+- [ ] Report the native tool output and send the existing continuation body
+      without editor/document data. Reuse the original task and resource limits.
+
+### 4. Lifecycle and failure behavior
+
+- [ ] Wire Stop, timeout, unmount and workspace change to invalidate pending
+      proposals/callbacks. Do not claim an in-flight mutation was rolled back.
+- [ ] Handle definite failure, uncertain response, and move success followed by
+      failed refresh/continuation separately. A refresh failure does not turn a
+      known successful move into a failed mutation or trigger a retry.
+- [ ] Ensure saved messages never restore confirmation controls or tickets.
+
+### 5. Verification and delivery
+
+- [ ] Run the matrix below, including real rendered sidebar interactions and
+      existing editor regression coverage.
+- [ ] Update AI service/tool documentation and record actual checks and any
+      missing live-service evidence in this plan.
+
+## Scope and prerequisite
+
+Allow the assistant to propose moving **one note** to one folder in the current
+workspace. The user reviews the proposed move in the sidebar and explicitly
+confirms or declines it. The browser calls the existing move endpoint only after
+confirmation. This is a client tool, not an additional server-tool approval gate.
+
+First implement and verify [workspace tree discovery](./2026-12-22-assistant-workspace-tree.md).
+The tree helps the model identify candidates; it is not authorization or a
+guarantee that a later move is still valid. Folder moves, batches, cross-workspace
+moves, and changes to editor Accept/Discard/Commit are outside this plan.
+
+## Intended flow
+
+1. The model uses the tree tool to find the note and destination, then calls
+   `moveNote` with `{ noteId, destinationFolderId }`. Both are UUIDs; the tool
+   accepts no workspace ID or model-provided display names.
+2. The backend records the exact browser call as pending using the existing task,
+   continuation ticket and `data-assistant-continuation` event. It does not move
+   anything. Reject unsupported mixed batches rather than accidentally sending a
+   move through the editor or approval flow.
+3. The existing `AssistantRunner` receives the pending call. A shared,
+   workspace-scoped preview state connects the runner and sidebar `TreeView`;
+   it contains the proposal and UI state, **not** the continuation token.
+   Resolve labels from current trusted workspace data, show the note, its current
+   folder and the destination, and highlight the proposed location without
+   changing the actual tree. If current data cannot establish those details,
+   show an error and do not enable confirmation.
+4. On **Confirm**, submit one request through the existing authenticated
+   `moveWorkspaceItems` client:
+
+   ```text
+   POST /note/workspaces/{activeWorkspaceId}/move-items
+   { noteIds: [noteId], folderIds: [], destinationFolderId }
+   ```
+
+   The note service remains the authority for current permissions, item
+   ownership and validity. Disable repeated confirmation while the request is
+   in flight. Do not optimistically present the move as completed.
+
+5. On a successful response, refresh the authoritative workspace tree and update
+   the same Chat's tool output to `{ status: 'moved' }`. On **Decline**, make no
+   move request and use `{ status: 'declined' }`. Submit the result with the
+   existing `/ai/assistant/continue` ticket and let the model continue the same
+   task. The move branch does not create an editor, call the BlockNote bridge,
+   or send document state.
+6. On a definite move failure, show the error and do not report success. On an
+   ambiguous network failure or Stop after submission, the move may already have
+   happened: do not automatically retry or assert cancellation rolled it back.
+   Refresh the tree when possible and tell the user to verify the outcome.
+   A later continuation failure likewise does not undo a successful move.
+
+## Integration changes
+
+- **Backend:** Define the client-only tool and its input schema; expose it only
+  where the current user can propose a move. Extend `assistant-stream.ts` to
+  validate and retain its exact pending call, and `assistant-results.ts` to
+  validate the matching call ID, tool name and strict `moved`/`declined` output.
+  Keep the existing one-use ticket, owner/workspace/session checks, deadline,
+  step budget, saved-history sanitization and failure handling. A browser result
+  is a client report, not proof to the backend that a move occurred.
+- **Runner and transport:** Extend the existing result types and transport's
+  explicit continuation body. Dispatch `moveNote` separately from editor calls;
+  use the existing Chat and runner, with no extra runner or new continuation
+  endpoint. Preserve the browser-only editing path. Do not persist a live ticket
+  in sidebar state or saved history.
+- **Sidebar:** Connect `packages/ui/src/components/workspace-sidebar.tsx` and
+  `tree-view.tsx` to the workspace-scoped preview state. The existing tree's
+  `useMoveWorkspaceItemsMutation` demonstrates the mutation and request shape;
+  coordinate authoritative refresh after the assistant move rather than
+  relying on the existing drag-and-drop optimistic local update.
+- **Lifecycle:** Stop, deadline, workspace change and unmount close a pending
+  preview and prevent a not-yet-started mutation. Once the HTTP request starts,
+  cancellation cannot guarantee that the server did not apply it. Invalidate
+  stale preview callbacks so a late confirmation cannot start a second request.
+- **Contracts:** Extend the existing continuation result schema and generated
+  API artifacts if its public contract needs a new tool variant; change the
+  OpenAPI source first and run the repository generator. Keep request bodies
+  explicit and reject extra fields. No new public move endpoint is planned.
+- **Docs:** Document the move proposal, confirmation, failure uncertainty and
+  distinction from editor review/Commit.
+
+## Verification
+
+- Backend tests: only one move call per supported batch; exact input/result and
+  pending-call matching; malformed, foreign, expired and reused tickets; saved
+  history; unchanged editor-only and approval flows.
+- Runner/transport tests: no request before confirmation, decline sends no move,
+  exactly one move on repeated clicks, continuation after each known outcome,
+  no editor/BlockNote dependency, Stop/deadline/unmount, workspace change, failed
+  or uncertain request, and successful move followed by failed continuation.
+- Rendered browser test: source/destination preview, keyboard-accessible
+  Confirm/Decline, no actual tree change before confirmation, refresh after
+  success, and no active action restored from historical messages.
+- Exercise the existing note endpoint's authorization and cross-workspace
+  rejection with the appropriate service integration tests. Run affected
+  AI/UI/note tests, typechecks, lint and generation as applicable; identify
+  infrastructure-dependent checks that were not run.
+
+## Security and limitations
+
+The continuation proves ownership of the assistant task, not that a client
+actually performed the move. The actual mutation is authorized independently by
+the existing note service. The current move endpoint does not provide an
+idempotency key or an atomic guarantee tying the move to assistant continuation;
+do not claim exactly-once execution or automatic rollback.
