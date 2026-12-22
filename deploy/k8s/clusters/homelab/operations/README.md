@@ -8,7 +8,7 @@ or command arguments.
 
 ## Search
 
-`search-worker-seed.job.yaml` uses the verified worker image digest and the
+`search-worker-seed.job.yaml` uses the worker image tag and the
 `search-worker` Secret. Meilisearch must be ready before running it. Its UID
 must match the note service configuration. The seed creates the notes index,
 settings, and a search key; it does not backfill existing notes. The Helm chart
@@ -18,10 +18,9 @@ key, but failed while shutting down telemetry; do not treat that Job as successf
 
 ## Authorization
 
-`authorization-seed.job.yaml` completed for the initial deployment. Its image
-digest matches the current release values; before each
-install, upgrade, or rollback, verify the **same image digest** and configuration
-as the intended release and follow
+`authorization-seed.job.yaml` completed for the initial deployment. Before each
+install, upgrade, or rollback, verify that the job and intended release use the
+**same image** and configuration, and follow
 the exclusive external seeding procedure in
 [`authorization/README.md`](../../../charts/authorization/README.md).
 Stop existing authorization pods and concurrent seeders, block traffic, and
