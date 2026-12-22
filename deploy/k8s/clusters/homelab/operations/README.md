@@ -13,8 +13,9 @@ or command arguments.
 must match the note service configuration. The seed creates the notes index,
 settings, and a search key; it does not backfill existing notes. The Helm chart
 also runs its own seed hook. Verify the key's scope and expiry before storing
-it in the note Secret. The initial `search-bootstrap` Job created the index and
-key, but failed while shutting down telemetry; do not treat that Job as successful.
+it in the note Secret. The initial, manually applied `search-bootstrap` Job created
+the index and key but failed while shutting down telemetry. The stale failed Job
+was deleted; the chart's `search-worker-seed` hook has since completed successfully.
 
 ## Authorization
 
