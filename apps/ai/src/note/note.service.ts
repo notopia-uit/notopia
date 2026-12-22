@@ -1,7 +1,12 @@
 import { status } from '@grpc/grpc-js';
 import { Inject, Injectable, Logger, OnModuleInit } from '@nestjs/common';
 import type { ClientGrpc } from '@nestjs/microservices';
-import { NOTE_PACKAGE_NAME, NOTE_SERVICE_NAME, type NoteServiceClient } from '@notopia-uit/pb/note';
+import {
+  NOTE_PACKAGE_NAME,
+  NOTE_SERVICE_NAME,
+  type GetWorkspaceTreeRequest,
+  type NoteServiceClient,
+} from '@notopia-uit/pb/note';
 import { firstValueFrom, timeout } from 'rxjs';
 
 import { isGrpcError } from '#/common';
@@ -29,6 +34,16 @@ export class NoteService implements OnModuleInit {
       this.client.getWorkspaceByNote({ userId, noteId }).pipe(timeout(5000))
     );
     return response.workspace;
+  }
+
+  async getWorkspaceTree(request: GetWorkspaceTreeRequest) {
+    const response = await firstValueFrom(
+      this.client.getWorkspaceTree(request).pipe(timeout(5000))
+    );
+    if (!response.root) {
+      throw new Error('Note service returned no workspace tree.');
+    }
+    return response.root;
   }
 
   async getNote({

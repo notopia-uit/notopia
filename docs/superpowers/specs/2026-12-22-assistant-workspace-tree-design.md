@@ -1,7 +1,8 @@
 # Assistant workspace tree — design
 
-**Status:** Implementation steps 1–2 authorized and implemented; assistant
-integration remains proposed and unimplemented.
+**Status:** Implementation steps 1–3 authorized and implemented. The AI adapter
+and bounded tool factory exist; assistant registration/history/UI integration
+remains unimplemented.
 **Implementation:** [Tree implementation plan](../plans/2026-12-22-assistant-workspace-tree.md).
 **Next feature:** [Move-note design](./2026-12-22-assistant-move-note-design.md).
 

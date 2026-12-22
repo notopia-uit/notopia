@@ -1,6 +1,7 @@
 # Assistant workspace tree tool
 
-**Status:** Steps 1–2 authorized and implemented. Steps 3–5 remain unimplemented.
+**Status:** Steps 1–3 authorized and implemented. Steps 4–5 remain unimplemented;
+the new factory is not registered or exposed to the assistant yet.
 **Design specification:** [Workspace tree design](../specs/2026-12-22-assistant-workspace-tree-design.md).
 **Sequence:** Phase 1 of 2; complete before the
 [move-note implementation](./2026-12-22-assistant-move-note.md).
@@ -13,7 +14,7 @@ the implementation detail; complete these tasks in order:
 - [x] 1. Add the tree RPC contract and generate Go/TypeScript code.
 - [x] 2. Implement the note gRPC handler using the existing application query;
       verify root workspace/trash checks with focused service tests.
-- [ ] 3. Add the AI adapter and assistant-only `getWorkspaceTree` factory with
+- [x] 3. Add the AI adapter and assistant-only `getWorkspaceTree` factory with
       deterministic response trimming and explicit depth/truncation metadata.
 - [ ] 4. Register the tool, saved-transcript input validation and UI label;
       prove existing approval and editor behavior remains intact.
@@ -128,5 +129,25 @@ authorization or proof that a later move remains valid.
 - The PostgreSQL fixture test was skipped without `NOTE_TEST_POSTGRES_URL` and
   subsequently removed with the other new tests. Actual database behavior was
   not verified. No database was started or real workspace data modified.
-- No AI adapter, model-facing node cap, assistant registration, UI change or move
-  functionality has been implemented. Those remain subsequent steps.
+- At that delivery boundary, no AI adapter or model-facing node cap was present.
+
+## Step 3 delivery evidence
+
+- Added `NoteService.getWorkspaceTree` using the generated internal RPC and the
+  existing five-second timeout. A missing response root is an error, not an empty tree.
+- Added the unregistered `get-workspace-tree.ts` factory. It uses the existing
+  permission/error wrapper and forwards only the trusted user/workspace plus the
+  validated optional root and depth (1–3, default 2).
+- The response includes `workspaceId`, `rootFolderId`, `depth`, `nodeLimit`,
+  `nodeCount`, `truncated`, and `root`. The 500-node cap includes the root.
+  Traversal is depth-first, child folders before notes; siblings sort by name,
+  then ID, using locale-independent comparisons. Trimming retains ancestors and
+  does not mutate the RPC response.
+- Passed AI typecheck, existing AI tests and AI lint. Ad hoc checks also passed
+  schema/default validation, trusted context forwarding, execution-wrapper use,
+  deterministic ordering, the exact cap boundary, truncation, ancestor
+  preservation and source immutability. No new test files were retained.
+- Logs: `tmp/ai/workspace-tree-step3-{checks,lint,focused}.log`.
+- No live gRPC/database integration was exercised. The accepted unbounded-fetch
+  limitation remains. Registration, saved-history support, the UI label and move
+  functionality are not part of this step.
