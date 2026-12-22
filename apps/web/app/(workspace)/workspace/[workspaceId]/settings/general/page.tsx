@@ -1,3 +1,5 @@
+import { getApiUrl } from '@lib/api-url';
+import { fetchAccessTokenServerSide } from '@lib/get-access-token';
 import { getMyWorkspacesOptions } from '@notopia-uit/api-gen/index';
 import { dehydrate, HydrationBoundary } from '@tanstack/react-query';
 import { GeneralSettings } from '@ui/components/general-settings';
@@ -13,7 +15,7 @@ export default async function WorkspaceGeneralSettingsPage({
   const { workspaceId } = await params;
   const queryClient = getQueryClient();
   const { queryKey: getMyWorkspacesQueryKey, queryFn: getMyworkspacesQueryFn } =
-    getMyWorkspacesOptions();
+    getMyWorkspacesOptions({ baseUrl: getApiUrl(), auth: fetchAccessTokenServerSide });
   await queryClient.prefetchQuery({
     queryKey: getMyWorkspacesQueryKey,
     queryFn: getMyworkspacesQueryFn,

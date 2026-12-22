@@ -271,6 +271,11 @@ and the local gateway origin `https://notopia.${LOCAL_DOMAIN}`. Confirm the
 installed Gateway API CRDs and Istio implementation support this filter and
 enforce both origins before exposing search. CORS only controls browsers.
 
+The API boundary proxy handles browser CORS preflights before Istio authentication,
+and allows the public and local web origins. Other requests still pass through
+Istio authorization. After rollout, verify OPTIONS and authenticated requests from
+both web origins and confirm an untrusted origin receives no allow-origin header.
+
 ## Coordinated secret rotation
 
 Updating a stable Secret reference does not restart pods or refresh environment

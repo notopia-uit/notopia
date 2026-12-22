@@ -1,14 +1,17 @@
+import { getApiUrl } from '@lib/api-url';
+import { fetchAccessTokenServerSide } from '@lib/get-access-token';
 import { getMyWorkspacesOptions } from '@notopia-uit/api-gen/index';
 import { HydrationBoundary, QueryClient, dehydrate } from '@tanstack/react-query';
-import { WorkspaceSwitcherWrapper } from './workspace-switcher-wrapper';
-import { fetchAccessTokenServerSide } from '@lib/get-access-token';
 import { notFound } from 'next/navigation';
+
+import { WorkspaceSwitcherWrapper } from './workspace-switcher-wrapper';
 
 export const dynamic = 'force-dynamic';
 
 export default async function WorkspacePage() {
   const queryClient = new QueryClient();
   const { queryKey, queryFn } = getMyWorkspacesOptions({
+    baseUrl: getApiUrl(),
     auth: await fetchAccessTokenServerSide(),
   });
 

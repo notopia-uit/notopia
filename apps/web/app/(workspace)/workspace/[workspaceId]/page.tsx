@@ -1,7 +1,8 @@
+import { getApiUrl } from '@lib/api-url';
+import { fetchAccessTokenServerSide } from '@lib/get-access-token';
 import { getMyWorkspacesOptions } from '@notopia-uit/api-gen/index';
 import { HydrationBoundary, QueryClient, dehydrate } from '@tanstack/react-query';
 import { WorkspaceWelcome } from '@ui/components/workspace-welcome';
-import { fetchAccessTokenServerSide } from '@lib/get-access-token';
 import { notFound } from 'next/navigation';
 
 interface WorkspacePageProps {
@@ -15,6 +16,7 @@ export default async function WorkspaceIndexPage({ params }: WorkspacePageProps)
   const queryClient = new QueryClient();
 
   const { queryKey, queryFn } = getMyWorkspacesOptions({
+    baseUrl: getApiUrl(),
     auth: await fetchAccessTokenServerSide(),
   });
 
