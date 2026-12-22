@@ -251,6 +251,9 @@ and `apps/web/lib/auth.ts`.
 Provision Authentik application/provider `notopia-web`
 as confidential, with callback `https://notopia.${PUBLIC_DOMAIN}/api/auth/callback/authentik`,
 the `notopia` scope mapping, `notopia-admins` group, and cron service accounts.
+Web's `AUTHENTIK_SCOPES` is space-separated and includes `offline_access` to request
+a refresh token. Verify Authentik grants it and issues a refresh token; changing
+requested scopes requires users to sign in again.
 Provision the RustFS bucket and scoped key, and a Stripe webhook at
 `https://notopia-api.${PUBLIC_DOMAIN}/billing/webhooks/stripe`.
 

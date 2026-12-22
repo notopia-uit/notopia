@@ -32,4 +32,5 @@ env:
   AUTHENTIK_CLIENT_ID: notopia-web
   AUTHENTIK_CLIENT_DISCOVERY_URL: https://authentik.${PUBLIC_DOMAIN}/application/o/notopia-web/.well-known/openid-configuration
   AUTHENTIK_REDIRECT_URI: https://notopia.${PUBLIC_DOMAIN}/api/auth/callback/authentik
+  AUTHENTIK_SCOPES: openid profile email offline_access notopia
   MEILISEARCH_HOST: https://notopia-meilisearch.${PUBLIC_DOMAIN}
