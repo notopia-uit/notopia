@@ -1154,6 +1154,8 @@ The authorization call is made inside the database transaction, but is not part 
 
 ## Create or update a note
 
+The workspace welcome page creates a note in the root folder, then opens the editor using the note UUID returned by the API.
+
 ```mermaid
 sequenceDiagram
     actor User
