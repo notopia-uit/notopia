@@ -6,6 +6,7 @@ import { HydrationBoundary, dehydrate } from '@tanstack/react-query';
 import { SidebarInset, SidebarProvider, SidebarTrigger } from '@ui/components/shadcn/sidebar';
 import { ModeToggle } from '@ui/components/theme-mode-toggle';
 import { notFound } from 'next/navigation';
+import { z } from 'zod';
 
 import getQueryClient from '#/get-query-client';
 
@@ -19,6 +20,9 @@ interface WorkspaceLayoutProps {
 
 export default async function WorkspaceLayout({ children, params }: WorkspaceLayoutProps) {
   const { workspaceId } = await params;
+  if (!z.guid().safeParse(workspaceId).success) {
+    notFound();
+  }
   const apiUrl = getApiUrl();
   const queryClient = getQueryClient();
 

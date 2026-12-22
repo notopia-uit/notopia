@@ -1,5 +1,6 @@
 'use client';
 
+import { getWorkspaceTreeOptions, useCreateNoteMutation } from '@notopia-uit/api-gen';
 import { Button } from '@notopia-uit/ui/components/shadcn/button';
 import {
   Card,
@@ -8,40 +9,101 @@ import {
   CardHeader,
   CardTitle,
 } from '@notopia-uit/ui/components/shadcn/card';
+import { useAlert } from '@notopia-uit/ui/hooks/use-alert';
+import { toAppError } from '@notopia-uit/ui/lib/errors';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { FileText, Settings, Users, Zap } from 'lucide-react';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
+
+import { WorkspaceMembersModal } from './workspace-members-modal';
 
 interface WorkspaceWelcomeProps {
   workspaceId: string;
   workspaceName: string;
   workspaceSlug: string;
+  canCreateNote: boolean;
 }
 
-const WorkspaceWelcome = ({ workspaceId, workspaceName, workspaceSlug }: WorkspaceWelcomeProps) => {
+const WorkspaceWelcome = ({
+  workspaceId,
+  workspaceName,
+  workspaceSlug,
+  canCreateNote,
+}: WorkspaceWelcomeProps) => {
+  const router = useRouter();
+  const queryClient = useQueryClient();
+  const { showAlert } = useAlert();
+  const treeOptions = getWorkspaceTreeOptions({ path: { workspaceId } });
+  const { data: rootFolder } = useQuery({ ...treeOptions, enabled: canCreateNote });
+  const { mutate: createNote, isPending: isCreatingNote } = useCreateNoteMutation({
+    onSuccess: ({ id }) => {
+      void queryClient.invalidateQueries({ queryKey: treeOptions.queryKey });
+      router.push(`/workspace/${workspaceId}/note/${id}`);
+    },
+    onError: (error) => {
+      showAlert({
+        type: 'error',
+        title: 'Create Note Failed',
+        message: toAppError(error).message,
+      });
+    },
+  });
   const quickActionItems = [
     {
       icon: FileText,
       title: 'Create a Note',
       description: 'Start documenting your ideas',
-      href: `/workspace/${workspaceSlug}/note/new`,
+      action: (
+        <Button
+          variant="outline"
+          size="sm"
+          className="w-full"
+          disabled={!canCreateNote || !rootFolder || isCreatingNote}
+          onClick={() => {
+            if (rootFolder) {
+              createNote({ body: { folderId: rootFolder.id, icon: '📝', name: 'New Note' } });
+            }
+          }}
+        >
+          {isCreatingNote ? 'Creating…' : 'Get Started'}
+        </Button>
+      ),
     },
     {
       icon: Users,
       title: 'Invite Team Members',
       description: 'Collaborate with your team',
-      href: `/workspace/${workspaceSlug}/settings`,
+      action: (
+        <WorkspaceMembersModal
+          workspaceId={workspaceId}
+          trigger={
+            <Button variant="outline" size="sm" className="w-full">
+              Get Started
+            </Button>
+          }
+        />
+      ),
     },
     {
       icon: Zap,
       title: 'Explore Features',
       description: 'Learn what you can do',
-      href: `/workspace/${workspaceSlug}/note`,
+      action: (
+        <Button variant="outline" size="sm" className="w-full" asChild>
+          <Link href={`/workspace/${workspaceId}/graph`}>Get Started</Link>
+        </Button>
+      ),
     },
     {
       icon: Settings,
       title: 'Workspace Settings',
       description: 'Customize your workspace',
-      href: `/workspace/${workspaceSlug}/settings`,
+      action: (
+        <Button variant="outline" size="sm" className="w-full" asChild>
+          <Link href={`/workspace/${workspaceId}/settings/general`}>Get Started</Link>
+        </Button>
+      ),
     },
   ];
 
@@ -76,13 +138,7 @@ const WorkspaceWelcome = ({ workspaceId, workspaceName, workspaceSlug }: Workspa
                     </div>
                   </div>
                 </CardHeader>
-                <CardContent>
-                  <Link href={item.href}>
-                    <Button variant="outline" size="sm" className="w-full">
-                      Get Started
-                    </Button>
-                  </Link>
-                </CardContent>
+                <CardContent>{item.action}</CardContent>
               </Card>
             );
           })}

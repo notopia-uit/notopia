@@ -1,5 +1,7 @@
 import { HocuspocusProviderWebsocketComponent, HocuspocusRoom } from '@hocuspocus/provider-react';
 import { fetchAccessTokenServerSide } from '@lib/get-access-token';
+import { notFound } from 'next/navigation';
+import { z } from 'zod';
 
 import { EditorBoundary } from './editor-boundary';
 
@@ -9,6 +11,9 @@ export default async function NotePage({
   params: Promise<{ noteId: string; workspaceId: string }>;
 }) {
   const { noteId, workspaceId } = await params;
+  if (!z.guid().safeParse(noteId).success) {
+    notFound();
+  }
   const token = await fetchAccessTokenServerSide();
   const apiUrl = process.env.API_URL;
   if (!apiUrl) {
