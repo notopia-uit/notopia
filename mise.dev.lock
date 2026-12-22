@@ -3,20 +3,20 @@
 lockfile_version = 3
 
 [[tools."github:go-delve/delve"]]
-version = "1.27.2"
+version = "1.28.0"
 backend = "github:go-delve/delve"
-specifiers = ["1.27.2"]
+specifiers = ["v1.28.0"]
 
 [tools."github:go-delve/delve"."platforms.linux-x64"]
-checksum = "sha256:30783eb68dc1598d965491cc97762270cd63ce13f09d0cac22faa7e3eafc1b9c"
-url = "https://github.com/go-delve/delve/releases/download/v1.27.2/dlv_1.27.2_linux_amd64.tar.gz"
-url_api = "https://api.github.com/repos/go-delve/delve/releases/assets/553080496"
+checksum = "sha256:e73b870f10846ac04b96539f81a51f3ff7e55afd24b0488ee9ffc3d82d5dc420"
+url = "https://github.com/go-delve/delve/releases/download/v1.28.0/dlv_1.28.0_linux_amd64.tar.gz"
+url_api = "https://api.github.com/repos/go-delve/delve/releases/assets/901847644"
 provenance = "github-attestations"
 
 [tools."github:go-delve/delve"."platforms.macos-arm64"]
-checksum = "sha256:c32fc68e11ff3820ba267ab12c96fa68e3804319f807fc5db4fba3b9d868df26"
-url = "https://github.com/go-delve/delve/releases/download/v1.27.2/dlv_1.27.2_darwin_arm64.tar.gz"
-url_api = "https://api.github.com/repos/go-delve/delve/releases/assets/553080498"
+checksum = "sha256:3c9ce93f1d0d265251a20da0e6ecb9f5a36c62e0866d2957ed835f1e08565c6f"
+url = "https://github.com/go-delve/delve/releases/download/v1.28.0/dlv_1.28.0_darwin_arm64.tar.gz"
+url_api = "https://api.github.com/repos/go-delve/delve/releases/assets/901847614"
 provenance = "github-attestations"
 
 [[tools."github:rustfs/cli"]]
