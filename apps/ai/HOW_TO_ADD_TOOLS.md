@@ -68,6 +68,12 @@ validation reuse these schemas. `applyDocumentOperations` is the exception for
 input: BlockNote supplies its input schema through validated `toolDefinitions`;
 its local schema file defines only the output and continuation result.
 
+`assistant-results.ts` dispatches browser results through an explicit tool-name
+`switch` and private per-tool handlers. Keep owner/call identity and duplicate
+checks shared; put tool-specific output/context checks in its handler. New tools
+must have an explicit case; never let an unknown tool fall through as an editor
+result. This stage does not enable the move tool in normal service requests.
+
 The AI service merges server tools with the allowlisted BlockNote client editing tool.
 Only `applyDocumentOperations` definitions are accepted and only for users with write
 permission. These operations execute in the browser. Reuse BlockNote's exported integration

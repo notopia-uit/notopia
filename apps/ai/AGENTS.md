@@ -136,7 +136,9 @@ a continuation ticket. Existing browser-only continuations remain separate.
 Move-note support is staged and not enabled by service entry points yet. The
 stream's internal `authorizeMove` opt-in requires trusted live scope validation.
 Move-enabled segments exclude editor tools and buffer move input until batch
-validation; do not activate this before result handling and the browser are ready.
+validation; result application uses explicit per-tool handlers in
+`assistant-results.ts`. Move outputs are client reports, not mutation proof.
+Do not activate the tool before saved-history handling and the browser are ready.
 Tool permission checks still run at execution.
 The shared assistant UI records native Approve/Deny choices locally, then the runner
 submits the entire pending set once through `/assistant/approval` on the same Chat.

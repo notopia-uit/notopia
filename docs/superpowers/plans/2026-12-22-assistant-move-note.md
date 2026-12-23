@@ -1,8 +1,8 @@
 # Assistant move-note browser tool
 
-**Status:** Only the first two checkboxes of stage 1 are authorized and
-implemented. The tool remains disabled in normal requests; result application,
-saved history and all frontend work remain unimplemented.
+**Status:** The first three checkboxes of stage 1 are authorized and
+implemented. The tool remains disabled in normal requests; saved history and
+all frontend work remain unimplemented.
 **Design specification:** [Move-note design](../specs/2026-12-22-assistant-move-note-design.md).
 **Sequence:** Phase 2 of 2, after tree discovery.
 
@@ -20,7 +20,7 @@ review alone.
 - [x] In `apps/ai/src/ai/assistant-stream.ts`, validate note/destination scope
       before exposing the call; accept exactly one move call and reject mixed
       move/editor/approval batches before issuing a ticket.
-- [ ] In `assistant-results.ts`, validate strict output and exact pending-call
+- [x] In `assistant-results.ts`, validate strict output and exact pending-call
       identity. Separate editor-only note/document-state requirements from the
       move branch without weakening them.
 - [ ] Extend saved-transcript sanitization and UI labels without making history
@@ -186,6 +186,7 @@ do not claim exactly-once execution or automatic rollback.
   validation. Their shared runtime schemas are reused by `assistant-results.ts`.
   Malformed editor outputs now fail request parsing before a task token is claimed;
   retained pending-call/owner/target validation is still required afterward.
+
 - Added `authorizeMoveTarget`: check live read/write permission, fetch the
   non-trashed note through the user-aware RPC, verify its active workspace, then
   resolve the destination through `GetWorkspaceTree(rootFolderId, depth: 1)`.
@@ -212,5 +213,27 @@ do not claim exactly-once execution or automatic rollback.
   outside the ignored `tmp/ai` verification workspace.
 - Logs: `tmp/ai/move-stage1-first2-{codegen,lint,checks,focused}.log`.
 - No live gRPC/database/model/browser mutation was exercised. No move was
-  performed. Step 1's remaining result-application/history checkboxes and stages
-  2–5 are not authorized by this partial delivery and remain unchecked.
+  performed. This initial delivery covered only contract/stream handling;
+  the later authorized result-application step is recorded below.
+
+## Stage 1, result application — delivery
+
+- `applyAssistantResults` now uses an explicit tool-name `switch`, with private
+  `applyOpenNoteForEditingResult`, `applyDocumentOperationsResult` and
+  `applyMoveNoteResult` handlers in the same file. Shared identity/count/duplicate
+  and pending-message checks run before dispatch; unknown tools fail closed.
+- Editor handlers retain the target-note and strict output checks. Move accepts
+  only one pending call, matching retained note/destination inputs, and strict
+  `moved`/`declined` output, without editor context. A prior editor target does not
+  require a move result to submit editor metadata.
+- Results update a cloned transcript only. Neither success nor decline performs
+  a move, proves that a mutation occurred, or changes the task deadline/step budget.
+  Token claiming and live authorization remain in their existing service flow.
+- AI typecheck/tests and lint pass: 167 tests passed; 36 Redis/PostgreSQL cases
+  skipped without configured infrastructure. Ignored focused fixtures pass 35
+  cases across stream/contracts/result handling, including malformed/mismatched
+  moves, mixed calls, unchanged retained messages and editor metadata handling.
+  Logs: `tmp/ai/move-results-{checks,lint,focused}.log`.
+- No new retained test files, API changes or frontend changes. Normal requests
+  still do not enable the move tool; history sanitization and browser integration
+  remain later steps.
