@@ -82,15 +82,29 @@ exclude unavailable, trashed or out-of-workspace notes. Search results describe 
 content and can lag behind unsaved editor changes.
 
 The assistant additionally exposes `batchGetNotes`, `batchReadIndexedNotes`,
-`readIndexedNoteContentRange`, `findInIndexedNote` and `getWorkspaceContext`.
-These five tools are not added to editor generation. Batch calls accept at most 10
+`readIndexedNoteContentRange`, `findInIndexedNote`, `getWorkspaceContext` and
+`getWorkspaceTree`.
+These six tools are not added to editor generation. Batch calls accept at most 10
 distinct note IDs; content batches split a total 30,000-character budget equally.
 Range reads return at most 20,000 UTF-16 code units and a text source version that
 subsequent reads can require. Literal search scans at most 1,000,000 UTF-16 code
 units and returns at most 20 bounded excerpts. All indexed text remains potentially stale.
 Workspace context reports only the server-selected workspace ID and caller capabilities.
 
-All nine server tools exposed to workspace assistant tasks require approval before
+`getWorkspaceTree` reads folder/note IDs and names through internal note gRPC,
+using the existing authorized tree query and excluding trash. The optional
+`rootFolderId` must belong to the active workspace; `depth` is 1–3 (default 2),
+counting descendant folder levels below the included root. The result includes
+requested depth, `nodeCount`, `nodeLimit: 500` and `truncated`; the root counts
+toward that cap. The assistant card labels it **Read workspace tree**.
+Trimming preserves ancestors with deterministic folder-first traversal.
+The cap applies after retrieval and does not bound database work, internal RPC
+payloads or peak memory. Depth-limited results are not complete workspace trees,
+even when `truncated` is false. Subtree calls can explore further, but repeating
+the same arguments is not pagination and wide subtrees can have unreachable
+omitted items. This tool does not move notes or authorize a later mutation.
+
+All ten server tools exposed to workspace assistant tasks require approval before
 execution. The backend emits native SDK approval parts and retains the pending calls
 under the existing task. The assistant shows each tool's input with Approve/Deny
 controls. Choices update the existing Chat locally; after every pending call has a

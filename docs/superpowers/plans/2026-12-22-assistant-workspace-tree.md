@@ -1,7 +1,7 @@
 # Assistant workspace tree tool
 
-**Status:** Steps 1–3 authorized and implemented. Steps 4–5 remain unimplemented;
-the new factory is not registered or exposed to the assistant yet.
+**Status:** Steps 1–5 authorized and implemented; applicable local checks passed.
+Live gRPC/database verification remains outstanding as recorded below.
 **Design specification:** [Workspace tree design](../specs/2026-12-22-assistant-workspace-tree-design.md).
 **Sequence:** Phase 1 of 2; complete before the
 [move-note implementation](./2026-12-22-assistant-move-note.md).
@@ -16,9 +16,9 @@ the implementation detail; complete these tasks in order:
       verify root workspace/trash checks with focused service tests.
 - [x] 3. Add the AI adapter and assistant-only `getWorkspaceTree` factory with
       deterministic response trimming and explicit depth/truncation metadata.
-- [ ] 4. Register the tool, saved-transcript input validation and UI label;
+- [x] 4. Register the tool, saved-transcript input validation and UI label;
       prove existing approval and editor behavior remains intact.
-- [ ] 5. Run the verification section and update service documentation; record
+- [x] 5. Run the verification section and update service documentation; record
       actual results and infrastructure limitations before marking complete.
 
 ## Goal and agreed trade-off
@@ -151,3 +151,28 @@ authorization or proof that a later move remains valid.
 - No live gRPC/database integration was exercised. The accepted unbounded-fetch
   limitation remains. Registration, saved-history support, the UI label and move
   functionality are not part of this step.
+
+## Steps 4–5 delivery evidence
+
+- Registered `getWorkspaceTree` in the assistant-only factory. It inherits the
+  existing native approval policy; the editor tool set remains unchanged.
+- Added its strict root/depth input validation to the saved-transcript allowlist.
+  The existing sanitizer retains safe results/approval state; pending history
+  remains display-only and does not restore a continuation credential.
+- Added **Read workspace tree** to the existing assistant tool card labels. No
+  tree viewer, sidebar preview or move action was added.
+- Extended existing tests (no new test files) to cover deny/approve, no RPC before
+  approval, trusted user/workspace/default-depth forwarding, completed model
+  history, and unchanged editor tool availability.
+- Passed `nx run-many -t typecheck,test -p ai,packages/ui,web`: AI 167 passed,
+  UI 57 passed; 36 Redis/PostgreSQL-dependent cases skipped.
+- Passed AI/UI lint with `--fix`, `go test ./internal/note/... ./cmd/note/...`,
+  and `git diff --check`. Proto generation/lint and generated-package typechecking
+  already passed in steps 1–2; those contracts were not changed here.
+- Logs: `tmp/ai/workspace-tree-final-{checks,lint,go-tests}.log`.
+- Updated the AI tool guide, agent guidance and service documentation with depth,
+  truncation, non-pagination behavior and the accepted unbounded-fetch trade-off.
+  No documentation structure changed, so the docs build was not required.
+- No live model, gRPC server or database fixture was exercised in this delivery.
+  No infrastructure was started or real workspace data changed. This completes
+  the tree implementation, not the separately planned move-note feature.

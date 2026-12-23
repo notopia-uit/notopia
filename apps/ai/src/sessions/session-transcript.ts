@@ -14,6 +14,7 @@ const toolNames = new Set([
   'readIndexedNoteContentRange',
   'findInIndexedNote',
   'getWorkspaceContext',
+  'getWorkspaceTree',
   'openNoteForEditing',
   'applyDocumentOperations',
 ]);
@@ -50,6 +51,10 @@ const toolInputs: Record<string, z.ZodType> = {
     maxMatches: z.number().int().min(1).max(20).optional(),
   }),
   getWorkspaceContext: z.strictObject({}),
+  getWorkspaceTree: z.strictObject({
+    rootFolderId: z.uuid().optional(),
+    depth: z.number().int().min(1).max(3).optional(),
+  }),
   openNoteForEditing: noteInput,
 };
 const privateKeys =

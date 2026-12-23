@@ -80,6 +80,7 @@ const toolLabels: Record<string, string> = {
   readIndexedNoteContentRange: 'Read committed note section',
   findInIndexedNote: 'Find text in committed note',
   getWorkspaceContext: 'Check workspace capabilities',
+  getWorkspaceTree: 'Read workspace tree',
   listWorkspaces: 'Find workspaces',
   openNoteForEditing: 'Open target note',
   applyDocumentOperations: 'Edit live note',

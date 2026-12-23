@@ -133,6 +133,12 @@ function setup(calls = serverCalls, session = false) {
   const note = {
     getNote: vi.fn().mockResolvedValue({ id: noteId, workspaceId }),
     getNoteWorkspace: vi.fn().mockResolvedValue({ id: workspaceId }),
+    getWorkspaceTree: vi.fn().mockResolvedValue({
+      id: workspaceId,
+      name: 'Workspace',
+      notes: [{ id: noteId, name: 'Note' }],
+      children: [],
+    }),
   };
   const search = {
     searchNotes: vi.fn().mockResolvedValue([{ id: noteId }]),
@@ -221,6 +227,7 @@ describe('assistant server tool approval', () => {
     { toolName: 'readIndexedNoteContentRange', input: { noteId, offset: 0, limit: 10 } },
     { toolName: 'findInIndexedNote', input: { noteId, text: 'Note', maxMatches: 1 } },
     { toolName: 'getWorkspaceContext', input: {} },
+    { toolName: 'getWorkspaceTree', input: {} },
   ])('gates new retrieval tool $toolName and executes only after approval', async (call) => {
     for (const approved of [false, true]) {
       const h = setup([call], true);
@@ -228,6 +235,7 @@ describe('assistant server tool approval', () => {
       expect(first.some((chunk) => chunk.type === 'error')).toBe(false);
       expect(h.saved().pendingCalls).toHaveLength(1);
       expect(h.note.getNote).not.toHaveBeenCalled();
+      expect(h.note.getWorkspaceTree).not.toHaveBeenCalled();
       expect(h.search.readIndexedNoteContent).not.toHaveBeenCalled();
       expect(h.search.readIndexedNoteSnapshot).not.toHaveBeenCalled();
       const second = await consume(
@@ -249,8 +257,19 @@ describe('assistant server tool approval', () => {
         ])
       );
       expect(h.note.getNote).toHaveBeenCalledTimes(
-        approved && call.toolName !== 'getWorkspaceContext' ? 1 : 0
+        approved && !['getWorkspaceContext', 'getWorkspaceTree'].includes(call.toolName) ? 1 : 0
       );
+      expect(h.note.getWorkspaceTree).toHaveBeenCalledTimes(
+        approved && call.toolName === 'getWorkspaceTree' ? 1 : 0
+      );
+      if (approved && call.toolName === 'getWorkspaceTree') {
+        expect(h.note.getWorkspaceTree).toHaveBeenCalledWith({
+          userId: 'user',
+          workspaceId,
+          rootFolderId: undefined,
+          depth: 2,
+        });
+      }
       expect(h.saved().state).toBe('completed');
       expect(h.reserve).toHaveBeenCalledTimes(1);
       if (approved) {

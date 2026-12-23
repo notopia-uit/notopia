@@ -55,13 +55,14 @@ function setup(content = 'Hello 🌍. Hello again.') {
 }
 
 describe('assistant retrieval tools', () => {
-  it('adds five assistant tools without changing editor factories or workspace discovery', () => {
+  it('adds six assistant tools without changing editor factories or workspace discovery', () => {
     const h = setup();
     const editor = createCustomTools(h.deps);
-    expect(Object.keys(h.tools)).toHaveLength(9);
+    expect(Object.keys(h.tools)).toHaveLength(10);
     expect(Object.keys(editor)).toHaveLength(5);
     expect(h.tools).not.toHaveProperty('listWorkspaces');
     expect(editor).not.toHaveProperty('batchGetNotes');
+    expect(editor).not.toHaveProperty('getWorkspaceTree');
   });
 
   it('returns ordered batch metadata with explicit missing notes', async () => {

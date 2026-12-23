@@ -1,8 +1,8 @@
 # Assistant workspace tree — design
 
-**Status:** Implementation steps 1–3 authorized and implemented. The AI adapter
-and bounded tool factory exist; assistant registration/history/UI integration
-remains unimplemented.
+**Status:** Implementation steps 1–5 authorized and implemented, including
+assistant registration/history/tool-card labeling. Applicable local checks passed;
+live gRPC/database verification remains outstanding in the implementation record.
 **Implementation:** [Tree implementation plan](../plans/2026-12-22-assistant-workspace-tree.md).
 **Next feature:** [Move-note design](./2026-12-22-assistant-move-note-design.md).
 

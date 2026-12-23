@@ -20,6 +20,7 @@ Existing tools:
 | `readIndexedNoteContentRange` | Assistant-only committed text ranges, at most 20,000 UTF-16 code units per call, source-version checked |
 | `findInIndexedNote`           | Assistant-only literal search, at most 20 matches within the first 1,000,000 UTF-16 code units          |
 | `getWorkspaceContext`         | Assistant-only active workspace ID and current caller read/write/delete capabilities                    |
+| `getWorkspaceTree`            | Assistant-only user-aware note gRPC; folder/note identities, depth 1–3, capped at 500 returned nodes    |
 
 Use `tool()` from `ai`, bounded Zod schemas and the existing execution wrapper, which rechecks
 read permission and sanitizes failures. Return `null` for missing/trashed records. Check the
@@ -37,6 +38,16 @@ remain visible and validated. Range and literal-search offsets use JavaScript UT
 units. `sourceVersion` identifies the indexed text, not a live document or committed revision;
 pass it on later range reads to detect changed content. Missing index documents return null.
 
+`getWorkspaceTree` accepts an optional root folder ID and depth 1–3 (default 2).
+It uses the trusted user/workspace through note gRPC and the existing authorized
+tree query, excluding trash and rejecting roots from another workspace. The response
+includes IDs/names, folder icons, requested depth, node count/limit and `truncated`.
+The 500-node cap counts the root, preserves ancestors and uses deterministic
+folder-first depth-first ordering. It is applied after retrieval: database work,
+gRPC payload size and peak memory remain potentially unbounded. A depth-limited
+or truncated result is not a complete tree. Repeating the same request is not
+pagination; a wide subtree may still have unreachable omitted items.
+
 Assistant assembly marks every exposed server tool `needsApproval: true`; leave the
 shared factory's `execute` intact. The SDK executes it only after validated decisions
 on `POST /ai/assistant/approval`. Editor generation uses the same factories without
@@ -53,7 +64,7 @@ The AI service merges server tools with the allowlisted BlockNote client editing
 Only `applyDocumentOperations` definitions are accepted and only for users with write
 permission. These operations execute in the browser. Reuse BlockNote's exported integration
 rather than copying its internal implementation. Additional editor tools, live document reads,
-workspace trees and graphs require separate integration work when suitable contracts exist.
+graphs and move actions require separate integration work when suitable contracts exist.
 
 Tool choice remains automatic. `NOTOPIA_AI_MAX_STEPS` bounds the server-side loop; all steps
 within one accepted generation consume one credit. A tool failure must not expose raw gRPC,

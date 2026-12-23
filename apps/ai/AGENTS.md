@@ -30,6 +30,10 @@ note IDs and share a 30,000-character content budget; range reads and literal
 search report UTF-16 offsets and indexed text versions. Never treat those versions
 as authoritative live document revisions. New tool names/input schemas must also
 be allowlisted in `sessions/session-transcript.ts` for safe saved history.
+`getWorkspaceTree` uses the user-aware note gRPC tree query with an optional root
+and depth 1–3. Its deterministic 500-node response cap is post-retrieval, not a
+database or gRPC payload limit. Preserve depth/truncation metadata; no pagination
+or move capability is implied.
 
 ## Database
 
