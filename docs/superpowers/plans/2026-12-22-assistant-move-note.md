@@ -1,8 +1,8 @@
 # Assistant move-note browser tool
 
-**Status:** Stage 1 and Stage 2's shared preview-state owner are implemented.
-The tool remains disabled in normal requests; preview resolution/UI, runner
-integration and activation remain unimplemented.
+**Status:** Stage 1 and Stage 2's shared preview-state owner and data resolution
+are implemented. The tool remains disabled in normal requests; preview UI,
+runner integration and activation remain unimplemented.
 **Design specification:** [Move-note design](../specs/2026-12-22-assistant-move-note-design.md).
 **Sequence:** Phase 2 of 2, after tree discovery.
 
@@ -33,7 +33,7 @@ review alone.
       runner, `workspace-sidebar.tsx` and `tree-view.tsx`. Inspect their mounting
       boundary before selecting the provider location; do not use global state
       that survives workspace changes.
-- [ ] Resolve current note/source/destination labels and identity from trusted
+- [x] Resolve current note/source/destination labels and identity from trusted
       workspace data. Reject unavailable targets and avoid same-folder requests.
 - [ ] Add visible preview/highlights and keyboard-accessible Confirm/Decline.
       Preview does not mutate the real tree. Tokens stay private to the runner.
@@ -74,15 +74,40 @@ review alone.
 - Mounted it in the existing `WorkspaceContentWrapper`, which already surrounds
   both sidebar and page content in the Next.js workspace layout. Its workspace-ID
   key resets the preview on workspace changes; unrelated rerenders preserve it.
-- The hook is available to future sidebar and runner integration. Those consumers,
-  label resolution, Confirm/Decline controls and mutations are not wired yet.
-  Normal assistant requests still do not expose `moveNote`.
+- At this step, the state hook was available for future sidebar and runner
+  integration; label resolution was added in the next step below. Confirm/Decline
+  controls and mutations are not wired. Normal requests still do not expose `moveNote`.
 - UI/web typechecks and existing tests pass (57 UI tests); UI lint passes.
   An ignored rendered-browser fixture verifies sibling sharing, ID-only copying,
   independent provider isolation, same-workspace persistence, workspace reset,
   no stale restore when returning, and clearing. No live backend or move was used.
 - Evidence: `tmp/ai/move-preview-owner-{checks,lint,browser}.log`; the temporary
   browser fixture and profile remain under ignored `tmp/ai`. Test servers were stopped.
+
+## Stage 2, current workspace data resolution — delivery
+
+- Added `packages/ui/src/lib/resolve-move-preview.ts`. It indexes the returned tree,
+  resolves the note and its actual containing folder, and resolves the destination
+  by ID. Names come from workspace data. Both folder identities include full
+  root-to-folder paths with IDs so duplicate names remain distinguishable.
+- Added `packages/ui/src/hooks/use-move-preview-details.ts`. It uses the existing
+  workspace-scoped tree query with no subtree/depth filter and no trashed items.
+  Without a proposal it stays idle and initiates no read. Active reads refresh on
+  mount/enable; loading/paused reads and errors do not yield a ready preview.
+  It shares the tree cache, does not carry placeholder data across query keys,
+  and exposes fetch errors instead of silently falling back to cached success.
+- Missing IDs mean unresolved in the returned snapshot, not proven deletion.
+  Same-folder proposals are unavailable. A ready result is advisory snapshot
+  resolution, not a reservation, authorization or guarantee of later validity;
+  the future mutation endpoint must still recheck current rights and ownership.
+- UI/web typechecks and existing tests pass (57 UI tests); UI lint and whitespace
+  checks pass. An ignored rendered-browser fixture covers trusted labels, actual
+  source identity, duplicate-name paths, root destination, unchanged input tree,
+  idle/loading/error states, same-folder and missing targets, cached-data refresh,
+  workspace isolation and no stale proposal restoration.
+- Evidence: `tmp/ai/move-preview-details-{checks,lint,browser}.log`. Verification
+  used deterministic HTTP responses, not live note services. No retained test
+  files, preview controls, runner wiring, mutations or tool activation were added.
 
 ## Scope and prerequisite
 

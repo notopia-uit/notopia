@@ -126,3 +126,8 @@ without granting another browser cancellation or continuation rights.
 and assistant, keyed by workspace ID. `useMovePreview` exposes proposal IDs and
 show/clear actions only; never place continuation tickets or credentials there.
 This is preview-state plumbing, not move activation, confirmation or a mutation.
+`useMovePreviewDetails` reads the existing workspace-tree query only when a proposal
+exists and resolves labels, source/destination IDs and full folder paths through
+`lib/resolve-move-preview.ts`. Loading/failed reads, unresolved IDs and same-folder
+proposals are not ready. These are snapshot-based preview checks, not authorization;
+the eventual move endpoint must recheck current access and ownership.
