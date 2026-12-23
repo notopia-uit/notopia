@@ -1,9 +1,10 @@
+import { getApiUrl } from '@lib/api-url';
 import QueryClientProvider from '@notopia-uit/ui/components/client-query-provider';
 import { ThemeProvider } from '@notopia-uit/ui/components/theme-provider';
 import { ApiProvider } from '@notopia-uit/ui/components/token-provider';
-import { cn } from '@notopia-uit/ui/lib/shadcn/utils';
 
 import './globals.css';
+import { cn } from '@notopia-uit/ui/lib/shadcn/utils';
 import { Inter as FontSans } from 'next/font/google';
 import localFont from 'next/font/local';
 import { connection } from 'next/server';
@@ -49,7 +50,7 @@ export default async function RootLayout({ children }: RootLayoutProps) {
             scriptProps={{ type: 'application/json' }}
           >
             <QueryClientProvider>
-              <ApiProvider>
+              <ApiProvider apiUrl={getApiUrl()}>
                 <EnvInit betterAuthUrl={betterAuthUrl}>{children}</EnvInit>
               </ApiProvider>
             </QueryClientProvider>

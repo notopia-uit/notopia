@@ -1,3 +1,4 @@
+import { getApiUrl } from '@lib/api-url';
 import { fetchAccessTokenServerSide } from '@lib/get-access-token';
 import { getMyWorkspacesOptions, getWorkspaceTreeOptions } from '@notopia-uit/api-gen/index';
 import { AiProvider } from '@notopia-uit/ui/contexts/ai-context';
@@ -5,6 +6,7 @@ import { HydrationBoundary, dehydrate } from '@tanstack/react-query';
 import { SidebarInset, SidebarProvider, SidebarTrigger } from '@ui/components/shadcn/sidebar';
 import { ModeToggle } from '@ui/components/theme-mode-toggle';
 import { notFound } from 'next/navigation';
+import { z } from 'zod';
 
 import getQueryClient from '#/get-query-client';
 
@@ -18,14 +20,17 @@ interface WorkspaceLayoutProps {
 
 export default async function WorkspaceLayout({ children, params }: WorkspaceLayoutProps) {
   const { workspaceId } = await params;
-  const apiUrl = process.env.API_URL;
-  if (!apiUrl) throw new Error('API_URL is not set');
+  if (!z.guid().safeParse(workspaceId).success) {
+    notFound();
+  }
+  const apiUrl = getApiUrl();
   const queryClient = getQueryClient();
 
   const { queryKey: getMyWorkspacesQueryKey, queryFn: getMyworkspacesQueryFn } =
-    getMyWorkspacesOptions();
+    getMyWorkspacesOptions({ baseUrl: apiUrl, auth: fetchAccessTokenServerSide });
   const { queryKey: getWorkspaceTreeQueryKey, queryFn: getWorkspaceTreeQueryFn } =
     getWorkspaceTreeOptions({
+      baseUrl: apiUrl,
       path: {
         workspaceId: workspaceId,
       },

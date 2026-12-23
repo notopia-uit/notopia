@@ -113,9 +113,10 @@ Publish or independently verify an immutable image for each service and set its
 tag before resuming that release. Verify image access and migration compatibility.
 Before releasing each service, validate its image and migration or seed hooks with
 the configured UID, GID, filesystem mode, writable paths, and startup dependencies.
-Current billing, note, document, AI and search-worker images are pinned by digest;
-validate each future image separately. Authorization remains pinned to its previously
-seeded image until its exclusive upgrade procedure is performed.
+The homelab selects service images by tag; validate each image separately.
+Before changing authorization's image, perform its exclusive upgrade procedure.
+Changing an image behind an existing tag does not automatically restart running pods,
+and `IfNotPresent` can reuse a cached image. Prefer a new tag for each release.
 
 Anonymous GHCR inspection found `2603.07.1311` for web, note, and document,
 but those images were built from revision `5e62e887` before the current chart
@@ -250,6 +251,9 @@ and `apps/web/lib/auth.ts`.
 Provision Authentik application/provider `notopia-web`
 as confidential, with callback `https://notopia.${PUBLIC_DOMAIN}/api/auth/callback/authentik`,
 the `notopia` scope mapping, `notopia-admins` group, and cron service accounts.
+Web's `AUTHENTIK_SCOPES` is space-separated and includes `offline_access` to request
+a refresh token. Verify Authentik grants it and issues a refresh token; changing
+requested scopes requires users to sign in again.
 Provision the RustFS bucket and scoped key, and a Stripe webhook at
 `https://notopia-api.${PUBLIC_DOMAIN}/billing/webhooks/stripe`.
 
@@ -269,6 +273,11 @@ The route uses the homelab's Gateway API CORS filter for the deployed web origin
 and the local gateway origin `https://notopia.${LOCAL_DOMAIN}`. Confirm the
 installed Gateway API CRDs and Istio implementation support this filter and
 enforce both origins before exposing search. CORS only controls browsers.
+
+The API boundary proxy handles browser CORS preflights before Istio authentication,
+and allows the public and local web origins. Other requests still pass through
+Istio authorization. After rollout, verify OPTIONS and authenticated requests from
+both web origins and confirm an untrusted origin receives no allow-origin header.
 
 ## Coordinated secret rotation
 

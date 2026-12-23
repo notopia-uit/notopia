@@ -9,5 +9,6 @@ declare namespace NodeJS {
     AUTHENTIK_CLIENT_SECRET?: string;
     AUTHENTIK_CLIENT_DISCOVERY_URL?: string;
     AUTHENTIK_REDIRECT_URI?: string;
+    AUTHENTIK_SCOPES?: string;
   }
 }

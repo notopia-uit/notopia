@@ -240,10 +240,8 @@ test('releases and hashed values', () => {
   }
 });
 
-test('web uses an immutable image and routes through the shared gateway', () => {
+test('web routes through the shared gateway', () => {
   const docs = render('web');
-  const deployment = docs.find((doc) => doc.kind === 'Deployment');
-  assert.match(deployment.spec.template.spec.containers[0].image, /@sha256:[a-f0-9]{64}$/);
   const service = docs.find((doc) => doc.kind === 'Service');
   assert.equal(service.spec.type ?? 'ClusterIP', 'ClusterIP');
   const route = docs.find((doc) => doc.kind === 'HTTPRoute');
@@ -255,12 +253,24 @@ test('web uses an immutable image and routes through the shared gateway', () => 
   );
 });
 
+test('service images use configured tags', () => {
+  for (const name of services) {
+    const value = readYaml(join(root, 'apps', name, 'values.yaml'));
+    assert.ok('tag' in value.image);
+    assert.ok(!value.image.digest);
+    const deployment = render(name).find((doc) => doc.kind === 'Deployment');
+    assert.equal(
+      deployment.spec.template.spec.containers[0].image,
+      `ghcr.io/notopia-uit/${name}:${value.image.tag}`
+    );
+  }
+});
+
 test('service wiring', () => {
   const values = Object.fromEntries(
     services.map((name) => [name, readYaml(join(root, 'apps', name, 'values.yaml'))])
   );
   for (const [name, value] of Object.entries(values)) {
-    assert.ok('tag' in value.image);
     assert.equal(
       value.otel.endpoint,
       `http://alloy-alloy.monitoring.svc:${name === 'web' ? 4318 : 4317}`

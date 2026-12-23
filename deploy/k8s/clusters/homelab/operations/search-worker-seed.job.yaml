@@ -14,7 +14,7 @@ spec:
         runAsGroup: 1000
       containers:
         - name: seed
-          image: ghcr.io/notopia-uit/search-worker@sha256:a661ca8af4fed7fd84d31203aa2619aae4e7247c3cefafbe0205518bda333a8d
+          image: ghcr.io/notopia-uit/search-worker:dev-2612.01.0422
           command: ["node", "seed.cjs"]
           securityContext:
             readOnlyRootFilesystem: true

@@ -1,3 +1,5 @@
+import { getApiUrl } from '@lib/api-url';
+import { fetchAccessTokenServerSide } from '@lib/get-access-token';
 import { showTrashOptions } from '@notopia-uit/api-gen/index';
 import { HydrationBoundary, dehydrate } from '@tanstack/react-query';
 import TrashedItemManagement from '@ui/components/trashed-file-management';
@@ -8,6 +10,8 @@ export default async function TrashPage({ params }: { params: Promise<{ workspac
   const { workspaceId } = await params;
   const queryClient = getQueryClient();
   const { queryKey: showTrashQueryKey, queryFn: showTrashQueryFn } = showTrashOptions({
+    baseUrl: getApiUrl(),
+    auth: fetchAccessTokenServerSide,
     path: { workspaceId: workspaceId },
   });
   await queryClient.prefetchQuery({

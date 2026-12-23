@@ -1,6 +1,7 @@
+import { getApiUrl } from '@lib/api-url';
+import { fetchAccessTokenServerSide } from '@lib/get-access-token';
 import { getWorkspaceGraphOptions } from '@notopia-uit/api-gen/index';
 import { dehydrate, HydrationBoundary } from '@tanstack/react-query';
-import { fetchAccessTokenServerSide } from '@lib/get-access-token';
 import { notFound } from 'next/navigation';
 
 import getQueryClient from '#/get-query-client';
@@ -12,6 +13,7 @@ export default async function GraphPage({ params }: { params: Promise<{ workspac
   const queryClient = getQueryClient();
   const { queryKey: getWorkspaceGraphQueryKey, queryFn: getWorkspaceGraphQueryFn } =
     getWorkspaceGraphOptions({
+      baseUrl: getApiUrl(),
       path: { workspaceId: workspaceId },
       auth: fetchAccessTokenServerSide,
     });

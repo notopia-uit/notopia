@@ -1,7 +1,6 @@
 # yaml-language-server: $schema=../../../../charts/web/values.schema.json
 image:
-  tag: 'dev-2612.03.1531'
-  digest: sha256:52098363d6edd58933de1322056af3f609d1d69fabdb3fd502a0ad128795a2f3
+  tag: 'dev-2612.22.0510'
 otel:
   endpoint: http://alloy-alloy.monitoring.svc:4318
   protocol: http/protobuf
@@ -33,4 +32,5 @@ env:
   AUTHENTIK_CLIENT_ID: notopia-web
   AUTHENTIK_CLIENT_DISCOVERY_URL: https://authentik.${PUBLIC_DOMAIN}/application/o/notopia-web/.well-known/openid-configuration
   AUTHENTIK_REDIRECT_URI: https://notopia.${PUBLIC_DOMAIN}/api/auth/callback/authentik
+  AUTHENTIK_SCOPES: openid profile email offline_access notopia
   MEILISEARCH_HOST: https://notopia-meilisearch.${PUBLIC_DOMAIN}

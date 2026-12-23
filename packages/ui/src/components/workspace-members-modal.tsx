@@ -65,7 +65,13 @@ function mapDtoToSearchUserMembers(dto: NoteUser[]): SearchUserMember[] {
 }
 
 //TODO: search functionality is currently client-side, we may want to move it server-side if we have a large number of members in a workspace. For now, it's fine since most workspaces will likely have a manageable number of members.
-function WorkspaceMembersModal({ workspaceId }: { workspaceId: string }) {
+function WorkspaceMembersModal({
+  workspaceId,
+  trigger,
+}: {
+  workspaceId: string;
+  trigger?: React.ReactElement;
+}) {
   const queryClient = useQueryClient();
   const { showAlert } = useAlert();
 
@@ -221,10 +227,12 @@ function WorkspaceMembersModal({ workspaceId }: { workspaceId: string }) {
       }}
     >
       <DialogTrigger asChild>
-        <Button variant="ghost" size="sm" className="gap-2">
-          <Users className="size-4" />
-          Members
-        </Button>
+        {trigger ?? (
+          <Button variant="ghost" size="sm" className="gap-2">
+            <Users className="size-4" />
+            Members
+          </Button>
+        )}
       </DialogTrigger>
       <DialogContent className="sm:max-w-2xl">
         <DialogHeader>

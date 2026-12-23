@@ -1,11 +1,7 @@
 //@ts-check
-import { composePlugins, withNx } from '@nx/next';
-import { WithNxOptions } from '@nx/next/plugins/with-nx';
+import type { NextConfig } from 'next';
 
-const nextConfig: WithNxOptions = {
-  // Use this to set Nx-specific options
-  // See: https://nx.dev/recipes/next/next-config-setup
-  nx: {},
+const nextConfig: NextConfig = {
   output: 'standalone',
   allowedDevOrigins: ['web.notopia.localhost'],
   productionBrowserSourceMaps: true,
@@ -16,6 +12,4 @@ const nextConfig: WithNxOptions = {
   },
 };
 
-const plugins = [withNx];
-
-export default composePlugins(...plugins)(nextConfig);
+export default nextConfig;
