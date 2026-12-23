@@ -60,6 +60,14 @@ approved }]`. Clients cannot supply replacement history or tool inputs. Match th
 entire pending approval set before merging native `approval-responded` parts.
 Browser tools still use `/assistant/continue`; they are not server approvals.
 
+Browser tool schemas live in one `<tool-name>.schemas.ts` file per tool.
+`<toolName>InputSchema` validates model arguments; `<toolName>OutputSchema`
+validates the browser's output; `<toolName>ResultSchema` validates the continuation
+envelope `{toolCallId, toolName, output}`. Request parsing and retained-task
+validation reuse these schemas. `applyDocumentOperations` is the exception for
+input: BlockNote supplies its input schema through validated `toolDefinitions`;
+its local schema file defines only the output and continuation result.
+
 The AI service merges server tools with the allowlisted BlockNote client editing tool.
 Only `applyDocumentOperations` definitions are accepted and only for users with write
 permission. These operations execute in the browser. Reuse BlockNote's exported integration

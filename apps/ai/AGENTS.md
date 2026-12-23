@@ -133,6 +133,10 @@ set and existing single-use task credential; never accept client replacement his
 Approval waiting uses the existing `awaiting-client` state. Approvals handle backend
 tools only; mixed approval/browser batches are unsupported and fail closed without
 a continuation ticket. Existing browser-only continuations remain separate.
+Move-note support is staged and not enabled by service entry points yet. The
+stream's internal `authorizeMove` opt-in requires trusted live scope validation.
+Move-enabled segments exclude editor tools and buffer move input until batch
+validation; do not activate this before result handling and the browser are ready.
 Tool permission checks still run at execution.
 The shared assistant UI records native Approve/Deny choices locally, then the runner
 submits the entire pending set once through `/assistant/approval` on the same Chat.

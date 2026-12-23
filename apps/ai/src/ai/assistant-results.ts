@@ -5,8 +5,8 @@ import { AiError } from '#/common/ai-error';
 
 import type { AssistantTask } from './assistant-task.types';
 import type { AssistantContinuationBody } from './chat-request.dto';
-
-const openResult = z.strictObject({ noteId: z.uuid(), ready: z.literal(true) });
+import { applyDocumentOperationsOutputSchema } from './tools/apply-document-operations.schemas';
+import { openNoteForEditingOutputSchema } from './tools/open-note-for-editing.schemas';
 
 export function applyAssistantResults(
   task: AssistantTask,
@@ -38,10 +38,9 @@ export function applyAssistantResults(
       invalid();
     seen.add(result.toolCallId);
     if (result.toolName === 'openNoteForEditing') {
-      const output = openResult.safeParse(result.output);
+      const output = openNoteForEditingOutputSchema.safeParse(result.output);
       if (!output.success || output.data.noteId !== task.targetNoteId) invalid();
-    } else if (!z.strictObject({ status: z.literal('ok') }).safeParse(result.output).success)
-      invalid();
+    } else if (!applyDocumentOperationsOutputSchema.safeParse(result.output).success) invalid();
 
     const response = messages.at(-1);
     if (response?.role !== 'assistant') invalid();

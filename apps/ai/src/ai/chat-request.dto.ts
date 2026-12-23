@@ -3,19 +3,21 @@ import { z } from 'zod';
 
 import { AiError } from '#/common/ai-error';
 
-const jsonSchema = z.object({ type: z.literal('object') }).passthrough();
+import { applyDocumentOperationsResultSchema } from './tools/apply-document-operations.schemas';
+import { moveNoteResultSchema } from './tools/move-note.schemas';
+import { openNoteForEditingResultSchema } from './tools/open-note-for-editing.schemas';
+
+const jsonSchema = z.looseObject({ type: z.literal('object') });
 const requestSchema = z.object({
   workspaceId: z.uuid().optional(),
   noteId: z.uuid().optional(),
   messages: z
     .array(
-      z
-        .object({
-          id: z.string().min(1).max(200),
-          role: z.enum(['user', 'assistant']),
-          parts: z.array(z.unknown()).min(1).max(200),
-        })
-        .passthrough()
+      z.looseObject({
+        id: z.string().min(1).max(200),
+        role: z.enum(['user', 'assistant']),
+        parts: z.array(z.unknown()).min(1).max(200),
+      })
     )
     .min(1)
     .max(100),
@@ -41,27 +43,36 @@ const taskContext = {
   sessionId: z.uuid().optional(),
   runId: z.uuid().optional(),
 };
-const continuationSchema = z.strictObject({
-  ...taskContext,
-  action: z.literal('continue'),
-  token: z.string().min(32).max(200),
-  results: z
-    .array(
-      z.strictObject({
-        toolCallId: z.string().min(1).max(200),
-        toolName: z.enum(['openNoteForEditing', 'applyDocumentOperations']),
-        output: z.unknown(),
-      })
-    )
-    .min(1)
-    .max(20)
-    .refine(
-      (results) => new Set(results.map((result) => result.toolCallId)).size === results.length
-    ),
-  noteId: z.uuid().optional(),
-  documentState: z.record(z.string(), z.unknown()).optional(),
-  toolDefinitions: requestSchema.shape.toolDefinitions,
-});
+const continuationSchema = z
+  .strictObject({
+    ...taskContext,
+    action: z.literal('continue'),
+    token: z.string().min(32).max(200),
+    results: z
+      .array(
+        z.union([
+          openNoteForEditingResultSchema,
+          applyDocumentOperationsResultSchema,
+          moveNoteResultSchema,
+        ])
+      )
+      .min(1)
+      .max(20)
+      .refine(
+        (results) => new Set(results.map((result) => result.toolCallId)).size === results.length
+      ),
+    noteId: z.uuid().optional(),
+    documentState: z.record(z.string(), z.unknown()).optional(),
+    toolDefinitions: requestSchema.shape.toolDefinitions,
+  })
+  .refine(
+    (body) =>
+      !body.results.some((result) => result.toolName === 'moveNote') ||
+      (body.results.length === 1 &&
+        body.noteId === undefined &&
+        body.documentState === undefined &&
+        body.toolDefinitions === undefined)
+  );
 const cancellationSchema = z.strictObject({ ...taskContext, action: z.literal('cancel') });
 const approvalSchema = z.strictObject({
   ...taskContext,

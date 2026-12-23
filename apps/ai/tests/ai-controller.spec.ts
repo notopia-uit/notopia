@@ -20,7 +20,13 @@ const continuation = {
   workspaceId,
   taskId,
   token: 'a'.repeat(43),
-  results: [{ toolCallId: 'open', toolName: 'openNoteForEditing', output: { ready: true } }],
+  results: [
+    {
+      toolCallId: 'open',
+      toolName: 'openNoteForEditing',
+      output: { noteId: '00000000-0000-4000-8000-000000000113', ready: true },
+    },
+  ],
 };
 const cancellation = { action: 'cancel', workspaceId, taskId };
 const approval = {

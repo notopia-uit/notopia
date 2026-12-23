@@ -655,6 +655,35 @@ export const zAiAiRun = z.object({
     errorCode: z.string().max(100).optional()
 });
 
+export const zAiAiEditorToolResult = z.union([
+    z.object({
+        toolCallId: z.string().min(1).max(200),
+        toolName: z.enum(['openNoteForEditing']),
+        output: z.object({
+            noteId: z.uuid(),
+            ready: z.boolean()
+        })
+    }),
+    z.object({
+        toolCallId: z.string().min(1).max(200),
+        toolName: z.enum(['applyDocumentOperations']),
+        output: z.object({
+            status: z.enum(['ok'])
+        })
+    })
+]);
+
+/**
+ * Browser-reported result for one retained moveNote proposal. This does not prove to the AI backend that a mutation occurred. Move continuation handling is staged separately; the tool is not enabled for existing clients yet.
+ */
+export const zAiAiMoveNoteResult = z.object({
+    toolCallId: z.string().min(1).max(200),
+    toolName: z.enum(['moveNote']),
+    output: z.object({
+        status: z.enum(['moved', 'declined'])
+    })
+});
+
 /**
  * Existing one-shot assistant continuation. Maximum request size 512000 UTF-8 JSON bytes. Results must have unique toolCallId values and match pending calls. Tokens are write-only, short-lived, and never included in saved history.
  */
@@ -664,11 +693,7 @@ export const zAiAiContinuation = z.object({
     sessionId: z.uuid().optional(),
     runId: z.uuid().optional(),
     action: z.enum(['continue']),
-    results: z.array(z.object({
-        toolCallId: z.string().min(1).max(200),
-        toolName: z.enum(['openNoteForEditing', 'applyDocumentOperations']),
-        output: z.unknown()
-    })).min(1).max(20),
+    results: z.array(z.union([zAiAiEditorToolResult, zAiAiMoveNoteResult])).min(1).max(20),
     noteId: z.uuid().optional(),
     documentState: z.record(z.string(), z.unknown()).optional(),
     toolDefinitions: zAiAiToolDefinitions.optional()
@@ -935,11 +960,7 @@ export const zAiAiContinuationWritable = z.object({
     runId: z.uuid().optional(),
     action: z.enum(['continue']),
     token: z.string().min(32).max(200),
-    results: z.array(z.object({
-        toolCallId: z.string().min(1).max(200),
-        toolName: z.enum(['openNoteForEditing', 'applyDocumentOperations']),
-        output: z.unknown()
-    })).min(1).max(20),
+    results: z.array(z.union([zAiAiEditorToolResult, zAiAiMoveNoteResult])).min(1).max(20),
     noteId: z.uuid().optional(),
     documentState: z.record(z.string(), z.unknown()).optional(),
     toolDefinitions: zAiAiToolDefinitions.optional()

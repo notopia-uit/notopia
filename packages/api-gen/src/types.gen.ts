@@ -779,6 +779,44 @@ export type AiAiRun = {
     errorCode?: string;
 };
 
+export type AiAiEditorToolResult = {
+    toolCallId: string;
+    toolName: 'openNoteForEditing';
+    /**
+     * OpenNoteForEditingOutput
+     */
+    output: {
+        noteId: string;
+        /**
+         * Must be true; the browser editor is ready for this note
+         */
+        ready: boolean;
+    };
+} | {
+    toolCallId: string;
+    toolName: 'applyDocumentOperations';
+    /**
+     * DocumentOperationsOutput
+     */
+    output: {
+        status: 'ok';
+    };
+};
+
+/**
+ * Browser-reported result for one retained moveNote proposal. This does not prove to the AI backend that a mutation occurred. Move continuation handling is staged separately; the tool is not enabled for existing clients yet.
+ */
+export type AiAiMoveNoteResult = {
+    toolCallId: string;
+    toolName: 'moveNote';
+    output: {
+        /**
+         * Moved only after mutation success; declined only before a mutation request
+         */
+        status: 'moved' | 'declined';
+    };
+};
+
 /**
  * Existing one-shot assistant continuation. Maximum request size 512000 UTF-8 JSON bytes. Results must have unique toolCallId values and match pending calls. Tokens are write-only, short-lived, and never included in saved history.
  */
@@ -794,14 +832,10 @@ export type AiAiContinuation = {
      */
     runId?: string;
     action: 'continue';
-    results: Array<{
-        toolCallId: string;
-        toolName: 'openNoteForEditing' | 'applyDocumentOperations';
-        /**
-         * Untrusted JSON result, validated against the pending tool before use
-         */
-        output: unknown;
-    }>;
+    /**
+     * A move result must be the only result and must not include editor noteId, documentState or toolDefinitions on the request.
+     */
+    results: Array<AiAiEditorToolResult | AiAiMoveNoteResult>;
     noteId?: string;
     /**
      * Transient editor context; not retained as durable history
@@ -1131,14 +1165,10 @@ export type AiAiContinuationWritable = {
     runId?: string;
     action: 'continue';
     token: string;
-    results: Array<{
-        toolCallId: string;
-        toolName: 'openNoteForEditing' | 'applyDocumentOperations';
-        /**
-         * Untrusted JSON result, validated against the pending tool before use
-         */
-        output: unknown;
-    }>;
+    /**
+     * A move result must be the only result and must not include editor noteId, documentState or toolDefinitions on the request.
+     */
+    results: Array<AiAiEditorToolResult | AiAiMoveNoteResult>;
     noteId?: string;
     /**
      * Transient editor context; not retained as durable history

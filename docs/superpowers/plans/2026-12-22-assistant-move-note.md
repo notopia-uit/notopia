@@ -1,6 +1,8 @@
 # Assistant move-note browser tool
 
-**Status:** Plan for review; implementation not yet authorized.
+**Status:** Only the first two checkboxes of stage 1 are authorized and
+implemented. The tool remains disabled in normal requests; result application,
+saved history and all frontend work remain unimplemented.
 **Design specification:** [Move-note design](../specs/2026-12-22-assistant-move-note-design.md).
 **Sequence:** Phase 2 of 2, after tree discovery.
 
@@ -12,10 +14,10 @@ review alone.
 
 ### 1. Backend client-tool contract
 
-- [ ] Add the explicit `moveNote` input and result schemas in the assistant tool
+- [x] Add the explicit `moveNote` input and result schemas in the assistant tool
       and continuation contracts. Update OpenAPI source/generated artifacts if
       needed, never generated files directly.
-- [ ] In `apps/ai/src/ai/assistant-stream.ts`, validate note/destination scope
+- [x] In `apps/ai/src/ai/assistant-stream.ts`, validate note/destination scope
       before exposing the call; accept exactly one move call and reject mixed
       move/editor/approval batches before issuing a ticket.
 - [ ] In `assistant-results.ts`, validate strict output and exact pending-call
@@ -170,3 +172,45 @@ actually performed the move. The actual mutation is authorized independently by
 the existing note service. The current move endpoint does not provide an
 idempotency key or an atomic guarantee tying the move to assistant continuation;
 do not claim exactly-once execution or automatic rollback.
+
+## Stage 1, first two checkboxes — delivery
+
+- Added strict `moveNote` input (`noteId`, `destinationFolderId`) and output
+  (`status: moved | declined`) schemas and the client-only tool definition.
+  Added the explicit move-result variant to the continuation schema and OpenAPI;
+  generated artifacts were produced by `nx gen api`, not edited manually.
+  The parser rejects move results mixed with other results or editor context.
+  Follow-up requested by the user: editor results are also explicit, strict
+  request variants (`openNoteForEditing` → `{noteId, ready: true}`,
+  `applyDocumentOperations` → `{status: ok}`), matching the existing application
+  validation. Their shared runtime schemas are reused by `assistant-results.ts`.
+  Malformed editor outputs now fail request parsing before a task token is claimed;
+  retained pending-call/owner/target validation is still required afterward.
+- Added `authorizeMoveTarget`: check live read/write permission, fetch the
+  non-trashed note through the user-aware RPC, verify its active workspace, then
+  resolve the destination through `GetWorkspaceTree(rootFolderId, depth: 1)`.
+  The existing note-service root guard rejects foreign/trashed/missing folders.
+  Reject a known same-folder move and check cancellation before returning.
+  Destination lookup inherits the tree RPC's accepted potentially large fetch.
+- The stream has an internal `authorizeMove` opt-in. No normal service entry
+  point supplies it yet, so existing clients cannot receive a move proposal.
+  When enabled later, that callback must use the trusted authorization helper.
+- An enabled move segment does not advertise editor tools and rejects unsolicited
+  editor calls before streaming their input. Move input fragments are hidden;
+  even authorized complete move input is held until the entire pending batch
+  is checked. Multiple moves or mixed move/approval calls fail without a token
+  or exposed move input. Supported single moves are retained before their input
+  and the existing continuation token are published.
+- This prevents streamed editor execution before a late batch rejection, rather
+  than relying only on checking pending calls after editor deltas were delivered.
+  Existing editor-only and approval-only paths remain unchanged.
+- Passed: API generation, API/AI lint, AI/UI/web typechecks and existing tests
+  (AI 167, UI 57; 36 infrastructure-dependent cases skipped). Eleven ad hoc
+  checks passed strict schemas, trusted scope, revoked/missing/foreign/same-folder
+  targets, cancellation, supported single moves, duplicate/mixed calls in either
+  order, and disabled/unauthorized exposure. No new test files are retained
+  outside the ignored `tmp/ai` verification workspace.
+- Logs: `tmp/ai/move-stage1-first2-{codegen,lint,checks,focused}.log`.
+- No live gRPC/database/model/browser mutation was exercised. No move was
+  performed. Step 1's remaining result-application/history checkboxes and stages
+  2–5 are not authorized by this partial delivery and remain unchecked.

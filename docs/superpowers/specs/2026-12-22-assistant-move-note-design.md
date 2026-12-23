@@ -1,6 +1,8 @@
 # Assistant move note — design
 
-**Status:** Proposed design for review. No implementation authorized.
+**Status:** Only stage 1's first two contract/stream checkboxes are authorized
+and implemented. Normal requests still do not expose the tool; all remaining
+result-handling, history and frontend work remains proposed.
 **Implementation:** [Move-note implementation plan](../plans/2026-12-22-assistant-move-note.md).
 **Prerequisite:** [Tree discovery design](./2026-12-22-assistant-workspace-tree-design.md).
 
@@ -64,6 +66,9 @@ authorization.
 The initial supported move batch contains exactly one browser call and no
 approval or editor calls. Reject mixed/parallel batches before publishing an
 actionable ticket. Preserve existing editor-only and approval-only flows.
+When move support is enabled for a segment, do not advertise editor tools there.
+Withhold move inputs until scope and the entire pending batch are validated;
+an end-of-stream rejection alone cannot undo editor operations already streamed.
 
 The runner owns the private ticket and pending promise. Shared workspace-scoped
 preview state contains proposal IDs, resolved display information and UI status,
