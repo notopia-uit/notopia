@@ -138,7 +138,9 @@ stream's internal `authorizeMove` opt-in requires trusted live scope validation.
 Move-enabled segments exclude editor tools and buffer move input until batch
 validation; result application uses explicit per-tool handlers in
 `assistant-results.ts`. Move outputs are client reports, not mutation proof.
-Do not activate the tool before saved-history handling and the browser are ready.
+Saved move records are sanitized through the existing allowlist, with validated
+completed inputs for model history and no pending-call replay.
+Do not activate the tool before the browser preview and runner integration are ready.
 Tool permission checks still run at execution.
 The shared assistant UI records native Approve/Deny choices locally, then the runner
 submits the entire pending set once through `/assistant/approval` on the same Chat.

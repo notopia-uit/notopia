@@ -84,6 +84,7 @@ const toolLabels: Record<string, string> = {
   listWorkspaces: 'Find workspaces',
   openNoteForEditing: 'Open target note',
   applyDocumentOperations: 'Edit live note',
+  moveNote: 'Move note',
 };
 
 interface AttachedNote {

@@ -1,8 +1,8 @@
 # Assistant move note — design
 
-**Status:** Stage 1's first three contract/stream/result-handling checkboxes are
-authorized and implemented. Normal requests still do not expose the tool;
-history and frontend work remain proposed.
+**Status:** Stage 1's contract, stream, result handling, saved history and display
+label are implemented. Normal requests still do not expose the tool; move preview,
+runner integration and activation remain proposed.
 **Implementation:** [Move-note implementation plan](../plans/2026-12-22-assistant-move-note.md).
 **Prerequisite:** [Tree discovery design](./2026-12-22-assistant-workspace-tree-design.md).
 

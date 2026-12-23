@@ -1,6 +1,7 @@
 import { validateUIMessages, type UIMessage } from 'ai';
 import { z } from 'zod';
 
+import { moveNoteInputSchema } from '../ai/tools/move-note.schemas';
 import { AiError } from '../common/ai-error';
 
 const attachedNote = z.strictObject({ noteId: z.uuid(), name: z.string().min(1).max(255) });
@@ -17,6 +18,7 @@ const toolNames = new Set([
   'getWorkspaceTree',
   'openNoteForEditing',
   'applyDocumentOperations',
+  'moveNote',
 ]);
 const noteInput = z.strictObject({ noteId: z.uuid() });
 const batchNoteInput = z.strictObject({
@@ -56,6 +58,7 @@ const toolInputs: Record<string, z.ZodType> = {
     depth: z.number().int().min(1).max(3).optional(),
   }),
   openNoteForEditing: noteInput,
+  moveNote: moveNoteInputSchema,
 };
 const privateKeys =
   /^(token|tokenHash|access[_-]?token|refresh[_-]?token|api[_-]?key|authorization|password|documentState|snapshot|yjs|credentials)$/i;

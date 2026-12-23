@@ -1,8 +1,8 @@
 # Assistant move-note browser tool
 
-**Status:** The first three checkboxes of stage 1 are authorized and
-implemented. The tool remains disabled in normal requests; saved history and
-all frontend work remain unimplemented.
+**Status:** Stage 1 is implemented, including saved history and the display label.
+The tool remains disabled in normal requests; move preview, runner integration
+and activation remain unimplemented.
 **Design specification:** [Move-note design](../specs/2026-12-22-assistant-move-note-design.md).
 **Sequence:** Phase 2 of 2, after tree discovery.
 
@@ -23,7 +23,7 @@ review alone.
 - [x] In `assistant-results.ts`, validate strict output and exact pending-call
       identity. Separate editor-only note/document-state requirements from the
       move branch without weakening them.
-- [ ] Extend saved-transcript sanitization and UI labels without making history
+- [x] Extend saved-transcript sanitization and UI labels without making history
       executable. Test malformed inputs/results, scope, one-use claims and the
       unchanged editor and approval paths.
 
@@ -237,3 +237,19 @@ do not claim exactly-once execution or automatic rollback.
 - No new retained test files, API changes or frontend changes. Normal requests
   still do not enable the move tool; history sanitization and browser integration
   remain later steps.
+
+## Stage 1, saved history — delivery
+
+- Added `moveNote` to the existing persistence allowlist, without a new sanitizer
+  branch. Completed model-history records reuse `moveNoteInputSchema`; unresolved
+  moves remain display-only and are excluded from model context.
+- Added the assistant display label `Move note`. No confirmation controls, task
+  tickets, preview state or mutation handlers are restored from history.
+- AI/UI/web typechecks and tests pass (AI 167, UI 57); 36 Redis/PostgreSQL cases
+  remain skipped without configured infrastructure. AI/UI lint passes. Ignored
+  focused fixtures pass 42 cases across contracts, streams, results and history,
+  including credential/event removal, malformed inputs, pending records,
+  completed moved/declined records and unchanged editor-history exclusions.
+  Logs: `tmp/ai/move-history-{checks,lint,focused}.log`.
+- No new retained test files or live service/mutation checks. Move activation and
+  stages 2–5 remain deferred.
