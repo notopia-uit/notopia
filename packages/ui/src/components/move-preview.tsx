@@ -8,12 +8,6 @@ import type { MovePreviewDetails } from '../hooks/use-move-preview-details';
 import { toAppError } from '../lib/errors';
 import { Button } from './shadcn/button';
 
-const validationMessages = {
-  noteUnresolved: 'The note could not be found in the current workspace tree.',
-  destinationUnresolved: 'The destination could not be found in the current workspace tree.',
-  alreadyInDestination: 'This note is already in the destination folder.',
-};
-
 export function MovePreview({ details }: { details: MovePreviewDetails }) {
   const { proposal, decision, choosePreview, clearPreview } = useMovePreview();
   const { showAlert } = useAlert();
@@ -67,9 +61,7 @@ export function MovePreview({ details }: { details: MovePreviewDetails }) {
         <p role="status">
           {details.status === 'loading'
             ? 'Refreshing workspace details…'
-            : details.reason === 'treeUnavailable'
-              ? 'Confirmation is unavailable.'
-              : validationMessages[details.reason]}
+            : toAppError(details.error, 'Unable to refresh the workspace tree.').message}
         </p>
       )}
       <p className="text-muted-foreground">Preview only. No note has been moved.</p>

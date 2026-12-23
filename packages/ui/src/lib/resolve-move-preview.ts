@@ -1,6 +1,11 @@
 import type { NoteWorkspaceTreeFolder } from '@notopia-uit/api-gen';
 
 import type { MovePreviewProposal } from '../contexts/move-preview-context';
+import {
+  MovePreviewAlreadyInDestinationError,
+  MovePreviewDestinationUnresolvedError,
+  MovePreviewNoteUnresolvedError,
+} from './move-preview-errors';
 
 export interface MovePreviewFolderIdentity {
   id: string;
@@ -20,7 +25,18 @@ export type ResolvedMovePreview =
     }
   | {
       status: 'unavailable';
-      reason: 'noteUnresolved' | 'destinationUnresolved' | 'alreadyInDestination';
+      reason: 'noteUnresolved';
+      error: MovePreviewNoteUnresolvedError;
+    }
+  | {
+      status: 'unavailable';
+      reason: 'destinationUnresolved';
+      error: MovePreviewDestinationUnresolvedError;
+    }
+  | {
+      status: 'unavailable';
+      reason: 'alreadyInDestination';
+      error: MovePreviewAlreadyInDestinationError;
     };
 
 export function resolveMovePreview(
@@ -45,12 +61,28 @@ export function resolveMovePreview(
   visit(root, []);
 
   const note = notes.get(proposal.noteId);
-  if (!note) return { status: 'unavailable', reason: 'noteUnresolved' };
+  if (!note) {
+    return {
+      status: 'unavailable',
+      reason: 'noteUnresolved',
+      error: new MovePreviewNoteUnresolvedError(),
+    };
+  }
 
   const destination = folders.get(proposal.destinationFolderId);
-  if (!destination) return { status: 'unavailable', reason: 'destinationUnresolved' };
+  if (!destination) {
+    return {
+      status: 'unavailable',
+      reason: 'destinationUnresolved',
+      error: new MovePreviewDestinationUnresolvedError(),
+    };
+  }
   if (note.source.id === destination.id) {
-    return { status: 'unavailable', reason: 'alreadyInDestination' };
+    return {
+      status: 'unavailable',
+      reason: 'alreadyInDestination',
+      error: new MovePreviewAlreadyInDestinationError(),
+    };
   }
 
   return {
