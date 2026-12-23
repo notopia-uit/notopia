@@ -1,8 +1,8 @@
 # Assistant move-note browser tool
 
-**Status:** Stage 1 and Stage 2's shared preview-state owner and data resolution
-are implemented. The tool remains disabled in normal requests; preview UI,
-runner integration and activation remain unimplemented.
+**Status:** Stages 1 and 2 are implemented. The tool remains disabled in normal
+requests. Preview choices are local only; runner integration, mutation execution
+and activation remain unimplemented.
 **Design specification:** [Move-note design](../specs/2026-12-22-assistant-move-note-design.md).
 **Sequence:** Phase 2 of 2, after tree discovery.
 
@@ -35,7 +35,7 @@ review alone.
       that survives workspace changes.
 - [x] Resolve current note/source/destination labels and identity from trusted
       workspace data. Reject unavailable targets and avoid same-folder requests.
-- [ ] Add visible preview/highlights and keyboard-accessible Confirm/Decline.
+- [x] Add visible preview/highlights and keyboard-accessible Confirm/Decline.
       Preview does not mutate the real tree. Tokens stay private to the runner.
 
 ### 3. Existing runner and mutation integration
@@ -108,6 +108,36 @@ review alone.
 - Evidence: `tmp/ai/move-preview-details-{checks,lint,browser}.log`. Verification
   used deterministic HTTP responses, not live note services. No retained test
   files, preview controls, runner wiring, mutations or tool activation were added.
+
+## Stage 2, sidebar preview and choices — delivery
+
+Tree request failures now report the actual normalized error through the existing
+alert provider, once per failure rather than on every render. Missing targets and
+same-folder proposals remain inline validation states. Confirmation stays disabled
+for either kind of unavailable state. Follow-up verification passed UI/web
+typechecks, 57 UI tests, UI lint and five rendered browser checks covering actual
+error messages, duplicate suppression, refresh failures and validation behavior.
+
+- Added `components/move-preview.tsx` inside the existing sidebar `TreeView`,
+  including loading/error/unresolved states. Confirm is enabled only for resolved
+  moves; Decline remains available while details are unavailable.
+- Shows trusted note identity and full source/destination paths plus IDs. The tree
+  expands both ancestor paths and marks the existing note and destination with
+  text labels and semantic-color highlights. It does not relocate tree items,
+  change selection, navigate, or optimistically mutate cached data.
+- Native, focusable Confirm/Decline buttons record one local decision in the
+  workspace preview owner, replacing controls with explicit feedback. A new
+  proposal resets the choice; dismissal/workspace changes clear it. Confirmation
+  explicitly states execution is not connected. No callbacks, tickets, mutations
+  or assistant runner integration were introduced.
+- UI/web typechecks and existing tests pass (57 UI tests); UI lint and whitespace
+  checks pass. An ignored rendered-browser fixture mounts the real `TreeView` and
+  verifies paths/IDs, automatic expansion, highlights, button focusability, local
+  choices, invalid-target confirmation blocking, root destination, workspace reset,
+  GET-only requests and unchanged authoritative data.
+- Evidence: `tmp/ai/move-preview-controls-{checks,lint,browser}.log`. The fixture uses
+  deterministic responses, not live backend services. No retained tests were added.
+  Stages 3–5 remain unimplemented; `moveNote` is still disabled for normal requests.
 
 ## Scope and prerequisite
 

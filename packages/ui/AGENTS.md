@@ -76,6 +76,12 @@ We will pass the from the consumer packages like `apps/web` as props. This is gu
 
 ## AI integration
 
+`TreeView` renders `MovePreview` from the shared workspace preview owner and
+resolved tree data. Highlights expand ancestor paths without moving items.
+Confirm/Decline currently record local choices only: no mutation or runner callback
+is connected yet. Never label local confirmation as a completed move or store task
+credentials in this context. Unresolved/loading/error previews cannot be confirmed.
+
 `AiProvider` (`contexts/ai-context.tsx`) receives the AI URL from the consuming app. Use
 `useAiTransport({ workspaceId })` for workspace chat or `useAiTransport({ noteId })` for an
 editor, including linked-note previews. Do not pass the AI URL through editor/schema/reference
