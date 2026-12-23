@@ -1,8 +1,9 @@
 # Assistant move note — design
 
 **Status:** Stage 1's contract, stream, result handling, saved history and display
-label are implemented. Normal requests still do not expose the tool; move preview,
-runner integration and activation remain proposed.
+label are implemented, along with the shared workspace-scoped preview-state owner.
+Normal requests still do not expose the tool; preview resolution/UI, runner
+integration and activation remain proposed.
 **Implementation:** [Move-note implementation plan](../plans/2026-12-22-assistant-move-note.md).
 **Prerequisite:** [Tree discovery design](./2026-12-22-assistant-workspace-tree-design.md).
 

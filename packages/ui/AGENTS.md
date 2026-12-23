@@ -121,3 +121,8 @@ replacement history. Session switching offers Stop and Accept/Discard before dis
 old runner; accepting still does not Commit. History readers cannot send/rename/create,
 and delete capability is independent of write. An active remote run locks the composer
 without granting another browser cancellation or continuation rights.
+
+`WorkspaceContentWrapper` mounts `MovePreviewProvider` above the workspace sidebar
+and assistant, keyed by workspace ID. `useMovePreview` exposes proposal IDs and
+show/clear actions only; never place continuation tickets or credentials there.
+This is preview-state plumbing, not move activation, confirmation or a mutation.

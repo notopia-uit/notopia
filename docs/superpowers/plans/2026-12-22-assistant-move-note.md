@@ -1,8 +1,8 @@
 # Assistant move-note browser tool
 
-**Status:** Stage 1 is implemented, including saved history and the display label.
-The tool remains disabled in normal requests; move preview, runner integration
-and activation remain unimplemented.
+**Status:** Stage 1 and Stage 2's shared preview-state owner are implemented.
+The tool remains disabled in normal requests; preview resolution/UI, runner
+integration and activation remain unimplemented.
 **Design specification:** [Move-note design](../specs/2026-12-22-assistant-move-note-design.md).
 **Sequence:** Phase 2 of 2, after tree discovery.
 
@@ -29,7 +29,7 @@ review alone.
 
 ### 2. Workspace preview owner
 
-- [ ] Introduce the smallest shared workspace-scoped preview state connecting
+- [x] Introduce the smallest shared workspace-scoped preview state connecting
       runner, `workspace-sidebar.tsx` and `tree-view.tsx`. Inspect their mounting
       boundary before selecting the provider location; do not use global state
       that survives workspace changes.
@@ -65,6 +65,24 @@ review alone.
       existing editor regression coverage.
 - [ ] Update AI service/tool documentation and record actual checks and any
       missing live-service evidence in this plan.
+
+## Stage 2, shared preview owner — delivery
+
+- Added `packages/ui/src/contexts/move-preview-context.tsx`: one proposal with
+  note/destination IDs, the active workspace ID, and stable show/clear actions.
+  Incoming proposals are copied as IDs only; no task ticket or credentials are stored.
+- Mounted it in the existing `WorkspaceContentWrapper`, which already surrounds
+  both sidebar and page content in the Next.js workspace layout. Its workspace-ID
+  key resets the preview on workspace changes; unrelated rerenders preserve it.
+- The hook is available to future sidebar and runner integration. Those consumers,
+  label resolution, Confirm/Decline controls and mutations are not wired yet.
+  Normal assistant requests still do not expose `moveNote`.
+- UI/web typechecks and existing tests pass (57 UI tests); UI lint passes.
+  An ignored rendered-browser fixture verifies sibling sharing, ID-only copying,
+  independent provider isolation, same-workspace persistence, workspace reset,
+  no stale restore when returning, and clearing. No live backend or move was used.
+- Evidence: `tmp/ai/move-preview-owner-{checks,lint,browser}.log`; the temporary
+  browser fixture and profile remain under ignored `tmp/ai`. Test servers were stopped.
 
 ## Scope and prerequisite
 
