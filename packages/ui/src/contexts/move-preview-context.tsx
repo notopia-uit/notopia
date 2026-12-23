@@ -4,6 +4,7 @@ import {
   createContext,
   useCallback,
   useContext,
+  useEffect,
   useMemo,
   useRef,
   useState,
@@ -19,9 +20,9 @@ interface MovePreviewContextValue {
   workspaceId: string;
   proposal: MovePreviewProposal | null;
   showPreview: (proposal: MovePreviewProposal) => void;
-  clearPreview: () => void;
+  clearPreview: (expected?: MovePreviewProposal) => void;
   decision: 'confirmed' | 'declined' | null;
-  choosePreview: (decision: 'confirmed' | 'declined') => void;
+  choosePreview: (decision: 'confirmed' | 'declined', expected: MovePreviewProposal) => void;
   waitForDecision: (
     proposal: MovePreviewProposal,
     signal: AbortSignal
@@ -39,35 +40,46 @@ export function MovePreviewProvider({
 }) {
   const [proposal, setProposal] = useState<MovePreviewProposal | null>(null);
   const [decision, setDecision] = useState<'confirmed' | 'declined' | null>(null);
+  const active = useRef<{
+    input: MovePreviewProposal;
+    proposal: MovePreviewProposal;
+    decided: boolean;
+  } | null>(null);
   const pending = useRef<{
     resolve(choice: 'confirmed' | 'declined'): void;
     reject(error: unknown): void;
   } | null>(null);
   const showPreview = useCallback((input: MovePreviewProposal) => {
     if (pending.current) throw new Error('A move preview is already waiting for a decision.');
+    const proposal = { noteId: input.noteId, destinationFolderId: input.destinationFolderId };
+    active.current = { input, proposal, decided: false };
     setDecision(null);
-    setProposal({
-      noteId: input.noteId,
-      destinationFolderId: input.destinationFolderId,
-    });
+    setProposal(proposal);
   }, []);
-  const clearPreview = useCallback(() => {
+  const clearPreview = useCallback((expected?: MovePreviewProposal) => {
+    if (expected && active.current?.input !== expected && active.current?.proposal !== expected)
+      return;
     pending.current?.reject(new Error('The move preview was dismissed.'));
     pending.current = null;
+    active.current = null;
     setProposal(null);
     setDecision(null);
   }, []);
-  const choosePreview = useCallback((choice: 'confirmed' | 'declined') => {
-    setDecision((current) => current ?? choice);
-    pending.current?.resolve(choice);
-  }, []);
+  const choosePreview = useCallback(
+    (choice: 'confirmed' | 'declined', expected: MovePreviewProposal) => {
+      if (active.current?.proposal !== expected || active.current.decided) return;
+      active.current.decided = true;
+      setDecision(choice);
+      pending.current?.resolve(choice);
+    },
+    []
+  );
   const waitForDecision = useCallback(
     async (input: MovePreviewProposal, signal: AbortSignal) => {
       signal.throwIfAborted();
       showPreview(input);
       const aborted = () => {
-        pending.current?.reject(signal.reason);
-        pending.current = null;
+        clearPreview(input);
       };
       try {
         return await new Promise<'confirmed' | 'declined'>((resolve, reject) => {
@@ -79,7 +91,15 @@ export function MovePreviewProvider({
         signal.removeEventListener('abort', aborted);
       }
     },
-    [showPreview]
+    [showPreview, clearPreview]
+  );
+  useEffect(
+    () => () => {
+      pending.current?.reject(new Error('The workspace move preview was closed.'));
+      pending.current = null;
+      active.current = null;
+    },
+    []
   );
   const value = useMemo(
     () => ({

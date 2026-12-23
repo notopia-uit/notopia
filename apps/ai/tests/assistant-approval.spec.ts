@@ -304,8 +304,11 @@ describe('assistant server tool approval', () => {
       await h.service.submitAssistantApproval(decision, 'user', new AbortController().signal)
     );
     expect(second.some((chunk) => chunk.type === 'error')).toBe(false);
-    expect(provider.model.doStreamCalls.at(-1)?.tools?.map((tool: any) => tool.name)).not.toContain(
+    expect(provider.model.doStreamCalls.at(-1)?.tools?.map((tool: any) => tool.name)).toContain(
       'openNoteForEditing'
+    );
+    expect(provider.model.doStreamCalls.at(-1)?.tools?.map((tool: any) => tool.name)).toContain(
+      'moveNote'
     );
     expect(second.some((chunk) => chunk.type === 'text-delta' && chunk.delta === 'Done')).toBe(
       true

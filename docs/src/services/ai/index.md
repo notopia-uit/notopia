@@ -119,6 +119,20 @@ document session before supplying live document state and the supported BlockNot
 `applyDocumentOperations` tool. Other notes can be references; one task cannot switch its
 editing target or edit multiple notes.
 
+Before an editor is opened, the assistant can instead propose
+`moveNote({ noteId, destinationFolderId })`. The backend checks current note and
+destination scope, buffers the initial move/open inputs, and rejects mixed batches
+before publishing either action. The sidebar resolves trusted names/paths and
+waits for Confirm or Decline. Confirm makes one existing authenticated single-note
+move request, refreshes the tree, and resumes the same task; Decline does not mutate.
+Once the task has an editing target, move proposals are unavailable.
+
+Stop, timeout and navigation invalidate pending confirmations. An in-flight
+request may still have applied the move: uncertain responses refresh the tree
+where possible, report the uncertainty and are never retried automatically.
+A successful move remains applied if refresh or assistant continuation fails.
+Saved move records are display-only and never restore actionable confirmations.
+
 Suggested changes use a fork of the collaborative Yjs document. **Accept** merges the AI
 changes; **Discard** drops them while preserving collaborator changes. **Commit** is a
 separate action that creates a revision and makes content available to indexing. Accepting

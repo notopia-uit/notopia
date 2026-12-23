@@ -1,11 +1,9 @@
 # Assistant move note — design
 
-**Status:** Stages 1–3 are implemented: backend contracts, preview resolution and
-sidebar controls, explicit frontend move/editor handlers, the existing single-note
-mutation, and native continuation on the same Chat. Normal backend requests still
-do not expose the tool. Lifecycle hardening, full delivery verification and
-activation remain separate work; current integration evidence uses deterministic
-HTTP responses, not live workspace mutations.
+**Status:** Implemented and enabled in writable assistant requests without an
+editing target. Lifecycle and connected frontend/backend checks pass locally.
+Live gateway, note-service mutation authorization and Redis/PostgreSQL integration
+remain unverified in this delivery; local fixtures do not perform real workspace moves.
 **Implementation:** [Move-note implementation plan](../plans/2026-12-22-assistant-move-note.md).
 **Prerequisite:** [Tree discovery design](./2026-12-22-assistant-workspace-tree-design.md).
 
@@ -69,7 +67,13 @@ authorization.
 The initial supported move batch contains exactly one browser call and no
 approval or editor calls. Reject mixed/parallel batches before publishing an
 actionable ticket. Preserve existing editor-only and approval-only flows.
-When move support is enabled for a segment, do not advertise editor tools there.
+Activation decision approved by the user: without an editing target, offer a
+choice of `moveNote` or `openNoteForEditing`, but no document operations. Withhold
+both complete inputs until scope and the entire pending batch are validated and
+persisted. Reject mixed move/open/approval batches without exposing either action.
+Once a task has an editing target, moves are unavailable and the existing
+streamed editor path is unchanged. Metadata approval may precede a browser
+operation in a later segment; it is not part of the same pending batch.
 Withhold move inputs until scope and the entire pending batch are validated;
 an end-of-stream rejection alone cannot undo editor operations already streamed.
 

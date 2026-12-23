@@ -41,6 +41,7 @@ import type {
 } from './chat-request.dto';
 import { createAssistantTools } from './tools/assistant-tools';
 import { createCustomTools, type CustomToolDeps } from './tools/custom-tools';
+import { authorizeMoveTarget } from './tools/move-note';
 import { authorizeEditingTarget } from './tools/open-note';
 
 interface AssistantExecution {
@@ -215,11 +216,21 @@ export class AiService {
   ): Promise<ReadableStream<UIMessageChunk>> {
     const execution: AssistantExecution = { started: false };
     try {
-      const { deps } = await this.prepareAssistantContext(body, userId, signal, headerWorkspace);
+      const { deps, canWrite } = await this.prepareAssistantContext(
+        body,
+        userId,
+        signal,
+        headerWorkspace
+      );
       const task = await this.claimAssistantTask(body, deps, execution);
       task.messages = applyAssistantApproval(task, body);
       await this.prepareClaimedAssistantTask(deps, execution);
-      return await this.streamPreparedAssistantTask(undefined, deps, false, execution);
+      return await this.streamPreparedAssistantTask(
+        undefined,
+        deps,
+        canWrite && !task.targetNoteId,
+        execution
+      );
     } catch (error) {
       await this.failAssistantExecution(execution, signal);
       throw error;
@@ -379,6 +390,7 @@ export class AiService {
         name: 'llm',
       })(this.llm.model),
       authorize: (noteId, current) => authorizeEditingTarget(deps, noteId, current),
+      authorizeMove: (input) => authorizeMoveTarget(deps, input),
       checkpoint: execution.binding ? (messages) => save(messages, AiRunStatus.Running) : undefined,
       suspend: async (messages, calls, target, steps) => {
         await save(messages, AiRunStatus.AwaitingClient, target);

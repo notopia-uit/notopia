@@ -12,6 +12,7 @@ Existing tools:
 | ----------------------------- | ------------------------------------------------------------------------------------------------------- |
 | `listWorkspaces`              | Authorization gRPC; general chat only                                                                   |
 | `openNoteForEditing`          | Assistant-only browser handoff; live note/workspace/write authorization before exposing input           |
+| `moveNote`                    | Assistant-only browser confirmation, then the existing single-note move API; live proposal scope checks |
 | `searchNotes`                 | Workspace-filtered Meilisearch, followed by live note checks                                            |
 | `getNote`                     | User-aware note metadata gRPC; not document content                                                     |
 | `getNoteWorkspace`            | User-aware note gRPC; restricted to the active workspace                                                |
@@ -86,7 +87,12 @@ its local schema file defines only the output and continuation result.
 `switch` and private per-tool handlers. Keep owner/call identity and duplicate
 checks shared; put tool-specific output/context checks in its handler. New tools
 must have an explicit case; never let an unknown tool fall through as an editor
-result. This stage does not enable the move tool in normal service requests.
+result. `moveNote` is enabled for writable assistant tasks without an editing
+target. The initial segment offers move or open-editor, never streamed document
+operations. Buffer both initial browser inputs until validating/persisting the
+batch; reject mixed move/open/approval calls without actionable input or a ticket.
+Once an editor is open, keep moves unavailable. A completed metadata approval
+may lead to a move in the next segment; do not confuse that with a mixed batch.
 
 The AI service merges server tools with the allowlisted BlockNote client editing tool.
 Only `applyDocumentOperations` definitions are accepted and only for users with write

@@ -72,7 +72,12 @@ export function MovePreview({ details }: { details: MovePreviewDetails }) {
               ? 'Move confirmed. Waiting for the operation to finish.'
               : 'Move declined. No changes were made.'}
           </p>
-          <Button type="button" variant="outline" className="min-h-11" onClick={clearPreview}>
+          <Button
+            type="button"
+            variant="outline"
+            className="min-h-11"
+            onClick={() => clearPreview(proposal)}
+          >
             Dismiss preview
           </Button>
         </div>
@@ -82,7 +87,7 @@ export function MovePreview({ details }: { details: MovePreviewDetails }) {
             type="button"
             className="min-h-11"
             disabled={details.status !== 'ready'}
-            onClick={() => choosePreview('confirmed')}
+            onClick={() => choosePreview('confirmed', proposal)}
           >
             Confirm
           </Button>
@@ -90,7 +95,7 @@ export function MovePreview({ details }: { details: MovePreviewDetails }) {
             type="button"
             variant="outline"
             className="min-h-11"
-            onClick={() => choosePreview('declined')}
+            onClick={() => choosePreview('declined', proposal)}
           >
             Decline
           </Button>

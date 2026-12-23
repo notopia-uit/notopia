@@ -22,14 +22,23 @@ export function useAssistantMoveTool(workspaceId: string) {
       preview: preview.waitForDecision,
       clear: preview.clearPreview,
       move: async (input) => {
-        await mutateAsync({
-          path: { workspaceId },
-          body: {
-            noteIds: [input.noteId],
-            folderIds: [],
-            destinationFolderId: input.destinationFolderId,
-          },
-        });
+        try {
+          await mutateAsync({
+            path: { workspaceId },
+            body: {
+              noteIds: [input.noteId],
+              folderIds: [],
+              destinationFolderId: input.destinationFolderId,
+            },
+          });
+        } catch (error) {
+          alerts.showAlert({
+            type: 'error',
+            title: 'Move Not Confirmed',
+            message: `${toAppError(error).message} The note may have moved. Check the refreshed tree before trying again.`,
+          });
+          throw error;
+        }
       },
       refresh: () =>
         queryClient.invalidateQueries(
@@ -39,7 +48,7 @@ export function useAssistantMoveTool(workspaceId: string) {
       reportRefreshError: (error) =>
         alerts.showAlert({
           type: 'error',
-          title: 'Note Moved, Refresh Failed',
+          title: 'Move Tree Refresh Failed',
           message: toAppError(error).message,
         }),
     });

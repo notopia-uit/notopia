@@ -81,8 +81,13 @@ resolved tree data. Highlights expand ancestor paths without moving items.
 Confirm/Decline resolve the move handler's pending decision. Confirm calls the
 existing authenticated single-note mutation; Decline does not mutate. Never label
 confirmation as a completed move or store task credentials in this context.
-Unresolved/loading/error previews cannot be confirmed. The backend tool remains
-disabled until activation is explicitly authorized.
+Unresolved/loading/error previews cannot be confirmed. Backend activation uses
+the existing writable assistant path, with live proposal scope checks.
+Choice/dismiss callbacks must match the active proposal, and cleanup must match
+the initiating input object. Unmount/workspace changes reject outstanding waiters.
+Stop/deadline close the preview immediately even during an in-flight mutation;
+they do not promise rollback. Refresh after uncertain mutation errors, report the
+uncertainty and never retry or emit a success/decline result for it.
 
 `AiProvider` (`contexts/ai-context.tsx`) receives the AI URL from the consuming app. Use
 `useAiTransport({ workspaceId })` for workspace chat or `useAiTransport({ noteId })` for an

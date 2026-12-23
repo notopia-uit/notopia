@@ -1,9 +1,8 @@
 # Assistant move-note browser tool
 
-**Status:** Stages 1–3 are implemented. The frontend runner connects preview
-decisions to the existing move mutation and native continuation. The backend tool
-remains disabled in normal requests. Lifecycle hardening and activation remain
-separate work.
+**Status:** Implemented and activated. The local lifecycle matrix and connected
+frontend/backend verification pass. Live gateway/note mutation authorization and
+Redis/PostgreSQL checks remain outstanding, as recorded below.
 **Design specification:** [Move-note design](../specs/2026-12-22-assistant-move-note-design.md).
 **Sequence:** Phase 2 of 2, after tree discovery.
 
@@ -53,19 +52,63 @@ review alone.
 
 ### 4. Lifecycle and failure behavior
 
-- [ ] Wire Stop, timeout, unmount and workspace change to invalidate pending
+- [x] Wire Stop, timeout, unmount and workspace change to invalidate pending
       proposals/callbacks. Do not claim an in-flight mutation was rolled back.
-- [ ] Handle definite failure, uncertain response, and move success followed by
+- [x] Handle definite failure, uncertain response, and move success followed by
       failed refresh/continuation separately. A refresh failure does not turn a
       known successful move into a failed mutation or trigger a retry.
-- [ ] Ensure saved messages never restore confirmation controls or tickets.
+- [x] Ensure saved messages never restore confirmation controls or tickets.
 
 ### 5. Verification and delivery
 
-- [ ] Run the matrix below, including real rendered sidebar interactions and
-      existing editor regression coverage.
-- [ ] Update AI service/tool documentation and record actual checks and any
+- [x] Run the local matrix below, including real rendered sidebar interactions and
+      existing editor regression coverage. Live-service gaps are recorded below.
+- [x] Update AI service/tool documentation and record actual checks and any
       missing live-service evidence in this plan.
+
+## Activation and lifecycle — final delivery
+
+This delivery supersedes the historical staged/disabled descriptions below.
+
+| Gap found                                                             | Resolution                                                                                                                                                                                                                     | Evidence                                                   |
+| --------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------- |
+| Turning on the staged opt-in would remove normal open-editor behavior | User approved an initial move/open choice. Both inputs are withheld through batch validation and persistence. Document operations are unavailable in this initial choice; moves are unavailable after an editor target exists. | Stream matrix, connected test, existing editor regression  |
+| Metadata approval could not lead to a move in a later segment         | Approval resumption exposes the same safe initial choice when writable and without a target. Approval/browser mixtures in one pending batch still fail closed.                                                                 | Connected real Chat → transport → parsers → AiService test |
+| Unmount/workspace change left a confirmation waiter unresolved        | Provider cleanup rejects the waiter and clears its active ownership.                                                                                                                                                           | Rendered lifecycle fixture                                 |
+| Stale confirmation/dismiss/cleanup could affect a newer preview       | Choices compare the active proposal object; scoped cleanup compares the initiating input. First decision wins.                                                                                                                 | Rendered lifecycle fixture                                 |
+| Stop during an in-flight request left a visible preview               | Abort closes it immediately. Late completion cannot clear a replacement or emit a successful tool result.                                                                                                                      | Handler and rendered lifecycle fixtures                    |
+| An uncertain move response did not refresh authoritative data         | Attempt tree refresh, show actual error plus uncertainty, terminate without success/decline or retry. Failed refresh is reported, not swallowed.                                                                               | Handler and real sidebar fixture                           |
+| History, refresh failure and continuation loss needed final checks    | Saved moves remain display-only; a known move stays successful through refresh failure and stays applied through continuation failure.                                                                                         | Real sidebar/history fixture and editor regression         |
+
+Verification:
+
+- AI/UI/web typechecks and existing suites pass: AI 169 and UI 63 tests;
+  36 infrastructure-dependent Redis/PostgreSQL tests are skipped.
+- AI/UI lint passes. No API/protobuf contract changed in this final delivery;
+  previous generated contracts are reused.
+- 42 focused backend contract/stream/result/history checks, seven browser-handler
+  checks and four connected frontend/backend checks pass. Connected checks cover
+  confirm/decline with stateless and saved-session binding, native metadata approval
+  before move, strict transport/parser bodies, trusted scope checks, one credit,
+  original deadline/step budget and rejection of a reused continuation.
+- Rendered browser fixtures pass 13 sidebar/runner/history cases and eight
+  lifecycle cases. Existing real BlockNote/Yjs Accept/Discard/editor continuation
+  regression also passes. Temporary fixtures remain only in ignored `tmp/ai`;
+  no new retained test files or dependencies.
+- Logs: `tmp/ai/move-complete-{checks,lint,focused,handler,browser,editor-regression}.log`,
+  `tmp/ai/move-connected-results.log`, `tmp/ai/move-lifecycle-browser.log`.
+
+Remaining evidence gaps, not additional implementation stages:
+
+- Connected tests use real frontend/backend code but replace model, note RPC,
+  accounting, task storage and session persistence with controlled test doubles.
+  They are not a live end-to-end deployment test.
+- No live gateway authentication, note mutation authorization/cross-workspace
+  integration, Redis atomic-claim or PostgreSQL persistence check was performed.
+  No actual workspace notes were moved.
+- There is still no atomic mutation/continuation transaction or mutation idempotency
+  key. A failed request is treated conservatively as uncertain; Stop cannot promise
+  rollback, and successful mutation followed by failed continuation remains applied.
 
 ## Stage 3, explicit frontend handlers and continuation — delivery
 

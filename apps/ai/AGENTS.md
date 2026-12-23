@@ -138,14 +138,16 @@ set and existing single-use task credential; never accept client replacement his
 Approval waiting uses the existing `awaiting-client` state. Approvals handle backend
 tools only; mixed approval/browser batches are unsupported and fail closed without
 a continuation ticket. Existing browser-only continuations remain separate.
-Move-note support is staged and not enabled by service entry points yet. The
-stream's internal `authorizeMove` opt-in requires trusted live scope validation.
-Move-enabled segments exclude editor tools and buffer move input until batch
-validation; result application uses explicit per-tool handlers in
+Assistant service entry points enable `moveNote` through trusted live scope
+validation. Without an editing target, the model can choose either a move or
+opening an editor; both inputs are buffered until the pending batch is validated
+and persisted. Reject mixed move/open/approval batches before exposing either
+browser call. Once an editing target exists, moves are unavailable and the
+existing streamed editor path remains unchanged. Metadata approval can precede
+a move or opening an editor in a later segment. Result application uses per-tool handlers in
 `assistant-results.ts`. Move outputs are client reports, not mutation proof.
 Saved move records are sanitized through the existing allowlist, with validated
 completed inputs for model history and no pending-call replay.
-Do not activate the tool before the browser preview and runner integration are ready.
 Tool permission checks still run at execution.
 The shared assistant UI records native Approve/Deny choices locally, then the runner
 submits the entire pending set once through `/assistant/approval` on the same Chat.

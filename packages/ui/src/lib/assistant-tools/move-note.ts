@@ -16,18 +16,36 @@ export async function handleMoveNote(
     move(input: MovePreviewProposal): Promise<void>;
     refresh(): Promise<void>;
     reportRefreshError(error: unknown): void;
-    clear(): void;
+    clear(input: MovePreviewProposal): void;
   }
 ): Promise<AssistantMoveResult> {
   signal.throwIfAborted();
   const input = moveNoteInput.parse(call.input);
+  let cleared = false;
+  const clear = () => {
+    if (cleared) return;
+    cleared = true;
+    actions.clear(input);
+  };
+  const aborted = () => clear();
+  signal.addEventListener('abort', aborted, { once: true });
   try {
     const decision = await actions.preview(input, signal);
     signal.throwIfAborted();
     if (decision === 'declined') {
       return { toolCallId: call.toolCallId, toolName: 'moveNote', output: { status: 'declined' } };
     }
-    await actions.move(input);
+    try {
+      await actions.move(input);
+    } catch (error) {
+      // A lost response does not establish whether the server applied the move.
+      try {
+        await actions.refresh();
+      } catch (refreshError) {
+        actions.reportRefreshError(refreshError);
+      }
+      throw error;
+    }
     // A successful mutation remains successful even if refreshing the view fails.
     try {
       await actions.refresh();
@@ -37,6 +55,7 @@ export async function handleMoveNote(
     signal.throwIfAborted();
     return { toolCallId: call.toolCallId, toolName: 'moveNote', output: { status: 'moved' } };
   } finally {
-    actions.clear();
+    signal.removeEventListener('abort', aborted);
+    clear();
   }
 }
