@@ -3,13 +3,14 @@ import type { UIMessage } from 'ai';
 
 import type { AssistantAiBridge } from './assistant-ai';
 import {
-  completedAssistantResults,
   type AssistantApproval,
   type AssistantApprovalDecision,
   type AssistantContinuation,
   type AssistantTaskData,
+  type AssistantMoveResult,
 } from './assistant-protocol';
 import type { AssistantEditorSession } from './assistant-session';
+import { AssistantEditNoteTool } from './assistant-tools/edit-note';
 
 export interface AssistantRunState {
   busy: boolean;
@@ -32,7 +33,7 @@ export class AssistantRunner<Editor> {
     reject(error: unknown): void;
   };
   private abort?: AbortController;
-  private bridge?: Bridge;
+  private readonly editorTool: AssistantEditNoteTool<Editor>;
   private deadlineTimer?: ReturnType<typeof setTimeout>;
   private disposed = false;
   private currentTask(): AssistantTaskData | undefined {
@@ -44,10 +45,16 @@ export class AssistantRunner<Editor> {
       chat: Chat<UIMessage>;
       session: AssistantEditorSession<Editor>;
       bridge(editor: Editor): Promise<Bridge>;
+      moveNote?(
+        call: { toolCallId: string; input: unknown },
+        signal: AbortSignal
+      ): Promise<AssistantMoveResult>;
       cancel(taskId: string, task?: AssistantTaskData): Promise<void>;
       onChange(state: AssistantRunState): void;
     }
-  ) {}
+  ) {
+    this.editorTool = new AssistantEditNoteTool(options);
+  }
 
   private update(value: Partial<AssistantRunState>) {
     this.state = { ...this.state, ...value };
@@ -157,17 +164,7 @@ export class AssistantRunner<Editor> {
     try {
       const initialTarget = session.target;
       if (initialTarget) {
-        const bridge = await this.options.bridge(session.getReadyEditor(initialTarget.sessionId));
-        abort.signal.throwIfAborted();
-        this.bridge = bridge;
-        const request = await this.bridge.prepare(abort.signal);
-        await this.bridge.send(
-          chat,
-          request,
-          message,
-          { body: { noteId: initialTarget.noteId } },
-          abort.signal
-        );
+        await this.editorTool.start(message, abort.signal);
       } else await chat.sendMessage(message);
       if (chat.error) throw chat.error;
       while (this.approval || this.continuation) {
@@ -187,55 +184,53 @@ export class AssistantRunner<Editor> {
           Date.now() >= continuation.expiresAt
         )
           throw new Error('The assistant continuation expired.');
-        const response = chat.lastMessage;
-        const calls = (response?.parts ?? []).filter(
-          (part) => part.type === 'tool-openNoteForEditing' && part.state === 'input-available'
+        const parts = chat.lastMessage?.parts ?? [];
+        const moveCalls = parts.filter(
+          (part) =>
+            part.type === 'tool-moveNote' && 'state' in part && part.state === 'input-available'
         );
-        if (calls.length > 1) throw new Error('The assistant requested multiple target notes.');
-        for (const call of calls) {
+        if (moveCalls.length) {
+          const call = moveCalls[0];
+          const otherPending = parts.some(
+            (part) =>
+              'state' in part &&
+              (part.state === 'approval-requested' ||
+                (part.state === 'input-available' && part.type !== 'tool-moveNote'))
+          );
           if (
+            moveCalls.length !== 1 ||
+            otherPending ||
+            !call ||
             !('input' in call) ||
-            !call.input ||
-            typeof call.input !== 'object' ||
-            !('noteId' in call.input) ||
-            typeof call.input.noteId !== 'string'
+            !('toolCallId' in call) ||
+            typeof call.toolCallId !== 'string'
           )
-            throw new Error('Invalid target note.');
-          const target = await session.open(call.input.noteId, abort.signal);
+            throw new Error('A move must be the only pending assistant operation.');
+          if (!this.options.moveNote) throw new Error('The workspace move tool is unavailable.');
+          const result = await this.options.moveNote(
+            { toolCallId: call.toolCallId, input: call.input },
+            abort.signal
+          );
           abort.signal.throwIfAborted();
-          if (!this.bridge) {
-            const bridge = await this.options.bridge(session.getReadyEditor(target.sessionId));
-            abort.signal.throwIfAborted();
-            this.bridge = bridge;
-          }
           await chat.addToolOutput({
-            tool: 'openNoteForEditing',
-            toolCallId: call.toolCallId,
-            output: { noteId: target.noteId, ready: true },
+            tool: 'moveNote',
+            toolCallId: result.toolCallId,
+            output: result.output,
           });
-        }
-        if (!session.target || !this.bridge)
-          throw new Error('No live editing session is available.');
-        const results = completedAssistantResults(chat.lastMessage);
-        const request = await this.bridge.prepare(abort.signal);
-        await this.bridge.send(
-          chat,
-          request,
-          undefined,
-          {
+          abort.signal.throwIfAborted();
+          await chat.sendMessage(undefined, {
             body: {
               action: 'continue',
+              taskId: continuation.taskId,
+              token: continuation.token,
               sessionId: this.currentTask()?.sessionId,
               runId: this.currentTask()?.runId,
-              ...continuation,
-              expiresAt: undefined,
-              results,
-              noteId: session.target.noteId,
-              documentState: request.documentState,
+              results: [result],
             },
-          },
-          abort.signal
-        );
+          });
+        } else {
+          await this.editorTool.continue(continuation, this.currentTask(), abort.signal);
+        }
         if (chat.error) throw chat.error;
       }
       abort.signal.throwIfAborted();
@@ -260,8 +255,8 @@ export class AssistantRunner<Editor> {
         this.task = undefined;
         this.continuation = undefined;
         if (!this.disposed) {
-          if (this.bridge) this.bridge.review();
-          this.update({ busy: false, review: !!this.bridge, approvalIds: undefined });
+          this.editorTool.review();
+          this.update({ busy: false, review: this.editorTool.reviewing, approvalIds: undefined });
         }
       }
     }
@@ -289,13 +284,11 @@ export class AssistantRunner<Editor> {
   }
 
   accept() {
-    this.bridge?.accept();
-    this.bridge = undefined;
+    this.editorTool.accept();
     this.update({ review: false });
   }
   reject() {
-    this.bridge?.reject();
-    this.bridge = undefined;
+    this.editorTool.reject();
     this.update({ review: false });
   }
   clearError() {

@@ -78,9 +78,11 @@ We will pass the from the consumer packages like `apps/web` as props. This is gu
 
 `TreeView` renders `MovePreview` from the shared workspace preview owner and
 resolved tree data. Highlights expand ancestor paths without moving items.
-Confirm/Decline currently record local choices only: no mutation or runner callback
-is connected yet. Never label local confirmation as a completed move or store task
-credentials in this context. Unresolved/loading/error previews cannot be confirmed.
+Confirm/Decline resolve the move handler's pending decision. Confirm calls the
+existing authenticated single-note mutation; Decline does not mutate. Never label
+confirmation as a completed move or store task credentials in this context.
+Unresolved/loading/error previews cannot be confirmed. The backend tool remains
+disabled until activation is explicitly authorized.
 
 `AiProvider` (`contexts/ai-context.tsx`) receives the AI URL from the consuming app. Use
 `useAiTransport({ workspaceId })` for workspace chat or `useAiTransport({ noteId })` for an
@@ -104,6 +106,13 @@ room. The assistant transport sends server-issued continuation tokens and matchi
 never replacement history. `AssistantAiBridge` uses BlockNote's exported full-document
 request/executor helpers and fork-based accept/reject; do not implement snapshot rollback.
 Its guarded, delay-free executors prevent queued operations from running after Stop/review.
+`lib/assistant-tools/edit-note.ts` wraps that existing bridge and editor-session flow;
+`lib/assistant-tools/move-note.ts` owns preview/decision/mutation/result orchestration.
+The runner dispatches with explicit move/editor branches and keeps tickets and
+continuation submission private. `useAssistantMoveTool` injects the workspace preview,
+existing mutation and authoritative tree refresh. Move continuations contain one
+native result and no editor/document state. Never retry uncertain mutations; a
+refresh failure after success is an alert, not a reason to repeat the move.
 Backend-tool approvals use native tool parts and `addToolApprovalResponse` on that same
 Chat. The runner keeps the task busy while collecting all choices, then sends one batch
 through `/assistant/approval`; automatic sending stays disabled. Tickets stay private to
@@ -131,7 +140,8 @@ without granting another browser cancellation or continuation rights.
 `WorkspaceContentWrapper` mounts `MovePreviewProvider` above the workspace sidebar
 and assistant, keyed by workspace ID. `useMovePreview` exposes proposal IDs and
 show/clear actions only; never place continuation tickets or credentials there.
-This is preview-state plumbing, not move activation, confirmation or a mutation.
+The preview owner holds no execution credentials; its decision waiter is invoked
+only by a live runner, never by saved history. This does not activate the backend tool.
 `useMovePreviewDetails` reads the existing workspace-tree query only when a proposal
 exists and resolves labels, source/destination IDs and full folder paths through
 `lib/resolve-move-preview.ts`. Loading/failed reads, unresolved IDs and same-folder

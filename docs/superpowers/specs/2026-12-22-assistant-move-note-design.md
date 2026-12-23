@@ -1,11 +1,11 @@
 # Assistant move note — design
 
-**Status:** Stage 1's contract, stream, result handling, saved history and display
-label are implemented, along with the shared workspace-scoped preview-state owner
-and note/source/destination resolution, sidebar highlights and local Confirm/Decline
-controls. Normal requests still do not expose the tool. Runner integration,
-mutation execution and activation remain proposed; confirming currently records
-only a local preview choice and explicitly reports that no move was sent.
+**Status:** Stages 1–3 are implemented: backend contracts, preview resolution and
+sidebar controls, explicit frontend move/editor handlers, the existing single-note
+mutation, and native continuation on the same Chat. Normal backend requests still
+do not expose the tool. Lifecycle hardening, full delivery verification and
+activation remain separate work; current integration evidence uses deterministic
+HTTP responses, not live workspace mutations.
 **Implementation:** [Move-note implementation plan](../plans/2026-12-22-assistant-move-note.md).
 **Prerequisite:** [Tree discovery design](./2026-12-22-assistant-workspace-tree-design.md).
 

@@ -22,6 +22,70 @@ function mockFetch() {
 
 describe('session assistant transport', () => {
   it.each([undefined, 'session'])(
+    'routes one move result without editor context: session=%s',
+    async (sessionId) => {
+      const fetch = mockFetch();
+      const results = [{ toolCallId: 'move', toolName: 'moveNote', output: { status: 'moved' } }];
+      await createAssistantTransport('/ai', 'workspace', sessionId).sendMessages({
+        ...request,
+        body: {
+          action: 'continue',
+          taskId: 'task',
+          token: 'ticket',
+          results,
+          sessionId: 'spoof',
+          runId: 'run',
+          messages: [prompt],
+          expiresAt: 100,
+        },
+      });
+      expect(fetch.mock.calls[0][0]).toBe('/ai/assistant/continue');
+      expect(JSON.parse(fetch.mock.calls[0][1].body)).toEqual({
+        action: 'continue',
+        workspaceId: 'workspace',
+        taskId: 'task',
+        token: 'ticket',
+        results,
+        ...(sessionId && { sessionId, runId: 'run' }),
+      });
+    }
+  );
+
+  it.each([
+    { noteId: 'note' },
+    { documentState: {} },
+    { toolDefinitions: {} },
+    { extraResult: true },
+  ])('rejects move/editor mixtures before sending: %j', async (context) => {
+    const fetch = mockFetch();
+    const { extraResult, ...editorContext } = context;
+    await expect(
+      createAssistantTransport('/ai', 'workspace').sendMessages({
+        ...request,
+        body: {
+          action: 'continue',
+          taskId: 'task',
+          token: 'ticket',
+          ...editorContext,
+          results: [
+            { toolCallId: 'move', toolName: 'moveNote', output: { status: 'declined' } },
+            ...(extraResult
+              ? [
+                  {
+                    toolCallId: 'edit',
+                    toolName: 'applyDocumentOperations',
+                    output: { status: 'ok' },
+                  },
+                ]
+              : []),
+          ],
+        },
+      })
+    ).rejects.toThrow('editor operations or context');
+    expect(fetch).not.toHaveBeenCalled();
+  });
+
+  it.each([undefined, 'session'])(
     'routes approval decisions without history: session=%s',
     async (sessionId) => {
       const fetch = mockFetch();

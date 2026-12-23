@@ -28,6 +28,26 @@ export function createAssistantTransport(api: string, workspaceId: string, sessi
         const { taskId, token, results, noteId, documentState, toolDefinitions, runId } = body;
         if (sessionId && typeof runId !== 'string')
           throw new Error('The live assistant run is missing.');
+        if (Array.isArray(results) && results.some((result) => result?.toolName === 'moveNote')) {
+          if (
+            results.length !== 1 ||
+            noteId !== undefined ||
+            documentState !== undefined ||
+            toolDefinitions !== undefined
+          )
+            throw new Error('Move continuations cannot include editor operations or context.');
+          return {
+            api: `${api.replace(/\/$/, '')}/assistant/continue`,
+            body: {
+              action: 'continue',
+              workspaceId,
+              taskId,
+              token,
+              results,
+              ...(sessionId && { sessionId, runId }),
+            },
+          };
+        }
         return {
           api: `${api.replace(/\/$/, '')}/assistant/continue`,
           body: {

@@ -1,8 +1,9 @@
 # Assistant move-note browser tool
 
-**Status:** Stages 1 and 2 are implemented. The tool remains disabled in normal
-requests. Preview choices are local only; runner integration, mutation execution
-and activation remain unimplemented.
+**Status:** Stages 1–3 are implemented. The frontend runner connects preview
+decisions to the existing move mutation and native continuation. The backend tool
+remains disabled in normal requests. Lifecycle hardening and activation remain
+separate work.
 **Design specification:** [Move-note design](../specs/2026-12-22-assistant-move-note-design.md).
 **Sequence:** Phase 2 of 2, after tree discovery.
 
@@ -40,14 +41,14 @@ review alone.
 
 ### 3. Existing runner and mutation integration
 
-- [ ] Extend `assistant-protocol.ts` result types and
+- [x] Extend `assistant-protocol.ts` result types and
       `assistant-transport.ts`'s explicit continuation whitelist.
-- [ ] Add a distinct move branch to `assistant-runner.ts` before its editor-only
+- [x] Add a distinct move branch to `assistant-runner.ts` before its editor-only
       session/bridge requirement. Keep the same Chat and manual continuation.
-- [ ] On Confirm, use the existing authenticated move mutation with exactly one
+- [x] On Confirm, use the existing authenticated move mutation with exactly one
       note and no folders. Prevent repeated submissions and refresh authoritative
       tree state on success. On Decline, skip mutation.
-- [ ] Report the native tool output and send the existing continuation body
+- [x] Report the native tool output and send the existing continuation body
       without editor/document data. Reuse the original task and resource limits.
 
 ### 4. Lifecycle and failure behavior
@@ -65,6 +66,41 @@ review alone.
       existing editor regression coverage.
 - [ ] Update AI service/tool documentation and record actual checks and any
       missing live-service evidence in this plan.
+
+## Stage 3, explicit frontend handlers and continuation — delivery
+
+- Added `lib/assistant-tools/edit-note.ts` around the existing editor session and
+  BlockNote bridge. Initial editing, streamed operations, continuation, review and
+  Accept/Discard keep their existing implementation and the same Chat.
+- Added `lib/assistant-tools/move-note.ts` with strict arguments and an explicit
+  preview → decision → mutation → result flow. The runner uses an explicit move
+  branch before its editor branch, rejects mixed pending operations, reports the
+  native output and sends the existing continuation itself. Tickets never enter
+  the preview context or handler.
+- `useAssistantMoveTool` supplies the current workspace preview, the existing
+  authenticated move mutation (one note, zero folders, no retries), and shared tree
+  invalidation/refetch. Decline skips mutation. The continuation whitelist excludes
+  editor context and client history from move requests.
+- The shared preview waiter observes the runner's abort signal and clears after
+  completion/failure. Confirmation alone is not reported as a completed move.
+  Known mutation success survives a failed refresh: show the actual refresh error
+  without repeating the mutation. Mutation/continuation failures are not retried.
+- Verification: UI/web typechecks and 63 UI tests pass, including six new cases
+  in the existing transport test file for move whitelisting/session binding and
+  rejection of editor/move mixtures before HTTP. UI lint and diff checks pass.
+  Seven ignored focused tests cover the handler's strict arguments,
+  decline, success, refresh failure, uncertain mutation and cancellation boundaries.
+- An ignored rendered browser fixture mounts the real sidebar, shared context,
+  assistant hook/runner/transport and generated mutation against deterministic HTTP
+  responses. It verifies confirmation once, decline, exact continuation body,
+  no editor requirement, authoritative refresh, Stop during waiting, mixed-call
+  rejection, refresh failure after success, uncertain mutation, and successful
+  mutation followed by continuation failure without retry or rollback claims.
+  The existing real BlockNote/editor browser regression also passes.
+- Evidence: `tmp/ai/move-stage3-{checks,lint,focused,browser,editor-regression}.log`.
+  No live gateway, note service, database or actual workspace mutation was used.
+  No new retained test files or dependencies. Stages 4–5 and backend activation
+  remain uncompleted; these targeted checks do not establish the full lifecycle matrix.
 
 ## Stage 2, shared preview owner — delivery
 

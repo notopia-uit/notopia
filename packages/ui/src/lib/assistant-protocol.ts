@@ -16,13 +16,19 @@ export interface AssistantApprovalDecision {
   id: string;
   approved: boolean;
 }
-export interface AssistantResult {
+export interface AssistantEditorResult {
   toolCallId: string;
   toolName: 'openNoteForEditing' | 'applyDocumentOperations';
   output: unknown;
 }
+export interface AssistantMoveResult {
+  toolCallId: string;
+  toolName: 'moveNote';
+  output: { status: 'moved' | 'declined' };
+}
+export type AssistantResult = AssistantEditorResult | AssistantMoveResult;
 
-export function completedAssistantResults(message: UIMessage | undefined): AssistantResult[] {
+export function completedAssistantResults(message: UIMessage | undefined): AssistantEditorResult[] {
   return (message?.parts ?? []).flatMap((part) => {
     if (!isToolUIPart(part)) return [];
     const name = getToolName(part);

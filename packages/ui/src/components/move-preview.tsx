@@ -69,7 +69,7 @@ export function MovePreview({ details }: { details: MovePreviewDetails }) {
         <div className="space-y-2">
           <p role="status">
             {decision === 'confirmed'
-              ? 'Confirmation recorded locally. Move execution is not connected yet.'
+              ? 'Move confirmed. Waiting for the operation to finish.'
               : 'Move declined. No changes were made.'}
           </p>
           <Button type="button" variant="outline" className="min-h-11" onClick={clearPreview}>
