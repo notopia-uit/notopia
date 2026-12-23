@@ -1,13 +1,16 @@
 import { tool } from 'ai';
 import { z } from 'zod';
 
-import type { ToolContext } from './tool-context';
+import { defineServerTool } from './define-server-tool';
 
-export function createGetNote({ execute, getNote }: ToolContext) {
-  return tool({
-    description:
-      'Read note metadata (title, tags, folder), not its content. Returns null for a missing or trashed note.',
-    inputSchema: z.object({ noteId: z.uuid() }),
-    execute: ({ noteId }) => execute(() => getNote(noteId))(),
-  });
-}
+export const createGetNote = defineServerTool(
+  z.object({ noteId: z.uuid() }),
+  ({ execute, getNote }, inputSchema) => {
+    return tool({
+      description:
+        'Read note metadata (title, tags, folder), not its content. Returns null for a missing or trashed note.',
+      inputSchema,
+      execute: ({ noteId }) => execute(() => getNote(noteId))(),
+    });
+  }
+);

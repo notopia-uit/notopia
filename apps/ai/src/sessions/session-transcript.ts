@@ -1,65 +1,10 @@
 import { validateUIMessages, type UIMessage } from 'ai';
 import { z } from 'zod';
 
-import { moveNoteInputSchema } from '../ai/tools/move-note.schemas';
+import { historyToolInputs } from '../ai/tools/tool-registry';
 import { AiError } from '../common/ai-error';
 
 const attachedNote = z.strictObject({ noteId: z.uuid(), name: z.string().min(1).max(255) });
-const toolNames = new Set([
-  'searchNotes',
-  'getNote',
-  'getNoteWorkspace',
-  'readIndexedNoteContent',
-  'batchGetNotes',
-  'batchReadIndexedNotes',
-  'readIndexedNoteContentRange',
-  'findInIndexedNote',
-  'getWorkspaceContext',
-  'getWorkspaceTree',
-  'openNoteForEditing',
-  'applyDocumentOperations',
-  'moveNote',
-]);
-const noteInput = z.strictObject({ noteId: z.uuid() });
-const batchNoteInput = z.strictObject({
-  noteIds: z
-    .array(z.uuid())
-    .min(1)
-    .max(10)
-    .refine((ids) => new Set(ids).size === ids.length),
-});
-const toolInputs: Record<string, z.ZodType> = {
-  searchNotes: z.strictObject({
-    query: z.string().min(1).max(1000),
-    limit: z.number().int().min(1).max(20).optional(),
-  }),
-  getNote: noteInput,
-  getNoteWorkspace: noteInput,
-  readIndexedNoteContent: noteInput,
-  batchGetNotes: batchNoteInput,
-  batchReadIndexedNotes: batchNoteInput,
-  readIndexedNoteContentRange: z.strictObject({
-    noteId: z.uuid(),
-    offset: z.number().int().min(0).max(100000000).optional(),
-    limit: z.number().int().min(1).max(20000).optional(),
-    sourceVersion: z
-      .string()
-      .regex(/^[a-f0-9]{64}$/)
-      .optional(),
-  }),
-  findInIndexedNote: z.strictObject({
-    noteId: z.uuid(),
-    text: z.string().min(1).max(500),
-    maxMatches: z.number().int().min(1).max(20).optional(),
-  }),
-  getWorkspaceContext: z.strictObject({}),
-  getWorkspaceTree: z.strictObject({
-    rootFolderId: z.uuid().optional(),
-    depth: z.number().int().min(1).max(3).optional(),
-  }),
-  openNoteForEditing: noteInput,
-  moveNote: moveNoteInputSchema,
-};
 const privateKeys =
   /^(token|tokenHash|access[_-]?token|refresh[_-]?token|api[_-]?key|authorization|password|documentState|snapshot|yjs|credentials)$/i;
 
@@ -88,7 +33,7 @@ export function persistedMessage(message: UIMessage): UIMessage {
       parts.push({ type: 'data-attached-note', data: attachedNote.parse(part.data) });
     } else if (
       part.type.startsWith('tool-') &&
-      toolNames.has(part.type.slice(5)) &&
+      historyToolInputs.has(part.type.slice(5)) &&
       'toolCallId' in part &&
       'state' in part
     ) {
@@ -135,9 +80,7 @@ export async function modelHistory(messages: UIMessage[]): Promise<UIMessage[]> 
     message.parts = message.parts.filter((part) => {
       if (!('state' in part)) return true;
       if (part.state !== 'output-available' && part.state !== 'output-error') return false;
-      // Editing schemas belong to the live editor; saved operations are never model input.
-      if (part.type === 'tool-applyDocumentOperations') return false;
-      const schema = toolInputs[part.type.slice(5)];
+      const schema = historyToolInputs.get(part.type.slice(5));
       if (!schema || !('input' in part)) return false;
       return schema.safeParse(part.input).success;
     });

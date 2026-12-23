@@ -5,6 +5,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { createAssistantTools } from '../src/ai/tools/assistant-tools';
 import { createCustomTools } from '../src/ai/tools/custom-tools';
 import { createToolContext } from '../src/ai/tools/tool-context';
+import { historyToolInputs, toolRegistry } from '../src/ai/tools/tool-registry';
 import { SearchService } from '../src/search/search.service';
 
 const workspaceId = randomUUID();
@@ -63,6 +64,44 @@ describe('assistant retrieval tools', () => {
     expect(h.tools).not.toHaveProperty('listWorkspaces');
     expect(editor).not.toHaveProperty('batchGetNotes');
     expect(editor).not.toHaveProperty('getWorkspaceTree');
+  });
+
+  it('derives history eligibility from the same registration without enabling browser tools', () => {
+    const h = setup();
+    for (const name of Object.keys(h.tools)) {
+      expect(historyToolInputs.has(name)).toBe(true);
+      expect(historyToolInputs.get(name)).toBeDefined();
+    }
+    expect(historyToolInputs.has('listWorkspaces')).toBe(false);
+    expect(historyToolInputs.has('applyDocumentOperations')).toBe(true);
+    expect(historyToolInputs.get('applyDocumentOperations')).toBeUndefined();
+    expect(historyToolInputs.has('moveNote')).toBe(true);
+    expect(h.tools).not.toHaveProperty('moveNote');
+    expect(h.tools).not.toHaveProperty('openNoteForEditing');
+    expect(createCustomTools(h.deps)).not.toHaveProperty('moveNote');
+    expect(h.noteClient.getNote).not.toHaveBeenCalled();
+    expect(h.authorization.canRead).not.toHaveBeenCalled();
+  });
+
+  it('reuses live schemas and defaults while keeping saved input validation strict', () => {
+    const h = setup();
+    const live = toolRegistry.searchNotes.create.inputSchema;
+    expect(h.tools.searchNotes.inputSchema).toBe(live);
+    expect(live.parse({ query: 'hello', unexpected: true })).toEqual({
+      query: 'hello',
+      limit: 5,
+    });
+    const saved = historyToolInputs.get('searchNotes')!;
+    expect(saved.safeParse({ query: 'hello' }).success).toBe(true);
+    expect(saved.safeParse({ query: 'hello', unexpected: true }).success).toBe(false);
+    expect(saved.safeParse({ query: 'hello', limit: 21 }).success).toBe(false);
+    expect(
+      historyToolInputs.get('batchGetNotes')!.safeParse({
+        noteIds: [noteId, noteId],
+      }).success
+    ).toBe(false);
+    expect(historyToolInputs.has('__proto__')).toBe(false);
+    expect(historyToolInputs.has('toString')).toBe(false);
   });
 
   it('returns ordered batch metadata with explicit missing notes', async () => {

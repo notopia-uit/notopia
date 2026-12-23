@@ -1,7 +1,8 @@
 # AI tools
 
 Each server tool lives in its own file under `src/ai/tools/`.
-`custom-tools.ts` assembles them through `createCustomTools`, which receives authenticated
+`tool-registry.ts` registers each tool once; `createCustomTools` and
+`createAssistantTools` derive their tool sets from its scopes. They receive authenticated
 `userId`, the resolved billing `workspaceId`, service adapters, and the request abort signal.
 Never accept the acting user or billing workspace from model arguments.
 
@@ -25,16 +26,29 @@ Existing tools:
 Use `tool()` from `ai`, bounded Zod schemas and the existing execution wrapper, which rechecks
 read permission and sanitizes failures. Return `null` for missing/trashed records. Check the
 note's live workspace before returning content; search data alone is not authoritative.
-To add a server tool, create its factory in a separate file, accept `ToolContext` from
-`tool-context.ts`, and register it in `createCustomTools`. Shared execution and note checks
+To add a server tool, create its factory with `defineServerTool(inputSchema, create)`.
+The callback receives `ToolContext` and that same input schema; return the native
+`tool({ inputSchema, ... })` definition. Register the factory once in `tool-registry.ts`:
+
+```ts
+myTool: { scope: 'assistant', create: createMyTool },
+```
+
+Use `shared` for editor and assistant tools, `editor` for editor-only tools, or
+`assistant` for assistant-only tools. Tool names and scope-specific return types are
+inferred from this registration. Shared execution and note checks
 live in `tool-context.ts`; reuse them rather than duplicating authorization/error handling.
 New data sources belong in top-level NestJS modules. Internal service calls use existing
 gRPC contracts; adding a tool must not silently add dependencies on public REST endpoints.
 
-Assistant-only factories are registered in `assistant-tools.ts`, not `custom-tools.ts`,
-so adding them does not change editor generation. Add their display names to the assistant
-view and their safe input schemas to `sessions/session-transcript.ts` so saved results
-remain visible and validated. Range and literal-search offsets use JavaScript UTF-16 code
+Assistant-only registrations do not change editor generation. The registry derives
+the saved-history allowlist and strict input validators from the factory's schema;
+do not maintain another name list or duplicate input schemas in `session-transcript.ts`.
+Editor-only tools stay excluded from assistant history. Browser registrations supply
+their input schema directly; omitting it keeps records display-only, as for BlockNote
+operations. Browser registration alone never enables execution or continuation handling.
+Add a human-readable display label in the assistant view when needed.
+Range and literal-search offsets use JavaScript UTF-16 code
 units. `sourceVersion` identifies the indexed text, not a live document or committed revision;
 pass it on later range reads to detect changed content. Missing index documents return null.
 
