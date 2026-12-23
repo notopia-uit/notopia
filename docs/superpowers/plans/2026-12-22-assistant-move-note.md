@@ -110,6 +110,17 @@ Remaining evidence gaps, not additional implementation stages:
   key. A failed request is treated conservatively as uncertain; Stop cannot promise
   rollback, and successful mutation followed by failed continuation remains applied.
 
+### Stage 5 final rerun
+
+Reverified the committed implementation on 2026-12-23; no runtime changes were
+needed. AI/UI/web typechecks and suites pass (AI 169, UI 63), and AI/UI lint passes.
+The 42 focused backend checks, seven handler checks and four connected checks
+also pass. Rendered sidebar, lifecycle and existing editor regression fixtures
+all pass again. The 36 Redis/PostgreSQL-dependent tests remain skipped; the live
+service limitations above are unchanged.
+
+Logs: `tmp/ai/move-delivery-{checks,lint,focused,handler,connected,browser,lifecycle,editor}.log`.
+
 ## Stage 3, explicit frontend handlers and continuation — delivery
 
 - Added `lib/assistant-tools/edit-note.ts` around the existing editor session and
