@@ -8244,6 +8244,7 @@ Detail reports collect technical evidence for review. VN reports are shorter Vie
 | Reporting period      | Detail report                        | Vietnamese report                  |
 | --------------------- | ------------------------------------ | ---------------------------------- |
 | 2026-10-25–2026-11-24 | [Detail report](./2026-11-24-detail) | [Báo cáo tiếng Việt](./2026-11-24) |
+| 2026-11-25–2026-12-24 | [Detail report](./2026-12-24-detail) | [Báo cáo tiếng Việt](./2026-12-24) |
 
 ---
 
@@ -8430,3 +8431,157 @@ Kiểm thử thủ công bằng Scalar và Stripe sandbox ghi nhận kết quả
 
 * **Nâng cấp BlockNote:** Đánh giá việc chuyển từ `0.55` lên `0.57`, gồm thay đổi về ESM, DOM phía máy chủ và khả năng tương thích với Yjs. <https://github.com/notopia-uit/notopia/pull/238>
 * **Demo lịch sử phiên bản:** Tham khảo [demo lưu phiên bản với Yjs 14](https://www.blocknotejs.org/examples/collaboration/versioning-yjs14) và [demo tiện ích lịch sử phiên bản](https://www.blocknotejs.org/examples/extensions/versioning) của BlockNote. Mục tiêu là xem các tính năng này có đáp ứng nhu cầu lưu và khôi phục phiên bản tài liệu của Notopia hay không. Đây là các demo tham khảo, chưa được tích hợp vào Notopia.
+
+---
+
+---
+url: /notopia/reports/2026-12-24-detail.md
+---
+
+# 2026-12-24 Detail
+
+**Period:** 2026-11-25–2026-12-24
+**Repository baseline:** `db8c80a424b8833dc169a838e846b0c002d59ffe` (exclusive; dated 2026-11-24)
+**End commit on `main`:** `51b31ac8c481ebfe05447118a66523b2a494c0d4` (inclusive)
+
+The period delivered durable shared AI sessions and history, a workspace subscription and billing interface, the homelab Kubernetes rollout, a unified REST API reference, and build/tooling improvements. The project owner reports that deployment to the homelab was completed but required substantial troubleshooting; the homelab runbook still records deferred end-to-end verification and backups. The `feat/ai-tools` branch contains assistant tool, approval, workspace-tree, and move-note work that is still unmerged and in progress.
+
+This record covers first-parent history on `main` between the baseline and end commits. Two commits dated 24 November fall after the baseline and are included. Work on `feat/ai-tools` is reported separately and is not counted as landed on `main`.
+
+## 1. AI workspace sessions and shared history
+
+* Merged [#502](https://github.com/notopia-uit/notopia/pull/502) (`d4ee5288`) added durable workspace AI sessions. The AI service now owns PostgreSQL tables and migrations for sessions, messages, and runs; `apps/ai` gained session CRUD endpoints, paged message history, a streaming session-message endpoint, single-active-run handling, and workspace-deletion cleanup. See [the AI service documentation](/services/ai/).
+* Added the session API contract under `api/ai`, generated the NestJS server package and the frontend client/React Query hooks, and added the reusable saved-session interface in `packages/ui` with routes at `/workspace/{workspaceId}/assistant` and `/workspace/{workspaceId}/assistant/{sessionId}`. History can be viewed after reload, while a live editor task is not resumed automatically.
+* Extended deployment for the new data dependency: AI now requires its own PostgreSQL database (`cnpg-ai`) and runs a migration hook in the AI Helm chart; compose configuration and documentation were updated. Redis remains required for shared execution state, usage accounting, and one-shot continuations. Focused unit, database, generation, and browser-route tests were added to the repository. Also fixed AI error serialization (`60d8e7cb`).
+
+## 2. Workspace subscription and billing UI
+
+* Merged [#443](https://github.com/notopia-uit/notopia/pull/443) (`0fb540bf`) added the workspace billing settings page and upgrade experience. It compares Free, Plus, and Pro plans with monthly/yearly/lifetime options, displays current plan, effective access, renewal/cancellation state, payment responsibility, and handles hosted Stripe Checkout and Portal returns.
+* Added owner-only payment management and payer-claim actions, cancellation with a fresh refund preview and explicit confirmation, and entry points from the workspace sidebar and AI upgrade action. The UI uses the existing billing contract and generated API client; view-model helpers, query hooks, and tests were added for billing return handling, plan access, and billing state.
+* Fixed Next.js layout environment handling so API and auth configuration are read at request time (`c0f2ccf2`, `68e4b50a`).
+
+## 3. Homelab Kubernetes deployment
+
+* The project owner reports that Notopia was deployed to the homelab after a difficult rollout. Staged bootstrap work provisioned SOPS-encrypted secrets, enabled Meilisearch, CNPG databases, per-service Valkey instances, search-worker seeding, authorization seeding, billing, note, document, AI, and search-worker releases, and put web and API routes on the shared gateway. The operator runbook (`deploy/k8s/clusters/homelab/README.md`) records the bootstrap order and installation evidence.
+* Trần Nguyễn Thái Bình reports that he delegated the difficult deployment work to AI agents. He notes that he does not yet know the Istio mesh details or why the NGINX proxy is required inside the cluster, and needs time later to understand these internals.
+* Release operations were adjusted for the homelab: Git-backed releases reconcile by Flux `Revision` with chart versions held at `0.0.0`, and CI chart-version checking is temporarily disabled (`1d5349c4`). Removed image tag pins that had prevented intended deployment (`7675f75e`), fixed the web image’s standalone nested dependencies (`4eab44e5`), staged a private web release without public ingress before publishing its route (`90d9b275`, `b7c1ce3d`, `4161f0c1`), configured the deployed API URL and browser CORS handling (`d714e46b`), and added configurable Authentik scopes including `offline_access` (`6014934a`).
+* Also added Grafana dashboards for service health and logs/traces (`38ba0738`, `d64b05ff`), increased memory requests from 64 MiB to 128 MiB for the NestJS AI, document, and search-worker charts (`2ea7f62a`), corrected the RustFS S3 API endpoint (`4b858f22`), and scoped the AI search and Redis credentials (`bbfe9667`).
+* Fixed the workspace welcome page to create notes from the deployed interface (`f0f3aba0`), migrated `next.config` off removed Nx helpers (`ccd09627`), and improved search-worker seeding diagnostics while redacting its API key (`0af52677`).
+* The homelab deployment is considered sufficient for now. The runbook records that end-to-end feature verification and backup/restore setup were left for later.
+
+## 4. Documentation, API reference, and build quality
+
+* Merged [#428](https://github.com/notopia-uit/notopia/pull/428) (`f203f840`) published the unified REST API reference: generated per-operation documentation pages, grouped endpoint listings, Markdown output for AI tools, and a link to the Scalar explorer. The obsolete `page` workspace project was removed as part of the cleanup.
+* Added docs build history and diagnostics support (`b4a627e2`, `ffbdbc90`, `7c871779`, `0271dc28`), cached the OpenAPI generator jar (`44ef6c84`), refactored the docs-diagram cache action to hash with Node (`cb012735`, `e68bf623`), and enabled Vue content-mapper typechecking (`450963f2`).
+* Added a cached TypeScript 7 typecheck target for the web app (`50aea593`). Removed OpenAPI YAML editor modelines from API source files (`6b623eeb`) and added the course progress report skill and November reports (`1d00ff73`, `501b0981`).
+
+## 5. Dependency and maintenance updates
+
+* Renovate and maintenance updates kept the toolchain current during the period. Selected updates include NestJS 11.2.14 (`547b46e6`), Go gRPC 1.85.1 (`d7d6768c`), Wire 1.3.2 (`cdf9f901`), TypeORM 1.1.4 (`b7c46b6f`), Vitest 5.1.2 (`84585114`), Rspack 2.3.7 (`fe363468`), Helm 4.3.3 (`96daa563`), Go 1.27.5 (`867f0d38`), Tempo 3.1.2 (`8482aa0c`), and Alloy 1.22.1 (`e6b2cd10`). This is a selected list, not an exhaustive dependency inventory.
+
+## 6. Verification status and gaps
+
+* The repository contains new tests for AI sessions, billing UI logic, homelab release rendering, and web behavior. This report does not record an observed CI run or a complete end-to-end application test for those features.
+* The homelab runbook records that full application verification and backup/restore setup were left for later; the homelab deployment is sufficient for current needs.
+
+## 7. Ongoing work: `feat/ai-tools`
+
+The branch `feat/ai-tools` (tip `d9964ec0`, including commits through `13190c20`; not merged into `main`) is active work and is not part of the completed results above.
+
+* Split the multiplexed AI endpoint into explicit `editor/chat`, `assistant/chat`, `assistant/continue`, `assistant/cancel`, and `assistant/approval` routes, removing the old `POST /ai` route and `assistantMode` flag (`5a5b2ff2`).
+* Added a server-tool approval flow: all ten workspace-assistant server tools require approval before execution, with native SDK approval parts, a batched `/ai/assistant/approval` submission after all pending decisions, Approve/Deny UI controls, one-shot ticket handling, and tests (`12de17c5`, `4c36255e`, `0866a1fb`).
+* Expanded assistant retrieval tools with `batchGetNotes`, `batchReadIndexedNotes`, `readIndexedNoteContentRange`, `findInIndexedNote`, and `getWorkspaceContext`, with bounded result sizes and documentation of indexed-content staleness (`0d9f89a9` and related commits).
+* Added the internal note gRPC `GetWorkspaceTree` RPC and generated Go/TypeScript code, then exposed the `getWorkspaceTree` assistant tool with workspace/root validation, depth limits, a 500-node response cap, and explicit truncation metadata (`6304b8cf`, `404caa39`).
+* Added the browser `moveNote` tool and review flow: backend validation and batching rules, a workspace-scoped preview context, sidebar/tree preview and Confirm/Decline controls, reuse of the existing authenticated single-note move mutation, and handling for uncertain mutation outcomes and continuation (`01dd6ee1`, `0866a1fb`, `57de4520`, `8718f615`, `aa949d30`, `de0478cc`).
+* Branch-local plans and design specs document the work, with local implementation checks and tests recorded; live gateway/note mutation authorization and Redis/PostgreSQL verification remain outstanding according to those documents.
+
+## 8. Next steps and longer-term plans
+
+### Near term
+
+1. Land and verify `feat/ai-tools` after live gateway, note, Redis, and PostgreSQL checks; update release and runbook notes for the new AI schema and RPCs.
+2. Implement workspace-scoped templates as the next feature work (project-owner plan; not started in this period).
+3. Implement the word count (“bộ đếm từ”) feature as a free feature; it is not workspace-scoped and is not billed (project-owner plan; not started in this period).
+4. Update the existing project report repository ([notopia-uit/report](https://github.com/notopia-uit/report)) to cover changes from the prior project semester (“đồ án 1”) through this semester (“đồ án 2”), record a demo video, and prepare slides (project-owner plan; no artifacts landed in this repository during this period).
+
+### Longer term
+
+* Consolidate the per-service PostgreSQL and Valkey instances into a single shared PostgreSQL and Valkey to reduce homelab resource usage. This is a project-owner direction only; no migration work landed in this period. Current manifests use separate CNPG databases and four Valkey instances, and the consolidated design would require revisiting isolation, credentials, migrations, and backup/recovery boundaries.
+
+---
+
+---
+url: /notopia/reports/2026-12-24.md
+---
+
+# 2026-12-24
+
+**Giai đoạn báo cáo:** 2026-11-25–2026-12-24
+**Commit mốc (không bao gồm):** https://github.com/notopia-uit/notopia/commit/db8c80a424b8833dc169a838e846b0c002d59ffe
+**Commit cuối trên nhánh `main` (bao gồm):** https://github.com/notopia-uit/notopia/commit/51b31ac8c481ebfe05447118a66523b2a494c0d4
+
+Trong giai đoạn này, chúng em đã bổ sung persisted AI session có lịch sử dùng chung trong workspace, giao diện gói đăng ký và thanh toán, triển khai Kubernetes lên homelab, cùng tài liệu tham chiếu REST API thống nhất và các cải thiện công cụ phát triển. Chúng em cũng đang thực hiện công cụ trợ lý, phê duyệt thao tác và cây workspace trên nhánh `feat/ai-tools`, chưa merge vào `main`.
+
+## 1. Kết quả thực hiện
+
+### 1.1. Persisted AI session và lịch sử chia sẻ trong workspace
+
+* **Persisted AI session:** Bổ sung [notopia-uit/notopia#502](https://github.com/notopia-uit/notopia/pull/502) để dịch vụ AI tự quản lý bảng PostgreSQL và migration cho session, tin nhắn và lượt chạy. Ứng dụng AI có các endpoint CRUD cho session, lịch sử tin nhắn phân trang, endpoint stream tin nhắn của session, xử lý chỉ một lượt chạy đang hoạt động và dọn dữ liệu khi xóa workspace. Người dùng xem được lịch sử sau khi tải lại trang, còn tác vụ đang chạy trong editor không tự khôi phục.
+* **API contract và giao diện:** Bổ sung API contract trong `api/ai`, generate gói NestJS server cùng client/React Query hooks, và giao diện persisted AI session dùng lại được trong `packages/ui` với route `/workspace/{workspaceId}/assistant` và `/workspace/{workspaceId}/assistant/{sessionId}`.
+* **Triển khai:** Thêm cơ sở dữ liệu PostgreSQL riêng cho AI (`cnpg-ai`) và migration hook trong Helm chart; Redis vẫn cần cho trạng thái thực thi, hạch toán sử dụng và continuation một lần. Cũng sửa lỗi serialize lỗi của AI (`60d8e7cb`).
+
+### 1.2. Giao diện gói đăng ký và thanh toán của workspace
+
+* **Trang cài đặt và nâng gói:** Bổ sung [notopia-uit/notopia#443](https://github.com/notopia-uit/notopia/pull/443) thêm trang cài đặt thanh toán cho workspace và trải nghiệm nâng gói. Giao diện so sánh các gói Free, Plus, Pro theo tháng, theo năm và trọn đời; hiển thị gói hiện tại, quyền truy cập hiệu lực, trạng thái gia hạn/hủy và bên chịu trách nhiệm thanh toán, đồng thời xử lý luồng quay về từ Stripe Checkout và Customer Portal.
+* **Quản lý thanh toán:** Chủ workspace có thể quản lý phương thức thanh toán, thực hiện yêu cầu xác nhận bên thanh toán, và hủy gói với bản xem trước hoàn tiền mới cùng bước xác nhận rõ ràng. Có lối vào từ sidebar workspace và hành động nâng cấp trong AI. Phần này dùng API contract thanh toán và client generate sẵn hiện có, kèm helper view-model và query hook.
+* **Sửa cấu hình:** Xử lý biến môi trường trong layout Next.js để đọc cấu hình API và auth tại thời điểm request (`c0f2ccf2`, `68e4b50a`).
+
+### 1.3. Triển khai Kubernetes trên homelab
+
+* **Triển khai:** Đã triển khai Notopia lên homelab sau một đợt xử lý sự cố khá khó khăn. Các bước bootstrap đã tạo secret mã hóa bằng SOPS, bật Meilisearch, các cơ sở dữ liệu CNPG, Valkey riêng cho từng dịch vụ, nạp dữ liệu cho search-worker và authorization, triển khai các release billing, note, document, AI và search-worker, và đưa route web/API lên gateway dùng chung. Runbook ghi lại thứ tự bootstrap và bằng chứng cài đặt.
+* **Phân công và hiểu biết nội bộ:** Trần Nguyễn Thái Bình đã giao phần triển khai khó cho các AI agent thực hiện; hiện chưa nắm rõ chi tiết Istio mesh hoặc lý do cần NGINX proxy bên trong cụm, và cần thêm thời gian sau này để hiểu sâu hơn về các thành phần nội bộ.
+* **Điều chỉnh release:** Các release được điều chỉnh cho homelab gồm: Flux đối soát theo `Revision` với phiên bản chart giữ ở `0.0.0` (tạm tắt kiểm tra phiên bản chart trên CI), bỏ ghim image tag, sửa phụ thuộc lồng trong ảnh web standalone, staging release web riêng tư không có ingress công khai trước khi publish route, cấu hình URL API và CORS cho trình duyệt, và bổ sung scopes Authentik có thể cấu hình.
+* **Vận hành:** Bổ sung dashboard Grafana cho sức khỏe dịch vụ, log và trace; tăng memory request từ 64 MiB lên 128 MiB cho các chart NestJS AI, document và search-worker; sửa endpoint S3 API của RustFS. Cũng sửa trang chào mừng workspace để tạo ghi chú được trên bản triển khai, chuyển `next.config` khỏi các helper Nx đã bị xóa, và cải thiện chẩn đoán khi nạp dữ liệu search-worker. Homelab hiện đã đủ dùng; các việc còn lại có thể để sau.
+
+### 1.4. Tài liệu, tham chiếu API và công cụ phát triển
+
+* **Tham chiếu REST API:** [notopia-uit/notopia#428](https://github.com/notopia-uit/notopia/pull/428) publish tài liệu tham chiếu REST API thống nhất, gồm trang tài liệu generate theo từng operation, danh sách endpoint theo nhóm, đầu ra Markdown cho công cụ AI và liên kết tới trình khám phá Scalar. Xóa dự án `page` workspace cũ trong đợt dọn dẹp này.
+* **Tài liệu và build:** Bổ sung lịch sử và chẩn đoán cho bước build tài liệu, lưu cache file jar của OpenAPI generator, chuyển action cache docs-diagram sang băm bằng Node, bật content mapper Vue cho cấu hình build component Vue của Slidev (dự định thiết lập language server nhưng chưa làm được nên tạm để vậy), thêm target kiểm tra kiểu TypeScript 7 có cache cho web, bỏ modeline trình soạn thảo YAML khỏi file nguồn OpenAPI, và thêm skill viết báo cáo tiến độ cùng báo cáo tháng 11.
+* **Cập nhật phụ thuộc:** Áp dụng các cập nhật Renovate và bảo trì để giữ toolchain luôn mới, gồm NestJS, gRPC Go, Wire, TypeORM, Vitest, Rspack, Helm, Go, Tempo và Alloy.
+
+### 1.5. Công việc đang thực hiện trên nhánh `feat/ai-tools`
+
+Nhánh `feat/ai-tools` (tip `d9964ec0`, gồm các commit tới `13190c20`) chúng em đang thực hiện và **chưa được merge vào `main`**, nên không nằm trong các kết quả đã hoàn tất ở trên.
+
+* Đã tách endpoint AI gộp thành các route rõ ràng `editor/chat`, `assistant/chat`, `assistant/continue`, `assistant/cancel` và `assistant/approval`, bỏ route `POST /ai` cũ và cờ `assistantMode`.
+* Đã thêm luồng phê duyệt cho công cụ máy chủ: cả mười server tool của trợ lý workspace đều cần phê duyệt trước khi chạy, kèm phần phê duyệt của SDK, gửi gộp quyết định lên `/ai/assistant/approval`, nút Approve/Deny trong giao diện và xử lý ticket một lần.
+* Đã mở rộng công cụ truy xuất của trợ lý với `batchGetNotes`, `batchReadIndexedNotes`, `readIndexedNoteContentRange`, `findInIndexedNote` và `getWorkspaceContext`, giới hạn kích thước kết quả và ghi chú về độ trễ của nội dung đã đánh chỉ mục.
+* Đã thêm RPC gRPC nội bộ của note service để lấy cây workspace (`GetWorkspaceTree`), generate mã Go/TypeScript, và công cụ `getWorkspaceTree` cho trợ lý với kiểm tra workspace/root, giới hạn độ sâu, tối đa 500 node và thông tin cắt ngắn rõ ràng.
+* Đã thêm công cụ `moveNote` trên trình duyệt cùng luồng xem trước và xác nhận: kiểm tra phía backend, gom nhóm thao tác, xem trước trên sidebar/cây, nút Confirm/Decline, dùng lại mutation di chuyển một ghi chú hiện có, và xử lý trường hợp kết quả mutation không chắc chắn hoặc cần continuation.
+
+## 2. Kế hoạch
+
+### 2.1. Giai đoạn tiếp theo
+
+1. Hoàn tất `feat/ai-tools`, merge vào `main`, và cập nhật ghi chú release cùng runbook cho schema AI và các RPC mới.
+2. Triển khai workspace-scoped templates thuộc phạm vi đồ án 2 của học kỳ này; dự định bắt đầu làm vào ngày mai.
+3. Triển khai tính năng bộ đếm từ. Đây là tính năng **miễn phí**, **không gắn theo workspace** và **không bị tính phí**, tách biệt với templates theo workspace; chưa bắt đầu trong giai đoạn này.
+4. Cập nhật repository báo cáo [notopia-uit/report](https://github.com/notopia-uit/report) để bao quát thay đổi từ đồ án 1 sang đồ án 2, quay video demo và chuẩn bị slide; chưa có sản phẩm nào được đưa vào repository này trong giai đoạn này.
+
+### 2.2. Định hướng dài hạn
+
+* Định gộp các instance PostgreSQL và Valkey riêng của từng dịch vụ thành một PostgreSQL và một Valkey dùng chung nhằm giảm tài nguyên sử dụng trên homelab. Đây là định hướng dài hạn, chưa bắt đầu trong giai đoạn này.
+
+---
+
+---
+url: /notopia/reports/AGENTS.md
+---
+## Members
+
+Name - Student ID - GitHub Username
+
+* Trần Nguyễn Thái Bình - 23520161 - @KevinNitroG
+* Nguyễn Thái Gia Nguyễn - 23521049 - @NTGNguyen
+
+Lecture: ThS Trần Thị Hồng Yến (cô Yến)
