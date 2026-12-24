@@ -11,6 +11,8 @@ Keep the technical record for project review separate from the shorter Vietnames
 
 The user may specify a start and end by date or commit, or ask to report through the present. For a detail report, default to the latest detail report's end commit as the next baseline and the current tip of `main` as the end. The user may also supply notes, test results, exclusions, issues, PRs, or other references. Use them where relevant; report rather than conduct new research unless asked.
 
+These are **phased progress reports**: they are typically produced about two weeks apart, but the interval can be shorter or longer. Keep the reporting period distinct from a semester (“học kỳ” / “kỳ”); do not call the reporting period a semester. Do not add a meta-statement saying the report does not repeat earlier reports.
+
 ## Outputs
 
 - **Detail report:** `docs/src/reports/YYYY-MM-dd-detail.md`, in English. Follow [the detail report guide](references/detail.md).

@@ -177,6 +177,6 @@ pkg/                            # Go packages
 
 Before commit, make sure to:
 
-- Use conventional commit
+- Use conventional commit, with brief detail enough body
 - Run `nx lint {projectName} --fix` to apply oxlint/golangcilint fix
 - If introduce JS dependencies, use pnpm workspace catalog
