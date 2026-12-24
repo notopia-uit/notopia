@@ -59,7 +59,7 @@ catalog:
   "@nestjs/platform-express": "^11.2.7"
   "@nestjs/platform-socket.io": "^11.2.7"
   "@nestjs/platform-ws": "^11.2.7"
-  "@nestjs/schedule": "12.0.4"
+  "@nestjs/schedule": "12.0.5"
   "@nestjs/schematics": "^11.1.0"
   "@nestjs/terminus": "^12.1.0"
   "@nestjs/testing": "^11.2.7"
