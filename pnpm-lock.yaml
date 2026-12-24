@@ -317,7 +317,7 @@ catalogs:
       version: 2.21.0
     '@streamdown/cjk':
       specifier: ^1.0.4
-      version: 1.0.7
+      version: 1.0.8
     '@streamdown/code':
       specifier: ^2.0.0
       version: 2.0.1
@@ -1664,7 +1664,7 @@ importers:
         version: 0.3.1(@types/react@19.3.4)(react@19.3.1)
       '@streamdown/cjk':
         specifier: 'catalog:'
-        version: 1.0.7(@types/mdast@4.0.4)(micromark-util-types@2.0.3)(micromark@4.0.3(supports-color@8.1.1))(react@19.3.1)(supports-color@8.1.1)(unified@11.0.5)
+        version: 1.0.8(@types/mdast@4.0.4)(micromark-util-types@2.0.3)(micromark@4.0.3(supports-color@8.1.1))(react@19.3.1)(supports-color@8.1.1)(unified@11.0.5)
       '@streamdown/code':
         specifier: 'catalog:'
         version: 2.0.1(react@19.3.1)
@@ -7331,8 +7331,8 @@ packages:
     resolution: {integrity: sha512-JZlVFE6/dYpP9tQmV0/ADfn32L9uFarHWxfcRhReKUnljz1ZiUM5zpX+PH8h5CJs6lao3TuFqnPm9IJJCEkE2w==}
     engines: {node: '>=10.8'}
 
-  '@streamdown/cjk@1.0.7':
-    resolution: {integrity: sha512-nw9kWYxbhoFGxscFpVmKQPXg52m7XPcenVDDEwZrdhBM+paNhhJpxfb0Ntns+vX+zkweClqF6aPRlwKQjDPuZw==}
+  '@streamdown/cjk@1.0.8':
+    resolution: {integrity: sha512-V6KoO+3ctmtDtbYXQKI34AN2f2zqU9MeCSt7mr8Hhgaev9FlGOvrnO3LVf+d8qusYpgEueo/W++dU+w+D7YLyQ==}
     peerDependencies:
       react: ^18.0.0 || ^19.0.0
 
@@ -22552,7 +22552,7 @@ snapshots:
       '@stoplight/yaml-ast-parser': 0.0.50
       tslib: 2.9.1
 
-  '@streamdown/cjk@1.0.7(@types/mdast@4.0.4)(micromark-util-types@2.0.3)(micromark@4.0.3(supports-color@8.1.1))(react@19.3.1)(supports-color@8.1.1)(unified@11.0.5)':
+  '@streamdown/cjk@1.0.8(@types/mdast@4.0.4)(micromark-util-types@2.0.3)(micromark@4.0.3(supports-color@8.1.1))(react@19.3.1)(supports-color@8.1.1)(unified@11.0.5)':
     dependencies:
       mdast-util-gfm-autolink-literal: 2.1.2
       react: 19.3.1
