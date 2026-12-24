@@ -320,7 +320,7 @@ catalogs:
       version: 1.0.8
     '@streamdown/code':
       specifier: ^2.0.0
-      version: 2.0.1
+      version: 2.0.2
     '@streamdown/math':
       specifier: ^1.0.3
       version: 1.0.4
@@ -1667,7 +1667,7 @@ importers:
         version: 1.0.8(@types/mdast@4.0.4)(micromark-util-types@2.0.3)(micromark@4.0.3(supports-color@8.1.1))(react@19.3.1)(supports-color@8.1.1)(unified@11.0.5)
       '@streamdown/code':
         specifier: 'catalog:'
-        version: 2.0.1(react@19.3.1)
+        version: 2.0.2(react@19.3.1)
       '@streamdown/math':
         specifier: 'catalog:'
         version: 1.0.4(react@19.3.1)(supports-color@8.1.1)
@@ -7336,8 +7336,8 @@ packages:
     peerDependencies:
       react: ^18.0.0 || ^19.0.0
 
-  '@streamdown/code@2.0.1':
-    resolution: {integrity: sha512-7CVujSN7++vwC7ipvWYpMf8WFZjaNtDHd6RGnC0yNsbRQ11nOkfpr+fZOhJmI+kxWk+K9F5Bcjm4b5jLEbsnDQ==}
+  '@streamdown/code@2.0.2':
+    resolution: {integrity: sha512-9nsg2NiED0BVj+Nx1OzYbJHR9Rd5mYjQz3Bu4+dpIWXk9eVC6yJCcsEH6VAV5OWOVOgbYdO1tRVx+wsLv8sWSQ==}
     engines: {node: '>=20'}
     peerDependencies:
       react: ^18.0.0 || ^19.0.0
@@ -22566,7 +22566,7 @@ snapshots:
       - supports-color
       - unified
 
-  '@streamdown/code@2.0.1(react@19.3.1)':
+  '@streamdown/code@2.0.2(react@19.3.1)':
     dependencies:
       react: 19.3.1
       shiki: 4.6.0
