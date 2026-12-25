@@ -574,6 +574,12 @@ export class AiService {
         maxOutputTokens: this.config.maxOutputTokens,
         stopWhen: stepCountIs(this.config.maxSteps),
         maxRetries: 0,
+        experimental_telemetry: {
+          isEnabled: true,
+          functionId: 'editor',
+          recordInputs: false,
+          recordOutputs: false,
+        },
         onFinish: ({ totalUsage, finishReason }) => {
           this.logger.log(
             { workspaceId, userId, totalUsage, finishReason },

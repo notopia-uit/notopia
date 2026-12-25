@@ -3,7 +3,7 @@ import { NodeSDK } from '@opentelemetry/sdk-node';
 
 const sdkDisabled = process.env.OTEL_SDK_DISABLED === 'true';
 if (!sdkDisabled && !process.env.OTEL_NODE_ENABLED_INSTRUMENTATIONS) {
-  process.env.OTEL_NODE_ENABLED_INSTRUMENTATIONS = 'pino,runtime-node';
+  process.env.OTEL_NODE_ENABLED_INSTRUMENTATIONS = 'grpc,http,kafkajs,pino,pg,runtime-node';
 }
 
 export const otelSdk = new NodeSDK({

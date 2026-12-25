@@ -122,6 +122,12 @@ export async function streamAssistantTask(
           maxOutputTokens: options.maxOutputTokens,
           maxRetries: 0,
           stopWhen: stepCountIs(task.remainingSteps),
+          experimental_telemetry: {
+            isEnabled: true,
+            functionId: 'assistant',
+            recordInputs: false,
+            recordOutputs: false,
+          },
           onStepFinish: () => {
             steps++;
           },
