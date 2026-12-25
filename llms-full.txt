@@ -1719,6 +1719,12 @@ Role changes can switch a live connection between writable and read-only, or clo
 access is lost. Membership removal closes affected connections. These updates apply to connections
 observed by the event-consuming instance.
 
+The main note editor shows a live word count, with a character count in the popover, for both
+editors and read-only viewers on all plans. Counts cover the loaded note body, not its title,
+attachments, or tag and reference chips. They are computed locally from BlockNote, so local edits
+in an already-open note still count while offline, and remote edits count once applied. Totals are
+not stored or synced.
+
 ## Commit a document
 
 ```mermaid
