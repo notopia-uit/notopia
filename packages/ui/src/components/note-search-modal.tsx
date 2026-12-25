@@ -86,7 +86,7 @@ export function NoteSearchModal({ workspaceId, onNavigate }: NoteSearchModalProp
       description="Search for notes in your workspace"
       className="top-1/2 h-[min(32rem,calc(100dvh-2rem))] w-[calc(100%-2rem)] -translate-y-1/2 sm:max-w-3xl"
     >
-      <Command shouldFilter={false} className="min-h-0 p-2 [&_[data-slot=input-group]]:h-11!">
+      <Command shouldFilter={false} className="min-h-0 p-2 **:data-[slot=input-group]:h-11!">
         <CommandInput
           className="text-base"
           placeholder="Search notes..."
