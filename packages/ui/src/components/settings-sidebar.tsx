@@ -1,7 +1,7 @@
 'use client';
 
 import { cn } from '@notopia-uit/ui/lib/shadcn/utils';
-import { CreditCard, Plug, Settings, Shield, Users } from 'lucide-react';
+import { CreditCard, Settings, Trash2, Users } from 'lucide-react';
 import Link from 'next/link';
 
 interface SettingsSidebarProps {
@@ -10,7 +10,6 @@ interface SettingsSidebarProps {
 }
 
 export function SettingsSidebar({ workspaceId, pathname }: SettingsSidebarProps) {
-
   //TODO: This can be moved to a separate file if we want to reuse it in the future
   const navItems = [
     {
@@ -29,14 +28,9 @@ export function SettingsSidebar({ workspaceId, pathname }: SettingsSidebarProps)
       icon: CreditCard,
     },
     {
-      name: 'Integrations',
-      href: `/workspace/${workspaceId}/settings/integrations`,
-      icon: Plug,
-    },
-    {
-      name: 'Advanced',
-      href: `/workspace/${workspaceId}/settings/advanced`,
-      icon: Shield,
+      name: 'Recycle Bin',
+      href: `/workspace/${workspaceId}/settings/trash`,
+      icon: Trash2,
     },
   ];
 

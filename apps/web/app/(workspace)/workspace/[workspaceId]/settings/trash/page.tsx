@@ -3,10 +3,15 @@ import { fetchAccessTokenServerSide } from '@lib/get-access-token';
 import { showTrashOptions } from '@notopia-uit/api-gen/index';
 import { HydrationBoundary, dehydrate } from '@tanstack/react-query';
 import TrashedItemManagement from '@ui/components/trashed-file-management';
+import { notFound } from 'next/navigation';
 
 import getQueryClient from '#/get-query-client';
 
-export default async function TrashPage({ params }: { params: Promise<{ workspaceId: string }> }) {
+export default async function WorkspaceTrashSettingsPage({
+  params,
+}: {
+  params: Promise<{ workspaceId: string }>;
+}) {
   const { workspaceId } = await params;
   const queryClient = getQueryClient();
   const { queryKey: showTrashQueryKey, queryFn: showTrashQueryFn } = showTrashOptions({
@@ -14,10 +19,14 @@ export default async function TrashPage({ params }: { params: Promise<{ workspac
     auth: fetchAccessTokenServerSide,
     path: { workspaceId: workspaceId },
   });
-  await queryClient.prefetchQuery({
-    queryKey: showTrashQueryKey,
-    queryFn: showTrashQueryFn,
-  });
+  try {
+    await queryClient.prefetchQuery({
+      queryKey: showTrashQueryKey,
+      queryFn: showTrashQueryFn,
+    });
+  } catch {
+    notFound();
+  }
 
   return (
     <HydrationBoundary state={dehydrate(queryClient)}>

@@ -9,8 +9,6 @@ import { QueryErrorFallback } from '@notopia-uit/ui/hooks/query-error-fallback';
 import { useAlert } from '@notopia-uit/ui/hooks/use-alert';
 import { useQueryErrorHandler } from '@notopia-uit/ui/hooks/use-query-error-handler';
 import { useQuery } from '@tanstack/react-query';
-import { Trash2 } from 'lucide-react';
-import Link from 'next/link';
 import { useState, useEffect } from 'react';
 
 import {
@@ -138,25 +136,6 @@ export function GeneralSettings({ workspaceId }: GeneralSettingsProps) {
           <TemplateFolderSettings key={workspaceId} workspaceId={workspaceId} />
         </>
       )}
-
-      <Separator />
-
-      <div className="space-y-4">
-        <div className="space-y-2">
-          <h3 className="text-lg font-medium">Recycle Bin</h3>
-          <p className="text-muted-foreground text-sm">
-            View and restore recently deleted notes, diagrams, and files from this workspace. Items
-            remain in the trash for 30 days before permanent deletion.
-          </p>
-        </div>
-
-        <Button variant="outline" className="flex items-center gap-2" asChild>
-          <Link href={`/workspace/${workspaceId}/trash`}>
-            <Trash2 className="size-4" />
-            View Trash
-          </Link>
-        </Button>
-      </div>
     </div>
   );
 }
