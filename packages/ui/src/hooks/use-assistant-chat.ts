@@ -3,12 +3,13 @@
 import { Chat, useChat } from '@ai-sdk/react';
 import type { MyEditor } from '@blocknote/core';
 import type { UIMessage } from 'ai';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 import { useAiApiUrl } from '../contexts/ai-context';
 import { AssistantRunner, type AssistantRunState } from '../lib/assistant-runner';
 import { AssistantEditorSession, type AssistantTarget } from '../lib/assistant-session';
 import { cancelAssistantTask, createAssistantTransport } from '../lib/assistant-transport';
+import { useAssistantMoveTool } from './use-assistant-move-tool';
 
 export interface AssistantChatOptions {
   sessionId: string;
@@ -17,6 +18,9 @@ export interface AssistantChatOptions {
 
 export function useAssistantChat(workspaceId: string, options?: AssistantChatOptions) {
   const api = useAiApiUrl();
+  const moveNote = useAssistantMoveTool(workspaceId);
+  const moveNoteRef = useRef(moveNote);
+  moveNoteRef.current = moveNote;
   const [target, setTarget] = useState<AssistantTarget | null>(null);
   const [state, setState] = useState<AssistantRunState>({ busy: false, review: false });
   const [controller] = useState(() => {
@@ -35,6 +39,7 @@ export function useAssistantChat(workspaceId: string, options?: AssistantChatOpt
         const { AssistantAiBridge } = await import('../lib/assistant-ai');
         return new AssistantAiBridge(editor);
       },
+      moveNote: (call, signal) => moveNoteRef.current(call, signal),
       cancel: (taskId, task) => {
         if (!options) return cancelAssistantTask(api, workspaceId, taskId);
         if (task?.sessionId !== options.sessionId || !task.runId)

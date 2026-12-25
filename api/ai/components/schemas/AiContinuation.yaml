@@ -40,22 +40,13 @@ properties:
     type: array
     minItems: 1
     maxItems: 20
+    description: >-
+      A move result must be the only result and must not include editor noteId,
+      documentState or toolDefinitions on the request.
     items:
-      type: object
-      additionalProperties: false
-      properties:
-        toolCallId:
-          type: string
-          minLength: 1
-          maxLength: 200
-          examples: [call-123]
-        toolName:
-          type: string
-          enum: [openNoteForEditing, applyDocumentOperations]
-          examples: [openNoteForEditing]
-        output:
-          description: Untrusted JSON result, validated against the pending tool before use
-      required: [toolCallId, toolName, output]
+      oneOf:
+        - $ref: ./AiEditorToolResult.yaml
+        - $ref: ./AiMoveNoteResult.yaml
   noteId:
     type: string
     format: uuid

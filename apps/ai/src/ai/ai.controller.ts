@@ -18,7 +18,13 @@ import { AiError, AiExceptionFilter } from '#/common/ai-error';
 import { usageConfig } from '#/config.factory';
 
 import { AiService } from './ai.service';
-import { parseAiRequest, parseSessionMessage } from './chat-request.dto';
+import {
+  parseAssistantApproval,
+  parseAssistantCancellation,
+  parseAssistantContinuation,
+  parseChatRequest,
+  parseSessionMessage,
+} from './chat-request.dto';
 
 @Controller('ai')
 @UseFilters(AiExceptionFilter)
@@ -28,16 +34,91 @@ export class AiController {
     @Inject(usageConfig.KEY) private readonly config: ConfigType<typeof usageConfig>
   ) {}
 
-  @Post()
+  @Post('editor/chat')
   @UseGuards(HttpUserGuard)
-  async chat(
+  async editorChat(
     @Body() input: unknown,
     @ReqUser() user: User,
     @Res() res: Response,
     @Headers('x-workspace-id') workspaceId?: string
   ): Promise<void> {
     return this.respond(res, async (signal) =>
-      this.aiService.streamRequest(await parseAiRequest(input), user.id, signal, workspaceId)
+      this.aiService.streamBlockNoteChat(
+        await parseChatRequest(input),
+        user.id,
+        signal,
+        workspaceId
+      )
+    );
+  }
+
+  @Post('assistant/chat')
+  @UseGuards(HttpUserGuard)
+  async assistantChat(
+    @Body() input: unknown,
+    @ReqUser() user: User,
+    @Res() res: Response,
+    @Headers('x-workspace-id') workspaceId?: string
+  ): Promise<void> {
+    return this.respond(res, async (signal) =>
+      this.aiService.streamAssistantChat(
+        await parseChatRequest(input),
+        user.id,
+        signal,
+        workspaceId
+      )
+    );
+  }
+
+  @Post('assistant/continue')
+  @UseGuards(HttpUserGuard)
+  async continueAssistant(
+    @Body() input: unknown,
+    @ReqUser() user: User,
+    @Res() res: Response,
+    @Headers('x-workspace-id') workspaceId?: string
+  ): Promise<void> {
+    return this.respond(res, async (signal) =>
+      this.aiService.continueAssistantTask(
+        await parseAssistantContinuation(input),
+        user.id,
+        signal,
+        workspaceId
+      )
+    );
+  }
+
+  @Post('assistant/cancel')
+  @UseGuards(HttpUserGuard)
+  async cancelAssistant(
+    @Body() input: unknown,
+    @ReqUser() user: User,
+    @Res() res: Response,
+    @Headers('x-workspace-id') workspaceId?: string
+  ): Promise<void> {
+    await this.aiService.cancelAssistantTask(
+      await parseAssistantCancellation(input),
+      user.id,
+      workspaceId
+    );
+    res.status(204).end();
+  }
+
+  @Post('assistant/approval')
+  @UseGuards(HttpUserGuard)
+  async approveAssistant(
+    @Body() input: unknown,
+    @ReqUser() user: User,
+    @Res() res: Response,
+    @Headers('x-workspace-id') workspaceId?: string
+  ): Promise<void> {
+    return this.respond(res, async (signal) =>
+      this.aiService.submitAssistantApproval(
+        await parseAssistantApproval(input),
+        user.id,
+        signal,
+        workspaceId
+      )
     );
   }
 
@@ -65,7 +146,7 @@ export class AiController {
 
   private async respond(
     res: Response,
-    generate: (signal: AbortSignal) => ReturnType<AiService['streamRequest']>
+    generate: (signal: AbortSignal) => ReturnType<AiService['streamAssistantChat']>
   ) {
     const abort = new AbortController();
     const timer = setTimeout(
@@ -79,10 +160,6 @@ export class AiController {
     res.once('close', close);
     try {
       const stream = await generate(abort.signal);
-      if (!stream) {
-        res.status(204).end();
-        return;
-      }
       if (abort.signal.aborted) {
         await stream.cancel();
         return;

@@ -39,6 +39,10 @@ import {
   type TreeRef,
   type TreeViewState,
 } from 'react-complex-tree';
+
+import { useMovePreview } from '../contexts/move-preview-context';
+import { useMovePreviewDetails } from '../hooks/use-move-preview-details';
+import { MovePreview } from './move-preview';
 type TreeData = Record<TreeItemIndex, TreeItem<string>>;
 
 const mapDtoTreeData = (rootFolder: NoteWorkspaceTreeFolder) => {
@@ -203,6 +207,9 @@ const TreeView: React.FC<{ currentWorkspaceId: string; onNavigate: (href: string
   onNavigate,
 }) => {
   const queryClient = useQueryClient();
+  const preview = useMovePreviewDetails();
+  const { decision } = useMovePreview();
+  const activePreview = preview.status === 'ready' && !decision ? preview : undefined;
   const { retry } = useQueryErrorHandler();
 
   const {
@@ -593,7 +600,8 @@ const TreeView: React.FC<{ currentWorkspaceId: string; onNavigate: (href: string
 
   if (isGetWorkSpaceTreeError) {
     return (
-      <div className="flex h-full items-center justify-center p-4">
+      <div className="space-y-4 p-4">
+        <MovePreview details={preview} />
         <QueryErrorFallback
           error={getWorkspaceTreeError}
           onRetry={retry}
@@ -606,9 +614,13 @@ const TreeView: React.FC<{ currentWorkspaceId: string; onNavigate: (href: string
 
   //TODO: maybe use skeleton?
   return isGettingWorkspaceTree ? (
-    <Spinner />
+    <div className="space-y-4">
+      <MovePreview details={preview} />
+      <Spinner />
+    </div>
   ) : (
     <div className="flex flex-col gap-4">
+      <MovePreview details={preview} />
       <div className="flex shrink-0 flex-col gap-2">
         <form onSubmit={onSubmit} className="flex items-center gap-2">
           <Input
@@ -651,7 +663,19 @@ const TreeView: React.FC<{ currentWorkspaceId: string; onNavigate: (href: string
               },
             });
           }}
-          viewState={viewState}
+          viewState={{
+            ...viewState,
+            'tree-sample': {
+              ...viewState['tree-sample'],
+              expandedItems: [
+                ...new Set([
+                  ...(viewState['tree-sample']?.expandedItems ?? []),
+                  ...(activePreview?.source.path.map((folder) => folder.id) ?? []),
+                  ...(activePreview?.destination.path.map((folder) => folder.id) ?? []),
+                ]),
+              ],
+            },
+          }}
           onDrop={onDrop}
           onExpandItem={(item, treeId) => {
             setViewState((prevViewState) => ({
@@ -748,7 +772,10 @@ const TreeView: React.FC<{ currentWorkspaceId: string; onNavigate: (href: string
                       size="sm"
                       className={cn(
                         `grid h-6 w-full grid-flow-col items-center justify-start gap-0.5 border-none text-xs shadow-none`,
-                        'focus:bg-secondary/20'
+                        'focus:bg-secondary/20',
+                        activePreview?.note.id === item.index && 'bg-accent ring-primary ring-1',
+                        activePreview?.destination.id === item.index &&
+                          'bg-accent ring-primary ring-1'
                       )}
                       style={{
                         paddingLeft: `${item.isFolder ? indentation : indentation + 16}px`,
@@ -756,6 +783,12 @@ const TreeView: React.FC<{ currentWorkspaceId: string; onNavigate: (href: string
                     >
                       {item.isFolder && arrow}
                       {title}
+                      {activePreview?.note.id === item.index && (
+                        <span className="ml-1 text-xs">· Proposed move</span>
+                      )}
+                      {activePreview?.destination.id === item.index && (
+                        <span className="ml-1 text-xs">· Destination</span>
+                      )}
                     </Button>
                   </ContextMenuTrigger>
                   <ContextMenuContent>

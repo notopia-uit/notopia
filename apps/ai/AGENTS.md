@@ -14,7 +14,7 @@ OpenRouter and OpenCode model configuration:
 
 | Module | Role |
 | --- | --- |
-| `ai/` | `POST /ai`, runtime validation, tool selection, AI SDK v6 UI-message stream |
+| `ai/` | Explicit editor/assistant/approval/continuation/cancel routes, validation, tools, AI SDK v6 stream |
 | `note/` | User-aware note metadata and workspace lookups over gRPC |
 | `authorization/` | Workspace discovery, read/write permission checks |
 | `billing/` | Uncached workspace entitlements and live upgrade plan lookup over gRPC |
@@ -23,6 +23,22 @@ OpenRouter and OpenCode model configuration:
 | `common/` | Gateway user guard, normalized HTTP errors |
 | `database/` | Explicit PostgreSQL entities and transactional message-sequence locking |
 | `sessions/` | Authorized CRUD/history, generation admission/checkpoints, run fencing and cleanup |
+
+`ai/tools/tool-registry.ts` is the single registration for server-tool factories,
+editor/assistant visibility and saved-history eligibility. The two factory entry
+points derive their sets from it; `ToolName` and tool-set types are inferred.
+Server factories use `defineServerTool` to expose the same input schema to live
+execution and strict history validation, without constructing executable tools
+for history lookups. Editor/assistant exposure remains unchanged.
+Batches accept at most 10 distinct
+note IDs and share a 30,000-character content budget; range reads and literal
+search report UTF-16 offsets and indexed text versions. Never treat those versions
+as authoritative live document revisions. Do not add parallel tool-name lists or
+input schemas in `sessions/session-transcript.ts`.
+`getWorkspaceTree` uses the user-aware note gRPC tree query with an optional root
+and depth 1–3. Its deterministic 500-node response cap is post-retrieval, not a
+database or gRPC payload limit. Preserve depth/truncation metadata; no pagination
+or move capability is implied.
 
 ## Database
 
@@ -88,7 +104,9 @@ history or client authorship. Load validated, bounded model context from Postgre
 `session-transcript.ts` strips transient task events, credentials and live document
 snapshots. Saved unresolved tools are display-only, not fresh model/browser requests.
 
-Session continuations/cancellations still use `POST /ai`, with paired `sessionId` and
+Session approvals/continuations/cancellations use `POST /ai/assistant/approval`,
+`POST /ai/assistant/continue` and
+`POST /ai/assistant/cancel`, with paired `sessionId` and
 `runId` in addition to existing fields. Both durable state and Redis must match the
 workspace/session/run/initiating user. Redis remains the authority for one-shot tokens,
 expected calls, deadline/steps and accounting. Its revision is separate from the database
@@ -107,7 +125,34 @@ Reconciliation does not resume model work or restore an editor review.
 
 ## Request flow and context
 
-Browser → Traefik JWT middleware → `POST /ai` → LLM → AI SDK SSE response.
+Browser → Traefik JWT middleware → explicit chat/continuation route → LLM → AI SDK SSE response.
+`POST /ai/editor/chat` owns in-editor generation; `POST /ai/assistant/chat` starts
+browser-memory assistant tasks. Saved-session prompts retain their messages route.
+There is no multiplexed `POST /ai` route or `assistantMode` request flag.
+Service entry points explicitly prepare new prompts, apply browser results, or
+apply approval decisions. Share context, task claiming, checkpoints and cleanup,
+not request-body dispatch between those flows.
+All exposed assistant server tools require native SDK approval. Shared editor tool
+factories remain ungated. Approval decisions accept only the exact retained pending
+set and existing single-use task credential; never accept client replacement history.
+Approval waiting uses the existing `awaiting-client` state. Approvals handle backend
+tools only; mixed approval/browser batches are unsupported and fail closed without
+a continuation ticket. Existing browser-only continuations remain separate.
+Assistant service entry points enable `moveNote` through trusted live scope
+validation. Without an editing target, the model can choose either a move or
+opening an editor; both inputs are buffered until the pending batch is validated
+and persisted. Reject mixed move/open/approval batches before exposing either
+browser call. Once an editing target exists, moves are unavailable and the
+existing streamed editor path remains unchanged. Metadata approval can precede
+a move or opening an editor in a later segment. Result application uses per-tool handlers in
+`assistant-results.ts`. Move outputs are client reports, not mutation proof.
+Saved move records are sanitized through the existing allowlist, with validated
+completed inputs for model history and no pending-call replay.
+Tool permission checks still run at execution.
+The shared assistant UI records native Approve/Deny choices locally, then the runner
+submits the entire pending set once through `/assistant/approval` on the same Chat.
+Waiting keeps Stop active. Saved approval parts are display-only; never hydrate tickets
+from history or automatically retry an uncertain approval submission.
 There is no web proxy. `GET /ai/health` (alias of `/live`) and
 `/ai/health/{live,startup,ready}` remain unauthenticated.
 
@@ -143,8 +188,8 @@ A crash or uncertain Redis write is conservatively not refunded automatically.
 
 Last user message IDs deduplicate requests per user/workspace/month. A duplicate returns 409
 without another debit or replaying a response. Retry/regenerate with a new user message ID.
-Initial requests must end with a user prompt. Workspace assistant requests opt in with
-`assistantMode: true`. Their tool-result continuations use `action: 'continue'`, a one-shot
+Initial requests must end with a user prompt. Workspace assistant requests use
+`POST /ai/assistant/chat`. Their tool-result continuations use `action: 'continue'`, a one-shot
 Redis token, and exactly the recorded tool results; replacement history is rejected.
 Continuations acquire rate/concurrency leases without another monthly debit or billing check.
 The original deadline and cumulative model-step budget remain fixed. `action: 'cancel'`

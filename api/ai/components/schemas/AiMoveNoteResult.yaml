@@ -1,0 +1,27 @@
+type: object
+additionalProperties: false
+description: >-
+  Browser-reported result for one retained moveNote proposal. This does not prove
+  to the AI backend that a mutation occurred. Move continuation handling is staged
+  separately; the tool is not enabled for existing clients yet.
+properties:
+  toolCallId:
+    type: string
+    minLength: 1
+    maxLength: 200
+    examples: [move-call-123]
+  toolName:
+    type: string
+    enum: [moveNote]
+    examples: [moveNote]
+  output:
+    type: object
+    additionalProperties: false
+    properties:
+      status:
+        type: string
+        enum: [moved, declined]
+        description: Moved only after mutation success; declined only before a mutation request
+        examples: [declined]
+    required: [status]
+required: [toolCallId, toolName, output]

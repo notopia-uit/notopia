@@ -30,6 +30,27 @@ func toWorkspaceDTO(workspace *app.Workspace) *pb.Workspace {
 	}
 }
 
+func toWorkspaceTreeDTO(folder app.WorkspaceTreeFolder) *pb.WorkspaceTreeFolder {
+	var icon *string
+	if folder.Icon != "" {
+		icon = &folder.Icon
+	}
+	result := &pb.WorkspaceTreeFolder{
+		Id:       folder.ID.String(),
+		Name:     folder.Name,
+		Icon:     icon,
+		Notes:    make([]*pb.WorkspaceTreeNote, len(folder.Notes)),
+		Children: make([]*pb.WorkspaceTreeFolder, len(folder.Children)),
+	}
+	for i, note := range folder.Notes {
+		result.Notes[i] = &pb.WorkspaceTreeNote{Id: note.ID.String(), Name: note.Name}
+	}
+	for i, child := range folder.Children {
+		result.Children[i] = toWorkspaceTreeDTO(child)
+	}
+	return result
+}
+
 func toTrashedDTO(trash app.Trashed) *pb.Trashed {
 	if !trash.IsTrashed() {
 		return nil

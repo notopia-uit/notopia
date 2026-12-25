@@ -1,0 +1,42 @@
+post:
+  operationId: continueAssistantTask
+  tags: [Ai]
+  summary: Continue an assistant task with browser-tool results
+  description: >-
+    Requires the original initiating user, workspace access, one-shot token and
+    exactly the pending browser-tool results. Saved-session tasks require sessionId
+    and runId together and workspace write access. No replacement history or
+    takeover is accepted. Continues without another monthly credit and retains
+    the original deadline and cumulative step budget.
+  security:
+    - Oauth2: [openid]
+    - OIDC: [openid]
+  parameters:
+    - $ref: ../components/parameters/WorkspaceHint.yaml
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          $ref: ../components/schemas/AiContinuation.yaml
+  responses:
+    '200':
+      $ref: ../components/responses/Stream.yaml
+    '400':
+      $ref: ../../common/components/responses/BadRequestError.yaml
+    '401':
+      $ref: ../../common/components/responses/UnauthorizedError.yaml
+    '403':
+      $ref: ../../common/components/responses/ForbiddenError.yaml
+    '404':
+      $ref: ../../common/components/responses/NotFoundError.yaml
+    '409':
+      $ref: ../components/responses/Conflict.yaml
+    '413':
+      $ref: ../components/responses/RequestTooLarge.yaml
+    '429':
+      $ref: ../components/responses/Throttled.yaml
+    '500':
+      $ref: ../../common/components/responses/InternalServerError.yaml
+    '503':
+      $ref: ../components/responses/Unavailable.yaml

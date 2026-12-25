@@ -716,10 +716,9 @@ export type AiAiToolDefinitions = {
 };
 
 /**
- * Existing POST /ai compatibility contract, including BlockNote editor context. Maximum request size 512000 UTF-8 JSON bytes. Messages are validated AI SDK v6 UIMessages, limited to 100 messages and 200 parts each, without remote file parts. Last message must be a user message containing nonblank text. This route does not accept session history replacement or create durable conversations.
+ * Chat request shared by the explicit editor and browser-memory assistant routes. Maximum request size 512000 UTF-8 JSON bytes. Messages are validated AI SDK v6 UIMessages, limited to 100 messages and 200 parts each, without remote file parts. Last message must be a user message containing nonblank text. This route does not accept session history replacement or create durable conversations.
  */
 export type AiStatelessAiChat = {
-    assistantMode?: boolean;
     workspaceId?: string;
     noteId?: string;
     messages: Array<{
@@ -730,64 +729,6 @@ export type AiStatelessAiChat = {
     }>;
     toolDefinitions?: AiAiToolDefinitions;
     [key: string]: unknown;
-};
-
-/**
- * Existing one-shot assistant continuation. Maximum request size 512000 UTF-8 JSON bytes. Results must have unique toolCallId values and match pending calls. Tokens are write-only, short-lived, and never included in saved history.
- */
-export type AiAiContinuation = {
-    workspaceId: string;
-    taskId: string;
-    /**
-     * Required together with runId for durable runs; forbidden for stateless tasks
-     */
-    sessionId?: string;
-    /**
-     * Must match the server-side workspace/session/task/initiating-user binding
-     */
-    runId?: string;
-    action: 'continue';
-    results: Array<{
-        toolCallId: string;
-        toolName: 'openNoteForEditing' | 'applyDocumentOperations';
-        /**
-         * Untrusted JSON result, validated against the pending tool before use
-         */
-        output: unknown;
-    }>;
-    noteId?: string;
-    /**
-     * Transient editor context; not retained as durable history
-     */
-    documentState?: {
-        [key: string]: unknown;
-    };
-    toolDefinitions?: AiAiToolDefinitions;
-};
-
-export type AiWorkspaceId = string;
-
-export type AiTaskId = string;
-
-/**
- * Required together with runId for durable runs; forbidden for stateless tasks
- */
-export type AiSessionId = string;
-
-/**
- * Must match the server-side workspace/session/task/initiating-user binding
- */
-export type AiRunId = string;
-
-/**
- * Only the initiating user may cancel. Durable runs require sessionId and runId together, matching the server-side workspace/session/task/user binding. Stateless tasks omit both. Delete permission alone does not authorize cancellation.
- */
-export type AiAiCancellation = {
-    workspaceId: AiWorkspaceId;
-    taskId: AiTaskId;
-    sessionId?: AiSessionId;
-    runId?: AiRunId;
-    action: 'cancel';
 };
 
 export type AiError = {
@@ -836,6 +777,122 @@ export type AiAiRun = {
      * Safe public code, never provider errors, credentials or tool payloads
      */
     errorCode?: string;
+};
+
+export type AiAiEditorToolResult = {
+    toolCallId: string;
+    toolName: 'openNoteForEditing';
+    /**
+     * OpenNoteForEditingOutput
+     */
+    output: {
+        noteId: string;
+        /**
+         * Must be true; the browser editor is ready for this note
+         */
+        ready: boolean;
+    };
+} | {
+    toolCallId: string;
+    toolName: 'applyDocumentOperations';
+    /**
+     * DocumentOperationsOutput
+     */
+    output: {
+        status: 'ok';
+    };
+};
+
+/**
+ * Browser-reported result for one retained moveNote proposal. This does not prove to the AI backend that a mutation occurred. Move continuation handling is staged separately; the tool is not enabled for existing clients yet.
+ */
+export type AiAiMoveNoteResult = {
+    toolCallId: string;
+    toolName: 'moveNote';
+    output: {
+        /**
+         * Moved only after mutation success; declined only before a mutation request
+         */
+        status: 'moved' | 'declined';
+    };
+};
+
+/**
+ * Existing one-shot assistant continuation. Maximum request size 512000 UTF-8 JSON bytes. Results must have unique toolCallId values and match pending calls. Tokens are write-only, short-lived, and never included in saved history.
+ */
+export type AiAiContinuation = {
+    workspaceId: string;
+    taskId: string;
+    /**
+     * Required together with runId for durable runs; forbidden for stateless tasks
+     */
+    sessionId?: string;
+    /**
+     * Must match the server-side workspace/session/task/initiating-user binding
+     */
+    runId?: string;
+    action: 'continue';
+    /**
+     * A move result must be the only result and must not include editor noteId, documentState or toolDefinitions on the request.
+     */
+    results: Array<AiAiEditorToolResult | AiAiMoveNoteResult>;
+    noteId?: string;
+    /**
+     * Transient editor context; not retained as durable history
+     */
+    documentState?: {
+        [key: string]: unknown;
+    };
+    toolDefinitions?: AiAiToolDefinitions;
+};
+
+export type AiAiApproval = {
+    workspaceId: string;
+    taskId: string;
+    /**
+     * Supply together with runId for a saved-session task
+     */
+    sessionId?: string;
+    /**
+     * Supply together with sessionId for a saved-session task
+     */
+    runId?: string;
+    /**
+     * Existing single-use task credential from the live approval handoff
+     */
+    token: string;
+    /**
+     * Unique approval IDs covering exactly the server-owned pending approval set
+     */
+    decisions: Array<{
+        id: string;
+        approved: boolean;
+    }>;
+};
+
+export type AiWorkspaceId = string;
+
+export type AiTaskId = string;
+
+/**
+ * Required together with runId for durable runs; forbidden for stateless tasks
+ */
+export type AiSessionId = string;
+
+/**
+ * Must match the server-side workspace/session/task/initiating-user binding
+ */
+export type AiRunId = string;
+
+/**
+ * Only the initiating user may cancel. Durable runs require sessionId and runId together, matching the server-side workspace/session/task/user binding. Stateless tasks omit both. Delete permission alone does not authorize cancellation.
+ */
+export type AiAiCancellation = {
+    workspaceId: AiWorkspaceId;
+    taskId: AiTaskId;
+    sessionId?: AiSessionId;
+    runId?: AiRunId;
+    action: 'cancel';
 };
 
 export type AiAiSession = {
@@ -1108,14 +1165,10 @@ export type AiAiContinuationWritable = {
     runId?: string;
     action: 'continue';
     token: string;
-    results: Array<{
-        toolCallId: string;
-        toolName: 'openNoteForEditing' | 'applyDocumentOperations';
-        /**
-         * Untrusted JSON result, validated against the pending tool before use
-         */
-        output: unknown;
-    }>;
+    /**
+     * A move result must be the only result and must not include editor noteId, documentState or toolDefinitions on the request.
+     */
+    results: Array<AiAiEditorToolResult | AiAiMoveNoteResult>;
     noteId?: string;
     /**
      * Transient editor context; not retained as durable history
@@ -1168,6 +1221,11 @@ export type BillingWorkspaceIdPath = string;
 export type BillingTierPath = BillingPlanTier;
 
 export type BillingPriceIdPath = string;
+
+/**
+ * Optional workspace hint; must agree with resolved request context
+ */
+export type AiWorkspaceHint = string;
 
 /**
  * Workspace containing the shared conversation
@@ -3657,8 +3715,8 @@ export type StripeWebhookResponses = {
 
 export type StripeWebhookResponse = StripeWebhookResponses[keyof StripeWebhookResponses];
 
-export type StreamAiData = {
-    body: AiStatelessAiChat | AiAiContinuationWritable | AiAiCancellation;
+export type StreamEditorChatData = {
+    body: AiStatelessAiChat;
     headers?: {
         /**
          * Optional workspace hint; must agree with resolved request context
@@ -3667,10 +3725,10 @@ export type StreamAiData = {
     };
     path?: never;
     query?: never;
-    url: '/ai';
+    url: '/ai/editor/chat';
 };
 
-export type StreamAiErrors = {
+export type StreamEditorChatErrors = {
     /**
      * Bad Request Error response
      */
@@ -3719,20 +3777,292 @@ export type StreamAiErrors = {
     503: AiError;
 };
 
-export type StreamAiError = StreamAiErrors[keyof StreamAiErrors];
+export type StreamEditorChatError = StreamEditorChatErrors[keyof StreamEditorChatErrors];
 
-export type StreamAiResponses = {
+export type StreamEditorChatResponses = {
     /**
      * AI SDK v6 UIMessage SSE stream, not a JSON message list. Use specialized AI SDK transport, not the generated JSON SDK, for consumption. Events are data JSON chunks ending with data [DONE]. Task/continuation data are transient and private to the initiating browser; never expose credentials through history. A disconnect aborts generation, not a resumable stream. Errors after headers use stream error parts; persisted partial output records the terminal outcome.
      */
     200: string;
+};
+
+export type StreamEditorChatResponse = StreamEditorChatResponses[keyof StreamEditorChatResponses];
+
+export type StreamAssistantChatData = {
+    body: AiStatelessAiChat;
+    headers?: {
+        /**
+         * Optional workspace hint; must agree with resolved request context
+         */
+        'X-Workspace-Id'?: string;
+    };
+    path?: never;
+    query?: never;
+    url: '/ai/assistant/chat';
+};
+
+export type StreamAssistantChatErrors = {
+    /**
+     * Bad Request Error response
+     */
+    400: AiError;
+    /**
+     * Unauthorized Error response
+     */
+    401: {
+        [key: string]: unknown;
+    };
+    /**
+     * Feature or limit not included in the workspace plan
+     */
+    402: AiPaymentRequiredError;
+    /**
+     * Forbidden Error response
+     */
+    403: AiError;
+    /**
+     * Not Found Error response
+     */
+    404: AiError;
+    /**
+     * Conflict: activeRunConflict, duplicateMessageId, staleSessionVersion, or invalidTaskState. No generation or additional charge is admitted. An active run blocks both new sends and deletion. Continuation replay/expiry is rejected.
+     */
+    409: {
+        code: 'activeRunConflict' | 'duplicateMessageId' | 'staleSessionVersion' | 'invalidTaskState';
+        message: string;
+        activeRun?: AiAiRun;
+    };
+    /**
+     * Request exceeds 512000 UTF-8 JSON bytes
+     */
+    413: AiError;
+    /**
+     * Per-user request or concurrent generation limit exceeded
+     */
+    429: AiError;
+    /**
+     * Internal Server Error response
+     */
+    500: AiError;
+    /**
+     * Required authorization, persistence, quota or model dependency unavailable; fail closed
+     */
+    503: AiError;
+};
+
+export type StreamAssistantChatError = StreamAssistantChatErrors[keyof StreamAssistantChatErrors];
+
+export type StreamAssistantChatResponses = {
+    /**
+     * AI SDK v6 UIMessage SSE stream, not a JSON message list. Use specialized AI SDK transport, not the generated JSON SDK, for consumption. Events are data JSON chunks ending with data [DONE]. Task/continuation data are transient and private to the initiating browser; never expose credentials through history. A disconnect aborts generation, not a resumable stream. Errors after headers use stream error parts; persisted partial output records the terminal outcome.
+     */
+    200: string;
+};
+
+export type StreamAssistantChatResponse = StreamAssistantChatResponses[keyof StreamAssistantChatResponses];
+
+export type ContinueAssistantTaskData = {
+    body: AiAiContinuationWritable;
+    headers?: {
+        /**
+         * Optional workspace hint; must agree with resolved request context
+         */
+        'X-Workspace-Id'?: string;
+    };
+    path?: never;
+    query?: never;
+    url: '/ai/assistant/continue';
+};
+
+export type ContinueAssistantTaskErrors = {
+    /**
+     * Bad Request Error response
+     */
+    400: AiError;
+    /**
+     * Unauthorized Error response
+     */
+    401: {
+        [key: string]: unknown;
+    };
+    /**
+     * Forbidden Error response
+     */
+    403: AiError;
+    /**
+     * Not Found Error response
+     */
+    404: AiError;
+    /**
+     * Conflict: activeRunConflict, duplicateMessageId, staleSessionVersion, or invalidTaskState. No generation or additional charge is admitted. An active run blocks both new sends and deletion. Continuation replay/expiry is rejected.
+     */
+    409: {
+        code: 'activeRunConflict' | 'duplicateMessageId' | 'staleSessionVersion' | 'invalidTaskState';
+        message: string;
+        activeRun?: AiAiRun;
+    };
+    /**
+     * Request exceeds 512000 UTF-8 JSON bytes
+     */
+    413: AiError;
+    /**
+     * Per-user request or concurrent generation limit exceeded
+     */
+    429: AiError;
+    /**
+     * Internal Server Error response
+     */
+    500: AiError;
+    /**
+     * Required authorization, persistence, quota or model dependency unavailable; fail closed
+     */
+    503: AiError;
+};
+
+export type ContinueAssistantTaskError = ContinueAssistantTaskErrors[keyof ContinueAssistantTaskErrors];
+
+export type ContinueAssistantTaskResponses = {
+    /**
+     * AI SDK v6 UIMessage SSE stream, not a JSON message list. Use specialized AI SDK transport, not the generated JSON SDK, for consumption. Events are data JSON chunks ending with data [DONE]. Task/continuation data are transient and private to the initiating browser; never expose credentials through history. A disconnect aborts generation, not a resumable stream. Errors after headers use stream error parts; persisted partial output records the terminal outcome.
+     */
+    200: string;
+};
+
+export type ContinueAssistantTaskResponse = ContinueAssistantTaskResponses[keyof ContinueAssistantTaskResponses];
+
+export type SubmitAssistantApprovalData = {
+    body: AiAiApproval;
+    headers?: {
+        /**
+         * Optional workspace hint; must agree with resolved request context
+         */
+        'X-Workspace-Id'?: string;
+    };
+    path?: never;
+    query?: never;
+    url: '/ai/assistant/approval';
+};
+
+export type SubmitAssistantApprovalErrors = {
+    /**
+     * Bad Request Error response
+     */
+    400: AiError;
+    /**
+     * Unauthorized Error response
+     */
+    401: {
+        [key: string]: unknown;
+    };
+    /**
+     * Forbidden Error response
+     */
+    403: AiError;
+    /**
+     * Not Found Error response
+     */
+    404: AiError;
+    /**
+     * Conflict: activeRunConflict, duplicateMessageId, staleSessionVersion, or invalidTaskState. No generation or additional charge is admitted. An active run blocks both new sends and deletion. Continuation replay/expiry is rejected.
+     */
+    409: {
+        code: 'activeRunConflict' | 'duplicateMessageId' | 'staleSessionVersion' | 'invalidTaskState';
+        message: string;
+        activeRun?: AiAiRun;
+    };
+    /**
+     * Request exceeds 512000 UTF-8 JSON bytes
+     */
+    413: AiError;
+    /**
+     * Per-user request or concurrent generation limit exceeded
+     */
+    429: AiError;
+    /**
+     * Internal Server Error response
+     */
+    500: AiError;
+    /**
+     * Required authorization, persistence, quota or model dependency unavailable; fail closed
+     */
+    503: AiError;
+};
+
+export type SubmitAssistantApprovalError = SubmitAssistantApprovalErrors[keyof SubmitAssistantApprovalErrors];
+
+export type SubmitAssistantApprovalResponses = {
+    /**
+     * AI SDK v6 UIMessage SSE stream, not a JSON message list. Use specialized AI SDK transport, not the generated JSON SDK, for consumption. Events are data JSON chunks ending with data [DONE]. Task/continuation data are transient and private to the initiating browser; never expose credentials through history. A disconnect aborts generation, not a resumable stream. Errors after headers use stream error parts; persisted partial output records the terminal outcome.
+     */
+    200: string;
+};
+
+export type SubmitAssistantApprovalResponse = SubmitAssistantApprovalResponses[keyof SubmitAssistantApprovalResponses];
+
+export type CancelAssistantTaskData = {
+    body: AiAiCancellation;
+    headers?: {
+        /**
+         * Optional workspace hint; must agree with resolved request context
+         */
+        'X-Workspace-Id'?: string;
+    };
+    path?: never;
+    query?: never;
+    url: '/ai/assistant/cancel';
+};
+
+export type CancelAssistantTaskErrors = {
+    /**
+     * Bad Request Error response
+     */
+    400: AiError;
+    /**
+     * Unauthorized Error response
+     */
+    401: {
+        [key: string]: unknown;
+    };
+    /**
+     * Forbidden Error response
+     */
+    403: AiError;
+    /**
+     * Not Found Error response
+     */
+    404: AiError;
+    /**
+     * Conflict: activeRunConflict, duplicateMessageId, staleSessionVersion, or invalidTaskState. No generation or additional charge is admitted. An active run blocks both new sends and deletion. Continuation replay/expiry is rejected.
+     */
+    409: {
+        code: 'activeRunConflict' | 'duplicateMessageId' | 'staleSessionVersion' | 'invalidTaskState';
+        message: string;
+        activeRun?: AiAiRun;
+    };
+    /**
+     * Request exceeds 512000 UTF-8 JSON bytes
+     */
+    413: AiError;
+    /**
+     * Internal Server Error response
+     */
+    500: AiError;
+    /**
+     * Required authorization, persistence, quota or model dependency unavailable; fail closed
+     */
+    503: AiError;
+};
+
+export type CancelAssistantTaskError = CancelAssistantTaskErrors[keyof CancelAssistantTaskErrors];
+
+export type CancelAssistantTaskResponses = {
     /**
      * Initiating user's task cancelled
      */
     204: void;
 };
 
-export type StreamAiResponse = StreamAiResponses[keyof StreamAiResponses];
+export type CancelAssistantTaskResponse = CancelAssistantTaskResponses[keyof CancelAssistantTaskResponses];
 
 export type ListAiSessionsData = {
     body?: never;

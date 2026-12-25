@@ -26,8 +26,16 @@ tags:
   - name: AiSessionStream
     description: Durable message streaming through specialized AI SDK transport
 paths:
-  /ai:
-    $ref: ./paths/ai.yaml
+  /ai/editor/chat:
+    $ref: ./paths/editor_chat.yaml
+  /ai/assistant/chat:
+    $ref: ./paths/assistant_chat.yaml
+  /ai/assistant/continue:
+    $ref: ./paths/assistant_continue.yaml
+  /ai/assistant/approval:
+    $ref: ./paths/assistant_approval.yaml
+  /ai/assistant/cancel:
+    $ref: ./paths/assistant_cancel.yaml
   /ai/workspaces/{workspaceId}/sessions:
     $ref: ./paths/workspaces_{workspaceId}_sessions.yaml
   /ai/workspaces/{workspaceId}/sessions/{sessionId}:

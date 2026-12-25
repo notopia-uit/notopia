@@ -76,6 +76,19 @@ We will pass the from the consumer packages like `apps/web` as props. This is gu
 
 ## AI integration
 
+`TreeView` renders `MovePreview` from the shared workspace preview owner and
+resolved tree data. Highlights expand ancestor paths without moving items.
+Confirm/Decline resolve the move handler's pending decision. Confirm calls the
+existing authenticated single-note mutation; Decline does not mutate. Never label
+confirmation as a completed move or store task credentials in this context.
+Unresolved/loading/error previews cannot be confirmed. Backend activation uses
+the existing writable assistant path, with live proposal scope checks.
+Choice/dismiss callbacks must match the active proposal, and cleanup must match
+the initiating input object. Unmount/workspace changes reject outstanding waiters.
+Stop/deadline close the preview immediately even during an in-flight mutation;
+they do not promise rollback. Refresh after uncertain mutation errors, report the
+uncertainty and never retry or emit a success/decline result for it.
+
 `AiProvider` (`contexts/ai-context.tsx`) receives the AI URL from the consuming app. Use
 `useAiTransport({ workspaceId })` for workspace chat or `useAiTransport({ noteId })` for an
 editor, including linked-note previews. Do not pass the AI URL through editor/schema/reference
@@ -98,6 +111,18 @@ room. The assistant transport sends server-issued continuation tokens and matchi
 never replacement history. `AssistantAiBridge` uses BlockNote's exported full-document
 request/executor helpers and fork-based accept/reject; do not implement snapshot rollback.
 Its guarded, delay-free executors prevent queued operations from running after Stop/review.
+`lib/assistant-tools/edit-note.ts` wraps that existing bridge and editor-session flow;
+`lib/assistant-tools/move-note.ts` owns preview/decision/mutation/result orchestration.
+The runner dispatches with explicit move/editor branches and keeps tickets and
+continuation submission private. `useAssistantMoveTool` injects the workspace preview,
+existing mutation and authoritative tree refresh. Move continuations contain one
+native result and no editor/document state. Never retry uncertain mutations; a
+refresh failure after success is an alert, not a reason to repeat the move.
+Backend-tool approvals use native tool parts and `addToolApprovalResponse` on that same
+Chat. The runner keeps the task busy while collecting all choices, then sends one batch
+through `/assistant/approval`; automatic sending stays disabled. Tickets stay private to
+the live runner, never saved history. Stop/expiry/disposal disable controls and cancel.
+Do not retry an uncertain decision submission or gate browser editing tools this way.
 Resolve suggestions before another prompt or Commit. API/WebSocket URLs come from web props.
 The deterministic real-editor browser fixture lives in `tests/browser/`; setup and evidence
 limits are documented in `docs/ai/ASSISTANT_NOTE_EDITING.md`.
@@ -116,3 +141,14 @@ replacement history. Session switching offers Stop and Accept/Discard before dis
 old runner; accepting still does not Commit. History readers cannot send/rename/create,
 and delete capability is independent of write. An active remote run locks the composer
 without granting another browser cancellation or continuation rights.
+
+`WorkspaceContentWrapper` mounts `MovePreviewProvider` above the workspace sidebar
+and assistant, keyed by workspace ID. `useMovePreview` exposes proposal IDs and
+show/clear actions only; never place continuation tickets or credentials there.
+The preview owner holds no execution credentials; its decision waiter is invoked
+only by a live runner, never by saved history. This does not activate the backend tool.
+`useMovePreviewDetails` reads the existing workspace-tree query only when a proposal
+exists and resolves labels, source/destination IDs and full folder paths through
+`lib/resolve-move-preview.ts`. Loading/failed reads, unresolved IDs and same-folder
+proposals are not ready. These are snapshot-based preview checks, not authorization;
+the eventual move endpoint must recheck current access and ownership.

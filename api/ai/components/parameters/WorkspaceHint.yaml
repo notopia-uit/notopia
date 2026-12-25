@@ -1,0 +1,7 @@
+name: X-Workspace-Id
+in: header
+description: Optional workspace hint; must agree with resolved request context
+schema:
+  type: string
+  format: uuid
+example: 00000000-0000-4000-8000-000000000110

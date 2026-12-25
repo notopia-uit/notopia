@@ -165,6 +165,10 @@ describe.skipIf(!process.env.AI_TEST_REDIS_URL)('assistant task admission', () =
     const next = await usage.acquireContinuationLease(owner.userId);
     await next.release();
   });
+  it('does not allow zero-step suspension', async () => {
+    const task = await create();
+    await expect(tasks.suspend(task.id, 0, [], pending, undefined, 0)).rejects.toThrow();
+  });
   it('continuations and initial reservations share the rate limit', async () => {
     const user = createHash('sha256').update(owner.userId).digest('hex');
     await redis.set(`ai:rate:${user}`, 19, 'EX', 60);

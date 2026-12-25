@@ -3,15 +3,19 @@ import type { UIMessage } from 'ai';
 
 import type { AssistantAiBridge } from './assistant-ai';
 import {
-  completedAssistantResults,
+  type AssistantApproval,
+  type AssistantApprovalDecision,
   type AssistantContinuation,
   type AssistantTaskData,
+  type AssistantMoveResult,
 } from './assistant-protocol';
 import type { AssistantEditorSession } from './assistant-session';
+import { AssistantEditNoteTool } from './assistant-tools/edit-note';
 
 export interface AssistantRunState {
   busy: boolean;
   review: boolean;
+  approvalIds?: string[];
   error?: Error;
 }
 type Bridge = Pick<AssistantAiBridge, 'prepare' | 'send' | 'review' | 'accept' | 'reject'>;
@@ -20,8 +24,16 @@ export class AssistantRunner<Editor> {
   state: AssistantRunState = { busy: false, review: false };
   private task?: AssistantTaskData;
   private continuation?: AssistantContinuation;
+  private approval?: AssistantApproval;
+  private approvalWait?: {
+    total: number;
+    remaining: Set<string>;
+    decisions: AssistantApprovalDecision[];
+    resolve(decisions: AssistantApprovalDecision[]): void;
+    reject(error: unknown): void;
+  };
   private abort?: AbortController;
-  private bridge?: Bridge;
+  private readonly editorTool: AssistantEditNoteTool<Editor>;
   private deadlineTimer?: ReturnType<typeof setTimeout>;
   private disposed = false;
   private currentTask(): AssistantTaskData | undefined {
@@ -33,10 +45,16 @@ export class AssistantRunner<Editor> {
       chat: Chat<UIMessage>;
       session: AssistantEditorSession<Editor>;
       bridge(editor: Editor): Promise<Bridge>;
+      moveNote?(
+        call: { toolCallId: string; input: unknown },
+        signal: AbortSignal
+      ): Promise<AssistantMoveResult>;
       cancel(taskId: string, task?: AssistantTaskData): Promise<void>;
       onChange(state: AssistantRunState): void;
     }
-  ) {}
+  ) {
+    this.editorTool = new AssistantEditNoteTool(options);
+  }
 
   private update(value: Partial<AssistantRunState>) {
     this.state = { ...this.state, ...value };
@@ -60,6 +78,77 @@ export class AssistantRunner<Editor> {
       );
     } else if (part.type === 'data-assistant-continuation')
       this.continuation = part.data as AssistantContinuation;
+    else if (part.type === 'data-assistant-approval')
+      this.approval = part.data as AssistantApproval;
+  }
+
+  async respondToApproval(id: string, approved: boolean) {
+    const wait = this.approvalWait;
+    if (this.disposed || this.abort?.signal.aborted || !wait?.remaining.delete(id)) return;
+    try {
+      await this.options.chat.addToolApprovalResponse({ id, approved });
+      if (this.abort?.signal.aborted || this.approvalWait !== wait) return;
+      wait.decisions.push({ id, approved });
+      this.update({ approvalIds: [...wait.remaining] });
+      if (wait.decisions.length === wait.total) wait.resolve(wait.decisions);
+    } catch (error) {
+      wait.reject(error);
+    }
+  }
+
+  private async submitApproval(approval: AssistantApproval, signal: AbortSignal) {
+    const { chat } = this.options;
+    const task = this.currentTask();
+    if (
+      !task ||
+      approval.taskId !== task.taskId ||
+      Date.now() >= approval.expiresAt ||
+      approval.expiresAt !== task.expiresAt ||
+      !approval.approvalIds.length ||
+      new Set(approval.approvalIds).size !== approval.approvalIds.length
+    )
+      throw new Error('The assistant approval expired or is invalid.');
+    const pending = (chat.lastMessage?.parts ?? []).flatMap((part) =>
+      'state' in part && part.state === 'approval-requested' && 'approval' in part
+        ? [part.approval.id]
+        : []
+    );
+    if (
+      pending.length !== approval.approvalIds.length ||
+      approval.approvalIds.some((id) => !pending.includes(id))
+    )
+      throw new Error('The approval requests do not match the live assistant message.');
+    const aborted = () => this.approvalWait?.reject(signal.reason);
+    try {
+      const decisions = await new Promise<AssistantApprovalDecision[]>((resolve, reject) => {
+        this.approvalWait = {
+          total: approval.approvalIds.length,
+          remaining: new Set(approval.approvalIds),
+          decisions: [],
+          resolve,
+          reject,
+        };
+        signal.addEventListener('abort', aborted, { once: true });
+        signal.throwIfAborted();
+        this.update({ approvalIds: approval.approvalIds });
+      });
+      signal.throwIfAborted();
+      this.update({ approvalIds: undefined });
+      await chat.sendMessage(undefined, {
+        body: {
+          taskId: approval.taskId,
+          token: approval.token,
+          decisions,
+          sessionId: task.sessionId,
+          runId: task.runId,
+        },
+      });
+      if (chat.error) throw chat.error;
+    } finally {
+      signal.removeEventListener('abort', aborted);
+      this.approvalWait = undefined;
+      this.update({ approvalIds: undefined });
+    }
   }
 
   async submit(message: UIMessage) {
@@ -68,83 +157,80 @@ export class AssistantRunner<Editor> {
     this.abort = abort;
     this.task = undefined;
     this.continuation = undefined;
+    this.approval = undefined;
     this.update({ busy: true, error: undefined });
     const { chat, session } = this.options;
     chat.clearError();
     try {
       const initialTarget = session.target;
       if (initialTarget) {
-        const bridge = await this.options.bridge(session.getReadyEditor(initialTarget.sessionId));
-        abort.signal.throwIfAborted();
-        this.bridge = bridge;
-        const request = await this.bridge.prepare(abort.signal);
-        await this.bridge.send(
-          chat,
-          request,
-          message,
-          { body: { noteId: initialTarget.noteId } },
-          abort.signal
-        );
+        await this.editorTool.start(message, abort.signal);
       } else await chat.sendMessage(message);
       if (chat.error) throw chat.error;
-      while (this.continuation) {
+      while (this.approval || this.continuation) {
         abort.signal.throwIfAborted();
-        const continuation: AssistantContinuation = this.continuation;
+        if (this.approval) {
+          const approval = this.approval;
+          this.approval = undefined;
+          await this.submitApproval(approval, abort.signal);
+          continue;
+        }
+        const continuation = this.continuation as AssistantContinuation | undefined;
+        if (!continuation) break;
         this.continuation = undefined;
+        this.approval = undefined;
         if (
           continuation.taskId !== this.currentTask()?.taskId ||
           Date.now() >= continuation.expiresAt
         )
           throw new Error('The assistant continuation expired.');
-        const response = chat.lastMessage;
-        const calls = (response?.parts ?? []).filter(
-          (part) => part.type === 'tool-openNoteForEditing' && part.state === 'input-available'
+        const parts = chat.lastMessage?.parts ?? [];
+        const moveCalls = parts.filter(
+          (part) =>
+            part.type === 'tool-moveNote' && 'state' in part && part.state === 'input-available'
         );
-        if (calls.length > 1) throw new Error('The assistant requested multiple target notes.');
-        for (const call of calls) {
+        if (moveCalls.length) {
+          const call = moveCalls[0];
+          const otherPending = parts.some(
+            (part) =>
+              'state' in part &&
+              (part.state === 'approval-requested' ||
+                (part.state === 'input-available' && part.type !== 'tool-moveNote'))
+          );
           if (
+            moveCalls.length !== 1 ||
+            otherPending ||
+            !call ||
             !('input' in call) ||
-            !call.input ||
-            typeof call.input !== 'object' ||
-            !('noteId' in call.input) ||
-            typeof call.input.noteId !== 'string'
+            !('toolCallId' in call) ||
+            typeof call.toolCallId !== 'string'
           )
-            throw new Error('Invalid target note.');
-          const target = await session.open(call.input.noteId, abort.signal);
+            throw new Error('A move must be the only pending assistant operation.');
+          if (!this.options.moveNote) throw new Error('The workspace move tool is unavailable.');
+          const result = await this.options.moveNote(
+            { toolCallId: call.toolCallId, input: call.input },
+            abort.signal
+          );
           abort.signal.throwIfAborted();
-          if (!this.bridge) {
-            const bridge = await this.options.bridge(session.getReadyEditor(target.sessionId));
-            abort.signal.throwIfAborted();
-            this.bridge = bridge;
-          }
           await chat.addToolOutput({
-            tool: 'openNoteForEditing',
-            toolCallId: call.toolCallId,
-            output: { noteId: target.noteId, ready: true },
+            tool: 'moveNote',
+            toolCallId: result.toolCallId,
+            output: result.output,
           });
-        }
-        if (!session.target || !this.bridge)
-          throw new Error('No live editing session is available.');
-        const results = completedAssistantResults(chat.lastMessage);
-        const request = await this.bridge.prepare(abort.signal);
-        await this.bridge.send(
-          chat,
-          request,
-          undefined,
-          {
+          abort.signal.throwIfAborted();
+          await chat.sendMessage(undefined, {
             body: {
               action: 'continue',
+              taskId: continuation.taskId,
+              token: continuation.token,
               sessionId: this.currentTask()?.sessionId,
               runId: this.currentTask()?.runId,
-              ...continuation,
-              expiresAt: undefined,
-              results,
-              noteId: session.target.noteId,
-              documentState: request.documentState,
+              results: [result],
             },
-          },
-          abort.signal
-        );
+          });
+        } else {
+          await this.editorTool.continue(continuation, this.currentTask(), abort.signal);
+        }
         if (chat.error) throw chat.error;
       }
       abort.signal.throwIfAborted();
@@ -169,8 +255,8 @@ export class AssistantRunner<Editor> {
         this.task = undefined;
         this.continuation = undefined;
         if (!this.disposed) {
-          if (this.bridge) this.bridge.review();
-          this.update({ busy: false, review: !!this.bridge });
+          this.editorTool.review();
+          this.update({ busy: false, review: this.editorTool.reviewing, approvalIds: undefined });
         }
       }
     }
@@ -179,6 +265,8 @@ export class AssistantRunner<Editor> {
   async stop(error?: Error) {
     this.abort?.abort();
     this.continuation = undefined;
+    this.approval = undefined;
+    this.update({ approvalIds: undefined });
     clearTimeout(this.deadlineTimer);
     this.options.session.cancel();
     const task = this.task;
@@ -196,13 +284,11 @@ export class AssistantRunner<Editor> {
   }
 
   accept() {
-    this.bridge?.accept();
-    this.bridge = undefined;
+    this.editorTool.accept();
     this.update({ review: false });
   }
   reject() {
-    this.bridge?.reject();
-    this.bridge = undefined;
+    this.editorTool.reject();
     this.update({ review: false });
   }
   clearError() {

@@ -1,3 +1,5 @@
+import { createHash } from 'node:crypto';
+
 import { Inject, Injectable } from '@nestjs/common';
 import type { ConfigType } from '@nestjs/config';
 import { Meilisearch, MeilisearchApiError } from 'meilisearch';
@@ -69,6 +71,19 @@ export class SearchService {
   }
 
   async readIndexedNoteContent(noteId: string, workspaceId: string) {
+    const document = await this.readIndexedNoteSnapshot(noteId, workspaceId);
+    if (!document) return null;
+    return {
+      noteId,
+      name: document.name,
+      content: document.content.slice(0, 20000),
+      truncated: document.content.length > 20000,
+      source: document.source,
+      mayBeStale: document.mayBeStale,
+    };
+  }
+
+  async readIndexedNoteSnapshot(noteId: string, workspaceId: string) {
     z.uuid().parse(noteId);
     z.uuid().parse(workspaceId);
     try {
@@ -80,8 +95,8 @@ export class SearchService {
       return {
         noteId,
         name: document.name,
-        content: content.slice(0, 20000),
-        truncated: content.length > 20000,
+        content,
+        sourceVersion: createHash('sha256').update(content).digest('hex'),
         source: 'committed-search-index',
         mayBeStale: true,
       };

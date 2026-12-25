@@ -36,7 +36,7 @@ describe('AI transport', () => {
       body: { toolDefinitions: { applyDocumentOperations: {} } },
     });
     const [url, init] = fetch.mock.calls[0];
-    expect(url).toBe('https://api.example.test/ai');
+    expect(url).toBe('https://api.example.test/ai/editor/chat');
     expect(JSON.parse(init.body)).toMatchObject({
       noteId: 'linked-note',
       toolDefinitions: { applyDocumentOperations: {} },

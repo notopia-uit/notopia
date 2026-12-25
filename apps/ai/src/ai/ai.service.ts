@@ -29,19 +29,20 @@ import { SessionsService, SessionCapability } from '#/sessions/sessions.service'
 import { AssistantTaskService } from '#/usage/assistant-task.service';
 import { UsageService } from '#/usage/usage.service';
 
+import { applyAssistantApproval } from './assistant-approval';
 import { applyAssistantResults } from './assistant-results';
 import { streamAssistantTask } from './assistant-stream';
 import type { AssistantTask, TaskOwner } from './assistant-task.types';
 import type {
-  AiRequestBody,
   AssistantCancellationBody,
+  AssistantApprovalBody,
   AssistantContinuationBody,
   BlockNoteChatBody,
 } from './chat-request.dto';
+import { createAssistantTools } from './tools/assistant-tools';
 import { createCustomTools, type CustomToolDeps } from './tools/custom-tools';
+import { authorizeMoveTarget } from './tools/move-note';
 import { authorizeEditingTarget } from './tools/open-note';
-
-type AssistantBody = BlockNoteChatBody | AssistantContinuationBody;
 
 interface AssistantExecution {
   binding?: RunBinding;
@@ -81,11 +82,7 @@ export class AiService {
   ) {
     validateSessionIds(workspaceId, sessionId);
     await this.sessions!.authorize(userId, workspaceId, SessionCapability.Write);
-    await this.resolveWorkspace(
-      { ...body, workspaceId, messages: [body.message] },
-      userId,
-      headerWorkspace
-    );
+    await this.resolveWorkspace({ ...body, workspaceId }, userId, headerWorkspace);
     const binding = await this.runs!.admit(
       userId,
       workspaceId,
@@ -101,8 +98,8 @@ export class AiService {
       await this.failRun(binding, signal);
       throw error;
     }
-    return this.streamRequest(
-      { ...body, workspaceId, messages, assistantMode: true },
+    return this.streamAssistantChat(
+      { ...body, workspaceId, messages },
       userId,
       signal,
       headerWorkspace,
@@ -131,24 +128,64 @@ export class AiService {
     }
   }
 
-  async streamRequest(
-    body: AiRequestBody,
+  async streamAssistantChat(
+    body: BlockNoteChatBody,
     userId: string,
     signal: AbortSignal,
     headerWorkspace?: string,
     initialBinding?: RunBinding
-  ): Promise<ReadableStream<UIMessageChunk> | null> {
-    if (!('action' in body) && !body.assistantMode) {
-      return this.streamBlockNoteChat(body, userId, signal, headerWorkspace);
+  ): Promise<ReadableStream<UIMessageChunk>> {
+    const execution: AssistantExecution = { binding: initialBinding, started: false };
+    try {
+      const { deps, canWrite } = await this.prepareAssistantContext(
+        body,
+        userId,
+        signal,
+        headerWorkspace
+      );
+      await this.prepareNewAssistantTask(body, deps, execution);
+      return await this.streamPreparedAssistantTask(
+        body.toolDefinitions,
+        deps,
+        canWrite,
+        execution
+      );
+    } catch (error) {
+      await this.failAssistantExecution(execution, signal, initialBinding);
+      throw error;
     }
-    if ('action' in body && body.action === 'cancel') {
-      await this.cancelAssistantTask(body, userId, headerWorkspace);
-      return null;
-    }
-    return this.streamAssistantRequest(body, userId, signal, headerWorkspace, initialBinding);
   }
 
-  private async cancelAssistantTask(
+  async continueAssistantTask(
+    body: AssistantContinuationBody,
+    userId: string,
+    signal: AbortSignal,
+    headerWorkspace?: string
+  ): Promise<ReadableStream<UIMessageChunk>> {
+    const execution: AssistantExecution = { started: false };
+    try {
+      const { deps, canWrite } = await this.prepareAssistantContext(
+        body,
+        userId,
+        signal,
+        headerWorkspace
+      );
+      const task = await this.claimAssistantTask(body, deps, execution);
+      task.messages = applyAssistantResults(task, body);
+      await this.prepareClaimedAssistantTask(deps, execution);
+      return await this.streamPreparedAssistantTask(
+        body.toolDefinitions,
+        deps,
+        canWrite,
+        execution
+      );
+    } catch (error) {
+      await this.failAssistantExecution(execution, signal);
+      throw error;
+    }
+  }
+
+  async cancelAssistantTask(
     body: AssistantCancellationBody,
     userId: string,
     headerWorkspace?: string
@@ -171,49 +208,70 @@ export class AiService {
     if (binding) await this.runs!.checkpoint(binding, [], AiRunStatus.Cancelled);
   }
 
-  private async streamAssistantRequest(
-    body: AssistantBody,
+  async submitAssistantApproval(
+    body: AssistantApprovalBody,
     userId: string,
     signal: AbortSignal,
-    headerWorkspace?: string,
-    initialBinding?: RunBinding
-  ) {
-    const execution: AssistantExecution = { binding: initialBinding, started: false };
+    headerWorkspace?: string
+  ): Promise<ReadableStream<UIMessageChunk>> {
+    const execution: AssistantExecution = { started: false };
     try {
-      await this.usage.throttle(userId);
-      const workspaceId = await this.resolveWorkspace(
-        { ...body, messages: 'messages' in body ? body.messages : [] },
+      const { deps, canWrite } = await this.prepareAssistantContext(
+        body,
         userId,
+        signal,
         headerWorkspace
       );
-      const deps = {
-        userId,
-        workspaceId,
-        noteClient: this.noteClient,
-        authorization: this.authorization,
-        search: this.search,
-        abortSignal: signal,
-      };
-      const { canWrite } = await this.authorization.permissions(userId, workspaceId);
-      if ('action' in body) {
-        await this.prepareAssistantContinuation(body, deps, execution);
-      } else {
-        await this.prepareNewAssistantTask(body, deps, execution);
-      }
-      return await this.streamPreparedAssistantTask(body, deps, canWrite, execution);
+      const task = await this.claimAssistantTask(body, deps, execution);
+      task.messages = applyAssistantApproval(task, body);
+      await this.prepareClaimedAssistantTask(deps, execution);
+      return await this.streamPreparedAssistantTask(
+        undefined,
+        deps,
+        canWrite && !task.targetNoteId,
+        execution
+      );
     } catch (error) {
-      const { task, binding, release } = execution;
-      if (task) {
-        try {
-          await this.tasks.finish(task.owner, task.id, 'failed');
-        } catch (finishError) {
-          this.logger.error({ err: finishError }, 'Failed to terminate assistant task');
-        }
-      }
-      if (binding && (task || initialBinding)) await this.failRun(binding, signal);
-      await release?.();
+      await this.failAssistantExecution(execution, signal);
       throw error;
     }
+  }
+
+  private async prepareAssistantContext(
+    body: Pick<BlockNoteChatBody, 'workspaceId' | 'noteId' | 'toolDefinitions'>,
+    userId: string,
+    signal: AbortSignal,
+    headerWorkspace?: string
+  ) {
+    await this.usage.throttle(userId);
+    const workspaceId = await this.resolveWorkspace(body, userId, headerWorkspace);
+    const deps: CustomToolDeps = {
+      userId,
+      workspaceId,
+      noteClient: this.noteClient,
+      authorization: this.authorization,
+      search: this.search,
+      abortSignal: signal,
+    };
+    const { canWrite } = await this.authorization.permissions(userId, workspaceId);
+    return { deps, canWrite };
+  }
+
+  private async failAssistantExecution(
+    execution: AssistantExecution,
+    signal: AbortSignal,
+    initialBinding?: RunBinding
+  ) {
+    const { task, binding, release } = execution;
+    if (task) {
+      try {
+        await this.tasks.finish(task.owner, task.id, 'failed', task.revision);
+      } catch (finishError) {
+        this.logger.error({ err: finishError }, 'Failed to terminate assistant task');
+      }
+    }
+    if (binding && (task || initialBinding)) await this.failRun(binding, signal);
+    await release?.();
   }
 
   private async prepareNewAssistantTask(
@@ -223,6 +281,20 @@ export class AiService {
   ) {
     const { userId, workspaceId, abortSignal } = deps;
     const { binding } = execution;
+    if (
+      body.messages.some((message) =>
+        message.parts.some(
+          (part) =>
+            'state' in part &&
+            (part.state === 'approval-requested' || part.state === 'approval-responded')
+        )
+      )
+    )
+      throw new AiError(
+        400,
+        'invalidAiRequest',
+        'Submit pending decisions through the approval endpoint.'
+      );
     if (body.noteId) await authorizeEditingTarget(deps, body.noteId);
     const credits = await this.billing.monthlyCredits(workspaceId);
     const reservation = await this.usage.reserve(
@@ -245,8 +317,8 @@ export class AiService {
     execution.started = true;
   }
 
-  private async prepareAssistantContinuation(
-    body: AssistantContinuationBody,
+  private async claimAssistantTask(
+    body: Pick<AssistantContinuationBody, 'taskId' | 'token' | 'sessionId' | 'runId'>,
     deps: CustomToolDeps,
     execution: AssistantExecution
   ) {
@@ -258,8 +330,12 @@ export class AiService {
       execution.binding = await this.runs!.resume(owner);
     }
     execution.task = await this.tasks.claim(owner, body.taskId, body.token);
-    const task = execution.task;
-    task.messages = applyAssistantResults(task, body);
+    return execution.task;
+  }
+
+  private async prepareClaimedAssistantTask(deps: CustomToolDeps, execution: AssistantExecution) {
+    const { userId } = deps;
+    const task = execution.task!;
     if (task.targetNoteId) await authorizeEditingTarget(deps, task.targetNoteId);
     if (execution.binding) {
       await this.runs!.checkpoint(
@@ -286,20 +362,20 @@ export class AiService {
   }
 
   private async streamPreparedAssistantTask(
-    body: AssistantBody,
+    toolDefinitions: BlockNoteChatBody['toolDefinitions'],
     deps: CustomToolDeps,
     canWrite: boolean,
     execution: AssistantExecution
   ) {
     const task = execution.task!;
     const save = this.createRunCheckpointWriter(task, execution.binding);
-    const tools: ToolSet = createCustomTools(deps);
-    delete tools.listWorkspaces;
+    const tools: ToolSet = createAssistantTools(deps);
+    for (const serverTool of Object.values(tools)) serverTool.needsApproval = true;
     if (task.targetNoteId)
       Object.assign(
         tools,
         toolDefinitionsToToolSet(
-          (body.toolDefinitions as Parameters<typeof toolDefinitionsToToolSet>[0]) ?? {}
+          (toolDefinitions as Parameters<typeof toolDefinitionsToToolSet>[0]) ?? {}
         )
       );
     return streamAssistantTask({
@@ -314,6 +390,7 @@ export class AiService {
         name: 'llm',
       })(this.llm.model),
       authorize: (noteId, current) => authorizeEditingTarget(deps, noteId, current),
+      authorizeMove: (input) => authorizeMoveTarget(deps, input),
       checkpoint: execution.binding ? (messages) => save(messages, AiRunStatus.Running) : undefined,
       suspend: async (messages, calls, target, steps) => {
         await save(messages, AiRunStatus.AwaitingClient, target);
@@ -352,7 +429,11 @@ export class AiService {
     return prompt < 0 ? [] : task.messages.slice(prompt + 1);
   }
 
-  async resolveWorkspace(body: BlockNoteChatBody, userId: string, headerWorkspace?: string) {
+  async resolveWorkspace(
+    body: Pick<BlockNoteChatBody, 'workspaceId' | 'noteId' | 'toolDefinitions'>,
+    userId: string,
+    headerWorkspace?: string
+  ) {
     if (headerWorkspace && !z.uuid().safeParse(headerWorkspace).success) {
       throw new AiError(400, 'invalidWorkspace', 'X-Workspace-Id must be a UUID.');
     }

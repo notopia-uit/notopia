@@ -18,6 +18,9 @@ export interface AiContinuation {
   runId?: string;
   action: AiContinuationAction;
   token: string;
+  /**
+   * A move result must be the only result and must not include editor noteId, documentState or toolDefinitions on the request.
+   */
   results: Array<AiContinuationResultsInner>;
   noteId?: string;
   /**

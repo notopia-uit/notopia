@@ -1,0 +1,43 @@
+post:
+  operationId: streamAssistantChat
+  tags: [Ai]
+  summary: Start a browser-memory workspace assistant task
+  description: >-
+    Accepts a new user prompt and bounded AI SDK UI messages. Uses the existing
+    workspace authorization, credit reservation, deadline and step limits.
+    For saved conversations use the session messages endpoint instead.
+    Continuation and cancellation have separate routes; assistantMode is not accepted.
+  security:
+    - Oauth2: [openid]
+    - OIDC: [openid]
+  parameters:
+    - $ref: ../components/parameters/WorkspaceHint.yaml
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          $ref: ../components/schemas/StatelessAiChat.yaml
+  responses:
+    '200':
+      $ref: ../components/responses/Stream.yaml
+    '400':
+      $ref: ../../common/components/responses/BadRequestError.yaml
+    '401':
+      $ref: ../../common/components/responses/UnauthorizedError.yaml
+    '402':
+      $ref: ../../common/components/responses/PaymentRequired.yaml
+    '403':
+      $ref: ../../common/components/responses/ForbiddenError.yaml
+    '404':
+      $ref: ../../common/components/responses/NotFoundError.yaml
+    '409':
+      $ref: ../components/responses/Conflict.yaml
+    '413':
+      $ref: ../components/responses/RequestTooLarge.yaml
+    '429':
+      $ref: ../components/responses/Throttled.yaml
+    '500':
+      $ref: ../../common/components/responses/InternalServerError.yaml
+    '503':
+      $ref: ../components/responses/Unavailable.yaml

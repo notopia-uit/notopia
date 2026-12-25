@@ -142,9 +142,8 @@ describe('assistant admission across HTTP requests', () => {
       } as any,
       tasks as any
     );
-    const initial = await service.streamRequest(
+    const initial = await service.streamAssistantChat(
       {
-        assistantMode: true,
         workspaceId,
         messages: [{ id: 'prompt', role: 'user', parts: [{ type: 'text', text: 'Edit my note' }] }],
       },
@@ -156,7 +155,7 @@ describe('assistant admission across HTTP requests', () => {
     expect(first.some((chunk) => chunk.type === 'data-assistant-continuation')).toBe(true);
     expect(credits).toBe(0);
     expect(streams).toBe(0);
-    const continuation = await service.streamRequest(
+    const continuation = await service.continueAssistantTask(
       {
         action: 'continue',
         workspaceId,

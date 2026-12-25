@@ -6,7 +6,7 @@ import { describe, expect, it, vi } from 'vitest';
 
 import { AiService } from '../src/ai/ai.service';
 import type { AssistantTask } from '../src/ai/assistant-task.types';
-import { parseAiRequest, parseSessionMessage } from '../src/ai/chat-request.dto';
+import { parseAssistantCancellation, parseSessionMessage } from '../src/ai/chat-request.dto';
 import { AiRunStatus } from '../src/database/entities/ai-run.entity';
 import type { RunBinding } from '../src/sessions/session-runs.service';
 import { modelHistory, persistedMessage } from '../src/sessions/session-transcript';
@@ -41,10 +41,10 @@ describe('session content boundary', () => {
 
   it('requires paired durable IDs while preserving existing stateless continuation payloads', async () => {
     const cancel = { action: 'cancel', workspaceId, taskId: randomUUID() };
-    expect(await parseAiRequest(cancel)).toEqual(cancel);
-    await expect(parseAiRequest({ ...cancel, sessionId })).rejects.toThrow();
-    await expect(parseAiRequest({ ...cancel, runId })).rejects.toThrow();
-    expect(await parseAiRequest({ ...cancel, sessionId, runId })).toMatchObject({
+    expect(await parseAssistantCancellation(cancel)).toEqual(cancel);
+    await expect(parseAssistantCancellation({ ...cancel, sessionId })).rejects.toThrow();
+    await expect(parseAssistantCancellation({ ...cancel, runId })).rejects.toThrow();
+    expect(await parseAssistantCancellation({ ...cancel, sessionId, runId })).toMatchObject({
       sessionId,
       runId,
     });
@@ -352,7 +352,7 @@ describe('durable generation orchestration and failure boundaries', () => {
   it('rejects another initiator before claiming a token or acquiring capacity', async () => {
     const harness = setup();
     await expect(
-      harness.service.streamRequest(
+      harness.service.continueAssistantTask(
         {
           action: 'continue',
           workspaceId,
@@ -414,7 +414,7 @@ describe('durable generation orchestration and failure boundaries', () => {
     expect(chunks.some((chunk) => chunk.type === 'finish')).toBe(false);
   });
 
-  it('checkpoints a completed server tool before the final answer', async () => {
+  it('checkpoints a pending server approval instead of executing the tool', async () => {
     const harness = setup();
     const finish = {
       type: 'finish',
@@ -462,10 +462,11 @@ describe('durable generation orchestration and failure boundaries', () => {
       harness.saved.some((message) =>
         message.parts.some(
           (part) =>
-            part.type === 'tool-getNote' && 'state' in part && part.state === 'output-available'
+            part.type === 'tool-getNote' && 'state' in part && part.state === 'approval-requested'
         )
       )
     ).toBe(true);
-    expect(harness.status()).toBe(AiRunStatus.Completed);
+    expect(harness.status()).toBe(AiRunStatus.AwaitingClient);
+    expect(provider.model.doStreamCalls).toHaveLength(1);
   });
 });

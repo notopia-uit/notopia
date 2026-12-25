@@ -1,0 +1,55 @@
+oneOf:
+  - type: object
+    title: OpenNoteForEditingResult
+    additionalProperties: false
+    properties:
+      toolCallId:
+        type: string
+        minLength: 1
+        maxLength: 200
+        examples: [open-call-123]
+      toolName:
+        type: string
+        enum: [openNoteForEditing]
+        examples: [openNoteForEditing]
+      output:
+        type: object
+        title: OpenNoteForEditingOutput
+        additionalProperties: false
+        properties:
+          noteId:
+            type: string
+            format: uuid
+            examples: [00000000-0000-4000-8000-000000000113]
+          ready:
+            type: boolean
+            description: Must be true; the browser editor is ready for this note
+            not:
+              enum: [false]
+            examples: [true]
+        required: [noteId, ready]
+    required: [toolCallId, toolName, output]
+  - type: object
+    title: ApplyDocumentOperationsResult
+    additionalProperties: false
+    properties:
+      toolCallId:
+        type: string
+        minLength: 1
+        maxLength: 200
+        examples: [edit-call-123]
+      toolName:
+        type: string
+        enum: [applyDocumentOperations]
+        examples: [applyDocumentOperations]
+      output:
+        type: object
+        title: DocumentOperationsOutput
+        additionalProperties: false
+        properties:
+          status:
+            type: string
+            enum: [ok]
+            examples: [ok]
+        required: [status]
+    required: [toolCallId, toolName, output]

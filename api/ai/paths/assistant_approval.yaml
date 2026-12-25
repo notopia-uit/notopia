@@ -1,0 +1,43 @@
+post:
+  operationId: submitAssistantApproval
+  tags: [Ai]
+  summary: Submit approval decisions for assistant server tools
+  description: >-
+    Consumes the live task credential once for the original initiating user.
+    Requires current workspace access and, for saved sessions, write access with
+    sessionId and runId supplied together. Decisions must exactly match the
+    pending approval IDs. Accepts no replacement history, tool inputs or outputs.
+    Retains the original credit, deadline and step budget. Handles backend tools
+    only; tasks containing pending browser calls are rejected.
+  security:
+    - Oauth2: [openid]
+    - OIDC: [openid]
+  parameters:
+    - $ref: ../components/parameters/WorkspaceHint.yaml
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          $ref: ../components/schemas/AiApproval.yaml
+  responses:
+    '200':
+      $ref: ../components/responses/Stream.yaml
+    '400':
+      $ref: ../../common/components/responses/BadRequestError.yaml
+    '401':
+      $ref: ../../common/components/responses/UnauthorizedError.yaml
+    '403':
+      $ref: ../../common/components/responses/ForbiddenError.yaml
+    '404':
+      $ref: ../../common/components/responses/NotFoundError.yaml
+    '409':
+      $ref: ../components/responses/Conflict.yaml
+    '413':
+      $ref: ../components/responses/RequestTooLarge.yaml
+    '429':
+      $ref: ../components/responses/Throttled.yaml
+    '500':
+      $ref: ../../common/components/responses/InternalServerError.yaml
+    '503':
+      $ref: ../components/responses/Unavailable.yaml

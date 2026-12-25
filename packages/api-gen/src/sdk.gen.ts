@@ -3,7 +3,7 @@
 import type { Client, ClientMeta, Options as Options2, RequestResult, ServerSentEventsResult, TDataShape } from './client';
 import { client } from './client.gen';
 import { adminArchivePriceResponseTransformer, adminCreatePriceResponseTransformer, adminListPlansResponseTransformer, adminListPricesResponseTransformer, adminUpdatePlanResponseTransformer, cancelNowResponseTransformer, createAiSessionResponseTransformer, getAiSessionResponseTransformer, getNoteResponseTransformer, getRevisionsResponseTransformer, getRevisionWithContentResponseTransformer, getWorkspaceBillingResponseTransformer, getWorkspaceEntitlementsResponseTransformer, getWorkspaceSearchTokenResponseTransformer, getWorkspaceTreeResponseTransformer, listAiSessionMessagesResponseTransformer, listAiSessionsResponseTransformer, listPlansResponseTransformer, previewCancelNowResponseTransformer, renameAiSessionResponseTransformer, showTrashResponseTransformer } from './transformers.gen';
-import type { AdminArchivePriceData, AdminArchivePriceErrors, AdminArchivePriceResponses, AdminCreatePriceData, AdminCreatePriceErrors, AdminCreatePriceResponses, AdminGetPolicyData, AdminGetPolicyErrors, AdminGetPolicyResponses, AdminListPlansData, AdminListPlansErrors, AdminListPlansResponses, AdminListPricesData, AdminListPricesErrors, AdminListPricesResponses, AdminUpdatePlanData, AdminUpdatePlanErrors, AdminUpdatePlanResponses, AdminUpdatePolicyData, AdminUpdatePolicyErrors, AdminUpdatePolicyResponses, CancelNowData, CancelNowErrors, CancelNowResponses, ChangeWorkspaceSlugData, ChangeWorkspaceSlugErrors, ChangeWorkspaceSlugResponses, CheckWorkspaceSlugExistsData, CheckWorkspaceSlugExistsErrors, CheckWorkspaceSlugExistsResponses, ClaimPayerData, ClaimPayerErrors, ClaimPayerResponses, CommitDocumentData, CommitDocumentErrors, CommitDocumentResponses, CreateAiSessionData, CreateAiSessionErrors, CreateAiSessionResponses, CreateCheckoutSessionData, CreateCheckoutSessionErrors, CreateCheckoutSessionResponses, CreateFolderData, CreateFolderErrors, CreateFolderResponses, CreateNoteData, CreateNoteErrors, CreateNoteResponses, CreatePortalSessionData, CreatePortalSessionErrors, CreatePortalSessionResponses, CreateWorkspaceData, CreateWorkspaceErrors, CreateWorkspaceResponses, DeleteAiSessionData, DeleteAiSessionErrors, DeleteAiSessionResponses, DeleteRevisionData, DeleteRevisionErrors, DeleteRevisionResponses, DeleteWorkspaceData, DeleteWorkspaceErrors, DeleteWorkspaceResponses, EmptyTrashData, EmptyTrashErrors, EmptyTrashResponses, GetAiSessionData, GetAiSessionErrors, GetAiSessionResponses, GetDocumentAttachmentUploadUrlData, GetDocumentAttachmentUploadUrlErrors, GetDocumentAttachmentUploadUrlResponses, GetMyWorkspacesData, GetMyWorkspacesErrors, GetMyWorkspacesResponses, GetNoteData, GetNoteErrors, GetNoteGraphData, GetNoteGraphErrors, GetNoteGraphResponses, GetNoteLinksData, GetNoteLinksErrors, GetNoteLinksResponses, GetNoteResponses, GetRevisionsData, GetRevisionsErrors, GetRevisionsResponses, GetRevisionWithContentData, GetRevisionWithContentErrors, GetRevisionWithContentResponses, GetWorkspaceBillingData, GetWorkspaceBillingErrors, GetWorkspaceBillingResponses, GetWorkspaceData, GetWorkspaceEntitlementsData, GetWorkspaceEntitlementsErrors, GetWorkspaceEntitlementsResponses, GetWorkspaceErrors, GetWorkspaceEventsData, GetWorkspaceEventsErrors, GetWorkspaceEventsResponse, GetWorkspaceEventsResponses, GetWorkspaceGraphData, GetWorkspaceGraphErrors, GetWorkspaceGraphResponses, GetWorkspaceMembersData, GetWorkspaceMembersErrors, GetWorkspaceMembersResponses, GetWorkspaceResponses, GetWorkspaceSearchTokenData, GetWorkspaceSearchTokenErrors, GetWorkspaceSearchTokenResponses, GetWorkspaceTreeData, GetWorkspaceTreeErrors, GetWorkspaceTreeResponses, LeaveWorkspaceData, LeaveWorkspaceErrors, LeaveWorkspaceResponses, ListAiSessionMessagesData, ListAiSessionMessagesErrors, ListAiSessionMessagesResponses, ListAiSessionsData, ListAiSessionsErrors, ListAiSessionsResponses, ListPlansData, ListPlansErrors, ListPlansResponses, MoveWorkspaceItemsData, MoveWorkspaceItemsErrors, MoveWorkspaceItemsResponses, PermanentlyDeleteFolderData, PermanentlyDeleteFolderErrors, PermanentlyDeleteFolderResponses, PermanentlyDeleteNoteData, PermanentlyDeleteNoteErrors, PermanentlyDeleteNoteResponses, PermanentlyDeleteWorkspaceItemsData, PermanentlyDeleteWorkspaceItemsErrors, PermanentlyDeleteWorkspaceItemsResponses, PreviewCancelNowData, PreviewCancelNowErrors, PreviewCancelNowResponses, PublishNoteData, PublishNoteErrors, PublishNoteResponses, PublishWorkspaceData, PublishWorkspaceErrors, PublishWorkspaceResponses, RenameAiSessionData, RenameAiSessionErrors, RenameAiSessionResponses, RenameFolderData, RenameFolderErrors, RenameFolderResponses, RenameNoteData, RenameNoteErrors, RenameNoteResponses, RenameRevisionData, RenameRevisionErrors, RenameRevisionResponses, RenameWorkspaceData, RenameWorkspaceErrors, RenameWorkspaceResponses, RestoreTrashedWorkspaceItemsData, RestoreTrashedWorkspaceItemsErrors, RestoreTrashedWorkspaceItemsResponses, SearchUsersData, SearchUsersErrors, SearchUsersResponses, SendAiSessionMessageData, SendAiSessionMessageErrors, SendAiSessionMessageResponse, SendAiSessionMessageResponses, ShowTrashData, ShowTrashErrors, ShowTrashResponses, StreamAiData, StreamAiErrors, StreamAiResponse, StreamAiResponses, StripeWebhookData, StripeWebhookErrors, StripeWebhookResponses, TrashWorkspaceItemsData, TrashWorkspaceItemsErrors, TrashWorkspaceItemsResponses, UnpublishNoteData, UnpublishNoteErrors, UnpublishNoteResponses, UnpublishWorkspaceData, UnpublishWorkspaceErrors, UnpublishWorkspaceResponses, UpdateWorkspaceMembersData, UpdateWorkspaceMembersErrors, UpdateWorkspaceMembersResponses } from './types.gen';
+import type { AdminArchivePriceData, AdminArchivePriceErrors, AdminArchivePriceResponses, AdminCreatePriceData, AdminCreatePriceErrors, AdminCreatePriceResponses, AdminGetPolicyData, AdminGetPolicyErrors, AdminGetPolicyResponses, AdminListPlansData, AdminListPlansErrors, AdminListPlansResponses, AdminListPricesData, AdminListPricesErrors, AdminListPricesResponses, AdminUpdatePlanData, AdminUpdatePlanErrors, AdminUpdatePlanResponses, AdminUpdatePolicyData, AdminUpdatePolicyErrors, AdminUpdatePolicyResponses, CancelAssistantTaskData, CancelAssistantTaskErrors, CancelAssistantTaskResponses, CancelNowData, CancelNowErrors, CancelNowResponses, ChangeWorkspaceSlugData, ChangeWorkspaceSlugErrors, ChangeWorkspaceSlugResponses, CheckWorkspaceSlugExistsData, CheckWorkspaceSlugExistsErrors, CheckWorkspaceSlugExistsResponses, ClaimPayerData, ClaimPayerErrors, ClaimPayerResponses, CommitDocumentData, CommitDocumentErrors, CommitDocumentResponses, ContinueAssistantTaskData, ContinueAssistantTaskErrors, ContinueAssistantTaskResponse, ContinueAssistantTaskResponses, CreateAiSessionData, CreateAiSessionErrors, CreateAiSessionResponses, CreateCheckoutSessionData, CreateCheckoutSessionErrors, CreateCheckoutSessionResponses, CreateFolderData, CreateFolderErrors, CreateFolderResponses, CreateNoteData, CreateNoteErrors, CreateNoteResponses, CreatePortalSessionData, CreatePortalSessionErrors, CreatePortalSessionResponses, CreateWorkspaceData, CreateWorkspaceErrors, CreateWorkspaceResponses, DeleteAiSessionData, DeleteAiSessionErrors, DeleteAiSessionResponses, DeleteRevisionData, DeleteRevisionErrors, DeleteRevisionResponses, DeleteWorkspaceData, DeleteWorkspaceErrors, DeleteWorkspaceResponses, EmptyTrashData, EmptyTrashErrors, EmptyTrashResponses, GetAiSessionData, GetAiSessionErrors, GetAiSessionResponses, GetDocumentAttachmentUploadUrlData, GetDocumentAttachmentUploadUrlErrors, GetDocumentAttachmentUploadUrlResponses, GetMyWorkspacesData, GetMyWorkspacesErrors, GetMyWorkspacesResponses, GetNoteData, GetNoteErrors, GetNoteGraphData, GetNoteGraphErrors, GetNoteGraphResponses, GetNoteLinksData, GetNoteLinksErrors, GetNoteLinksResponses, GetNoteResponses, GetRevisionsData, GetRevisionsErrors, GetRevisionsResponses, GetRevisionWithContentData, GetRevisionWithContentErrors, GetRevisionWithContentResponses, GetWorkspaceBillingData, GetWorkspaceBillingErrors, GetWorkspaceBillingResponses, GetWorkspaceData, GetWorkspaceEntitlementsData, GetWorkspaceEntitlementsErrors, GetWorkspaceEntitlementsResponses, GetWorkspaceErrors, GetWorkspaceEventsData, GetWorkspaceEventsErrors, GetWorkspaceEventsResponse, GetWorkspaceEventsResponses, GetWorkspaceGraphData, GetWorkspaceGraphErrors, GetWorkspaceGraphResponses, GetWorkspaceMembersData, GetWorkspaceMembersErrors, GetWorkspaceMembersResponses, GetWorkspaceResponses, GetWorkspaceSearchTokenData, GetWorkspaceSearchTokenErrors, GetWorkspaceSearchTokenResponses, GetWorkspaceTreeData, GetWorkspaceTreeErrors, GetWorkspaceTreeResponses, LeaveWorkspaceData, LeaveWorkspaceErrors, LeaveWorkspaceResponses, ListAiSessionMessagesData, ListAiSessionMessagesErrors, ListAiSessionMessagesResponses, ListAiSessionsData, ListAiSessionsErrors, ListAiSessionsResponses, ListPlansData, ListPlansErrors, ListPlansResponses, MoveWorkspaceItemsData, MoveWorkspaceItemsErrors, MoveWorkspaceItemsResponses, PermanentlyDeleteFolderData, PermanentlyDeleteFolderErrors, PermanentlyDeleteFolderResponses, PermanentlyDeleteNoteData, PermanentlyDeleteNoteErrors, PermanentlyDeleteNoteResponses, PermanentlyDeleteWorkspaceItemsData, PermanentlyDeleteWorkspaceItemsErrors, PermanentlyDeleteWorkspaceItemsResponses, PreviewCancelNowData, PreviewCancelNowErrors, PreviewCancelNowResponses, PublishNoteData, PublishNoteErrors, PublishNoteResponses, PublishWorkspaceData, PublishWorkspaceErrors, PublishWorkspaceResponses, RenameAiSessionData, RenameAiSessionErrors, RenameAiSessionResponses, RenameFolderData, RenameFolderErrors, RenameFolderResponses, RenameNoteData, RenameNoteErrors, RenameNoteResponses, RenameRevisionData, RenameRevisionErrors, RenameRevisionResponses, RenameWorkspaceData, RenameWorkspaceErrors, RenameWorkspaceResponses, RestoreTrashedWorkspaceItemsData, RestoreTrashedWorkspaceItemsErrors, RestoreTrashedWorkspaceItemsResponses, SearchUsersData, SearchUsersErrors, SearchUsersResponses, SendAiSessionMessageData, SendAiSessionMessageErrors, SendAiSessionMessageResponse, SendAiSessionMessageResponses, ShowTrashData, ShowTrashErrors, ShowTrashResponses, StreamAssistantChatData, StreamAssistantChatErrors, StreamAssistantChatResponse, StreamAssistantChatResponses, StreamEditorChatData, StreamEditorChatErrors, StreamEditorChatResponse, StreamEditorChatResponses, StripeWebhookData, StripeWebhookErrors, StripeWebhookResponses, SubmitAssistantApprovalData, SubmitAssistantApprovalErrors, SubmitAssistantApprovalResponse, SubmitAssistantApprovalResponses, TrashWorkspaceItemsData, TrashWorkspaceItemsErrors, TrashWorkspaceItemsResponses, UnpublishNoteData, UnpublishNoteErrors, UnpublishNoteResponses, UnpublishWorkspaceData, UnpublishWorkspaceErrors, UnpublishWorkspaceResponses, UpdateWorkspaceMembersData, UpdateWorkspaceMembersErrors, UpdateWorkspaceMembersResponses } from './types.gen';
 
 export type Options<TData extends TDataShape = TDataShape, ThrowOnError extends boolean = boolean, TResponse = unknown> = Options2<TData, ThrowOnError, TResponse> & {
     /**
@@ -1088,11 +1088,11 @@ export const stripeWebhook = <ThrowOnError extends boolean = false>(options: Opt
 });
 
 /**
- * Stream stateless AI or continue/cancel an assistant task
+ * Stream an in-editor AI request
  *
- * Preserves existing BlockNote and browser-memory assistant requests. Workspace is resolved from body, note and optional X-Workspace-Id; conflicting contexts are rejected. Existing stateless access and credit rules remain unchanged. Durable tasks require sessionId and runId together for both continue and cancel, plus workspace item write and the original initiating user. Server binding must match workspace/session/run/task/user; no takeover. Continue additionally requires the one-shot token and validated pending results, does not rebill, and does not extend the deadline or step budget. No stream reconnection or tool replay from saved history is supported.
+ * Accepts BlockNote editor requests only. Workspace is resolved from body, note and optional X-Workspace-Id; conflicting contexts are rejected. Existing stateless access and credit rules remain unchanged. Assistant prompts, continuation and cancellation have separate routes.
  */
-export const streamAi = <ThrowOnError extends boolean = false>(options: Options<StreamAiData, ThrowOnError, StreamAiResponse>): Promise<ServerSentEventsResult<StreamAiResponses>> => (options.client ?? client).sse.post<StreamAiResponses, StreamAiErrors, ThrowOnError>({
+export const streamEditorChat = <ThrowOnError extends boolean = false>(options: Options<StreamEditorChatData, ThrowOnError, StreamEditorChatResponse>): Promise<ServerSentEventsResult<StreamEditorChatResponses>> => (options.client ?? client).sse.post<StreamEditorChatResponses, StreamEditorChatErrors, ThrowOnError>({
     security: [{
             key: 'ai_Oauth2',
             scheme: 'bearer',
@@ -1102,7 +1102,99 @@ export const streamAi = <ThrowOnError extends boolean = false>(options: Options<
             scheme: 'bearer',
             type: 'http'
         }],
-    url: '/ai',
+    url: '/ai/editor/chat',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Start a browser-memory workspace assistant task
+ *
+ * Accepts a new user prompt and bounded AI SDK UI messages. Uses the existing workspace authorization, credit reservation, deadline and step limits. For saved conversations use the session messages endpoint instead. Continuation and cancellation have separate routes; assistantMode is not accepted.
+ */
+export const streamAssistantChat = <ThrowOnError extends boolean = false>(options: Options<StreamAssistantChatData, ThrowOnError, StreamAssistantChatResponse>): Promise<ServerSentEventsResult<StreamAssistantChatResponses>> => (options.client ?? client).sse.post<StreamAssistantChatResponses, StreamAssistantChatErrors, ThrowOnError>({
+    security: [{
+            key: 'ai_Oauth2',
+            scheme: 'bearer',
+            type: 'http'
+        }, {
+            key: 'ai_OIDC',
+            scheme: 'bearer',
+            type: 'http'
+        }],
+    url: '/ai/assistant/chat',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Continue an assistant task with browser-tool results
+ *
+ * Requires the original initiating user, workspace access, one-shot token and exactly the pending browser-tool results. Saved-session tasks require sessionId and runId together and workspace write access. No replacement history or takeover is accepted. Continues without another monthly credit and retains the original deadline and cumulative step budget.
+ */
+export const continueAssistantTask = <ThrowOnError extends boolean = false>(options: Options<ContinueAssistantTaskData, ThrowOnError, ContinueAssistantTaskResponse>): Promise<ServerSentEventsResult<ContinueAssistantTaskResponses>> => (options.client ?? client).sse.post<ContinueAssistantTaskResponses, ContinueAssistantTaskErrors, ThrowOnError>({
+    security: [{
+            key: 'ai_Oauth2',
+            scheme: 'bearer',
+            type: 'http'
+        }, {
+            key: 'ai_OIDC',
+            scheme: 'bearer',
+            type: 'http'
+        }],
+    url: '/ai/assistant/continue',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Submit approval decisions for assistant server tools
+ *
+ * Consumes the live task credential once for the original initiating user. Requires current workspace access and, for saved sessions, write access with sessionId and runId supplied together. Decisions must exactly match the pending approval IDs. Accepts no replacement history, tool inputs or outputs. Retains the original credit, deadline and step budget. Handles backend tools only; tasks containing pending browser calls are rejected.
+ */
+export const submitAssistantApproval = <ThrowOnError extends boolean = false>(options: Options<SubmitAssistantApprovalData, ThrowOnError, SubmitAssistantApprovalResponse>): Promise<ServerSentEventsResult<SubmitAssistantApprovalResponses>> => (options.client ?? client).sse.post<SubmitAssistantApprovalResponses, SubmitAssistantApprovalErrors, ThrowOnError>({
+    security: [{
+            key: 'ai_Oauth2',
+            scheme: 'bearer',
+            type: 'http'
+        }, {
+            key: 'ai_OIDC',
+            scheme: 'bearer',
+            type: 'http'
+        }],
+    url: '/ai/assistant/approval',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Cancel the initiating user's assistant task
+ *
+ * Invalidates the existing task. Saved-session tasks require sessionId and runId together, workspace write access and the original initiating user. Does not grant cancellation takeover or refund uncertain started generation.
+ */
+export const cancelAssistantTask = <ThrowOnError extends boolean = false>(options: Options<CancelAssistantTaskData, ThrowOnError>): RequestResult<CancelAssistantTaskResponses, CancelAssistantTaskErrors, ThrowOnError> => (options.client ?? client).post<CancelAssistantTaskResponses, CancelAssistantTaskErrors, ThrowOnError>({
+    security: [{
+            key: 'ai_Oauth2',
+            scheme: 'bearer',
+            type: 'http'
+        }, {
+            key: 'ai_OIDC',
+            scheme: 'bearer',
+            type: 'http'
+        }],
+    url: '/ai/assistant/cancel',
     ...options,
     headers: {
         'Content-Type': 'application/json',

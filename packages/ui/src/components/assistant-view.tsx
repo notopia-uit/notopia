@@ -50,6 +50,7 @@ import { nanoid } from 'nanoid';
 import { useEffect, useState } from 'react';
 import { lazy, Suspense, useCallback } from 'react';
 
+import { AssistantToolApproval } from './assistant-tool-approval';
 import { AiUpgradeAction } from './billing/ai-upgrade-action';
 import { Alert, AlertTitle, AlertDescription } from './shadcn/alert';
 import { Button } from './shadcn/button';
@@ -74,9 +75,16 @@ const toolLabels: Record<string, string> = {
   getNote: 'Read note details',
   getNoteWorkspace: 'Check note workspace',
   readIndexedNoteContent: 'Read committed note',
+  batchGetNotes: 'Read note metadata',
+  batchReadIndexedNotes: 'Read committed notes',
+  readIndexedNoteContentRange: 'Read committed note section',
+  findInIndexedNote: 'Find text in committed note',
+  getWorkspaceContext: 'Check workspace capabilities',
+  getWorkspaceTree: 'Read workspace tree',
   listWorkspaces: 'Find workspaces',
   openNoteForEditing: 'Open target note',
   applyDocumentOperations: 'Edit live note',
+  moveNote: 'Move note',
 };
 
 interface AttachedNote {
@@ -224,6 +232,7 @@ export function AssistantView({
     error,
     busy: isTyping,
     review,
+    approvalIds,
     target,
     session,
     chat,
@@ -335,16 +344,39 @@ export function AssistantView({
                                 ? 'Complete'
                                 : part.state === 'output-error'
                                   ? 'Failed'
-                                  : saved
-                                    ? 'Not completed in saved history'
-                                    : 'Working…';
+                                  : part.state === 'output-denied'
+                                    ? 'Denied'
+                                    : part.state === 'approval-requested'
+                                      ? 'Approval required'
+                                      : part.state === 'approval-responded'
+                                        ? part.approval.approved
+                                          ? 'Approved'
+                                          : 'Denied'
+                                        : saved
+                                          ? 'Not completed in saved history'
+                                          : 'Working…';
                             return (
                               <div
                                 key={part.toolCallId}
                                 className="text-muted-foreground rounded-md border px-3 py-2 text-sm"
-                                role="status"
+                                role="group"
+                                aria-label={label}
                               >
-                                {label} · {state}
+                                <p role="status">
+                                  {label} · {state}
+                                </p>
+                                <AssistantToolApproval
+                                  part={part}
+                                  active={
+                                    conversation?.canWrite !== false &&
+                                    message.id === chat.lastMessage?.id &&
+                                    part.state === 'approval-requested' &&
+                                    !!approvalIds?.includes(part.approval.id)
+                                  }
+                                  onDecision={(id, approved) => {
+                                    void runner.respondToApproval(id, approved);
+                                  }}
+                                />
                                 {part.state === 'output-error' && (
                                   <p className="text-destructive mt-1">{part.errorText}</p>
                                 )}
@@ -439,13 +471,15 @@ export function AssistantView({
               </PromptInputFooter>
             </PromptInput>
             <p className="text-muted-foreground mt-2 text-center text-xs">
-              {review
-                ? 'Accept or discard the current suggestions before sending another prompt.'
-                : conversation?.activeRun && !isTyping
-                  ? 'A generation is active. Only its initiating browser can continue or stop it.'
-                  : conversation && !conversation.canWrite
-                    ? 'Read-only conversation. Workspace write permission is required to send.'
-                    : 'Ask to find and edit a note. Other attached notes are references.'}
+              {approvalIds?.length
+                ? 'Choose Approve or Deny for each tool. The assistant continues after all decisions.'
+                : review
+                  ? 'Accept or discard the current suggestions before sending another prompt.'
+                  : conversation?.activeRun && !isTyping
+                    ? 'A generation is active. Only its initiating browser can continue or stop it.'
+                    : conversation && !conversation.canWrite
+                      ? 'Read-only conversation. Workspace write permission is required to send.'
+                      : 'Ask to find and edit a note. Other attached notes are references.'}
             </p>
           </div>
         </div>

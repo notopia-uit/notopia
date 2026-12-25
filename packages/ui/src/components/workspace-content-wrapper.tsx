@@ -1,10 +1,11 @@
 'use client';
 
 import { getWorkspaceSearchTokenOptions } from '@notopia-uit/api-gen';
-import { useQuery } from '@tanstack/react-query';
 import { MeilisearchProvider } from '@notopia-uit/ui/contexts/meilisearch-context';
 import { WorkspaceEventsProvider } from '@notopia-uit/ui/contexts/workspace-events-context';
+import { useQuery } from '@tanstack/react-query';
 
+import { MovePreviewProvider } from '../contexts/move-preview-context';
 import { NoteSearchModal } from './note-search-modal';
 
 interface WorkspaceContentWrapperProps {
@@ -21,9 +22,7 @@ export function WorkspaceContentWrapper({
   onNavigate,
 }: WorkspaceContentWrapperProps) {
   if (!meilisearchHost) {
-    console.warn(
-      'MEILISEARCH_HOST is not set. Falling back to http://localhost:7700'
-    );
+    console.warn('MEILISEARCH_HOST is not set. Falling back to http://localhost:7700');
   }
   const { data: tokenData } = useQuery({
     ...getWorkspaceSearchTokenOptions({
@@ -39,7 +38,9 @@ export function WorkspaceContentWrapper({
       apiKey={tokenData?.token}
     >
       <WorkspaceEventsProvider workspaceId={workspaceId}>
-        {children}
+        <MovePreviewProvider key={workspaceId} workspaceId={workspaceId}>
+          {children}
+        </MovePreviewProvider>
       </WorkspaceEventsProvider>
       <NoteSearchModal workspaceId={workspaceId} onNavigate={onNavigate} />
     </MeilisearchProvider>

@@ -599,10 +599,9 @@ export const zAiAiToolDefinitions = z.object({
 });
 
 /**
- * Existing POST /ai compatibility contract, including BlockNote editor context. Maximum request size 512000 UTF-8 JSON bytes. Messages are validated AI SDK v6 UIMessages, limited to 100 messages and 200 parts each, without remote file parts. Last message must be a user message containing nonblank text. This route does not accept session history replacement or create durable conversations.
+ * Chat request shared by the explicit editor and browser-memory assistant routes. Maximum request size 512000 UTF-8 JSON bytes. Messages are validated AI SDK v6 UIMessages, limited to 100 messages and 200 parts each, without remote file parts. Last message must be a user message containing nonblank text. This route does not accept session history replacement or create durable conversations.
  */
 export const zAiStatelessAiChat = z.object({
-    assistantMode: z.boolean().optional(),
     workspaceId: z.uuid().optional(),
     noteId: z.uuid().optional(),
     messages: z.array(z.object({
@@ -611,50 +610,6 @@ export const zAiStatelessAiChat = z.object({
         parts: z.array(z.unknown()).min(1).max(200)
     })).min(1).max(100),
     toolDefinitions: zAiAiToolDefinitions.optional()
-});
-
-/**
- * Existing one-shot assistant continuation. Maximum request size 512000 UTF-8 JSON bytes. Results must have unique toolCallId values and match pending calls. Tokens are write-only, short-lived, and never included in saved history.
- */
-export const zAiAiContinuation = z.object({
-    workspaceId: z.uuid(),
-    taskId: z.uuid(),
-    sessionId: z.uuid().optional(),
-    runId: z.uuid().optional(),
-    action: z.enum(['continue']),
-    results: z.array(z.object({
-        toolCallId: z.string().min(1).max(200),
-        toolName: z.enum(['openNoteForEditing', 'applyDocumentOperations']),
-        output: z.unknown()
-    })).min(1).max(20),
-    noteId: z.uuid().optional(),
-    documentState: z.record(z.string(), z.unknown()).optional(),
-    toolDefinitions: zAiAiToolDefinitions.optional()
-});
-
-export const zAiWorkspaceId = z.uuid();
-
-export const zAiTaskId = z.uuid();
-
-/**
- * Required together with runId for durable runs; forbidden for stateless tasks
- */
-export const zAiSessionId = z.uuid();
-
-/**
- * Must match the server-side workspace/session/task/initiating-user binding
- */
-export const zAiRunId = z.uuid();
-
-/**
- * Only the initiating user may cancel. Durable runs require sessionId and runId together, matching the server-side workspace/session/task/user binding. Stateless tasks omit both. Delete permission alone does not authorize cancellation.
- */
-export const zAiAiCancellation = z.object({
-    workspaceId: zAiWorkspaceId,
-    taskId: zAiTaskId,
-    sessionId: zAiSessionId.optional(),
-    runId: zAiRunId.optional(),
-    action: z.enum(['cancel'])
 });
 
 export const zAiError = z.object({
@@ -698,6 +653,87 @@ export const zAiAiRun = z.object({
     startedAt: z.iso.datetime(),
     finishedAt: z.iso.datetime().optional(),
     errorCode: z.string().max(100).optional()
+});
+
+export const zAiAiEditorToolResult = z.union([
+    z.object({
+        toolCallId: z.string().min(1).max(200),
+        toolName: z.enum(['openNoteForEditing']),
+        output: z.object({
+            noteId: z.uuid(),
+            ready: z.boolean()
+        })
+    }),
+    z.object({
+        toolCallId: z.string().min(1).max(200),
+        toolName: z.enum(['applyDocumentOperations']),
+        output: z.object({
+            status: z.enum(['ok'])
+        })
+    })
+]);
+
+/**
+ * Browser-reported result for one retained moveNote proposal. This does not prove to the AI backend that a mutation occurred. Move continuation handling is staged separately; the tool is not enabled for existing clients yet.
+ */
+export const zAiAiMoveNoteResult = z.object({
+    toolCallId: z.string().min(1).max(200),
+    toolName: z.enum(['moveNote']),
+    output: z.object({
+        status: z.enum(['moved', 'declined'])
+    })
+});
+
+/**
+ * Existing one-shot assistant continuation. Maximum request size 512000 UTF-8 JSON bytes. Results must have unique toolCallId values and match pending calls. Tokens are write-only, short-lived, and never included in saved history.
+ */
+export const zAiAiContinuation = z.object({
+    workspaceId: z.uuid(),
+    taskId: z.uuid(),
+    sessionId: z.uuid().optional(),
+    runId: z.uuid().optional(),
+    action: z.enum(['continue']),
+    results: z.array(z.union([zAiAiEditorToolResult, zAiAiMoveNoteResult])).min(1).max(20),
+    noteId: z.uuid().optional(),
+    documentState: z.record(z.string(), z.unknown()).optional(),
+    toolDefinitions: zAiAiToolDefinitions.optional()
+});
+
+export const zAiAiApproval = z.object({
+    workspaceId: z.uuid(),
+    taskId: z.uuid(),
+    sessionId: z.uuid().optional(),
+    runId: z.uuid().optional(),
+    token: z.string().min(32).max(200),
+    decisions: z.array(z.object({
+        id: z.string().min(1).max(200),
+        approved: z.boolean()
+    })).min(1).max(20)
+});
+
+export const zAiWorkspaceId = z.uuid();
+
+export const zAiTaskId = z.uuid();
+
+/**
+ * Required together with runId for durable runs; forbidden for stateless tasks
+ */
+export const zAiSessionId = z.uuid();
+
+/**
+ * Must match the server-side workspace/session/task/initiating-user binding
+ */
+export const zAiRunId = z.uuid();
+
+/**
+ * Only the initiating user may cancel. Durable runs require sessionId and runId together, matching the server-side workspace/session/task/user binding. Stateless tasks omit both. Delete permission alone does not authorize cancellation.
+ */
+export const zAiAiCancellation = z.object({
+    workspaceId: zAiWorkspaceId,
+    taskId: zAiTaskId,
+    sessionId: zAiSessionId.optional(),
+    runId: zAiRunId.optional(),
+    action: z.enum(['cancel'])
 });
 
 export const zAiAiSession = z.object({
@@ -924,11 +960,7 @@ export const zAiAiContinuationWritable = z.object({
     runId: z.uuid().optional(),
     action: z.enum(['continue']),
     token: z.string().min(32).max(200),
-    results: z.array(z.object({
-        toolCallId: z.string().min(1).max(200),
-        toolName: z.enum(['openNoteForEditing', 'applyDocumentOperations']),
-        output: z.unknown()
-    })).min(1).max(20),
+    results: z.array(z.union([zAiAiEditorToolResult, zAiAiMoveNoteResult])).min(1).max(20),
     noteId: z.uuid().optional(),
     documentState: z.record(z.string(), z.unknown()).optional(),
     toolDefinitions: zAiAiToolDefinitions.optional()
@@ -976,6 +1008,11 @@ export const zBillingWorkspaceIdPath = z.uuid();
 export const zBillingTierPath = zBillingPlanTier;
 
 export const zBillingPriceIdPath = z.uuid();
+
+/**
+ * Optional workspace hint; must agree with resolved request context
+ */
+export const zAiWorkspaceHint = z.uuid();
 
 /**
  * Workspace containing the shared conversation
@@ -1579,20 +1616,60 @@ export const zStripeWebhookHeaders = z.object({
  */
 export const zStripeWebhookResponse = z.void();
 
-export const zStreamAiBody = z.union([
-    zAiStatelessAiChat,
-    zAiAiContinuationWritable,
-    zAiAiCancellation
-]);
+export const zStreamEditorChatBody = zAiStatelessAiChat;
 
-export const zStreamAiHeaders = z.object({
+export const zStreamEditorChatHeaders = z.object({
     'X-Workspace-Id': z.uuid().optional()
 });
 
-export const zStreamAiResponse = z.union([
-    z.string(),
-    z.void()
-]);
+/**
+ * AI SDK v6 UIMessage SSE stream, not a JSON message list. Use specialized AI SDK transport, not the generated JSON SDK, for consumption. Events are data JSON chunks ending with data [DONE]. Task/continuation data are transient and private to the initiating browser; never expose credentials through history. A disconnect aborts generation, not a resumable stream. Errors after headers use stream error parts; persisted partial output records the terminal outcome.
+ */
+export const zStreamEditorChatResponse = z.string();
+
+export const zStreamAssistantChatBody = zAiStatelessAiChat;
+
+export const zStreamAssistantChatHeaders = z.object({
+    'X-Workspace-Id': z.uuid().optional()
+});
+
+/**
+ * AI SDK v6 UIMessage SSE stream, not a JSON message list. Use specialized AI SDK transport, not the generated JSON SDK, for consumption. Events are data JSON chunks ending with data [DONE]. Task/continuation data are transient and private to the initiating browser; never expose credentials through history. A disconnect aborts generation, not a resumable stream. Errors after headers use stream error parts; persisted partial output records the terminal outcome.
+ */
+export const zStreamAssistantChatResponse = z.string();
+
+export const zContinueAssistantTaskBody = zAiAiContinuationWritable;
+
+export const zContinueAssistantTaskHeaders = z.object({
+    'X-Workspace-Id': z.uuid().optional()
+});
+
+/**
+ * AI SDK v6 UIMessage SSE stream, not a JSON message list. Use specialized AI SDK transport, not the generated JSON SDK, for consumption. Events are data JSON chunks ending with data [DONE]. Task/continuation data are transient and private to the initiating browser; never expose credentials through history. A disconnect aborts generation, not a resumable stream. Errors after headers use stream error parts; persisted partial output records the terminal outcome.
+ */
+export const zContinueAssistantTaskResponse = z.string();
+
+export const zSubmitAssistantApprovalBody = zAiAiApproval;
+
+export const zSubmitAssistantApprovalHeaders = z.object({
+    'X-Workspace-Id': z.uuid().optional()
+});
+
+/**
+ * AI SDK v6 UIMessage SSE stream, not a JSON message list. Use specialized AI SDK transport, not the generated JSON SDK, for consumption. Events are data JSON chunks ending with data [DONE]. Task/continuation data are transient and private to the initiating browser; never expose credentials through history. A disconnect aborts generation, not a resumable stream. Errors after headers use stream error parts; persisted partial output records the terminal outcome.
+ */
+export const zSubmitAssistantApprovalResponse = z.string();
+
+export const zCancelAssistantTaskBody = zAiAiCancellation;
+
+export const zCancelAssistantTaskHeaders = z.object({
+    'X-Workspace-Id': z.uuid().optional()
+});
+
+/**
+ * Initiating user's task cancelled
+ */
+export const zCancelAssistantTaskResponse = z.void();
 
 export const zListAiSessionsPath = z.object({
     workspaceId: z.uuid()

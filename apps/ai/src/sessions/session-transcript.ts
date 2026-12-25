@@ -1,28 +1,10 @@
 import { validateUIMessages, type UIMessage } from 'ai';
 import { z } from 'zod';
 
+import { historyToolInputs } from '../ai/tools/tool-registry';
 import { AiError } from '../common/ai-error';
 
 const attachedNote = z.strictObject({ noteId: z.uuid(), name: z.string().min(1).max(255) });
-const toolNames = new Set([
-  'searchNotes',
-  'getNote',
-  'getNoteWorkspace',
-  'readIndexedNoteContent',
-  'openNoteForEditing',
-  'applyDocumentOperations',
-]);
-const noteInput = z.strictObject({ noteId: z.uuid() });
-const toolInputs: Record<string, z.ZodType> = {
-  searchNotes: z.strictObject({
-    query: z.string().min(1).max(1000),
-    limit: z.number().int().min(1).max(20).optional(),
-  }),
-  getNote: noteInput,
-  getNoteWorkspace: noteInput,
-  readIndexedNoteContent: noteInput,
-  openNoteForEditing: noteInput,
-};
 const privateKeys =
   /^(token|tokenHash|access[_-]?token|refresh[_-]?token|api[_-]?key|authorization|password|documentState|snapshot|yjs|credentials)$/i;
 
@@ -51,7 +33,7 @@ export function persistedMessage(message: UIMessage): UIMessage {
       parts.push({ type: 'data-attached-note', data: attachedNote.parse(part.data) });
     } else if (
       part.type.startsWith('tool-') &&
-      toolNames.has(part.type.slice(5)) &&
+      historyToolInputs.has(part.type.slice(5)) &&
       'toolCallId' in part &&
       'state' in part
     ) {
@@ -64,6 +46,21 @@ export function persistedMessage(message: UIMessage): UIMessage {
       if (part.state === 'output-available' && 'output' in part)
         safe.output = publicJson(part.output);
       if (part.state === 'output-error') safe.errorText = 'The tool did not complete.';
+      if (
+        'approval' in part &&
+        part.approval &&
+        typeof part.approval.id === 'string' &&
+        part.approval.id.length > 0 &&
+        part.approval.id.length <= 200
+      ) {
+        safe.approval = {
+          id: part.approval.id,
+          ...('approved' in part.approval &&
+            typeof part.approval.approved === 'boolean' && {
+              approved: part.approval.approved,
+            }),
+        };
+      }
       parts.push(safe as UIMessage['parts'][number]);
     }
   }
@@ -83,9 +80,7 @@ export async function modelHistory(messages: UIMessage[]): Promise<UIMessage[]> 
     message.parts = message.parts.filter((part) => {
       if (!('state' in part)) return true;
       if (part.state !== 'output-available' && part.state !== 'output-error') return false;
-      // Editing schemas belong to the live editor; saved operations are never model input.
-      if (part.type === 'tool-applyDocumentOperations') return false;
-      const schema = toolInputs[part.type.slice(5)];
+      const schema = historyToolInputs.get(part.type.slice(5));
       if (!schema || !('input' in part)) return false;
       return schema.safeParse(part.input).success;
     });

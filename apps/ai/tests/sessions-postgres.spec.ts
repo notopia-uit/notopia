@@ -485,7 +485,7 @@ describe.skipIf(!process.env.AI_TEST_POSTGRES_URL)(
           }
           expect(ticket).toBeDefined();
           const activeRun = (await sessions.get(userId, workspaceId, session.id)).activeRun!;
-          const continuation = await ai.streamRequest(
+          const continuation = await ai.continueAssistantTask(
             {
               action: 'continue',
               workspaceId,

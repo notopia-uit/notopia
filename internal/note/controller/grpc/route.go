@@ -80,3 +80,39 @@ func (s *ServiceServer) BatchGetNoteWorkspaces(
 	}
 	return &pb.BatchGetNoteWorkspacesResponse{WorkspaceIds: out}, nil
 }
+
+func (s *ServiceServer) GetWorkspaceTree(
+	ctx context.Context,
+	req *pb.GetWorkspaceTreeRequest,
+) (*pb.GetWorkspaceTreeResponse, error) {
+	if req == nil || req.UserId == "" || req.Depth < 1 || req.Depth > 3 {
+		return nil, errs.NewInvalid("user id and a tree depth between 1 and 3 are required")
+	}
+	workspaceID, err := uuid.Parse(req.WorkspaceId)
+	if err != nil {
+		return nil, errs.NewInvalid("invalid workspace id")
+	}
+	var rootFolderID uuid.UUID
+	if req.RootFolderId != nil {
+		rootFolderID, err = uuid.Parse(*req.RootFolderId)
+		if err != nil || rootFolderID == uuid.Nil {
+			return nil, errs.NewInvalid("invalid root folder id")
+		}
+	}
+	tree, err := s.app.Queries.GetWorkspaceTree.Handle(ctx, &app.GetWorkspaceTree{
+		UserID:         req.UserId,
+		WorkspaceID:    workspaceID,
+		RootFolderID:   rootFolderID,
+		Depth:          uint(req.Depth),
+		IncludeTrashed: false,
+		Sort: app.GetWorkspaceTreeSort{
+			Name:      app.SortOrderUnspecified,
+			CreatedAt: app.SortOrderUnspecified,
+			UpdatedAt: app.SortOrderUnspecified,
+		},
+	})
+	if err != nil {
+		return nil, err
+	}
+	return &pb.GetWorkspaceTreeResponse{Root: toWorkspaceTreeDTO(tree)}, nil
+}

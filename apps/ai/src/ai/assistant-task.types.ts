@@ -11,6 +11,8 @@ export type PendingClientCall = {
   toolName: string;
   input: unknown;
 };
+export type PendingApprovalCall = PendingClientCall & { approvalId: string };
+export type PendingCall = PendingClientCall | PendingApprovalCall;
 export type TaskOutcome = 'completed' | 'cancelled' | 'failed' | 'interrupted';
 export type AssistantTask = {
   id: string;
@@ -20,7 +22,7 @@ export type AssistantTask = {
   deadline: number;
   remainingSteps: number;
   targetNoteId?: string;
-  pendingCalls: PendingClientCall[];
+  pendingCalls: PendingCall[];
   state: 'running' | 'awaiting-client' | TaskOutcome;
   revision: number;
 };

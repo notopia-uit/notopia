@@ -48,6 +48,9 @@ func (h *WorkspaceTree) Handle(ctx context.Context, p *app.GetWorkspaceTreeReadM
 		}
 		return app.WorkspaceTreeFolder{}, toErr(err)
 	}
+	if rootFolder.WorkspaceID != p.WorkspaceID {
+		return app.WorkspaceTreeFolder{}, errs.NewFolderNotFound(rootFolderID, pgx.ErrNoRows)
+	}
 
 	var depth *int32
 	if p.Depth != 0 {
