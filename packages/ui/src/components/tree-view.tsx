@@ -826,7 +826,11 @@ const TreeView: React.FC<{ currentWorkspaceId: string; onNavigate: (href: string
                       )}
                     </span>
                   </PopoverTrigger>
-                  <PopoverContent className="w-auto p-3" align="start">
+                  <PopoverContent
+                    className="w-auto p-3"
+                    align="start"
+                    onFocusOutside={(e) => e.preventDefault()}
+                  >
                     <IconPicker
                       onSelect={(emoji) => handleChangeIcon(item.index, emoji)}
                       onClear={() => handleChangeIcon(item.index, null)}
