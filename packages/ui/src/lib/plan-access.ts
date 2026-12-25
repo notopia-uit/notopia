@@ -81,7 +81,6 @@ export function planInfo(entitlements: BillingEntitlements, area: PlanInfoArea):
     case 'auto-commit':
       if (features.auto_commit === false)
         return 'Automatic commits are not included in your workspace plan. Your live edits still sync; use Commit changes to create a searchable version.';
-      if (features.auto_commit !== true) return null;
-      return `Automatic commits are enabled${limits.auto_commit_min_interval_seconds !== undefined ? `, at least ${limits.auto_commit_min_interval_seconds} seconds apart` : ''}. Manual Commit changes remains available.`;
+      return null;
   }
 }

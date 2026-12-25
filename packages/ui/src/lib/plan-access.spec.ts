@@ -94,4 +94,9 @@ describe('workspace plan guidance', () => {
       planInfo({ ...entitlements, limits: { revision_history_days: -1n } }, 'history')
     ).toContain('unlimited');
   });
+  it('does not show an auto-commit notice when the feature is enabled', () => {
+    expect(
+      planInfo({ ...entitlements, features: { auto_commit: true } }, 'auto-commit')
+    ).toBeNull();
+  });
 });
