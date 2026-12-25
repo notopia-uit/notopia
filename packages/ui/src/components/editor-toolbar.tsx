@@ -2,9 +2,11 @@
 
 import { Network } from 'lucide-react';
 
+import { Icons } from './icons';
 import { NoteLinksModal } from './note-links-modal';
 import { RevisionModal } from './revision-modal';
 import { Button } from './shadcn/button';
+import { Spinner } from './shadcn/spinner';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from './shadcn/tooltip';
 
 interface EditorToolbarProps {
@@ -12,6 +14,10 @@ interface EditorToolbarProps {
   workspaceId: string;
   currentEditor: any;
   onNavigate: (href: string) => void;
+  isViewer: boolean;
+  isModified: boolean;
+  isCommitting: boolean;
+  onCommit: () => void;
 }
 
 export function EditorToolbar({
@@ -19,6 +25,10 @@ export function EditorToolbar({
   workspaceId,
   currentEditor,
   onNavigate,
+  isViewer,
+  isModified,
+  isCommitting,
+  onCommit,
 }: EditorToolbarProps) {
   const handleGraphOpen = () => {
     onNavigate(`/workspace/${workspaceId}/note/${noteId}/graph`);
@@ -41,6 +51,12 @@ export function EditorToolbar({
           </TooltipTrigger>
           <TooltipContent>View note graph</TooltipContent>
         </Tooltip>
+        {!isViewer && (
+          <Button variant="outline" onClick={onCommit} disabled={!isModified || isCommitting}>
+            {isCommitting ? <Spinner /> : <Icons.Save />}
+            {isCommitting ? 'Committing…' : 'Commit changes'}
+          </Button>
+        )}
         <Tooltip>
           <TooltipTrigger asChild>
             <NoteLinksModal noteId={noteId} workspaceId={workspaceId} onNavigate={onNavigate} />

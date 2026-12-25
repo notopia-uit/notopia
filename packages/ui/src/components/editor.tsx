@@ -5,7 +5,6 @@ import '@notopia-uit/lib/hocuspocus';
 import '@blocknote/core/fonts/inter.css';
 import '@blocknote/shadcn/style.css';
 import { getMyWorkspacesOptions } from '@notopia-uit/api-gen';
-import { Spinner } from '@notopia-uit/ui/components/shadcn/spinner';
 import { NavigationProvider } from '@notopia-uit/ui/contexts/navigation-context';
 import { useEditorState } from '@notopia-uit/ui/hooks/use-editor-state';
 import { getAuthClient } from '@notopia-uit/ui/lib/auth-client';
@@ -16,9 +15,7 @@ import { getDeterministicColor } from './../lib/utils/color';
 import { WorkspacePlanInfo } from './billing/plan-access-notice';
 import { EditorCore } from './editor-core';
 import { EditorToolbar } from './editor-toolbar';
-import { Icons } from './icons';
 import { NoteTitle } from './note-title';
-import { Button } from './shadcn/button';
 import { TableOfContents } from './table-of-contents';
 
 export default function Editor({
@@ -73,6 +70,10 @@ export default function Editor({
         workspaceId={workspaceId ?? ''}
         currentEditor={editorRef.current}
         onNavigate={onNavigate}
+        isViewer={isViewer}
+        isModified={isModified}
+        isCommitting={isCommitingDocument}
+        onCommit={handleSave}
       />
       {!isViewer && <WorkspacePlanInfo workspaceId={workspaceId} area="auto-commit" />}
       <NavigationProvider workspaceId={workspaceId ?? ''} onNavigate={onNavigate}>
@@ -91,15 +92,6 @@ export default function Editor({
       </NavigationProvider>
 
       {editorInstance && <TableOfContents editor={editorInstance} />}
-
-      {!isViewer && (isModified || isCommitingDocument) && (
-        <div className="animate-in fade-in slide-in-from-bottom-4 fixed bottom-10 left-1/2 -translate-x-1/2 duration-300">
-          <Button variant="outline" onClick={handleSave} disabled={isCommitingDocument}>
-            {isCommitingDocument ? <Spinner /> : <Icons.Save />}
-            {isCommitingDocument ? 'Committing…' : 'Commit changes'}
-          </Button>
-        </div>
-      )}
     </div>
   );
 }
