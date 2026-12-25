@@ -26,7 +26,7 @@ Content type: `application/json`
 Type: `object` (schema `note_CreateNoteRequest`).
 
 - `name` (`string`, schema `note_name-2`, required): Can be empty string when creating but will be set to "Untitled Note" internally. Constraints: minLength: 1, maxLength: 255. Example: `PowerUp.ps1`.
-- `icon` (`string | null`, schema `note_icon-2`, required): Example: `📓`.
+- `icon` (`string | null`, schema `note_icon-2`): Example: `📓`.
 - `folderId` (`string<uuid>`, schema `note_folderId`, required): Example: `123e4567-e89b-12d3-a456-426614174000`.
 
 Example:

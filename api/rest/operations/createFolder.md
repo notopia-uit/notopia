@@ -26,7 +26,7 @@ Content type: `application/json`
 Type: `object` (schema `note_CreateFolderRequest`).
 
 - `name` (`string`, schema `note_name`, required): Constraints: minLength: 1, maxLength: 255. Example: `Work Notes`.
-- `icon` (`string | null`, schema `note_icon`, required): Example: `📁`.
+- `icon` (`string | null`, schema `note_icon`): Example: `📁`.
 - `parentId` (`string<uuid> | null`, schema `note_parentId`, required): Example: `cc7a2e47-6267-4c60-8d36-257f849777e4`.
 - `workspaceId` (`string<uuid>`, schema `note_workspaceId`, required): Example: `00000000-0000-4000-8000-000000000110`.
 

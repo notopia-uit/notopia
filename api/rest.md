@@ -81,6 +81,7 @@ Folder in workspace
 
 - [Create folder](/notopia/api/rest/operations/createFolder.md) `POST /note/folders`
 - [Permanently delete folder](/notopia/api/rest/operations/permanentlyDeleteFolder.md) `DELETE /note/folders/{folderId}`
+- [Change folder icon](/notopia/api/rest/operations/changeFolderIcon.md) `POST /note/folders/{folderId}/icon`
 - [Rename folder](/notopia/api/rest/operations/renameFolder.md) `POST /note/folders/{folderId}/rename`
 
 ## Note
@@ -91,6 +92,7 @@ Note in workspace's root folder or in a folder
 - [Get note](/notopia/api/rest/operations/getNote.md) `GET /note/notes/{noteId}`
 - [Permanently delete note](/notopia/api/rest/operations/permanentlyDeleteNote.md) `DELETE /note/notes/{noteId}`
 - [Get note graph](/notopia/api/rest/operations/getNoteGraph.md) `GET /note/notes/{noteId}/graph`
+- [Change note icon](/notopia/api/rest/operations/changeNoteIcon.md) `POST /note/notes/{noteId}/icon`
 - [Get note links](/notopia/api/rest/operations/getNoteLinks.md) `GET /note/notes/{noteId}/links`
 - [Publish note](/notopia/api/rest/operations/publishNote.md) `POST /note/notes/{noteId}/publish`
 - [Rename note](/notopia/api/rest/operations/renameNote.md) `POST /note/notes/{noteId}/rename`
