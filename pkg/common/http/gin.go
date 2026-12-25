@@ -22,24 +22,23 @@ func NewGinSlogHandler(
 	_ otel.Global,
 ) GinSlogHandlerFunc {
 	pingPath := "/" + strings.TrimPrefix(serviceName.String(), "notopia-") + "/ping"
-	cfg := sloggin.Config{
-		WithUserAgent:      true,
-		WithRequestID:      true,
-		WithRequestBody:    true,
-		WithRequestHeader:  true,
-		WithResponseBody:   false,
-		WithResponseHeader: true,
-		WithSpanID:         true,
-		WithTraceID:        true,
-		Filters: []sloggin.Filter{
-			func(c *gin.Context) bool {
-				switch {
-				case c.Request.URL.Path == pingPath && c.Writer.Status() < http.StatusBadRequest:
-					return false
-				default:
-					return true
-				}
-			},
+	cfg := sloggin.DefaultConfig()
+	cfg.WithUserAgent = true
+	cfg.WithRequestID = true
+	cfg.WithRequestBody = true
+	cfg.WithRequestHeader = true
+	cfg.WithResponseBody = false
+	cfg.WithResponseHeader = true
+	cfg.WithSpanID = true
+	cfg.WithTraceID = true
+	cfg.Filters = []sloggin.Filter{
+		func(c *gin.Context) bool {
+			switch {
+			case c.Request.URL.Path == pingPath && c.Writer.Status() < http.StatusBadRequest:
+				return false
+			default:
+				return true
+			}
 		},
 	}
 	return GinSlogHandlerFunc(sloggin.NewWithConfig(logger, cfg))
