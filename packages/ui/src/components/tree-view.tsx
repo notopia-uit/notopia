@@ -28,7 +28,15 @@ import { useAlert } from '@notopia-uit/ui/hooks/use-alert';
 import { useQueryErrorHandler } from '@notopia-uit/ui/hooks/use-query-error-handler';
 import { cn } from '@notopia-uit/ui/lib/shadcn/utils';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { ChevronRight, FilePlus, FolderPlus, Trash2 } from 'lucide-react';
+import {
+  ChevronRight,
+  FilePlus,
+  FileText,
+  Folder,
+  FolderOpen,
+  FolderPlus,
+  Trash2,
+} from 'lucide-react';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   ControlledTreeEnvironment,
@@ -43,17 +51,18 @@ import {
 import { useMovePreview } from '../contexts/move-preview-context';
 import { useMovePreviewDetails } from '../hooks/use-move-preview-details';
 import { MovePreview } from './move-preview';
-type TreeData = Record<TreeItemIndex, TreeItem<string>>;
+type TreeData = Record<TreeItemIndex, TreeItem<string> & { icon: string | null }>;
 
 const mapDtoTreeData = (rootFolder: NoteWorkspaceTreeFolder) => {
   const tree: TreeData = {};
 
   const traverse = (node: NoteWorkspaceTreeFolder | NoteWorkspaceTreeNote, isFolder: boolean) => {
-    const { id, name } = node;
+    const { id, name, icon } = node;
 
-    const treeItem: TreeItem<string> = {
+    const treeItem: TreeData[TreeItemIndex] = {
       index: id,
       data: name,
+      icon,
       isFolder: isFolder,
     };
 
@@ -291,6 +300,7 @@ const TreeView: React.FC<{ currentWorkspaceId: string; onNavigate: (href: string
         newItems[newNoteId] = {
           index: newNoteId,
           data: variables.body.name,
+          icon: variables.body.icon,
           isFolder: false,
         };
         return newItems;
@@ -328,6 +338,7 @@ const TreeView: React.FC<{ currentWorkspaceId: string; onNavigate: (href: string
         newItems[newFolderId] = {
           index: newFolderId,
           data: variables.body.name,
+          icon: variables.body.icon,
           isFolder: true,
         };
         return newItems;
@@ -336,7 +347,7 @@ const TreeView: React.FC<{ currentWorkspaceId: string; onNavigate: (href: string
   });
   const [viewState, setViewState] = useState<TreeViewState>(viewStateInitial);
   const [search, setSearch] = useState<string | undefined>('');
-  const [items, setItems] = useState<Record<TreeItemIndex, TreeItem<string>>>({});
+  const [items, setItems] = useState<TreeData>({});
   useEffect(() => {
     if (workspaceTreeData) {
       setItems(workspaceTreeData);
@@ -717,31 +728,52 @@ const TreeView: React.FC<{ currentWorkspaceId: string; onNavigate: (href: string
             }));
           }}
           renderTreeContainer={({ children, containerProps }) => {
-            return (
-              <div {...containerProps} className="border-border border">
-                {children}
-              </div>
-            );
+            return <div {...containerProps}>{children}</div>;
           }}
           renderLiveDescriptorContainer={({}) => <></>}
           renderItemsContainer={({ children, containerProps }) => {
             return <ul {...containerProps}>{children}</ul>;
           }}
           renderItem={({ title, item, arrow, context, depth, children }) => {
-            const indentation = 10 * depth;
+            const indentation = 6 + 14 * depth;
+            // Drag hit-testing uses the first row's height as the stride for every row.
+            const rowClassName =
+              'flex h-8 w-full min-w-0 items-center justify-start gap-1.5 text-sm';
+            const rowStyle = { paddingLeft: item.isFolder ? indentation : indentation + 20 };
+            const icon = items[item.index]?.icon?.trim();
+            const ItemIcon = item.isFolder ? (context.isExpanded ? FolderOpen : Folder) : FileText;
+            const rowContent = (
+              <>
+                {item.isFolder && arrow}
+                {icon ? (
+                  <span
+                    aria-hidden="true"
+                    className="size-4 shrink-0 overflow-hidden text-center leading-4"
+                  >
+                    {icon}
+                  </span>
+                ) : (
+                  <ItemIcon
+                    aria-hidden="true"
+                    className={cn(
+                      'size-4 shrink-0',
+                      item.isFolder ? 'text-muted-foreground' : 'text-muted-foreground/75'
+                    )}
+                  />
+                )}
+                {title}
+              </>
+            );
             if (context.isRenaming) {
               return (
-                <li {...context.itemContainerWithChildrenProps} className="my-px">
+                <li {...context.itemContainerWithChildrenProps}>
                   <div
                     {...context.itemContainerWithoutChildrenProps}
                     {...context.interactiveElementProps}
-                    className="grid h-6 w-full grid-flow-col items-center justify-start gap-0.5 text-xs"
-                    style={{
-                      paddingLeft: `${item.isFolder ? indentation : indentation + 16}px`,
-                    }}
+                    className={rowClassName}
+                    style={rowStyle}
                   >
-                    {item.isFolder && arrow}
-                    {title}
+                    {rowContent}
                   </div>
                   {children}
                 </li>
@@ -750,7 +782,6 @@ const TreeView: React.FC<{ currentWorkspaceId: string; onNavigate: (href: string
             return (
               <li
                 {...context.itemContainerWithChildrenProps}
-                className="[&>button]:aria-selected:bg-primary/50 my-px [&>button>svg]:aria-expanded:rotate-90"
                 onClick={() => {
                   if (!item.isFolder) {
                     onNavigate(`/workspace/${currentWorkspaceId}/note/${item.index}`);
@@ -768,26 +799,27 @@ const TreeView: React.FC<{ currentWorkspaceId: string; onNavigate: (href: string
                       {...context.itemContainerWithoutChildrenProps}
                       {...context.interactiveElementProps}
                       type="button"
-                      variant="outline"
-                      size="sm"
+                      variant="ghost"
+                      size="default"
                       className={cn(
-                        `grid h-6 w-full grid-flow-col items-center justify-start gap-0.5 border-none text-xs shadow-none`,
-                        'focus:bg-secondary/20',
+                        rowClassName,
+                        'hover:bg-sidebar-accent hover:text-sidebar-accent-foreground dark:hover:bg-sidebar-accent rounded-md border-none pr-2',
+                        !item.isFolder && 'font-normal',
+                        context.isSelected && 'bg-primary/15',
+                        context.isDraggingOver &&
+                          'bg-sidebar-accent ring-primary ring-1 ring-inset',
                         activePreview?.note.id === item.index && 'bg-accent ring-primary ring-1',
                         activePreview?.destination.id === item.index &&
                           'bg-accent ring-primary ring-1'
                       )}
-                      style={{
-                        paddingLeft: `${item.isFolder ? indentation : indentation + 16}px`,
-                      }}
+                      style={rowStyle}
                     >
-                      {item.isFolder && arrow}
-                      {title}
+                      {rowContent}
                       {activePreview?.note.id === item.index && (
-                        <span className="ml-1 text-xs">· Proposed move</span>
+                        <span className="shrink-0 text-xs">· Proposed move</span>
                       )}
                       {activePreview?.destination.id === item.index && (
-                        <span className="ml-1 text-xs">· Destination</span>
+                        <span className="shrink-0 text-xs">· Destination</span>
                       )}
                     </Button>
                   </ContextMenuTrigger>
@@ -815,9 +847,21 @@ const TreeView: React.FC<{ currentWorkspaceId: string; onNavigate: (href: string
             );
           }}
           renderItemArrow={({ context }) => {
-            return <ChevronRight {...context.arrowProps} className="size-3.5!" />;
+            return (
+              <ChevronRight
+                {...context.arrowProps}
+                className={cn(
+                  'text-muted-foreground size-3.5 shrink-0',
+                  context.isExpanded && 'rotate-90'
+                )}
+              />
+            );
           }}
-          renderItemTitle={({ title }) => <span>{title}</span>}
+          renderItemTitle={({ title }) => (
+            <span className="truncate" title={title}>
+              {title}
+            </span>
+          )}
         >
           <Tree ref={tree} treeId="tree-sample" rootItem={rootId} treeLabel="Sample Tree" />
         </ControlledTreeEnvironment>
