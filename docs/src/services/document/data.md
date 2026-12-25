@@ -66,3 +66,6 @@ revisions.documentId -> documents.id
 
 Revision content is serialized JSON stored in a text column. Revisions are hard-deleted, and
 deleting a document cascades to its revisions. See [flows](./flows) for commit and deletion behavior.
+
+Template insertion reads the latest revision of the template note by `createdAt` descending,
+then `id` descending to break ties. The lookup returns no content if the note has never been committed.
