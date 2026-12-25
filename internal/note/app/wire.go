@@ -8,6 +8,8 @@ var ProviderSetCommand = wire.NewSet(
 	ProvideCmds,
 
 	ProvideChangeWorkspaceSlugHandler,
+	ProvideChangeFolderIconHandler,
+	ProvideChangeNoteIconHandler,
 	ProvideCreateFolderHandler,
 	ProvideCreateNoteHandler,
 	ProvideCreateWorkspaceHandler,

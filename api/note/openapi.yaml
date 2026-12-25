@@ -32,6 +32,8 @@ paths:
     $ref: ./paths/folders.yaml
   /note/folders/{folderId}:
     $ref: ./paths/folders_{folderId}.yaml
+  /note/folders/{folderId}/icon:
+    $ref: ./paths/folders_{folderId}_icon.yaml
   /note/folders/{folderId}/rename:
     $ref: ./paths/folders_{folderId}_rename.yaml
 
@@ -41,6 +43,8 @@ paths:
     $ref: ./paths/notes_{noteId}.yaml
   /note/notes/{noteId}/graph:
     $ref: ./paths/notes_{noteId}_graph.yaml
+  /note/notes/{noteId}/icon:
+    $ref: ./paths/notes_{noteId}_icon.yaml
   /note/notes/{noteId}/links:
     $ref: ./paths/notes_{noteId}_links.yaml
   /note/notes/{noteId}/publish:

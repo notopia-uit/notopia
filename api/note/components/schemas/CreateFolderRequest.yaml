@@ -10,6 +10,5 @@ properties:
     $ref: ./Folder.yaml#/properties/workspaceId
 required:
   - name
-  - icon
   - parentId
   - workspaceId

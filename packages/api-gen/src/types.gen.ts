@@ -235,7 +235,7 @@ export type NoteWorkspaceId = string;
 
 export type NoteCreateFolderRequest = {
     name: NoteName;
-    icon: NoteIcon;
+    icon?: NoteIcon;
     parentId: NoteParentId;
     workspaceId: NoteWorkspaceId;
 };
@@ -268,7 +268,7 @@ export type NoteFolderId = string;
 
 export type NoteCreateNoteRequest = {
     name: NoteName2;
-    icon: NoteIcon2;
+    icon?: NoteIcon2;
     folderId: NoteFolderId;
 };
 
@@ -1682,6 +1682,49 @@ export type PermanentlyDeleteFolderResponses = {
 
 export type PermanentlyDeleteFolderResponse = PermanentlyDeleteFolderResponses[keyof PermanentlyDeleteFolderResponses];
 
+export type ChangeFolderIconData = {
+    body: {
+        icon: NoteIcon;
+    };
+    path: {
+        folderId: NoteId;
+    };
+    query?: never;
+    url: '/note/folders/{folderId}/icon';
+};
+
+export type ChangeFolderIconErrors = {
+    /**
+     * Bad Request Error response
+     */
+    400: NoteError;
+    /**
+     * Unauthorized Error response
+     */
+    401: {
+        [key: string]: unknown;
+    };
+    /**
+     * Not Found Error response
+     */
+    404: NoteError;
+    /**
+     * Internal Server Error response
+     */
+    500: NoteError;
+};
+
+export type ChangeFolderIconError = ChangeFolderIconErrors[keyof ChangeFolderIconErrors];
+
+export type ChangeFolderIconResponses = {
+    /**
+     * Folder icon changed successfully
+     */
+    204: void;
+};
+
+export type ChangeFolderIconResponse = ChangeFolderIconResponses[keyof ChangeFolderIconResponses];
+
 export type RenameFolderData = {
     body: {
         name: NoteName;
@@ -1904,6 +1947,49 @@ export type GetNoteGraphResponses = {
 };
 
 export type GetNoteGraphResponse = GetNoteGraphResponses[keyof GetNoteGraphResponses];
+
+export type ChangeNoteIconData = {
+    body: {
+        icon: NoteIcon2;
+    };
+    path: {
+        noteId: NoteId2;
+    };
+    query?: never;
+    url: '/note/notes/{noteId}/icon';
+};
+
+export type ChangeNoteIconErrors = {
+    /**
+     * Bad Request Error response
+     */
+    400: NoteError;
+    /**
+     * Unauthorized Error response
+     */
+    401: {
+        [key: string]: unknown;
+    };
+    /**
+     * Not Found Error response
+     */
+    404: NoteError;
+    /**
+     * Internal Server Error response
+     */
+    500: NoteError;
+};
+
+export type ChangeNoteIconError = ChangeNoteIconErrors[keyof ChangeNoteIconErrors];
+
+export type ChangeNoteIconResponses = {
+    /**
+     * Note icon changed successfully
+     */
+    204: void;
+};
+
+export type ChangeNoteIconResponse = ChangeNoteIconResponses[keyof ChangeNoteIconResponses];
 
 export type GetNoteLinksData = {
     body?: never;

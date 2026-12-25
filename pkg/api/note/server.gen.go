@@ -24,6 +24,9 @@ type ServerInterface interface {
 	// PermanentlyDeleteFolder Permanently delete folder
 	// (DELETE /note/folders/{folderId})
 	PermanentlyDeleteFolder(c *gin.Context, folderId FolderIdPath)
+	// ChangeFolderIcon Change folder icon
+	// (POST /note/folders/{folderId}/icon)
+	ChangeFolderIcon(c *gin.Context, folderId FolderIdPath)
 	// RenameFolder Rename folder
 	// (POST /note/folders/{folderId}/rename)
 	RenameFolder(c *gin.Context, folderId FolderIdPath)
@@ -39,6 +42,9 @@ type ServerInterface interface {
 	// GetNoteGraph Get note graph
 	// (GET /note/notes/{noteId}/graph)
 	GetNoteGraph(c *gin.Context, noteId NoteIdPath, params GetNoteGraphParams)
+	// ChangeNoteIcon Change note icon
+	// (POST /note/notes/{noteId}/icon)
+	ChangeNoteIcon(c *gin.Context, noteId NoteIdPath)
 	// GetNoteLinks Get note links
 	// (GET /note/notes/{noteId}/links)
 	GetNoteLinks(c *gin.Context, noteId NoteIdPath, params GetNoteLinksParams)
@@ -181,6 +187,31 @@ func (siw *ServerInterfaceWrapper) PermanentlyDeleteFolder(c *gin.Context) {
 	siw.Handler.PermanentlyDeleteFolder(c, folderId)
 }
 
+// ChangeFolderIcon operation middleware
+func (siw *ServerInterfaceWrapper) ChangeFolderIcon(c *gin.Context) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "folderId" -------------
+	var folderId FolderIdPath
+
+	err = runtime.BindStyledParameterWithOptions("simple", "folderId", c.Param("folderId"), &folderId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandler(c, fmt.Errorf("Invalid format for parameter folderId: %w", err), http.StatusBadRequest)
+		return
+	}
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		middleware(c)
+		if c.IsAborted() {
+			return
+		}
+	}
+
+	siw.Handler.ChangeFolderIcon(c, folderId)
+}
+
 // RenameFolder operation middleware
 func (siw *ServerInterfaceWrapper) RenameFolder(c *gin.Context) {
 
@@ -314,6 +345,31 @@ func (siw *ServerInterfaceWrapper) GetNoteGraph(c *gin.Context) {
 	}
 
 	siw.Handler.GetNoteGraph(c, noteId, params)
+}
+
+// ChangeNoteIcon operation middleware
+func (siw *ServerInterfaceWrapper) ChangeNoteIcon(c *gin.Context) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "noteId" -------------
+	var noteId NoteIdPath
+
+	err = runtime.BindStyledParameterWithOptions("simple", "noteId", c.Param("noteId"), &noteId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandler(c, fmt.Errorf("Invalid format for parameter noteId: %w", err), http.StatusBadRequest)
+		return
+	}
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		middleware(c)
+		if c.IsAborted() {
+			return
+		}
+	}
+
+	siw.Handler.ChangeNoteIcon(c, noteId)
 }
 
 // GetNoteLinks operation middleware
@@ -1206,11 +1262,13 @@ func RegisterHandlersWithOptions(router gin.IRouter, si ServerInterface, options
 
 	router.POST(options.BaseURL+"/note/folders", wrapper.CreateFolder)
 	router.DELETE(options.BaseURL+"/note/folders/:folderId", wrapper.PermanentlyDeleteFolder)
+	router.POST(options.BaseURL+"/note/folders/:folderId/icon", wrapper.ChangeFolderIcon)
 	router.POST(options.BaseURL+"/note/folders/:folderId/rename", wrapper.RenameFolder)
 	router.POST(options.BaseURL+"/note/notes", wrapper.CreateNote)
 	router.DELETE(options.BaseURL+"/note/notes/:noteId", wrapper.PermanentlyDeleteNote)
 	router.GET(options.BaseURL+"/note/notes/:noteId", wrapper.GetNote)
 	router.GET(options.BaseURL+"/note/notes/:noteId/graph", wrapper.GetNoteGraph)
+	router.POST(options.BaseURL+"/note/notes/:noteId/icon", wrapper.ChangeNoteIcon)
 	router.GET(options.BaseURL+"/note/notes/:noteId/links", wrapper.GetNoteLinks)
 	router.POST(options.BaseURL+"/note/notes/:noteId/publish", wrapper.PublishNote)
 	router.POST(options.BaseURL+"/note/notes/:noteId/rename", wrapper.RenameNote)
@@ -1413,6 +1471,81 @@ type PermanentlyDeleteFolder500JSONResponse struct {
 }
 
 func (response PermanentlyDeleteFolder500JSONResponse) VisitPermanentlyDeleteFolderResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.InternalServerErrorJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(500)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ChangeFolderIconRequestObject struct {
+	FolderId FolderIdPath `json:"folderId"`
+	Body     *ChangeFolderIconJSONRequestBody
+}
+
+type ChangeFolderIconResponseObject interface {
+	VisitChangeFolderIconResponse(w http.ResponseWriter) error
+}
+
+type ChangeFolderIcon204Response struct {
+}
+
+func (response ChangeFolderIcon204Response) VisitChangeFolderIconResponse(w http.ResponseWriter) error {
+	w.WriteHeader(204)
+	return nil
+}
+
+type ChangeFolderIcon400JSONResponse struct{ BadRequestErrorJSONResponse }
+
+func (response ChangeFolderIcon400JSONResponse) VisitChangeFolderIconResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.BadRequestErrorJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(400)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ChangeFolderIcon401JSONResponse struct{ UnauthorizedErrorJSONResponse }
+
+func (response ChangeFolderIcon401JSONResponse) VisitChangeFolderIconResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.UnauthorizedErrorJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(401)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ChangeFolderIcon404JSONResponse struct{ NotFoundErrorJSONResponse }
+
+func (response ChangeFolderIcon404JSONResponse) VisitChangeFolderIconResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.NotFoundErrorJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(404)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ChangeFolderIcon500JSONResponse struct {
+	InternalServerErrorJSONResponse
+}
+
+func (response ChangeFolderIcon500JSONResponse) VisitChangeFolderIconResponse(w http.ResponseWriter) error {
 
 	var buf bytes.Buffer
 	if err := runtime.JSONMarshalWrite(&buf, response.InternalServerErrorJSONResponse); err != nil {
@@ -1867,6 +2000,81 @@ func (response GetNoteGraph503JSONResponse) VisitGetNoteGraphResponse(w http.Res
 	}
 	w.Header().Set("Content-Type", "application/json")
 	w.WriteHeader(503)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ChangeNoteIconRequestObject struct {
+	NoteId NoteIdPath `json:"noteId"`
+	Body   *ChangeNoteIconJSONRequestBody
+}
+
+type ChangeNoteIconResponseObject interface {
+	VisitChangeNoteIconResponse(w http.ResponseWriter) error
+}
+
+type ChangeNoteIcon204Response struct {
+}
+
+func (response ChangeNoteIcon204Response) VisitChangeNoteIconResponse(w http.ResponseWriter) error {
+	w.WriteHeader(204)
+	return nil
+}
+
+type ChangeNoteIcon400JSONResponse struct{ BadRequestErrorJSONResponse }
+
+func (response ChangeNoteIcon400JSONResponse) VisitChangeNoteIconResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.BadRequestErrorJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(400)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ChangeNoteIcon401JSONResponse struct{ UnauthorizedErrorJSONResponse }
+
+func (response ChangeNoteIcon401JSONResponse) VisitChangeNoteIconResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.UnauthorizedErrorJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(401)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ChangeNoteIcon404JSONResponse struct{ NotFoundErrorJSONResponse }
+
+func (response ChangeNoteIcon404JSONResponse) VisitChangeNoteIconResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.NotFoundErrorJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(404)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ChangeNoteIcon500JSONResponse struct {
+	InternalServerErrorJSONResponse
+}
+
+func (response ChangeNoteIcon500JSONResponse) VisitChangeNoteIconResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.InternalServerErrorJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(500)
 	_, err := buf.WriteTo(w)
 	return err
 }
@@ -4405,6 +4613,9 @@ type StrictServerInterface interface {
 	// PermanentlyDeleteFolder Permanently delete folder
 	// (DELETE /note/folders/{folderId})
 	PermanentlyDeleteFolder(ctx context.Context, request PermanentlyDeleteFolderRequestObject) (PermanentlyDeleteFolderResponseObject, error)
+	// ChangeFolderIcon Change folder icon
+	// (POST /note/folders/{folderId}/icon)
+	ChangeFolderIcon(ctx context.Context, request ChangeFolderIconRequestObject) (ChangeFolderIconResponseObject, error)
 	// RenameFolder Rename folder
 	// (POST /note/folders/{folderId}/rename)
 	RenameFolder(ctx context.Context, request RenameFolderRequestObject) (RenameFolderResponseObject, error)
@@ -4420,6 +4631,9 @@ type StrictServerInterface interface {
 	// GetNoteGraph Get note graph
 	// (GET /note/notes/{noteId}/graph)
 	GetNoteGraph(ctx context.Context, request GetNoteGraphRequestObject) (GetNoteGraphResponseObject, error)
+	// ChangeNoteIcon Change note icon
+	// (POST /note/notes/{noteId}/icon)
+	ChangeNoteIcon(ctx context.Context, request ChangeNoteIconRequestObject) (ChangeNoteIconResponseObject, error)
 	// GetNoteLinks Get note links
 	// (GET /note/notes/{noteId}/links)
 	GetNoteLinks(ctx context.Context, request GetNoteLinksRequestObject) (GetNoteLinksResponseObject, error)
@@ -4643,6 +4857,50 @@ func (sh *strictHandler) PermanentlyDeleteFolder(ctx *gin.Context, folderId Fold
 	}
 }
 
+// ChangeFolderIcon operation middleware
+func (sh *strictHandler) ChangeFolderIcon(ctx *gin.Context, folderId FolderIdPath) {
+	var request ChangeFolderIconRequestObject
+
+	request.FolderId = folderId
+
+	var body ChangeFolderIconJSONRequestBody
+	var err error
+	// A request validator built on kin-openapi's openapi3filter with
+	// KeepValidatedValue leaves the value it validated on the body. Bind
+	// that value, matching member names exactly, so the handler receives
+	// what was validated instead of a second, case-insensitive decode.
+	if vb, ok := ctx.Request.Body.(interface{ ValidatedValue() any }); !ok || runtime.BindJSONValue(vb.ValidatedValue(), &body) != nil {
+		err = ctx.ShouldBindJSON(&body)
+	} else if binding.Validator != nil {
+		// ShouldBindJSON runs the struct validator after decoding; keep that.
+		err = binding.Validator.ValidateStruct(&body)
+	}
+	if err != nil {
+		sh.options.RequestErrorHandlerFunc(ctx, err)
+		return
+	}
+	request.Body = &body
+
+	handler := func(ctx *gin.Context, request any) (any, error) {
+		return sh.ssi.ChangeFolderIcon(ctx, request.(ChangeFolderIconRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "ChangeFolderIcon")
+	}
+
+	response, err := handler(ctx, request)
+
+	if err != nil {
+		sh.options.HandlerErrorFunc(ctx, err)
+	} else if validResponse, ok := response.(ChangeFolderIconResponseObject); ok {
+		if err := validResponse.VisitChangeFolderIconResponse(ctx.Writer); err != nil {
+			sh.options.ResponseErrorHandlerFunc(ctx, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(ctx, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
 // RenameFolder operation middleware
 func (sh *strictHandler) RenameFolder(ctx *gin.Context, folderId FolderIdPath) {
 	var request RenameFolderRequestObject
@@ -4802,6 +5060,50 @@ func (sh *strictHandler) GetNoteGraph(ctx *gin.Context, noteId NoteIdPath, param
 		sh.options.HandlerErrorFunc(ctx, err)
 	} else if validResponse, ok := response.(GetNoteGraphResponseObject); ok {
 		if err := validResponse.VisitGetNoteGraphResponse(ctx.Writer); err != nil {
+			sh.options.ResponseErrorHandlerFunc(ctx, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(ctx, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// ChangeNoteIcon operation middleware
+func (sh *strictHandler) ChangeNoteIcon(ctx *gin.Context, noteId NoteIdPath) {
+	var request ChangeNoteIconRequestObject
+
+	request.NoteId = noteId
+
+	var body ChangeNoteIconJSONRequestBody
+	var err error
+	// A request validator built on kin-openapi's openapi3filter with
+	// KeepValidatedValue leaves the value it validated on the body. Bind
+	// that value, matching member names exactly, so the handler receives
+	// what was validated instead of a second, case-insensitive decode.
+	if vb, ok := ctx.Request.Body.(interface{ ValidatedValue() any }); !ok || runtime.BindJSONValue(vb.ValidatedValue(), &body) != nil {
+		err = ctx.ShouldBindJSON(&body)
+	} else if binding.Validator != nil {
+		// ShouldBindJSON runs the struct validator after decoding; keep that.
+		err = binding.Validator.ValidateStruct(&body)
+	}
+	if err != nil {
+		sh.options.RequestErrorHandlerFunc(ctx, err)
+		return
+	}
+	request.Body = &body
+
+	handler := func(ctx *gin.Context, request any) (any, error) {
+		return sh.ssi.ChangeNoteIcon(ctx, request.(ChangeNoteIconRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "ChangeNoteIcon")
+	}
+
+	response, err := handler(ctx, request)
+
+	if err != nil {
+		sh.options.HandlerErrorFunc(ctx, err)
+	} else if validResponse, ok := response.(ChangeNoteIconResponseObject); ok {
+		if err := validResponse.VisitChangeNoteIconResponse(ctx.Writer); err != nil {
 			sh.options.ResponseErrorHandlerFunc(ctx, err)
 		}
 	} else if response != nil {

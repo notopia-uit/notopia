@@ -8,5 +8,4 @@ properties:
     $ref: ./Note.yaml#/properties/folderId
 required:
   - name
-  - icon
   - folderId

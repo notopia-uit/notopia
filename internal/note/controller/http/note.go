@@ -178,6 +178,30 @@ func (h *StrictHandler) RenameNote(
 	return note.RenameNote204Response{}, nil
 }
 
+func (h *StrictHandler) ChangeNoteIcon(
+	ctx context.Context,
+	request note.ChangeNoteIconRequestObject,
+) (note.ChangeNoteIconResponseObject, error) {
+	user, ok := commonhttp.UserFromContext(ctx)
+	if !ok {
+		return nil, errs.Unauthorized
+	}
+
+	icon, _ := request.Body.Icon.Get()
+
+	cmd := &app.ChangeNoteIcon{
+		ID:     request.NoteId,
+		Icon:   icon,
+		UserID: user.ID,
+	}
+
+	if err := h.App.Cmds.ChangeNoteIcon.Handle(ctx, cmd); err != nil {
+		return nil, err
+	}
+
+	return note.ChangeNoteIcon204Response{}, nil
+}
+
 func (h *StrictHandler) UnpublishNote(
 	ctx context.Context,
 	request note.UnpublishNoteRequestObject,

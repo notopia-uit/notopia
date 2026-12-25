@@ -10,6 +10,8 @@ import (
 const tracerName = "note-app"
 
 type Cmds struct {
+	ChangeFolderIcon                ChangeFolderIconCmd
+	ChangeNoteIcon                  ChangeNoteIconCmd
 	ChangeWorkspaceSlug             ChangeWorkspaceSlugCmd
 	CreateFolder                    CreateFolderCmd
 	CreateNote                      CreateNoteCmd
@@ -39,6 +41,8 @@ func NewCmds(
 	traceProvider trace.TracerProvider,
 	logger *slog.Logger,
 	changeWorkspaceSlugHandler *ChangeWorkspaceSlugHandler,
+	changeFolderIconHandler *ChangeFolderIconHandler,
+	changeNoteIconHandler *ChangeNoteIconHandler,
 	createFolderHandler *CreateFolderHandler,
 	createNoteHandler *CreateNoteHandler,
 	createWorkspaceHandler *CreateWorkspaceHandler,
@@ -67,6 +71,8 @@ func NewCmds(
 		commonhandler.WithLogger(logger),
 	)
 	return &Cmds{
+		ChangeFolderIcon:                d.Cmd(changeFolderIconHandler),
+		ChangeNoteIcon:                  d.Cmd(changeNoteIconHandler),
 		ChangeWorkspaceSlug:             d.Cmd(changeWorkspaceSlugHandler),
 		CreateFolder:                    d.Cmd(createFolderHandler),
 		CreateNote:                      d.Cmd(createNoteHandler),

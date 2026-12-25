@@ -93,3 +93,27 @@ func (h *StrictHandler) RenameFolder(
 
 	return note.RenameFolder204Response{}, nil
 }
+
+func (h *StrictHandler) ChangeFolderIcon(
+	ctx context.Context,
+	request note.ChangeFolderIconRequestObject,
+) (note.ChangeFolderIconResponseObject, error) {
+	user, ok := commonhttp.UserFromContext(ctx)
+	if !ok {
+		return nil, errs.Unauthorized
+	}
+
+	icon, _ := request.Body.Icon.Get()
+
+	cmd := &app.ChangeFolderIcon{
+		ID:     request.FolderId,
+		Icon:   icon,
+		UserID: user.ID,
+	}
+
+	if err := h.App.Cmds.ChangeFolderIcon.Handle(ctx, cmd); err != nil {
+		return nil, err
+	}
+
+	return note.ChangeFolderIcon204Response{}, nil
+}

@@ -179,7 +179,7 @@ export const zNoteWorkspaceId = z.uuid();
 
 export const zNoteCreateFolderRequest = z.object({
     name: zNoteName,
-    icon: zNoteIcon,
+    icon: zNoteIcon.optional(),
     parentId: zNoteParentId,
     workspaceId: zNoteWorkspaceId
 });
@@ -203,7 +203,7 @@ export const zNoteFolderId = z.uuid();
 
 export const zNoteCreateNoteRequest = z.object({
     name: zNoteName2,
-    icon: zNoteIcon2,
+    icon: zNoteIcon2.optional(),
     folderId: zNoteFolderId
 });
 
@@ -1145,6 +1145,19 @@ export const zPermanentlyDeleteFolderPath = z.object({
  */
 export const zPermanentlyDeleteFolderResponse = z.void();
 
+export const zChangeFolderIconBody = z.object({
+    icon: zNoteIcon
+});
+
+export const zChangeFolderIconPath = z.object({
+    folderId: zNoteId
+});
+
+/**
+ * Folder icon changed successfully
+ */
+export const zChangeFolderIconResponse = z.void();
+
 export const zRenameFolderBody = z.object({
     name: zNoteName
 });
@@ -1201,6 +1214,19 @@ export const zGetNoteGraphQuery = z.object({
  * Note graph
  */
 export const zGetNoteGraphResponse = zNoteGraph;
+
+export const zChangeNoteIconBody = z.object({
+    icon: zNoteIcon2
+});
+
+export const zChangeNoteIconPath = z.object({
+    noteId: zNoteId2
+});
+
+/**
+ * Note icon changed successfully
+ */
+export const zChangeNoteIconResponse = z.void();
 
 export const zGetNoteLinksPath = z.object({
     noteId: zNoteId2

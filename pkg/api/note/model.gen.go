@@ -265,7 +265,7 @@ func (e GetWorkspaceTreeParamsSortUpdatedAt) Valid() bool {
 // CreateFolderRequest defines model for CreateFolderRequest.
 type CreateFolderRequest struct {
 	// Icon Examples: 📁
-	Icon nullable.Nullable[Icon] `json:"icon"`
+	Icon nullable.Nullable[Icon] `json:"icon,omitempty"`
 
 	// Name Examples: Work Notes
 	Name Name `json:"name"`
@@ -283,7 +283,7 @@ type CreateNoteRequest struct {
 	FolderId FolderId `json:"folderId"`
 
 	// Icon Examples: 📓
-	Icon nullable.Nullable[Icon2] `json:"icon"`
+	Icon nullable.Nullable[Icon2] `json:"icon,omitempty"`
 
 	// Name Can be empty string when creating but will be set to "Untitled Note" internally
 	//
@@ -866,6 +866,12 @@ type CreateFolderResponse struct {
 	Id *Id `json:"id,omitempty"`
 }
 
+// ChangeFolderIconJSONBody defines body for ChangeFolderIcon for application/json ContentType.
+type ChangeFolderIconJSONBody struct {
+	// Icon Examples: 📁
+	Icon nullable.Nullable[Icon] `json:"icon"`
+}
+
 // RenameFolderJSONBody defines body for RenameFolder for application/json ContentType.
 type RenameFolderJSONBody struct {
 	// Name Examples: Work Notes
@@ -886,6 +892,12 @@ type GetNoteParams struct {
 // GetNoteGraphParams defines parameters for GetNoteGraph.
 type GetNoteGraphParams struct {
 	Depth *int `form:"depth,omitempty" json:"depth,omitempty"`
+}
+
+// ChangeNoteIconJSONBody defines body for ChangeNoteIcon for application/json ContentType.
+type ChangeNoteIconJSONBody struct {
+	// Icon Examples: 📓
+	Icon nullable.Nullable[Icon2] `json:"icon"`
 }
 
 // GetNoteLinksParams defines parameters for GetNoteLinks.
@@ -1018,11 +1030,17 @@ type WorkspaceTreeSort struct {
 // CreateFolderJSONRequestBody defines body for CreateFolder for application/json ContentType.
 type CreateFolderJSONRequestBody = CreateFolderRequest
 
+// ChangeFolderIconJSONRequestBody defines body for ChangeFolderIcon for application/json ContentType.
+type ChangeFolderIconJSONRequestBody ChangeFolderIconJSONBody
+
 // RenameFolderJSONRequestBody defines body for RenameFolder for application/json ContentType.
 type RenameFolderJSONRequestBody RenameFolderJSONBody
 
 // CreateNoteJSONRequestBody defines body for CreateNote for application/json ContentType.
 type CreateNoteJSONRequestBody = CreateNoteRequest
+
+// ChangeNoteIconJSONRequestBody defines body for ChangeNoteIcon for application/json ContentType.
+type ChangeNoteIconJSONRequestBody ChangeNoteIconJSONBody
 
 // RenameNoteJSONRequestBody defines body for RenameNote for application/json ContentType.
 type RenameNoteJSONRequestBody RenameNoteJSONBody

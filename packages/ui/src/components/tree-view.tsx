@@ -6,6 +6,8 @@ import {
   getNoteOptions,
   getWorkspaceTreeOptions,
   showTrashOptions,
+  useChangeFolderIconMutation,
+  useChangeNoteIconMutation,
   useCreateFolderMutation,
   useCreateNoteMutation,
   useMoveWorkspaceItemsMutation,
@@ -21,6 +23,7 @@ import {
   ContextMenuTrigger,
 } from '@notopia-uit/ui/components/shadcn/context-menu';
 import { Input } from '@notopia-uit/ui/components/shadcn/input';
+import { Popover, PopoverContent, PopoverTrigger } from '@notopia-uit/ui/components/shadcn/popover';
 import { Spinner } from '@notopia-uit/ui/components/shadcn/spinner';
 import { useWorkspaceEvents } from '@notopia-uit/ui/contexts/workspace-events-context';
 import { QueryErrorFallback } from '@notopia-uit/ui/hooks/query-error-fallback';
@@ -35,6 +38,7 @@ import {
   Folder,
   FolderOpen,
   FolderPlus,
+  Palette,
   Trash2,
 } from 'lucide-react';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
@@ -50,6 +54,7 @@ import {
 
 import { useMovePreview } from '../contexts/move-preview-context';
 import { useMovePreviewDetails } from '../hooks/use-move-preview-details';
+import { IconPicker } from './icon-picker';
 import { MovePreview } from './move-preview';
 type TreeData = Record<TreeItemIndex, TreeItem<string> & { icon: string | null }>;
 
@@ -300,7 +305,7 @@ const TreeView: React.FC<{ currentWorkspaceId: string; onNavigate: (href: string
         newItems[newNoteId] = {
           index: newNoteId,
           data: variables.body.name,
-          icon: variables.body.icon,
+          icon: variables.body.icon ?? null,
           isFolder: false,
         };
         return newItems;
@@ -338,16 +343,65 @@ const TreeView: React.FC<{ currentWorkspaceId: string; onNavigate: (href: string
         newItems[newFolderId] = {
           index: newFolderId,
           data: variables.body.name,
-          icon: variables.body.icon,
+          icon: variables.body.icon ?? null,
           isFolder: true,
         };
         return newItems;
       });
     },
   });
+
+  const [items, setItems] = useState<TreeData>({});
+
+  const updateItemIcon = useCallback((itemId: TreeItemIndex, icon: string | null) => {
+    setItems((prevItems) => {
+      const item = prevItems[itemId];
+      if (!item) return prevItems;
+      return { ...prevItems, [itemId]: { ...item, icon } };
+    });
+  }, []);
+
+  const { mutate: changeFolderIcon } = useChangeFolderIconMutation({
+    onError: (error) => {
+      showAlert({
+        type: 'error',
+        title: 'Change Icon Failed',
+        message: `${error instanceof Error ? error.message : 'Unknown error'}`,
+      });
+    },
+    onSuccess: (responses, variables) => {
+      updateItemIcon(variables.path.folderId, variables.body.icon);
+    },
+  });
+  const { mutate: changeNoteIcon } = useChangeNoteIconMutation({
+    onError: (error) => {
+      showAlert({
+        type: 'error',
+        title: 'Change Icon Failed',
+        message: `${error instanceof Error ? error.message : 'Unknown error'}`,
+      });
+    },
+    onSuccess: (responses, variables) => {
+      updateItemIcon(variables.path.noteId, variables.body.icon);
+    },
+  });
+
+  const handleChangeIcon = useCallback(
+    (itemId: TreeItemIndex, icon: string | null) => {
+      setIconPickerItemId(null);
+      const item = items[itemId];
+      if (!item) return;
+      if (item.isFolder) {
+        changeFolderIcon({ path: { folderId: String(itemId) }, body: { icon } });
+      } else {
+        changeNoteIcon({ path: { noteId: String(itemId) }, body: { icon } });
+      }
+    },
+    [items, changeFolderIcon, changeNoteIcon]
+  );
   const [viewState, setViewState] = useState<TreeViewState>(viewStateInitial);
   const [search, setSearch] = useState<string | undefined>('');
-  const [items, setItems] = useState<TreeData>({});
+  const [iconPickerItemId, setIconPickerItemId] = useState<TreeItemIndex | null>(null);
   useEffect(() => {
     if (workspaceTreeData) {
       setItems(workspaceTreeData);
@@ -541,7 +595,6 @@ const TreeView: React.FC<{ currentWorkspaceId: string; onNavigate: (href: string
         createFolder({
           body: {
             workspaceId: currentWorkspaceId,
-            icon: '📁',
             name: defaultName,
             parentId: parentId as string,
           },
@@ -550,7 +603,6 @@ const TreeView: React.FC<{ currentWorkspaceId: string; onNavigate: (href: string
         createNote({
           body: {
             folderId: parentId as string,
-            icon: '📝',
             name: defaultName,
           },
         });
@@ -745,22 +797,42 @@ const TreeView: React.FC<{ currentWorkspaceId: string; onNavigate: (href: string
             const rowContent = (
               <>
                 {item.isFolder && arrow}
-                {icon ? (
-                  <span
-                    aria-hidden="true"
-                    className="size-4 shrink-0 overflow-hidden text-center leading-4"
-                  >
-                    {icon}
-                  </span>
-                ) : (
-                  <ItemIcon
-                    aria-hidden="true"
-                    className={cn(
-                      'size-4 shrink-0',
-                      item.isFolder ? 'text-muted-foreground' : 'text-muted-foreground/75'
-                    )}
-                  />
-                )}
+                <Popover
+                  open={iconPickerItemId === item.index}
+                  onOpenChange={(open) => setIconPickerItemId(open ? item.index : null)}
+                >
+                  <PopoverTrigger asChild>
+                    <span
+                      role="button"
+                      aria-label="Change icon"
+                      className="flex size-4 shrink-0 cursor-pointer items-center justify-center"
+                      onClick={(e) => e.stopPropagation()}
+                    >
+                      {icon ? (
+                        <span
+                          aria-hidden="true"
+                          className="size-4 overflow-hidden text-center leading-4"
+                        >
+                          {icon}
+                        </span>
+                      ) : (
+                        <ItemIcon
+                          aria-hidden="true"
+                          className={cn(
+                            'size-4',
+                            item.isFolder ? 'text-muted-foreground' : 'text-muted-foreground/75'
+                          )}
+                        />
+                      )}
+                    </span>
+                  </PopoverTrigger>
+                  <PopoverContent className="w-auto p-3" align="start">
+                    <IconPicker
+                      onSelect={(emoji) => handleChangeIcon(item.index, emoji)}
+                      onClear={() => handleChangeIcon(item.index, null)}
+                    />
+                  </PopoverContent>
+                </Popover>
                 {title}
               </>
             );
@@ -831,6 +903,11 @@ const TreeView: React.FC<{ currentWorkspaceId: string; onNavigate: (href: string
                     <ContextMenuItem onClick={() => handleCreateItem(item.index, true)}>
                       <FolderPlus className="mr-2 size-4" />
                       New Folder
+                    </ContextMenuItem>
+                    <ContextMenuSeparator />
+                    <ContextMenuItem onClick={() => setIconPickerItemId(item.index)}>
+                      <Palette className="mr-2 size-4" />
+                      Change Icon
                     </ContextMenuItem>
                     <ContextMenuSeparator />
                     <ContextMenuItem

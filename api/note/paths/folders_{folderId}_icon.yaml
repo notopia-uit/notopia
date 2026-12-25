@@ -1,0 +1,34 @@
+post:
+  security:
+    - Oauth2:
+        - openid
+    - OIDC:
+        - openid
+  tags:
+    - Folder
+  summary: Change folder icon
+  operationId: changeFolderIcon
+  parameters:
+    - $ref: ../components/parameters/folderIdPath.yaml
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          type: object
+          properties:
+            icon:
+              $ref: ../components/schemas/Folder.yaml#/properties/icon
+          required:
+            - icon
+  responses:
+    204:
+      description: Folder icon changed successfully
+    400:
+      $ref: ../../common/components/responses/BadRequestError.yaml
+    401:
+      $ref: ../../common/components/responses/UnauthorizedError.yaml
+    404:
+      $ref: ../../common/components/responses/NotFoundError.yaml
+    500:
+      $ref: ../../common/components/responses/InternalServerError.yaml
