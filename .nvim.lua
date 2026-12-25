@@ -1,12 +1,12 @@
 local lsp = vim.lsp
 local map = vim.keymap.set
-local root = vim.fn.expand("%:p:h")
+local root = vim.fn.fnamemodify(debug.getinfo(1, "S").source:sub(2), ":p:h")
 local uri_root = vim.uri_from_fname(root)
 local lsp_watchfile = vim.lsp._watchfiles
 
 vim.env.IS_EDITOR = "true"
 
-local project_root = vim.fn.fnamemodify(debug.getinfo(1, "S").source:sub(2), ":p:h")
+local project_root = root
 local sops_group = vim.api.nvim_create_augroup("NotopiaSops", { clear = true })
 local sops_prefix = vim.fs.normalize(project_root .. "/deploy/k8s/clusters") .. "/"
 local sops_keyfile = vim.fn.expand("~/projects/homelab/secret/age.agekey")
@@ -378,9 +378,9 @@ lsp.config("oxlint", {
 	root_dir = function(_, on_dir)
 		on_dir(root)
 	end,
-	settings = {
-		typeAware = false,
-	},
+	before_init = function(params, config)
+		params.initializationOptions = config.init_options
+	end,
 	init_options = {
 		{
 			workspaceUri = string.format("%s/packages/ui", uri_root),
