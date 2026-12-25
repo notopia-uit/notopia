@@ -3908,6 +3908,12 @@ Current OpenCode documentation restricts free-tier chat models to the OpenCode a
 other clients can receive `403` even with a key. Notopia is another client, so use a paid
 model or eligible Go subscription access rather than assuming an OpenCode free model will work.
 
+Go chat models also require a stable `x-opencode-session` header on Chat Completions
+requests; the gateway rejects requests that omit it. The service sends one automatically
+for `*.opencode.ai` base URLs only: the workspace session ID for saved-session assistant
+runs, or a per-generation ID for editor chat. Other providers receive no custom headers.
+See [Where can I use it?](https://opencode.ai/docs/console/go/#where-can-i-use-it).
+
 Older examples use `https://opencode.ai/zen/v1`; use the currently documented inference base
 URL for new configurations. This service does not consume the OpenCode session/server API,
 and its own `/ai` endpoint is not an OpenAI-compatible provider endpoint for OpenCode.
