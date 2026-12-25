@@ -39,13 +39,7 @@
         },
         "doctor": {}
       },
-      "dependsOn": [
-        "^build",
-        {
-          "target": "build",
-          "projects": ["proto"]
-        }
-      ]
+      "dependsOn": ["^build"]
     },
     "run": {
       "continuous": true,
