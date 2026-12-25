@@ -158,7 +158,9 @@ spec:
           spec:
             id: 3
             title: Application logs
-            description: Expand a log entry and choose View trace in Tempo when a trace ID is present. Web startup and stdout messages may not have a trace ID.
+            description:
+              Each entry shows the log body plus its OTLP attributes (handler cmd/query payload), and a trace_id suffix. Expand a log entry and choose View
+              trace in Tempo when a trace ID is present. Web startup and stdout messages may not have a trace ID.
             links: []
             data:
               kind: QueryGroup
@@ -175,8 +177,8 @@ spec:
                         spec:
                           expr:
                             '{exporter="OTLP",job=~"${service:regex}",level=~"(?i)${severity:regex}"} |= ${search:doublequote} | json k8s_namespace=`resources["k8s.namespace.name"]`,
-                            otel_body="body", otel_trace_id="traceid" | k8s_namespace="notopia" | otel_trace_id=~"(?i)(${trace_id:regex})[a-f0-9]*" | __error__=""
-                            | line_format "{{.otel_body}}{{if .otel_trace_id}} trace_id={{.otel_trace_id}}{{end}}"'
+                            otel_body="body", otel_attrs="attributes", otel_trace_id="traceid" | k8s_namespace="notopia" | otel_trace_id=~"(?i)(${trace_id:regex})[a-f0-9]*" | __error__=""
+                            | line_format "{{.otel_body}}{{if .otel_attrs}} {{.otel_attrs}}{{end}}{{if .otel_trace_id}} trace_id={{.otel_trace_id}}{{end}}"'
                           maxLines: 250
                           queryType: range
                       refId: A
