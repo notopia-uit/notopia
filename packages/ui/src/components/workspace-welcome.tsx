@@ -16,8 +16,6 @@ import { FileText, Settings, Users, Zap } from 'lucide-react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 
-import { WorkspaceMembersModal } from './workspace-members-modal';
-
 interface WorkspaceWelcomeProps {
   workspaceId: string;
   workspaceName: string;
@@ -75,14 +73,9 @@ const WorkspaceWelcome = ({
       title: 'Invite Team Members',
       description: 'Collaborate with your team',
       action: (
-        <WorkspaceMembersModal
-          workspaceId={workspaceId}
-          trigger={
-            <Button variant="outline" size="sm" className="w-full">
-              Get Started
-            </Button>
-          }
-        />
+        <Button variant="outline" size="sm" className="w-full" asChild>
+          <Link href={`/workspace/${workspaceId}/settings/members`}>Get Started</Link>
+        </Button>
       ),
     },
     {

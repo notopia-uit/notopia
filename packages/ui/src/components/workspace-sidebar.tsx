@@ -64,7 +64,6 @@ import {
   SidebarRail,
 } from './shadcn/sidebar';
 import TreeView from './tree-view';
-import { WorkspaceMembersModal } from './workspace-members-modal';
 
 const generateSlug = (name: string) => {
   return name
@@ -191,11 +190,6 @@ export function CreateWorkspaceDialog() {
 
 const data = [
   {
-    name: 'Settings',
-    url: (workspaceId: string) => `/workspace/${workspaceId}/settings/general`,
-    icon: Settings2,
-  },
-  {
     name: 'Graph',
     url: (workspaceId: string) => `/workspace/${workspaceId}/graph`,
     icon: Sparkles,
@@ -204,6 +198,11 @@ const data = [
     name: 'Assistant',
     url: (workspaceId: string) => `/workspace/${workspaceId}/assistant`,
     icon: BotMessageSquare,
+  },
+  {
+    name: 'Settings',
+    url: (workspaceId: string) => `/workspace/${workspaceId}/settings/general`,
+    icon: Settings2,
   },
 ];
 
@@ -357,16 +356,7 @@ export default function WorkspaceSideBar({
                 </DropdownMenu>
               </SidebarMenuItem>
             ))}
-            <SidebarMenuItem>
-              <SidebarMenuButton className="text-sidebar-foreground/70">
-                <MoreHorizontal className="text-sidebar-foreground/70" />
-                <span>More</span>
-              </SidebarMenuButton>
-            </SidebarMenuItem>
           </SidebarMenu>
-        </SidebarGroup>
-        <SidebarGroup className="shrink-0 group-data-[collapsible=icon]:hidden">
-          <WorkspaceMembersModal workspaceId={currentWorkspaceId} />
         </SidebarGroup>
       </SidebarContent>
       <SidebarFooter>
