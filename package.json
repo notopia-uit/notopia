@@ -65,7 +65,8 @@
     "uuid": "catalog:",
     "vite": "catalog:",
     "vitest": "catalog:",
-    "yaml": "catalog:"
+    "yaml": "catalog:",
+    "@colbymchenry/codegraph": "catalog:"
   },
   "packageManager": "pnpm@12.14.0"
 }

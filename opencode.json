@@ -32,6 +32,15 @@
           "GRAFANA_SERVICE_ACCOUNT_TOKEN": "{env:GRAFANA_SERVICE_ACCOUNT_TOKEN}"
         },
         "disabled": true
+      },
+      "codegraph": {
+        "type": "local",
+        "command": ["pnpm", "exec", "codegraph", "serve", "--mcp"],
+        "disabled": false,
+        "codemode": false,
+        "environment": {
+          "CODEGRAPH_TELEMETRY": "0"
+        }
       }
     }
   },
