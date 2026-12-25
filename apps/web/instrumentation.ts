@@ -36,10 +36,14 @@ export async function register() {
     const { BatchLogRecordProcessor } = await import('@opentelemetry/sdk-logs');
     registerTelemetry({
       serviceName: 'web',
+      instrumentationConfig: { fetch: { propagateContextUrls: ['*'] } },
       logRecordProcessors: [new BatchLogRecordProcessor({ exporter: new OTLPLogExporter() })],
     });
     return;
   }
 
-  registerTelemetry({ serviceName: 'web' });
+  registerTelemetry({
+    serviceName: 'web',
+    instrumentationConfig: { fetch: { propagateContextUrls: ['*'] } },
+  });
 }
