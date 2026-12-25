@@ -88,6 +88,7 @@ export default function Editor({
           }
           apiUrl={apiUrl}
           onEditorReady={setEditorInstance}
+          showBodyCount
         />
       </NavigationProvider>
 

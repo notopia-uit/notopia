@@ -38,6 +38,7 @@ import { useTheme } from 'next-themes';
 import { forwardRef, useMemo, useCallback, useEffect, useState } from 'react';
 
 import { EditorAiError } from './editor-ai-error';
+import { EditorBodyCount } from './editor-body-count';
 import { InsertTemplateDialog } from './insert-template-dialog';
 import { NoteSuggestionMenu } from './note-suggestion-menu';
 import { Avatar, AvatarImage, AvatarFallback } from './shadcn/avatar';
@@ -57,16 +58,17 @@ interface EditorCoreProps {
   apiUrl: string;
   onEditorReady?: (editor: MyEditor) => void;
   assistantChat?: Chat<UIMessage>;
+  showBodyCount?: boolean;
 }
 
-function EditorStatusBar() {
+function EditorStatusBar({ countEditor }: { countEditor?: MyEditor }) {
   const connection = useHocuspocusConnectionStatus();
   const sync = useHocuspocusSyncStatus();
   const users = useHocuspocusAwareness();
 
   return (
     <TooltipProvider>
-      <div className="bg-background/95 supports-backdrop-filter:bg-background/60 sticky top-0 z-50 flex items-center gap-3 border-b px-4 py-2 backdrop-blur-sm">
+      <div className="bg-background/95 supports-backdrop-filter:bg-background/60 sticky top-0 z-50 flex flex-wrap items-center gap-x-3 gap-y-1 border-b px-4 py-2 backdrop-blur-sm">
         <div className="flex items-center gap-2">
           {connection === 'connected' ? (
             <Badge
@@ -103,6 +105,8 @@ function EditorStatusBar() {
             {sync === 'syncing' ? 'Saving changes...' : 'All changes saved to server'}
           </TooltipContent>
         </Tooltip>
+
+        {countEditor && <EditorBodyCount editor={countEditor} />}
 
         <div className="ml-auto flex items-center gap-2">
           <div className="mr-2 flex -space-x-2">
@@ -143,6 +147,7 @@ export const EditorCore = forwardRef<BlockNoteEditor | null, EditorCoreProps>(fu
     apiUrl,
     onEditorReady,
     assistantChat,
+    showBodyCount,
   },
   ref
 ) {
@@ -285,7 +290,7 @@ export const EditorCore = forwardRef<BlockNoteEditor | null, EditorCoreProps>(fu
 
   return (
     <>
-      <EditorStatusBar />
+      <EditorStatusBar countEditor={showBodyCount ? editor : undefined} />
       <EditorAiError editor={editor} workspaceId={workspaceId} />
       <BlockNoteView
         editor={editor}
