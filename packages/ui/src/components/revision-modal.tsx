@@ -1,6 +1,6 @@
 'use client';
 
-import { Block, BlockNoteEditor } from '@blocknote/core';
+import type { Block, MyEditor } from '@blocknote/core';
 import { useCreateBlockNote } from '@blocknote/react';
 import { BlockNoteView } from '@blocknote/shadcn';
 import {
@@ -34,6 +34,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from 
 import { Input } from './shadcn/input';
 import { ScrollArea } from './shadcn/scroll-area';
 import { Spinner } from './shadcn/spinner';
+import { Tooltip, TooltipContent, TooltipTrigger } from './shadcn/tooltip';
 
 interface Revision {
   id: string;
@@ -55,7 +56,7 @@ function ReadOnlyRevisionEditor({ initialContent }: { initialContent: Block[] })
 interface RevisionModalProps {
   noteId: string;
   workspaceId?: string;
-  currentEditor: BlockNoteEditor | null;
+  currentEditor: MyEditor | null;
 }
 
 export function RevisionModal({ noteId, workspaceId, currentEditor }: RevisionModalProps) {
@@ -112,7 +113,7 @@ export function RevisionModal({ noteId, workspaceId, currentEditor }: RevisionMo
     select: (dto: DocumentRevisionWithContent) => ({
       id: dto.id,
       name: dto.name ?? '',
-      content: dto.content as Block[],
+      content: dto.content,
       createdAt: dto.createdAt.toString(),
     }),
   });
@@ -146,7 +147,7 @@ export function RevisionModal({ noteId, workspaceId, currentEditor }: RevisionMo
     if (!currentEditor || !selectedRevisionData) return;
 
     try {
-      const blocks = selectedRevisionData.content;
+      const blocks = selectedRevisionData.content as MyEditor['document'];
       currentEditor.replaceBlocks(
         currentEditor.document.map((block) => block.id),
         blocks
@@ -271,7 +272,9 @@ export function RevisionModal({ noteId, workspaceId, currentEditor }: RevisionMo
               <div className="min-h-0 flex-1 overflow-y-auto">
                 <div className="p-4">
                   {selectedRevisionData && (
-                    <ReadOnlyRevisionEditor initialContent={selectedRevisionData.content} />
+                    <ReadOnlyRevisionEditor
+                      initialContent={selectedRevisionData.content as Block[]}
+                    />
                   )}
                 </div>
               </div>
@@ -297,12 +300,16 @@ export function RevisionModal({ noteId, workspaceId, currentEditor }: RevisionMo
   return (
     <>
       <Dialog open={open} onOpenChange={handleOpenChange}>
-        <DialogTrigger asChild>
-          <Button variant="outline" size="sm" className="gap-2" title="View version history">
-            <History className="size-4" />
-            History
-          </Button>
-        </DialogTrigger>
+        <Tooltip>
+          <TooltipTrigger asChild>
+            <DialogTrigger asChild>
+              <Button type="button" variant="ghost" size="icon" aria-label="View version history">
+                <History aria-hidden="true" className="size-4" />
+              </Button>
+            </DialogTrigger>
+          </TooltipTrigger>
+          <TooltipContent>View version history</TooltipContent>
+        </Tooltip>
 
         <DialogContent className="flex h-[90vh] w-[95vw] max-w-[1600px] flex-col overflow-hidden p-0 sm:max-w-[1600px]">
           <DialogHeader className="border-b px-6 py-4">

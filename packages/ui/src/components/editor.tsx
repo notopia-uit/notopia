@@ -4,17 +4,18 @@ import '@notopia-uit/lib/yjs';
 import '@notopia-uit/lib/hocuspocus';
 import '@blocknote/core/fonts/inter.css';
 import '@blocknote/shadcn/style.css';
+import type { MyEditor } from '@blocknote/core';
 import { getMyWorkspacesOptions } from '@notopia-uit/api-gen';
 import { NavigationProvider } from '@notopia-uit/ui/contexts/navigation-context';
 import { useEditorState } from '@notopia-uit/ui/hooks/use-editor-state';
 import { getAuthClient } from '@notopia-uit/ui/lib/auth-client';
 import { useQuery } from '@tanstack/react-query';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 
 import { getDeterministicColor } from './../lib/utils/color';
 import { WorkspacePlanInfo } from './billing/plan-access-notice';
 import { EditorCore } from './editor-core';
-import { EditorToolbar } from './editor-toolbar';
+import { EditorToolbar, EditorToolbarActions } from './editor-toolbar';
 import { NoteTitle } from './note-title';
 import { TableOfContents } from './table-of-contents';
 
@@ -40,8 +41,7 @@ export default function Editor({
     [sessionData?.user?.name, sessionData?.user?.id, sessionData?.user?.image]
   );
 
-  const editorRef = useRef<any>(null);
-  const [editorInstance, setEditorInstance] = useState<any>(null);
+  const [editorInstance, setEditorInstance] = useState<MyEditor | null>(null);
   const { isModified, isCommitingDocument, handleSave } = useEditorState(noteId);
 
   const { data: allWorkspaceData } = useQuery({
@@ -64,21 +64,24 @@ export default function Editor({
 
   return (
     <div className="relative min-h-screen">
-      <NoteTitle noteId={noteId} workspaceId={workspaceId} />
-      <EditorToolbar
-        noteId={noteId}
-        workspaceId={workspaceId ?? ''}
-        currentEditor={editorRef.current}
-        onNavigate={onNavigate}
-        isViewer={isViewer}
-        isModified={isModified}
-        isCommitting={isCommitingDocument}
-        onCommit={handleSave}
-      />
+      <div className="sticky top-0 z-40">
+        <NoteTitle noteId={noteId} workspaceId={workspaceId} />
+        <EditorToolbar countEditor={editorInstance ?? undefined}>
+          <EditorToolbarActions
+            noteId={noteId}
+            workspaceId={workspaceId ?? ''}
+            currentEditor={editorInstance}
+            onNavigate={onNavigate}
+            isViewer={isViewer}
+            isModified={isModified}
+            isCommitting={isCommitingDocument}
+            onCommit={handleSave}
+          />
+        </EditorToolbar>
+      </div>
       {!isViewer && <WorkspacePlanInfo workspaceId={workspaceId} area="auto-commit" />}
       <NavigationProvider workspaceId={workspaceId ?? ''} onNavigate={onNavigate}>
         <EditorCore
-          ref={editorRef}
           sessionUser={sessionUser}
           noteId={noteId}
           workspaceId={workspaceId}
@@ -88,7 +91,7 @@ export default function Editor({
           }
           apiUrl={apiUrl}
           onEditorReady={setEditorInstance}
-          showBodyCount
+          showToolbar={false}
         />
       </NavigationProvider>
 

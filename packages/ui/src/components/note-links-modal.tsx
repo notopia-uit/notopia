@@ -1,21 +1,16 @@
 'use client';
 
 import { useGetNoteLinksQuery } from '@notopia-uit/api-gen';
-import { useQueryErrorHandler } from '@notopia-uit/ui/hooks/use-query-error-handler';
 import { QueryErrorFallback } from '@notopia-uit/ui/hooks/query-error-fallback';
+import { useQueryErrorHandler } from '@notopia-uit/ui/hooks/use-query-error-handler';
 import { ArrowUpRight, Link2 } from 'lucide-react';
 import { useState } from 'react';
 
 import { Button } from './shadcn/button';
-import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-  DialogTrigger,
-} from './shadcn/dialog';
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from './shadcn/dialog';
 import { ScrollArea } from './shadcn/scroll-area';
 import { Spinner } from './shadcn/spinner';
+import { Tooltip, TooltipContent, TooltipTrigger } from './shadcn/tooltip';
 
 interface NoteLinksModalProps {
   noteId: string;
@@ -27,12 +22,7 @@ export function NoteLinksModal({ noteId, workspaceId, onNavigate }: NoteLinksMod
   const [open, setOpen] = useState(false);
   const { retry } = useQueryErrorHandler();
 
-  const {
-    data,
-    isPending,
-    isError,
-    error,
-  } = useGetNoteLinksQuery({
+  const { data, isPending, isError, error } = useGetNoteLinksQuery({
     path: { noteId },
     query: { outgoingLinks: true, backlinks: true },
   });
@@ -70,11 +60,11 @@ export function NoteLinksModal({ noteId, workspaceId, onNavigate }: NoteLinksMod
     return (
       <div className="flex flex-col gap-6 p-6">
         <section>
-          <h3 className="mb-3 text-sm font-medium text-muted-foreground">
+          <h3 className="text-muted-foreground mb-3 text-sm font-medium">
             Outgoing Links ({outgoingLinks.length})
           </h3>
           {outgoingLinks.length === 0 ? (
-            <p className="text-sm text-muted-foreground">No outgoing links</p>
+            <p className="text-muted-foreground text-sm">No outgoing links</p>
           ) : (
             <ul className="space-y-1">
               {outgoingLinks.map((link) => (
@@ -93,11 +83,11 @@ export function NoteLinksModal({ noteId, workspaceId, onNavigate }: NoteLinksMod
         </section>
 
         <section>
-          <h3 className="mb-3 text-sm font-medium text-muted-foreground">
+          <h3 className="text-muted-foreground mb-3 text-sm font-medium">
             Backlinks ({backlinks.length})
           </h3>
           {backlinks.length === 0 ? (
-            <p className="text-sm text-muted-foreground">No backlinks</p>
+            <p className="text-muted-foreground text-sm">No backlinks</p>
           ) : (
             <ul className="space-y-1">
               {backlinks.map((link) => (
@@ -120,22 +110,21 @@ export function NoteLinksModal({ noteId, workspaceId, onNavigate }: NoteLinksMod
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
-      <DialogTrigger asChild>
-        <Button
-          variant="ghost"
-          size="icon"
-          aria-label="View note links"
-        >
-          <Link2 className="size-4" />
-        </Button>
-      </DialogTrigger>
+      <Tooltip>
+        <TooltipTrigger asChild>
+          <DialogTrigger asChild>
+            <Button type="button" variant="ghost" size="icon" aria-label="View note links">
+              <Link2 aria-hidden="true" className="size-4" />
+            </Button>
+          </DialogTrigger>
+        </TooltipTrigger>
+        <TooltipContent>View note links</TooltipContent>
+      </Tooltip>
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
           <DialogTitle>Note Links</DialogTitle>
         </DialogHeader>
-        <ScrollArea className="max-h-[60vh]">
-          {content()}
-        </ScrollArea>
+        <ScrollArea className="max-h-[60vh]">{content()}</ScrollArea>
       </DialogContent>
     </Dialog>
   );

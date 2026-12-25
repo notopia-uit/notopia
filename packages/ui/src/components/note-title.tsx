@@ -69,7 +69,7 @@ export function NoteTitle({ noteId, workspaceId, isEditing = true }: NoteTitlePr
   }
 
   return (
-    <div className="bg-background/95 supports-backdrop-filter:bg-background/60 sticky top-0 z-40 border-b px-4 py-3 backdrop-blur-sm">
+    <div className="bg-background/95 supports-backdrop-filter:bg-background/60 border-b px-4 py-3 backdrop-blur-sm">
       <Input
         value={title}
         onChange={handleTitleChange}

@@ -1,6 +1,6 @@
 'use client';
 
-import { type BlockNoteEditor } from '@blocknote/core';
+import type { MyEditor } from '@blocknote/core';
 import { useEffect, useState } from 'react';
 
 import { cn } from './../lib/shadcn/utils';
@@ -13,7 +13,7 @@ type HeadingItem = {
 };
 
 interface TableOfContentsProps {
-  editor: BlockNoteEditor | null;
+  editor: MyEditor | null;
 }
 
 export function TableOfContents({ editor }: TableOfContentsProps) {
@@ -29,8 +29,7 @@ export function TableOfContents({ editor }: TableOfContentsProps) {
     const handleScroll = () => {
       const scrollTop = window.scrollY || document.documentElement.scrollTop;
       const docHeight =
-        document.documentElement.scrollHeight -
-        document.documentElement.clientHeight;
+        document.documentElement.scrollHeight - document.documentElement.clientHeight;
       setCanScroll(docHeight > 0);
       const progress = docHeight > 0 ? scrollTop / docHeight : 0;
       setScrollProgress(progress);
@@ -52,9 +51,7 @@ export function TableOfContents({ editor }: TableOfContentsProps) {
       editor.forEachBlock((block) => {
         if (
           block.type === 'heading' &&
-          (block.props.level === 1 ||
-            block.props.level === 2 ||
-            block.props.level === 3)
+          (block.props.level === 1 || block.props.level === 2 || block.props.level === 3)
         ) {
           const text = block.content
             .filter((c) => c.type === 'text')
@@ -89,9 +86,7 @@ export function TableOfContents({ editor }: TableOfContentsProps) {
   if (!headings.length || !canScroll) return null;
 
   return (
-    <div
-      className="fixed right-5 top-1/2 z-50 -translate-y-1/2"
-    >
+    <div className="fixed top-1/2 right-5 z-50 -translate-y-1/2">
       <Popover open={open} onOpenChange={setOpen}>
         <PopoverTrigger asChild>
           <div
@@ -104,9 +99,7 @@ export function TableOfContents({ editor }: TableOfContentsProps) {
                 key={i}
                 className={cn(
                   'h-1 w-5 rounded-full transition-all duration-200',
-                  i < filledSegments
-                    ? 'bg-foreground/40 scale-115'
-                    : 'bg-foreground/10 scale-100'
+                  i < filledSegments ? 'bg-foreground/40 scale-115' : 'bg-foreground/10 scale-100'
                 )}
               />
             ))}
@@ -130,8 +123,7 @@ export function TableOfContents({ editor }: TableOfContentsProps) {
                 onClick={() => handleClick(heading.id)}
                 className={cn(
                   'hover:bg-accent hover:text-accent-foreground text-foreground/80 w-full truncate rounded-sm px-3 py-1 text-left text-sm transition-colors',
-                  activeId === heading.id &&
-                    'bg-accent text-accent-foreground font-semibold'
+                  activeId === heading.id && 'bg-accent text-accent-foreground font-semibold'
                 )}
                 style={{ paddingLeft: `${12 + (heading.level - 1) * 12}px` }}
               >
