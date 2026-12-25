@@ -54,6 +54,9 @@ migrate-note:
 migrate-billing:
     nx run billing:migrate
 
+migrate-ai:
+    nx run ai:db:migrate
+
 seed-billing: migrate-billing
     nx run billing:seed
 

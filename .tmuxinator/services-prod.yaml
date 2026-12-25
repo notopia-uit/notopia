@@ -14,3 +14,7 @@ windows:
             - mise exec -- nx run document --no-tui --configuration=production
         - search-worker:
             - mise exec -- nx run search-worker --no-tui --configuration=production
+        - billing:
+            - mise exec -- nx run billing --no-tui --configuration=production
+        - ai:
+            - mise exec -- nx run ai --no-tui --configuration=production

@@ -14,3 +14,7 @@ windows:
             - mise exec -- nx run document --no-tui
         - search-worker:
             - mise exec -- nx run search-worker --no-tui
+        - billing:
+            - mise exec -- nx run billing --no-tui
+        - ai:
+            - mise exec -- nx run ai --no-tui
