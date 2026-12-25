@@ -84,14 +84,16 @@ export function NoteSearchModal({ workspaceId, onNavigate }: NoteSearchModalProp
       onOpenChange={handleOpenChange}
       title="Search Notes"
       description="Search for notes in your workspace"
+      className="top-1/2 h-[min(32rem,calc(100dvh-2rem))] w-[calc(100%-2rem)] -translate-y-1/2 sm:max-w-3xl"
     >
-      <Command shouldFilter={false}>
+      <Command shouldFilter={false} className="min-h-0 p-2 [&_[data-slot=input-group]]:h-11!">
         <CommandInput
+          className="text-base"
           placeholder="Search notes..."
           value={query}
           onValueChange={handleQueryChange}
         />
-        <CommandList>
+        <CommandList className="max-h-none min-h-0 flex-1">
           {!meilisearchClient && !isLoading && (
             <div className="text-muted-foreground flex items-center justify-center gap-2 py-6 text-sm">
               <Spinner className="size-4" />
@@ -115,14 +117,18 @@ export function NoteSearchModal({ workspaceId, onNavigate }: NoteSearchModalProp
           {!isLoading && !error && results.length > 0 && (
             <CommandGroup heading="Notes">
               {results.map((note) => (
-                <CommandItem key={note.id} onSelect={() => handleSelect(note.id)}>
+                <CommandItem
+                  key={note.id}
+                  className="gap-3 px-3 py-2.5 text-base"
+                  onSelect={() => handleSelect(note.id)}
+                >
                   <FileText className="mt-0.5 size-4 shrink-0 self-start" />
                   <div className="flex min-w-0 flex-col">
                     <HighlightedText text={note.formattedName ?? note.name} className="truncate" />
                     {note.contentSnippet && (
                       <HighlightedText
                         text={note.contentSnippet}
-                        className="text-muted-foreground line-clamp-2 text-xs"
+                        className="text-muted-foreground line-clamp-2 text-sm"
                       />
                     )}
                   </div>
