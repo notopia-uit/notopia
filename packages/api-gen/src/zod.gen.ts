@@ -111,6 +111,15 @@ export const zShareWorkspaceMemberAddedEvent = z.object({
 
 export const zDocumentId = z.uuid();
 
+/**
+ * BlockNote model
+ */
+export const zDocumentDocumentContent = z.array(z.unknown());
+
+export const zDocumentTemplateContent = z.object({
+    content: zDocumentDocumentContent.optional()
+});
+
 export const zDocumentError = z.object({
     code: z.string(),
     message: z.string(),
@@ -153,11 +162,6 @@ export const zDocumentName = z.string().min(1).max(255).nullable();
  * Who the revision is attributed to. Null for revisions created before authors were recorded
  */
 export const zDocumentAuthorId = z.string().readonly().nullable();
-
-/**
- * BlockNote model
- */
-export const zDocumentDocumentContent = z.array(z.unknown());
 
 export const zDocumentRevisionWithContent = zDocumentRevision.and(z.object({
     name: zDocumentName.optional(),
@@ -388,6 +392,11 @@ export const zNoteTrashedFolder = z.object({
     id: z.uuid(),
     name: z.string().min(1).max(255).readonly(),
     trashed: zNoteTrashed
+});
+
+export const zNoteWorkspaceTemplate = z.object({
+    id: z.uuid(),
+    name: z.string()
 });
 
 export const zNoteUpdatedAt = z.iso.datetime().readonly();
@@ -839,17 +848,17 @@ export const zShareWorkspaceMemberRemovedEventWritable = z.object({
  */
 export const zShareDocumentContentWritable = z.array(z.unknown());
 
+/**
+ * BlockNote model
+ */
+export const zDocumentDocumentContentWritable = z.array(z.unknown());
+
 export const zDocumentCommittedRevisionWritable = z.record(z.string(), z.unknown());
 
 export const zDocumentRevisionWritable = z.object({
     name: z.string().min(1).max(255).nullable(),
     trigger: zDocumentRevisionTrigger
 });
-
-/**
- * BlockNote model
- */
-export const zDocumentDocumentContentWritable = z.array(z.unknown());
 
 export const zDocumentRevisionWithContentWritable = zDocumentRevisionWritable.and(z.object({
     name: zDocumentName.optional(),
@@ -1033,6 +1042,19 @@ export const zAiLimitQuery = z.int().gte(1).lte(100).default(20);
  * Conversation belonging to the path workspace
  */
 export const zAiSessionId2 = z.uuid();
+
+export const zGetTemplateContentPath = z.object({
+    documentId: zDocumentId
+});
+
+export const zGetTemplateContentQuery = z.object({
+    templateNoteId: z.uuid()
+});
+
+/**
+ * Latest committed content, if a revision exists
+ */
+export const zGetTemplateContentResponse = zDocumentTemplateContent;
 
 export const zGetDocumentAttachmentUploadUrlPath = z.object({
     documentId: zDocumentId
@@ -1429,6 +1451,58 @@ export const zShowTrashPath = z.object({
 export const zShowTrashResponse = z.object({
     notes: z.array(zNoteTrashedNote),
     folders: z.array(zNoteTrashedFolder)
+});
+
+export const zClearWorkspaceTemplateFolderPath = z.object({
+    workspaceId: zNoteId3
+});
+
+/**
+ * Template folder cleared
+ */
+export const zClearWorkspaceTemplateFolderResponse = z.void();
+
+export const zGetWorkspaceTemplateFolderPath = z.object({
+    workspaceId: zNoteId3
+});
+
+/**
+ * Current template folder setting
+ */
+export const zGetWorkspaceTemplateFolderResponse = z.object({
+    folderId: z.uuid().optional(),
+    path: z.string().optional(),
+    active: z.boolean()
+});
+
+export const zSetWorkspaceTemplateFolderBody = z.object({
+    path: z.string().min(1)
+});
+
+export const zSetWorkspaceTemplateFolderPath = z.object({
+    workspaceId: zNoteId3
+});
+
+/**
+ * Template folder set
+ */
+export const zSetWorkspaceTemplateFolderResponse = z.void();
+
+export const zListWorkspaceTemplatesPath = z.object({
+    workspaceId: zNoteId3
+});
+
+export const zListWorkspaceTemplatesQuery = z.object({
+    query: z.string().optional(),
+    excludeNoteId: z.uuid().optional()
+});
+
+/**
+ * Active direct notes matching the search and whether the folder is available
+ */
+export const zListWorkspaceTemplatesResponse = z.object({
+    active: z.boolean(),
+    templates: z.array(zNoteWorkspaceTemplate)
 });
 
 export const zTrashWorkspaceItemsBody = z.object({

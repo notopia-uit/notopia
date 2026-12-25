@@ -13,6 +13,7 @@ import (
 	"github.com/gin-gonic/gin"
 	"github.com/gin-gonic/gin/binding"
 	"github.com/oapi-codegen/runtime"
+	openapi_types "github.com/oapi-codegen/runtime/types"
 )
 
 // ServerInterface represents all server handlers.
@@ -110,6 +111,18 @@ type ServerInterface interface {
 	// ShowTrash Show trash
 	// (GET /note/workspaces/{workspaceId}/show-trash)
 	ShowTrash(c *gin.Context, workspaceId WorkspaceIdPath)
+	// ClearWorkspaceTemplateFolder Clear the workspace template folder
+	// (DELETE /note/workspaces/{workspaceId}/template-folder)
+	ClearWorkspaceTemplateFolder(c *gin.Context, workspaceId WorkspaceIdPath)
+	// GetWorkspaceTemplateFolder Get the workspace template folder
+	// (GET /note/workspaces/{workspaceId}/template-folder)
+	GetWorkspaceTemplateFolder(c *gin.Context, workspaceId WorkspaceIdPath)
+	// SetWorkspaceTemplateFolder Set the workspace template folder
+	// (PUT /note/workspaces/{workspaceId}/template-folder)
+	SetWorkspaceTemplateFolder(c *gin.Context, workspaceId WorkspaceIdPath)
+	// ListWorkspaceTemplates Search workspace templates
+	// (GET /note/workspaces/{workspaceId}/templates)
+	ListWorkspaceTemplates(c *gin.Context, workspaceId WorkspaceIdPath, params ListWorkspaceTemplatesParams)
 	// TrashWorkspaceItems Trash workspace's items
 	// (POST /note/workspaces/{workspaceId}/trash-items)
 	TrashWorkspaceItems(c *gin.Context, workspaceId WorkspaceIdPath)
@@ -935,6 +948,125 @@ func (siw *ServerInterfaceWrapper) ShowTrash(c *gin.Context) {
 	siw.Handler.ShowTrash(c, workspaceId)
 }
 
+// ClearWorkspaceTemplateFolder operation middleware
+func (siw *ServerInterfaceWrapper) ClearWorkspaceTemplateFolder(c *gin.Context) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "workspaceId" -------------
+	var workspaceId WorkspaceIdPath
+
+	err = runtime.BindStyledParameterWithOptions("simple", "workspaceId", c.Param("workspaceId"), &workspaceId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandler(c, fmt.Errorf("Invalid format for parameter workspaceId: %w", err), http.StatusBadRequest)
+		return
+	}
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		middleware(c)
+		if c.IsAborted() {
+			return
+		}
+	}
+
+	siw.Handler.ClearWorkspaceTemplateFolder(c, workspaceId)
+}
+
+// GetWorkspaceTemplateFolder operation middleware
+func (siw *ServerInterfaceWrapper) GetWorkspaceTemplateFolder(c *gin.Context) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "workspaceId" -------------
+	var workspaceId WorkspaceIdPath
+
+	err = runtime.BindStyledParameterWithOptions("simple", "workspaceId", c.Param("workspaceId"), &workspaceId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandler(c, fmt.Errorf("Invalid format for parameter workspaceId: %w", err), http.StatusBadRequest)
+		return
+	}
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		middleware(c)
+		if c.IsAborted() {
+			return
+		}
+	}
+
+	siw.Handler.GetWorkspaceTemplateFolder(c, workspaceId)
+}
+
+// SetWorkspaceTemplateFolder operation middleware
+func (siw *ServerInterfaceWrapper) SetWorkspaceTemplateFolder(c *gin.Context) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "workspaceId" -------------
+	var workspaceId WorkspaceIdPath
+
+	err = runtime.BindStyledParameterWithOptions("simple", "workspaceId", c.Param("workspaceId"), &workspaceId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandler(c, fmt.Errorf("Invalid format for parameter workspaceId: %w", err), http.StatusBadRequest)
+		return
+	}
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		middleware(c)
+		if c.IsAborted() {
+			return
+		}
+	}
+
+	siw.Handler.SetWorkspaceTemplateFolder(c, workspaceId)
+}
+
+// ListWorkspaceTemplates operation middleware
+func (siw *ServerInterfaceWrapper) ListWorkspaceTemplates(c *gin.Context) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "workspaceId" -------------
+	var workspaceId WorkspaceIdPath
+
+	err = runtime.BindStyledParameterWithOptions("simple", "workspaceId", c.Param("workspaceId"), &workspaceId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandler(c, fmt.Errorf("Invalid format for parameter workspaceId: %w", err), http.StatusBadRequest)
+		return
+	}
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params ListWorkspaceTemplatesParams
+
+	// ------------- Optional query parameter "query" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "query", c.Request.URL.Query(), &params.Query, runtime.BindQueryParameterOptions{Type: "string", Format: ""})
+	if err != nil {
+		siw.ErrorHandler(c, fmt.Errorf("Invalid format for parameter query: %w", err), http.StatusBadRequest)
+		return
+	}
+
+	// ------------- Optional query parameter "excludeNoteId" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "excludeNoteId", c.Request.URL.Query(), &params.ExcludeNoteId, runtime.BindQueryParameterOptions{Type: "string", Format: "uuid"})
+	if err != nil {
+		siw.ErrorHandler(c, fmt.Errorf("Invalid format for parameter excludeNoteId: %w", err), http.StatusBadRequest)
+		return
+	}
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		middleware(c)
+		if c.IsAborted() {
+			return
+		}
+	}
+
+	siw.Handler.ListWorkspaceTemplates(c, workspaceId, params)
+}
+
 // TrashWorkspaceItems operation middleware
 func (siw *ServerInterfaceWrapper) TrashWorkspaceItems(c *gin.Context) {
 
@@ -1102,6 +1234,10 @@ func RegisterHandlersWithOptions(router gin.IRouter, si ServerInterface, options
 	router.POST(options.BaseURL+"/note/workspaces/:workspaceId/restore-trashed-items", wrapper.RestoreTrashedWorkspaceItems)
 	router.GET(options.BaseURL+"/note/workspaces/:workspaceId/search-token", wrapper.GetWorkspaceSearchToken)
 	router.GET(options.BaseURL+"/note/workspaces/:workspaceId/show-trash", wrapper.ShowTrash)
+	router.DELETE(options.BaseURL+"/note/workspaces/:workspaceId/template-folder", wrapper.ClearWorkspaceTemplateFolder)
+	router.GET(options.BaseURL+"/note/workspaces/:workspaceId/template-folder", wrapper.GetWorkspaceTemplateFolder)
+	router.PUT(options.BaseURL+"/note/workspaces/:workspaceId/template-folder", wrapper.SetWorkspaceTemplateFolder)
+	router.GET(options.BaseURL+"/note/workspaces/:workspaceId/templates", wrapper.ListWorkspaceTemplates)
 	router.POST(options.BaseURL+"/note/workspaces/:workspaceId/trash-items", wrapper.TrashWorkspaceItems)
 	router.GET(options.BaseURL+"/note/workspaces/:workspaceId/tree", wrapper.GetWorkspaceTree)
 	router.POST(options.BaseURL+"/note/workspaces/:workspaceId/unpublish", wrapper.UnpublishWorkspace)
@@ -3692,6 +3828,345 @@ func (response ShowTrash500JSONResponse) VisitShowTrashResponse(w http.ResponseW
 	return err
 }
 
+type ClearWorkspaceTemplateFolderRequestObject struct {
+	WorkspaceId WorkspaceIdPath `json:"workspaceId"`
+}
+
+type ClearWorkspaceTemplateFolderResponseObject interface {
+	VisitClearWorkspaceTemplateFolderResponse(w http.ResponseWriter) error
+}
+
+type ClearWorkspaceTemplateFolder204Response struct {
+}
+
+func (response ClearWorkspaceTemplateFolder204Response) VisitClearWorkspaceTemplateFolderResponse(w http.ResponseWriter) error {
+	w.WriteHeader(204)
+	return nil
+}
+
+type ClearWorkspaceTemplateFolder401JSONResponse struct{ UnauthorizedErrorJSONResponse }
+
+func (response ClearWorkspaceTemplateFolder401JSONResponse) VisitClearWorkspaceTemplateFolderResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.UnauthorizedErrorJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(401)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ClearWorkspaceTemplateFolder403JSONResponse struct{ ForbiddenErrorJSONResponse }
+
+func (response ClearWorkspaceTemplateFolder403JSONResponse) VisitClearWorkspaceTemplateFolderResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.ForbiddenErrorJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(403)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ClearWorkspaceTemplateFolder404JSONResponse struct{ NotFoundErrorJSONResponse }
+
+func (response ClearWorkspaceTemplateFolder404JSONResponse) VisitClearWorkspaceTemplateFolderResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.NotFoundErrorJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(404)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ClearWorkspaceTemplateFolder500JSONResponse struct {
+	InternalServerErrorJSONResponse
+}
+
+func (response ClearWorkspaceTemplateFolder500JSONResponse) VisitClearWorkspaceTemplateFolderResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.InternalServerErrorJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(500)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type GetWorkspaceTemplateFolderRequestObject struct {
+	WorkspaceId WorkspaceIdPath `json:"workspaceId"`
+}
+
+type GetWorkspaceTemplateFolderResponseObject interface {
+	VisitGetWorkspaceTemplateFolderResponse(w http.ResponseWriter) error
+}
+
+type GetWorkspaceTemplateFolder200JSONResponse struct {
+	// Active Examples: true
+	Active bool `json:"active"`
+
+	// FolderId Examples: f2896739-0f0d-4b11-a1db-682f24487090
+	FolderId *openapi_types.UUID `json:"folderId,omitempty"`
+
+	// Path Current workspace-relative path, when resolvable
+	//
+	// Examples: Templates/
+	Path *string `json:"path,omitempty"`
+}
+
+func (response GetWorkspaceTemplateFolder200JSONResponse) VisitGetWorkspaceTemplateFolderResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type GetWorkspaceTemplateFolder401JSONResponse struct{ UnauthorizedErrorJSONResponse }
+
+func (response GetWorkspaceTemplateFolder401JSONResponse) VisitGetWorkspaceTemplateFolderResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.UnauthorizedErrorJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(401)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type GetWorkspaceTemplateFolder403JSONResponse struct{ ForbiddenErrorJSONResponse }
+
+func (response GetWorkspaceTemplateFolder403JSONResponse) VisitGetWorkspaceTemplateFolderResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.ForbiddenErrorJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(403)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type GetWorkspaceTemplateFolder404JSONResponse struct{ NotFoundErrorJSONResponse }
+
+func (response GetWorkspaceTemplateFolder404JSONResponse) VisitGetWorkspaceTemplateFolderResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.NotFoundErrorJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(404)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type GetWorkspaceTemplateFolder500JSONResponse struct {
+	InternalServerErrorJSONResponse
+}
+
+func (response GetWorkspaceTemplateFolder500JSONResponse) VisitGetWorkspaceTemplateFolderResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.InternalServerErrorJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(500)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type SetWorkspaceTemplateFolderRequestObject struct {
+	WorkspaceId WorkspaceIdPath `json:"workspaceId"`
+	Body        *SetWorkspaceTemplateFolderJSONRequestBody
+}
+
+type SetWorkspaceTemplateFolderResponseObject interface {
+	VisitSetWorkspaceTemplateFolderResponse(w http.ResponseWriter) error
+}
+
+type SetWorkspaceTemplateFolder204Response struct {
+}
+
+func (response SetWorkspaceTemplateFolder204Response) VisitSetWorkspaceTemplateFolderResponse(w http.ResponseWriter) error {
+	w.WriteHeader(204)
+	return nil
+}
+
+type SetWorkspaceTemplateFolder400JSONResponse struct{ BadRequestErrorJSONResponse }
+
+func (response SetWorkspaceTemplateFolder400JSONResponse) VisitSetWorkspaceTemplateFolderResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.BadRequestErrorJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(400)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type SetWorkspaceTemplateFolder401JSONResponse struct{ UnauthorizedErrorJSONResponse }
+
+func (response SetWorkspaceTemplateFolder401JSONResponse) VisitSetWorkspaceTemplateFolderResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.UnauthorizedErrorJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(401)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type SetWorkspaceTemplateFolder403JSONResponse struct{ ForbiddenErrorJSONResponse }
+
+func (response SetWorkspaceTemplateFolder403JSONResponse) VisitSetWorkspaceTemplateFolderResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.ForbiddenErrorJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(403)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type SetWorkspaceTemplateFolder404JSONResponse struct{ NotFoundErrorJSONResponse }
+
+func (response SetWorkspaceTemplateFolder404JSONResponse) VisitSetWorkspaceTemplateFolderResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.NotFoundErrorJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(404)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type SetWorkspaceTemplateFolder500JSONResponse struct {
+	InternalServerErrorJSONResponse
+}
+
+func (response SetWorkspaceTemplateFolder500JSONResponse) VisitSetWorkspaceTemplateFolderResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.InternalServerErrorJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(500)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ListWorkspaceTemplatesRequestObject struct {
+	WorkspaceId WorkspaceIdPath `json:"workspaceId"`
+	Params      ListWorkspaceTemplatesParams
+}
+
+type ListWorkspaceTemplatesResponseObject interface {
+	VisitListWorkspaceTemplatesResponse(w http.ResponseWriter) error
+}
+
+type ListWorkspaceTemplates200JSONResponse struct {
+	// Active Examples: true
+	Active    bool                `json:"active"`
+	Templates []WorkspaceTemplate `json:"templates"`
+}
+
+func (response ListWorkspaceTemplates200JSONResponse) VisitListWorkspaceTemplatesResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ListWorkspaceTemplates401JSONResponse struct{ UnauthorizedErrorJSONResponse }
+
+func (response ListWorkspaceTemplates401JSONResponse) VisitListWorkspaceTemplatesResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.UnauthorizedErrorJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(401)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ListWorkspaceTemplates403JSONResponse struct{ ForbiddenErrorJSONResponse }
+
+func (response ListWorkspaceTemplates403JSONResponse) VisitListWorkspaceTemplatesResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.ForbiddenErrorJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(403)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ListWorkspaceTemplates404JSONResponse struct{ NotFoundErrorJSONResponse }
+
+func (response ListWorkspaceTemplates404JSONResponse) VisitListWorkspaceTemplatesResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.NotFoundErrorJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(404)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ListWorkspaceTemplates500JSONResponse struct {
+	InternalServerErrorJSONResponse
+}
+
+func (response ListWorkspaceTemplates500JSONResponse) VisitListWorkspaceTemplatesResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.InternalServerErrorJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(500)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
 type TrashWorkspaceItemsRequestObject struct {
 	WorkspaceId WorkspaceIdPath `json:"workspaceId"`
 	Body        *TrashWorkspaceItemsJSONRequestBody
@@ -4017,6 +4492,18 @@ type StrictServerInterface interface {
 	// ShowTrash Show trash
 	// (GET /note/workspaces/{workspaceId}/show-trash)
 	ShowTrash(ctx context.Context, request ShowTrashRequestObject) (ShowTrashResponseObject, error)
+	// ClearWorkspaceTemplateFolder Clear the workspace template folder
+	// (DELETE /note/workspaces/{workspaceId}/template-folder)
+	ClearWorkspaceTemplateFolder(ctx context.Context, request ClearWorkspaceTemplateFolderRequestObject) (ClearWorkspaceTemplateFolderResponseObject, error)
+	// GetWorkspaceTemplateFolder Get the workspace template folder
+	// (GET /note/workspaces/{workspaceId}/template-folder)
+	GetWorkspaceTemplateFolder(ctx context.Context, request GetWorkspaceTemplateFolderRequestObject) (GetWorkspaceTemplateFolderResponseObject, error)
+	// SetWorkspaceTemplateFolder Set the workspace template folder
+	// (PUT /note/workspaces/{workspaceId}/template-folder)
+	SetWorkspaceTemplateFolder(ctx context.Context, request SetWorkspaceTemplateFolderRequestObject) (SetWorkspaceTemplateFolderResponseObject, error)
+	// ListWorkspaceTemplates Search workspace templates
+	// (GET /note/workspaces/{workspaceId}/templates)
+	ListWorkspaceTemplates(ctx context.Context, request ListWorkspaceTemplatesRequestObject) (ListWorkspaceTemplatesResponseObject, error)
 	// TrashWorkspaceItems Trash workspace's items
 	// (POST /note/workspaces/{workspaceId}/trash-items)
 	TrashWorkspaceItems(ctx context.Context, request TrashWorkspaceItemsRequestObject) (TrashWorkspaceItemsResponseObject, error)
@@ -5081,6 +5568,129 @@ func (sh *strictHandler) ShowTrash(ctx *gin.Context, workspaceId WorkspaceIdPath
 		sh.options.HandlerErrorFunc(ctx, err)
 	} else if validResponse, ok := response.(ShowTrashResponseObject); ok {
 		if err := validResponse.VisitShowTrashResponse(ctx.Writer); err != nil {
+			sh.options.ResponseErrorHandlerFunc(ctx, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(ctx, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// ClearWorkspaceTemplateFolder operation middleware
+func (sh *strictHandler) ClearWorkspaceTemplateFolder(ctx *gin.Context, workspaceId WorkspaceIdPath) {
+	var request ClearWorkspaceTemplateFolderRequestObject
+
+	request.WorkspaceId = workspaceId
+
+	handler := func(ctx *gin.Context, request any) (any, error) {
+		return sh.ssi.ClearWorkspaceTemplateFolder(ctx, request.(ClearWorkspaceTemplateFolderRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "ClearWorkspaceTemplateFolder")
+	}
+
+	response, err := handler(ctx, request)
+
+	if err != nil {
+		sh.options.HandlerErrorFunc(ctx, err)
+	} else if validResponse, ok := response.(ClearWorkspaceTemplateFolderResponseObject); ok {
+		if err := validResponse.VisitClearWorkspaceTemplateFolderResponse(ctx.Writer); err != nil {
+			sh.options.ResponseErrorHandlerFunc(ctx, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(ctx, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// GetWorkspaceTemplateFolder operation middleware
+func (sh *strictHandler) GetWorkspaceTemplateFolder(ctx *gin.Context, workspaceId WorkspaceIdPath) {
+	var request GetWorkspaceTemplateFolderRequestObject
+
+	request.WorkspaceId = workspaceId
+
+	handler := func(ctx *gin.Context, request any) (any, error) {
+		return sh.ssi.GetWorkspaceTemplateFolder(ctx, request.(GetWorkspaceTemplateFolderRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "GetWorkspaceTemplateFolder")
+	}
+
+	response, err := handler(ctx, request)
+
+	if err != nil {
+		sh.options.HandlerErrorFunc(ctx, err)
+	} else if validResponse, ok := response.(GetWorkspaceTemplateFolderResponseObject); ok {
+		if err := validResponse.VisitGetWorkspaceTemplateFolderResponse(ctx.Writer); err != nil {
+			sh.options.ResponseErrorHandlerFunc(ctx, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(ctx, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// SetWorkspaceTemplateFolder operation middleware
+func (sh *strictHandler) SetWorkspaceTemplateFolder(ctx *gin.Context, workspaceId WorkspaceIdPath) {
+	var request SetWorkspaceTemplateFolderRequestObject
+
+	request.WorkspaceId = workspaceId
+
+	var body SetWorkspaceTemplateFolderJSONRequestBody
+	var err error
+	// A request validator built on kin-openapi's openapi3filter with
+	// KeepValidatedValue leaves the value it validated on the body. Bind
+	// that value, matching member names exactly, so the handler receives
+	// what was validated instead of a second, case-insensitive decode.
+	if vb, ok := ctx.Request.Body.(interface{ ValidatedValue() any }); !ok || runtime.BindJSONValue(vb.ValidatedValue(), &body) != nil {
+		err = ctx.ShouldBindJSON(&body)
+	} else if binding.Validator != nil {
+		// ShouldBindJSON runs the struct validator after decoding; keep that.
+		err = binding.Validator.ValidateStruct(&body)
+	}
+	if err != nil {
+		sh.options.RequestErrorHandlerFunc(ctx, err)
+		return
+	}
+	request.Body = &body
+
+	handler := func(ctx *gin.Context, request any) (any, error) {
+		return sh.ssi.SetWorkspaceTemplateFolder(ctx, request.(SetWorkspaceTemplateFolderRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "SetWorkspaceTemplateFolder")
+	}
+
+	response, err := handler(ctx, request)
+
+	if err != nil {
+		sh.options.HandlerErrorFunc(ctx, err)
+	} else if validResponse, ok := response.(SetWorkspaceTemplateFolderResponseObject); ok {
+		if err := validResponse.VisitSetWorkspaceTemplateFolderResponse(ctx.Writer); err != nil {
+			sh.options.ResponseErrorHandlerFunc(ctx, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(ctx, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// ListWorkspaceTemplates operation middleware
+func (sh *strictHandler) ListWorkspaceTemplates(ctx *gin.Context, workspaceId WorkspaceIdPath, params ListWorkspaceTemplatesParams) {
+	var request ListWorkspaceTemplatesRequestObject
+
+	request.WorkspaceId = workspaceId
+	request.Params = params
+
+	handler := func(ctx *gin.Context, request any) (any, error) {
+		return sh.ssi.ListWorkspaceTemplates(ctx, request.(ListWorkspaceTemplatesRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "ListWorkspaceTemplates")
+	}
+
+	response, err := handler(ctx, request)
+
+	if err != nil {
+		sh.options.HandlerErrorFunc(ctx, err)
+	} else if validResponse, ok := response.(ListWorkspaceTemplatesResponseObject); ok {
+		if err := validResponse.VisitListWorkspaceTemplatesResponse(ctx.Writer); err != nil {
 			sh.options.ResponseErrorHandlerFunc(ctx, err)
 		}
 	} else if response != nil {

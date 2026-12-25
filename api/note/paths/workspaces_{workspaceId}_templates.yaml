@@ -1,0 +1,42 @@
+get:
+  security:
+    - Oauth2: [openid]
+    - OIDC: [openid]
+  tags: [Workspace]
+  summary: Search workspace templates
+  operationId: listWorkspaceTemplates
+  parameters:
+    - $ref: ../components/parameters/workspaceIdPath.yaml
+    - in: query
+      name: query
+      schema:
+        type: string
+    - in: query
+      name: excludeNoteId
+      schema:
+        type: string
+        format: uuid
+  responses:
+    200:
+      description: Active direct notes matching the search and whether the folder is available
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [active, templates]
+            properties:
+              active:
+                type: boolean
+                examples: [true]
+              templates:
+                type: array
+                items:
+                  $ref: ../components/schemas/WorkspaceTemplate.yaml
+    401:
+      $ref: ../../common/components/responses/UnauthorizedError.yaml
+    403:
+      $ref: ../../common/components/responses/ForbiddenError.yaml
+    404:
+      $ref: ../../common/components/responses/NotFoundError.yaml
+    500:
+      $ref: ../../common/components/responses/InternalServerError.yaml

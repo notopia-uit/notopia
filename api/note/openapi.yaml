@@ -87,6 +87,10 @@ paths:
     $ref: ./paths/workspaces_{workspaceId}_search-token.yaml
   /note/workspaces/{workspaceId}/show-trash:
     $ref: ./paths/workspaces_{workspaceId}_show-trash.yaml
+  /note/workspaces/{workspaceId}/template-folder:
+    $ref: ./paths/workspaces_{workspaceId}_template-folder.yaml
+  /note/workspaces/{workspaceId}/templates:
+    $ref: ./paths/workspaces_{workspaceId}_templates.yaml
   /note/workspaces/{workspaceId}/trash-items:
     $ref: ./paths/workspaces_{workspaceId}_trash-items.yaml
   /note/workspaces/{workspaceId}/tree:

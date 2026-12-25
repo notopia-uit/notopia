@@ -82,6 +82,9 @@ export default function Editor({
           noteId={noteId}
           workspaceId={workspaceId}
           isViewer={isViewer}
+          canInsertTemplates={
+            currentWorkspace?.role === 'owner' || currentWorkspace?.role === 'editor'
+          }
           apiUrl={apiUrl}
           onEditorReady={setEditorInstance}
         />

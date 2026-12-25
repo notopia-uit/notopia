@@ -25,6 +25,7 @@ var ProviderSetCommand = wire.NewSet(
 	ProvideRenameFolderHandler,
 	ProvideRenameNoteHandler,
 	ProvideRenameWorkspaceHandler,
+	ProvideSetTemplateFolderHandler,
 	ProvideRestoreTrashedWorkspaceItemsHandler,
 	ProvideTrashWorkspaceItemsHandler,
 	ProvideUnpublishNoteHandler,
@@ -50,6 +51,7 @@ var ProviderSetQuery = wire.NewSet(
 
 	ProvideBatchGetNoteWorkspacesHandler,
 	ProvideCheckWorkspaceSlugExistsHandler,
+	ProvideCheckTemplateInsertionHandler,
 	ProvideGetMyWorkspacesHandler,
 	ProvideGetNoteGraphHandler,
 	ProvideGetNoteLinksHandler,
@@ -59,6 +61,7 @@ var ProviderSetQuery = wire.NewSet(
 	ProvideGetWorkspaceMembersHandler,
 	ProvideGetWorkspaceSearchTokenHandler,
 	ProvideGetWorkspaceTreeHandler,
+	ProvideGetWorkspaceTemplatesHandler,
 	ProvideSearchUsersHandler,
 	ProvideShowTrashHandler,
 )

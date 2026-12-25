@@ -33,11 +33,12 @@ import { useAiTransport } from '@notopia-uit/ui/hooks/use-ai-transport';
 import { useSearchCache } from '@notopia-uit/ui/hooks/use-search-cache';
 import { uploadDocumentAttachment } from '@notopia-uit/ui/lib/actions/upload';
 import type { UIMessage } from 'ai';
-import { CloudCheck, CloudUpload, RefreshCw, Wifi, WifiOff } from 'lucide-react';
+import { CloudCheck, CloudUpload, FilePlus, RefreshCw, Wifi, WifiOff } from 'lucide-react';
 import { useTheme } from 'next-themes';
-import { forwardRef, useMemo, useCallback, useEffect } from 'react';
+import { forwardRef, useMemo, useCallback, useEffect, useState } from 'react';
 
 import { EditorAiError } from './editor-ai-error';
+import { InsertTemplateDialog } from './insert-template-dialog';
 import { NoteSuggestionMenu } from './note-suggestion-menu';
 import { Avatar, AvatarImage, AvatarFallback } from './shadcn/avatar';
 import { Badge } from './shadcn/badge';
@@ -52,6 +53,7 @@ interface EditorCoreProps {
   noteId: string;
   workspaceId?: string;
   isViewer?: boolean;
+  canInsertTemplates?: boolean;
   apiUrl: string;
   onEditorReady?: (editor: MyEditor) => void;
   assistantChat?: Chat<UIMessage>;
@@ -132,7 +134,16 @@ function EditorStatusBar() {
 }
 
 export const EditorCore = forwardRef<BlockNoteEditor | null, EditorCoreProps>(function EditorCore(
-  { sessionUser, noteId, workspaceId, isViewer, apiUrl, onEditorReady, assistantChat },
+  {
+    sessionUser,
+    noteId,
+    workspaceId,
+    isViewer,
+    canInsertTemplates,
+    apiUrl,
+    onEditorReady,
+    assistantChat,
+  },
   ref
 ) {
   const { resolvedTheme } = useTheme();
@@ -140,6 +151,7 @@ export const EditorCore = forwardRef<BlockNoteEditor | null, EditorCoreProps>(fu
   const transport = useAiTransport({ noteId });
   const provider = useHocuspocusProvider();
   const meilisearchClient = useMeilisearch();
+  const [templateAnchor, setTemplateAnchor] = useState<{ noteId: string; blockId: string }>();
 
   const uploadFile = useCallback(
     async (file: File): Promise<string> => {
@@ -245,6 +257,17 @@ export const EditorCore = forwardRef<BlockNoteEditor | null, EditorCoreProps>(fu
         ...(assistantChat ? [] : getAISlashMenuItems(editor)),
         ...getDefaultReactSlashMenuItems(editor),
       ];
+      if (workspaceId && canInsertTemplates && !isViewer) {
+        items.push({
+          title: 'Insert template',
+          onItemClick: () =>
+            setTemplateAnchor({ noteId, blockId: editor.getTextCursorPosition().block.id }),
+          icon: <FilePlus className="size-4" />,
+          subtext: 'Copy blocks from a workspace template',
+          aliases: ['template'],
+          group: 'Templates',
+        });
+      }
       const q = query.trim().toLowerCase();
       if (!q) {
         return Promise.resolve(items);
@@ -257,14 +280,19 @@ export const EditorCore = forwardRef<BlockNoteEditor | null, EditorCoreProps>(fu
         )
       );
     },
-    [editor, assistantChat]
+    [editor, assistantChat, workspaceId, canInsertTemplates, isViewer, noteId]
   );
 
   return (
     <>
       <EditorStatusBar />
       <EditorAiError editor={editor} workspaceId={workspaceId} />
-      <BlockNoteView editor={editor} theme={resolvedTheme as 'light' | 'dark'} editable={!isViewer}>
+      <BlockNoteView
+        editor={editor}
+        theme={resolvedTheme as 'light' | 'dark'}
+        editable={!isViewer}
+        slashMenu={false}
+      >
         {!assistantChat && <AIMenuController />}
 
         <SuggestionMenuController triggerCharacter={'/'} getItems={handleSlashMenuSearch} />
@@ -278,6 +306,16 @@ export const EditorCore = forwardRef<BlockNoteEditor | null, EditorCoreProps>(fu
           onItemClick={(item) => item.onItemClick?.()}
         />
       </BlockNoteView>
+      {workspaceId && canInsertTemplates && !isViewer && templateAnchor?.noteId === noteId && (
+        <InsertTemplateDialog
+          key={`${workspaceId}/${noteId}/${templateAnchor.blockId}`}
+          workspaceId={workspaceId}
+          noteId={noteId}
+          anchorId={templateAnchor.blockId}
+          editor={editor}
+          onClose={() => setTemplateAnchor(undefined)}
+        />
+      )}
     </>
   );
 });

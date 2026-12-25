@@ -152,6 +152,7 @@ func InitializeServer(ctx context.Context) (cli.Runner, func(), error) {
 	renameFolderHandler := app.NewRenameFolderHandler(authorization, unitOfWork)
 	renameNoteHandler := app.NewRenameNoteHandler(authorization, unitOfWork)
 	renameWorkspaceHandler := app.NewRenameWorkspaceHandler(authorization, unitOfWork)
+	setTemplateFolderHandler := app.NewSetTemplateFolderHandler(authorization, unitOfWork)
 	restoreTrashedWorkspaceItemsHandler := app.NewRestoreTrashedWorkspaceItemsHandler(authorization, trashService, unitOfWork)
 	trashWorkspaceItemsHandler := app.NewTrashWorkspaceItemsHandler(authorization, unitOfWork, trashService)
 	unpublishNoteHandler := app.NewUnpublishNoteHandler(pgrepoNote)
@@ -171,7 +172,7 @@ func InitializeServer(ctx context.Context) (cli.Runner, func(), error) {
 		return nil, nil, err
 	}
 	updateWorkspaceMembersHandler := app.NewUpdateWorkspaceMembersHandler(workspaceEventHub, authorization, billing)
-	cmds := app.NewCmds(tracerProvider, logger, changeWorkspaceSlugHandler, createFolderHandler, createNoteHandler, createWorkspaceHandler, deleteWorkspaceHandler, emptyTrashHandler, leaveWorkspaceHandler, moveWorkspaceItemsHandler, permanentlyDeleteFolderHandler, permanentlyDeleteNoteHandler, permanentlyDeleteWorkspaceItemsHandler, publishNoteHandler, publishWorkspaceHandler, purgeExpiredTrashHandler, renameFolderHandler, renameNoteHandler, renameWorkspaceHandler, restoreTrashedWorkspaceItemsHandler, trashWorkspaceItemsHandler, unpublishNoteHandler, unpublishWorkspaceHandler, updateWorkspaceMembersHandler)
+	cmds := app.NewCmds(tracerProvider, logger, changeWorkspaceSlugHandler, createFolderHandler, createNoteHandler, createWorkspaceHandler, deleteWorkspaceHandler, emptyTrashHandler, leaveWorkspaceHandler, moveWorkspaceItemsHandler, permanentlyDeleteFolderHandler, permanentlyDeleteNoteHandler, permanentlyDeleteWorkspaceItemsHandler, publishNoteHandler, publishWorkspaceHandler, purgeExpiredTrashHandler, renameFolderHandler, renameNoteHandler, renameWorkspaceHandler, setTemplateFolderHandler, restoreTrashedWorkspaceItemsHandler, trashWorkspaceItemsHandler, unpublishNoteHandler, unpublishWorkspaceHandler, updateWorkspaceMembersHandler)
 	billingChangedHandler := app.NewBillingChangedHandler(workspaceEventHub, commonconfigIdentity)
 	updateNoteSizeService := domain.NewUpdateNoteSizeService()
 	documentCommittedHandler := app.NewDocumentCommittedHandler(pgrepoNote, updateNoteSizeService)
@@ -225,6 +226,8 @@ func InitializeServer(ctx context.Context) (cli.Runner, func(), error) {
 	batchGetNoteWorkspacesHandler := app.NewBatchGetNoteWorkspacesHandler(notesWorkspaceIDs)
 	checkWorkspaceSlugExists := pgreadmodel.NewCheckWorkspaceSlugExists(queries)
 	checkWorkspaceSlugExistsHandler := app.NewCheckWorkspaceSlugExistsHandler(checkWorkspaceSlugExists)
+	workspaceTemplates := pgreadmodel.NewWorkspaceTemplates(queries)
+	checkTemplateInsertionHandler := app.NewCheckTemplateInsertionHandler(authorization, workspaceTemplates)
 	getWorkspaces := pgreadmodel.NewGetWorkspaces(queries)
 	getMyWorkspacesHandler := app.NewGetMyWorkspacesHandler(authorization, getWorkspaces)
 	noteGraph := pgreadmodel.NewNoteGraph(queries)
@@ -245,10 +248,11 @@ func InitializeServer(ctx context.Context) (cli.Runner, func(), error) {
 	getWorkspaceSearchTokenHandler := app.NewGetWorkspaceSearchTokenHandler(authorization, searchMeilisearch)
 	workspaceTree := pgreadmodel.NewWorkspaceTree(queries)
 	getWorkspaceTreeHandler := app.NewGetWorkspaceTreeHandler(authorization, workspaceTree)
+	getWorkspaceTemplatesHandler := app.NewGetWorkspaceTemplatesHandler(authorization, workspaceTemplates)
 	searchUsersHandler := app.NewSearchUsersHandler(identityAuthentik, authorization)
 	showTrash := pgreadmodel.NewShowTrash(queries)
 	showTrashHandler := app.NewShowTrashHandler(authorization, showTrash)
-	appQueries := app.NewQueries(tracerProvider, logger, batchGetNoteWorkspacesHandler, checkWorkspaceSlugExistsHandler, getMyWorkspacesHandler, getNoteGraphHandler, getNoteHandler, getNoteLinksHandler, getWorkspaceByNoteHandler, getWorkspaceGraphHandler, getWorkspaceBySlugHandler, getWorkspaceMembersHandler, getWorkspaceSearchTokenHandler, getWorkspaceTreeHandler, searchUsersHandler, showTrashHandler)
+	appQueries := app.NewQueries(tracerProvider, logger, batchGetNoteWorkspacesHandler, checkWorkspaceSlugExistsHandler, checkTemplateInsertionHandler, getMyWorkspacesHandler, getNoteGraphHandler, getNoteHandler, getNoteLinksHandler, getWorkspaceByNoteHandler, getWorkspaceGraphHandler, getWorkspaceBySlugHandler, getWorkspaceMembersHandler, getWorkspaceSearchTokenHandler, getWorkspaceTreeHandler, getWorkspaceTemplatesHandler, searchUsersHandler, showTrashHandler)
 	server := &app.Server{
 		Cmds:              cmds,
 		Events:            events,

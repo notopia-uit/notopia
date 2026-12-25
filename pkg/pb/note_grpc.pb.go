@@ -24,6 +24,7 @@ const (
 	NoteService_GetWorkspaceByNote_FullMethodName     = "/note.NoteService/GetWorkspaceByNote"
 	NoteService_BatchGetNoteWorkspaces_FullMethodName = "/note.NoteService/BatchGetNoteWorkspaces"
 	NoteService_GetWorkspaceTree_FullMethodName       = "/note.NoteService/GetWorkspaceTree"
+	NoteService_CheckTemplateInsertion_FullMethodName = "/note.NoteService/CheckTemplateInsertion"
 )
 
 // NoteServiceClient is the client API for NoteService service.
@@ -37,6 +38,7 @@ type NoteServiceClient interface {
 	GetWorkspaceByNote(ctx context.Context, in *GetWorkspaceByNoteRequest, opts ...grpc.CallOption) (*GetWorkspaceByNoteResponse, error)
 	BatchGetNoteWorkspaces(ctx context.Context, in *BatchGetNoteWorkspacesRequest, opts ...grpc.CallOption) (*BatchGetNoteWorkspacesResponse, error)
 	GetWorkspaceTree(ctx context.Context, in *GetWorkspaceTreeRequest, opts ...grpc.CallOption) (*GetWorkspaceTreeResponse, error)
+	CheckTemplateInsertion(ctx context.Context, in *CheckTemplateInsertionRequest, opts ...grpc.CallOption) (*CheckTemplateInsertionResponse, error)
 }
 
 type noteServiceClient struct {
@@ -97,6 +99,16 @@ func (c *noteServiceClient) GetWorkspaceTree(ctx context.Context, in *GetWorkspa
 	return out, nil
 }
 
+func (c *noteServiceClient) CheckTemplateInsertion(ctx context.Context, in *CheckTemplateInsertionRequest, opts ...grpc.CallOption) (*CheckTemplateInsertionResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(CheckTemplateInsertionResponse)
+	err := c.cc.Invoke(ctx, NoteService_CheckTemplateInsertion_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 // NoteServiceServer is the server API for NoteService service.
 // All implementations should embed UnimplementedNoteServiceServer
 // for forward compatibility.
@@ -108,6 +120,7 @@ type NoteServiceServer interface {
 	GetWorkspaceByNote(context.Context, *GetWorkspaceByNoteRequest) (*GetWorkspaceByNoteResponse, error)
 	BatchGetNoteWorkspaces(context.Context, *BatchGetNoteWorkspacesRequest) (*BatchGetNoteWorkspacesResponse, error)
 	GetWorkspaceTree(context.Context, *GetWorkspaceTreeRequest) (*GetWorkspaceTreeResponse, error)
+	CheckTemplateInsertion(context.Context, *CheckTemplateInsertionRequest) (*CheckTemplateInsertionResponse, error)
 }
 
 // UnimplementedNoteServiceServer should be embedded to have
@@ -131,6 +144,9 @@ func (UnimplementedNoteServiceServer) BatchGetNoteWorkspaces(context.Context, *B
 }
 func (UnimplementedNoteServiceServer) GetWorkspaceTree(context.Context, *GetWorkspaceTreeRequest) (*GetWorkspaceTreeResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method GetWorkspaceTree not implemented")
+}
+func (UnimplementedNoteServiceServer) CheckTemplateInsertion(context.Context, *CheckTemplateInsertionRequest) (*CheckTemplateInsertionResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method CheckTemplateInsertion not implemented")
 }
 func (UnimplementedNoteServiceServer) testEmbeddedByValue() {}
 
@@ -242,6 +258,24 @@ func _NoteService_GetWorkspaceTree_Handler(srv interface{}, ctx context.Context,
 	return interceptor(ctx, in, info, handler)
 }
 
+func _NoteService_CheckTemplateInsertion_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(CheckTemplateInsertionRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(NoteServiceServer).CheckTemplateInsertion(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: NoteService_CheckTemplateInsertion_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(NoteServiceServer).CheckTemplateInsertion(ctx, req.(*CheckTemplateInsertionRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 // NoteService_ServiceDesc is the grpc.ServiceDesc for NoteService service.
 // It's only intended for direct use with grpc.RegisterService,
 // and not to be introspected or modified (even as a copy)
@@ -268,6 +302,10 @@ var NoteService_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "GetWorkspaceTree",
 			Handler:    _NoteService_GetWorkspaceTree_Handler,
+		},
+		{
+			MethodName: "CheckTemplateInsertion",
+			Handler:    _NoteService_CheckTemplateInsertion_Handler,
 		},
 	},
 	Streams:  []grpc.StreamDesc{},

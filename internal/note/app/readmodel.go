@@ -88,3 +88,8 @@ type GetNotesWorkspaceIDsReadModel interface {
 type TrashWorkspacesReadModel interface {
 	Handle(ctx context.Context, before time.Time) ([]uuid.UUID, error)
 }
+
+type WorkspaceTemplatesReadModel interface {
+	ReadWorkspaceTemplates(ctx context.Context, query *GetWorkspaceTemplates) (WorkspaceTemplates, error)
+	ReadTemplateInsertion(ctx context.Context, destinationNoteID, templateNoteID uuid.UUID) (workspaceID uuid.UUID, eligible bool, err error)
+}

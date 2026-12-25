@@ -23,6 +23,15 @@ export enum TrashedBy {
   UNRECOGNIZED = -1,
 }
 
+export interface CheckTemplateInsertionRequest {
+  userId: string;
+  destinationNoteId: string;
+  templateNoteId: string;
+}
+
+export interface CheckTemplateInsertionResponse {
+}
+
 export interface Trashed {
   by: TrashedBy;
   at: Date | undefined;
@@ -121,6 +130,109 @@ wrappers[".google.protobuf.Timestamp"] = {
     return new Date(message.seconds * 1000 + message.nanos / 1e6);
   },
 } as any;
+
+function createBaseCheckTemplateInsertionRequest(): CheckTemplateInsertionRequest {
+  return { userId: "", destinationNoteId: "", templateNoteId: "" };
+}
+
+export const CheckTemplateInsertionRequest: MessageFns<CheckTemplateInsertionRequest> = {
+  encode(message: CheckTemplateInsertionRequest, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
+    if (message.userId !== "") {
+      writer.uint32(10).string(message.userId);
+    }
+    if (message.destinationNoteId !== "") {
+      writer.uint32(18).string(message.destinationNoteId);
+    }
+    if (message.templateNoteId !== "") {
+      writer.uint32(26).string(message.templateNoteId);
+    }
+    return writer;
+  },
+
+  decode(input: BinaryReader | Uint8Array, length?: number): CheckTemplateInsertionRequest {
+    const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
+    const previousRecursionDepth = (reader as any).__tsProtoDecodeDepth ?? 0;
+    if (previousRecursionDepth >= 100) {
+      throw new globalThis.Error("protobuf decode recursion limit exceeded");
+    }
+    (reader as any).__tsProtoDecodeDepth = previousRecursionDepth + 1;
+    try {
+      const end = length === undefined ? reader.len : reader.pos + length;
+      const message = createBaseCheckTemplateInsertionRequest();
+      while (reader.pos < end) {
+        const tag = reader.uint32();
+        switch (tag >>> 3) {
+          case 1: {
+            if (tag !== 10) {
+              break;
+            }
+
+            message.userId = reader.string();
+            continue;
+          }
+          case 2: {
+            if (tag !== 18) {
+              break;
+            }
+
+            message.destinationNoteId = reader.string();
+            continue;
+          }
+          case 3: {
+            if (tag !== 26) {
+              break;
+            }
+
+            message.templateNoteId = reader.string();
+            continue;
+          }
+        }
+        if ((tag & 7) === 4 || tag === 0) {
+          break;
+        }
+        reader.skip(tag & 7);
+      }
+      return message;
+    } finally {
+      (reader as any).__tsProtoDecodeDepth = previousRecursionDepth;
+    }
+  },
+};
+
+function createBaseCheckTemplateInsertionResponse(): CheckTemplateInsertionResponse {
+  return {};
+}
+
+export const CheckTemplateInsertionResponse: MessageFns<CheckTemplateInsertionResponse> = {
+  encode(_: CheckTemplateInsertionResponse, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
+    return writer;
+  },
+
+  decode(input: BinaryReader | Uint8Array, length?: number): CheckTemplateInsertionResponse {
+    const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
+    const previousRecursionDepth = (reader as any).__tsProtoDecodeDepth ?? 0;
+    if (previousRecursionDepth >= 100) {
+      throw new globalThis.Error("protobuf decode recursion limit exceeded");
+    }
+    (reader as any).__tsProtoDecodeDepth = previousRecursionDepth + 1;
+    try {
+      const end = length === undefined ? reader.len : reader.pos + length;
+      const message = createBaseCheckTemplateInsertionResponse();
+      while (reader.pos < end) {
+        const tag = reader.uint32();
+        switch (tag >>> 3) {
+        }
+        if ((tag & 7) === 4 || tag === 0) {
+          break;
+        }
+        reader.skip(tag & 7);
+      }
+      return message;
+    } finally {
+      (reader as any).__tsProtoDecodeDepth = previousRecursionDepth;
+    }
+  },
+};
 
 function createBaseTrashed(): Trashed {
   return { by: 0, at: undefined };
@@ -1115,6 +1227,11 @@ export interface NoteServiceClient {
   ): Observable<BatchGetNoteWorkspacesResponse>;
 
   getWorkspaceTree(request: GetWorkspaceTreeRequest, metadata?: Metadata): Observable<GetWorkspaceTreeResponse>;
+
+  checkTemplateInsertion(
+    request: CheckTemplateInsertionRequest,
+    metadata?: Metadata,
+  ): Observable<CheckTemplateInsertionResponse>;
 }
 
 export interface NoteServiceController {
@@ -1149,6 +1266,14 @@ export interface NoteServiceController {
     request: GetWorkspaceTreeRequest,
     metadata?: Metadata,
   ): Promise<GetWorkspaceTreeResponse> | Observable<GetWorkspaceTreeResponse> | GetWorkspaceTreeResponse;
+
+  checkTemplateInsertion(
+    request: CheckTemplateInsertionRequest,
+    metadata?: Metadata,
+  ):
+    | Promise<CheckTemplateInsertionResponse>
+    | Observable<CheckTemplateInsertionResponse>
+    | CheckTemplateInsertionResponse;
 }
 
 export function NoteServiceControllerMethods() {
@@ -1159,6 +1284,7 @@ export function NoteServiceControllerMethods() {
       "getWorkspaceByNote",
       "batchGetNoteWorkspaces",
       "getWorkspaceTree",
+      "checkTemplateInsertion",
     ];
     for (const method of grpcMethods) {
       const descriptor: any = Reflect.getOwnPropertyDescriptor(constructor.prototype, method);
@@ -1232,6 +1358,18 @@ export const NoteServiceService = {
       Buffer.from(GetWorkspaceTreeResponse.encode(value).finish()),
     responseDeserialize: (value: Buffer): GetWorkspaceTreeResponse => GetWorkspaceTreeResponse.decode(value),
   },
+  checkTemplateInsertion: {
+    path: "/note.NoteService/CheckTemplateInsertion" as const,
+    requestStream: false as const,
+    responseStream: false as const,
+    requestSerialize: (value: CheckTemplateInsertionRequest): Buffer =>
+      Buffer.from(CheckTemplateInsertionRequest.encode(value).finish()),
+    requestDeserialize: (value: Buffer): CheckTemplateInsertionRequest => CheckTemplateInsertionRequest.decode(value),
+    responseSerialize: (value: CheckTemplateInsertionResponse): Buffer =>
+      Buffer.from(CheckTemplateInsertionResponse.encode(value).finish()),
+    responseDeserialize: (value: Buffer): CheckTemplateInsertionResponse =>
+      CheckTemplateInsertionResponse.decode(value),
+  },
 } as const;
 
 export interface NoteServiceServer extends UntypedServiceImplementation {
@@ -1242,6 +1380,7 @@ export interface NoteServiceServer extends UntypedServiceImplementation {
   getWorkspaceByNote: handleUnaryCall<GetWorkspaceByNoteRequest, GetWorkspaceByNoteResponse>;
   batchGetNoteWorkspaces: handleUnaryCall<BatchGetNoteWorkspacesRequest, BatchGetNoteWorkspacesResponse>;
   getWorkspaceTree: handleUnaryCall<GetWorkspaceTreeRequest, GetWorkspaceTreeResponse>;
+  checkTemplateInsertion: handleUnaryCall<CheckTemplateInsertionRequest, CheckTemplateInsertionResponse>;
 }
 
 function toTimestamp(date: Date): Timestamp {

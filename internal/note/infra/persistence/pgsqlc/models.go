@@ -148,3 +148,8 @@ type Workspace struct {
 	UpdatedAt time.Time
 	DeletedAt *time.Time
 }
+
+type WorkspaceTemplateFolder struct {
+	WorkspaceID uuid.UUID
+	FolderID    uuid.UUID
+}

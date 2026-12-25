@@ -27,6 +27,7 @@ type Cmds struct {
 	RenameFolder                    RenameFolderCmd
 	RenameNote                      RenameNoteCmd
 	RenameWorkspace                 RenameWorkspaceCmd
+	SetTemplateFolder               SetTemplateFolderCmd
 	RestoreTrashedWorkspaceItems    RestoreTrashedWorkspaceItemsCmd
 	TrashWorkspaceItems             TrashWorkspaceItemsCmd
 	UnpublishNote                   UnpublishNoteCmd
@@ -54,6 +55,7 @@ func NewCmds(
 	renameFolderHandler *RenameFolderHandler,
 	renameNoteHandler *RenameNoteHandler,
 	renameWorkspaceHandler *RenameWorkspaceHandler,
+	setTemplateFolderHandler *SetTemplateFolderHandler,
 	restoreTrashedWorkspaceItemsHandler *RestoreTrashedWorkspaceItemsHandler,
 	trashWorkspaceItemsHandler *TrashWorkspaceItemsHandler,
 	unpublishNoteHandler *UnpublishNoteHandler,
@@ -82,6 +84,7 @@ func NewCmds(
 		RenameFolder:                    d.Cmd(renameFolderHandler),
 		RenameNote:                      d.Cmd(renameNoteHandler),
 		RenameWorkspace:                 d.Cmd(renameWorkspaceHandler),
+		SetTemplateFolder:               d.Cmd(setTemplateFolderHandler),
 		RestoreTrashedWorkspaceItems:    d.Cmd(restoreTrashedWorkspaceItemsHandler),
 		TrashWorkspaceItems:             d.Cmd(trashWorkspaceItemsHandler),
 		UnpublishNote:                   d.Cmd(unpublishNoteHandler),
@@ -95,6 +98,7 @@ var ProvideCmds = NewCmds
 type Queries struct {
 	BatchGetNoteWorkspaces   BatchGetNoteWorkspacesQuery
 	CheckWorkspaceSlugExists CheckWorkspaceSlugExistsQuery
+	CheckTemplateInsertion   CheckTemplateInsertionQuery
 	GetMyWorkspaces          GetMyWorkspacesQuery
 	GetNoteGraph             GetNoteGraphQuery
 	GetNote                  GetNoteQuery
@@ -105,6 +109,7 @@ type Queries struct {
 	GetWorkspaceMembers      GetWorkspaceMembersQuery
 	GetWorkspaceSearchToken  GetWorkspaceSearchTokenQuery
 	GetWorkspaceTree         GetWorkspaceTreeQuery
+	GetWorkspaceTemplates    GetWorkspaceTemplatesQuery
 	SearchUsers              SearchUsersQuery
 	ShowTrash                ShowTrashQuery
 }
@@ -114,6 +119,7 @@ func NewQueries(
 	logger *slog.Logger,
 	batchGetNoteWorkspacesHandler *BatchGetNoteWorkspacesHandler,
 	CheckWorkspaceSlugExistsHandler *CheckWorkspaceSlugExistsHandler,
+	checkTemplateInsertionHandler *CheckTemplateInsertionHandler,
 	GetMyWorkspacesHandler *GetMyWorkspacesHandler,
 	GetNoteGraphHandler *GetNoteGraphHandler,
 	GetNoteHandler *GetNoteHandler,
@@ -124,6 +130,7 @@ func NewQueries(
 	GetWorkspaceMembersHandler *GetWorkspaceMembersHandler,
 	GetWorkspaceSearchTokenHandler *GetWorkspaceSearchTokenHandler,
 	GetWorkspaceTreeHandler *GetWorkspaceTreeHandler,
+	getWorkspaceTemplatesHandler *GetWorkspaceTemplatesHandler,
 	SearchUsersHandler *SearchUsersHandler,
 	ShowTrashHandler *ShowTrashHandler,
 ) *Queries {
@@ -134,6 +141,7 @@ func NewQueries(
 	return &Queries{
 		BatchGetNoteWorkspaces:   d.Query(batchGetNoteWorkspacesHandler),
 		CheckWorkspaceSlugExists: d.Query(CheckWorkspaceSlugExistsHandler),
+		CheckTemplateInsertion:   d.Query(checkTemplateInsertionHandler),
 		GetMyWorkspaces:          d.Query(GetMyWorkspacesHandler),
 		GetNoteGraph:             d.Query(GetNoteGraphHandler),
 		GetNote:                  d.Query(GetNoteHandler),
@@ -144,6 +152,7 @@ func NewQueries(
 		GetWorkspaceMembers:      d.Query(GetWorkspaceMembersHandler),
 		GetWorkspaceSearchToken:  d.Query(GetWorkspaceSearchTokenHandler),
 		GetWorkspaceTree:         d.Query(GetWorkspaceTreeHandler),
+		GetWorkspaceTemplates:    d.Query(getWorkspaceTemplatesHandler),
 		SearchUsers:              d.Query(SearchUsersHandler),
 		ShowTrash:                d.Query(ShowTrashHandler),
 	}

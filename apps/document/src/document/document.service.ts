@@ -186,6 +186,15 @@ export class DocumentService {
     return latest?.id ?? null;
   }
 
+  async getLatestCommittedContent(documentId: string) {
+    const latest = await this.dataSource.getRepository(RevisionEntity).findOne({
+      select: { content: true },
+      where: { document: { id: documentId } },
+      order: { createdAt: 'DESC', id: 'DESC' },
+    });
+    return latest?.content;
+  }
+
   async mergePendingContributors(id: string, contributors: string[]): Promise<boolean> {
     // Merged in SQL so concurrent instances never drop each other's ids; leaves updatedAt alone
     // because the sweeper's idle check follows content stores only.

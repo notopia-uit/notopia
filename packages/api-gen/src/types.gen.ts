@@ -119,6 +119,15 @@ export type ShareWorkspaceRole = typeof ShareWorkspaceRole[keyof typeof ShareWor
 
 export type DocumentId = string;
 
+/**
+ * BlockNote model
+ */
+export type DocumentDocumentContent = Array<unknown>;
+
+export type DocumentTemplateContent = {
+    content?: DocumentDocumentContent;
+};
+
 export type DocumentError = {
     /**
      * Error code
@@ -196,11 +205,6 @@ export type DocumentName = string | null;
  * Who the revision is attributed to. Null for revisions created before authors were recorded
  */
 export type DocumentAuthorId = string | null;
-
-/**
- * BlockNote model
- */
-export type DocumentDocumentContent = Array<unknown>;
 
 export type DocumentRevisionWithContent = DocumentRevision & {
     name?: DocumentName;
@@ -468,6 +472,11 @@ export type NoteTrashedFolder = {
     id: string;
     readonly name: string;
     trashed: NoteTrashed;
+};
+
+export type NoteWorkspaceTemplate = {
+    id: string;
+    name: string;
 };
 
 export type NoteUpdatedAt = Date;
@@ -1030,6 +1039,11 @@ export type ShareWorkspaceMemberRemovedEventWritable = {
  */
 export type ShareDocumentContentWritable = Array<unknown>;
 
+/**
+ * BlockNote model
+ */
+export type DocumentDocumentContentWritable = Array<unknown>;
+
 export type DocumentCommittedRevisionWritable = {
     [key: string]: unknown;
 };
@@ -1038,11 +1052,6 @@ export type DocumentRevisionWritable = {
     name: string | null;
     trigger: DocumentRevisionTrigger;
 };
-
-/**
- * BlockNote model
- */
-export type DocumentDocumentContentWritable = Array<unknown>;
 
 export type DocumentRevisionWithContentWritable = DocumentRevisionWritable & {
     name?: DocumentName;
@@ -1246,6 +1255,56 @@ export type AiLimitQuery = number;
  * Conversation belonging to the path workspace
  */
 export type AiSessionId2 = string;
+
+export type GetTemplateContentData = {
+    body?: never;
+    path: {
+        /**
+         * Unique identifier of the document (note)
+         */
+        documentId: DocumentId;
+    };
+    query: {
+        templateNoteId: string;
+    };
+    url: '/document/documents/{documentId}/template-content';
+};
+
+export type GetTemplateContentErrors = {
+    /**
+     * Bad Request Error response
+     */
+    400: DocumentError;
+    /**
+     * Unauthorized Error response
+     */
+    401: {
+        [key: string]: unknown;
+    };
+    /**
+     * Forbidden Error response
+     */
+    403: DocumentError;
+    /**
+     * Not Found Error response
+     */
+    404: DocumentError;
+    /**
+     * Internal Server Error response
+     */
+    500: DocumentError;
+};
+
+export type GetTemplateContentError = GetTemplateContentErrors[keyof GetTemplateContentErrors];
+
+export type GetTemplateContentResponses = {
+    /**
+     * Latest committed content, if a revision exists
+     */
+    200: DocumentTemplateContent;
+};
+
+export type GetTemplateContentResponse = GetTemplateContentResponses[keyof GetTemplateContentResponses];
 
 export type GetDocumentAttachmentUploadUrlData = {
     body?: never;
@@ -2856,6 +2915,192 @@ export type ShowTrashResponses = {
 };
 
 export type ShowTrashResponse = ShowTrashResponses[keyof ShowTrashResponses];
+
+export type ClearWorkspaceTemplateFolderData = {
+    body?: never;
+    path: {
+        workspaceId: NoteId3;
+    };
+    query?: never;
+    url: '/note/workspaces/{workspaceId}/template-folder';
+};
+
+export type ClearWorkspaceTemplateFolderErrors = {
+    /**
+     * Unauthorized Error response
+     */
+    401: {
+        [key: string]: unknown;
+    };
+    /**
+     * Forbidden Error response
+     */
+    403: NoteError;
+    /**
+     * Not Found Error response
+     */
+    404: NoteError;
+    /**
+     * Internal Server Error response
+     */
+    500: NoteError;
+};
+
+export type ClearWorkspaceTemplateFolderError = ClearWorkspaceTemplateFolderErrors[keyof ClearWorkspaceTemplateFolderErrors];
+
+export type ClearWorkspaceTemplateFolderResponses = {
+    /**
+     * Template folder cleared
+     */
+    204: void;
+};
+
+export type ClearWorkspaceTemplateFolderResponse = ClearWorkspaceTemplateFolderResponses[keyof ClearWorkspaceTemplateFolderResponses];
+
+export type GetWorkspaceTemplateFolderData = {
+    body?: never;
+    path: {
+        workspaceId: NoteId3;
+    };
+    query?: never;
+    url: '/note/workspaces/{workspaceId}/template-folder';
+};
+
+export type GetWorkspaceTemplateFolderErrors = {
+    /**
+     * Unauthorized Error response
+     */
+    401: {
+        [key: string]: unknown;
+    };
+    /**
+     * Forbidden Error response
+     */
+    403: NoteError;
+    /**
+     * Not Found Error response
+     */
+    404: NoteError;
+    /**
+     * Internal Server Error response
+     */
+    500: NoteError;
+};
+
+export type GetWorkspaceTemplateFolderError = GetWorkspaceTemplateFolderErrors[keyof GetWorkspaceTemplateFolderErrors];
+
+export type GetWorkspaceTemplateFolderResponses = {
+    /**
+     * Current template folder setting
+     */
+    200: {
+        folderId?: string;
+        /**
+         * Current workspace-relative path, when resolvable
+         */
+        path?: string;
+        active: boolean;
+    };
+};
+
+export type GetWorkspaceTemplateFolderResponse = GetWorkspaceTemplateFolderResponses[keyof GetWorkspaceTemplateFolderResponses];
+
+export type SetWorkspaceTemplateFolderData = {
+    body: {
+        /**
+         * Exact workspace-relative path, such as Templates/
+         */
+        path: string;
+    };
+    path: {
+        workspaceId: NoteId3;
+    };
+    query?: never;
+    url: '/note/workspaces/{workspaceId}/template-folder';
+};
+
+export type SetWorkspaceTemplateFolderErrors = {
+    /**
+     * Bad Request Error response
+     */
+    400: NoteError;
+    /**
+     * Unauthorized Error response
+     */
+    401: {
+        [key: string]: unknown;
+    };
+    /**
+     * Forbidden Error response
+     */
+    403: NoteError;
+    /**
+     * Not Found Error response
+     */
+    404: NoteError;
+    /**
+     * Internal Server Error response
+     */
+    500: NoteError;
+};
+
+export type SetWorkspaceTemplateFolderError = SetWorkspaceTemplateFolderErrors[keyof SetWorkspaceTemplateFolderErrors];
+
+export type SetWorkspaceTemplateFolderResponses = {
+    /**
+     * Template folder set
+     */
+    204: void;
+};
+
+export type SetWorkspaceTemplateFolderResponse = SetWorkspaceTemplateFolderResponses[keyof SetWorkspaceTemplateFolderResponses];
+
+export type ListWorkspaceTemplatesData = {
+    body?: never;
+    path: {
+        workspaceId: NoteId3;
+    };
+    query?: {
+        query?: string;
+        excludeNoteId?: string;
+    };
+    url: '/note/workspaces/{workspaceId}/templates';
+};
+
+export type ListWorkspaceTemplatesErrors = {
+    /**
+     * Unauthorized Error response
+     */
+    401: {
+        [key: string]: unknown;
+    };
+    /**
+     * Forbidden Error response
+     */
+    403: NoteError;
+    /**
+     * Not Found Error response
+     */
+    404: NoteError;
+    /**
+     * Internal Server Error response
+     */
+    500: NoteError;
+};
+
+export type ListWorkspaceTemplatesError = ListWorkspaceTemplatesErrors[keyof ListWorkspaceTemplatesErrors];
+
+export type ListWorkspaceTemplatesResponses = {
+    /**
+     * Active direct notes matching the search and whether the folder is available
+     */
+    200: {
+        active: boolean;
+        templates: Array<NoteWorkspaceTemplate>;
+    };
+};
+
+export type ListWorkspaceTemplatesResponse = ListWorkspaceTemplatesResponses[keyof ListWorkspaceTemplatesResponses];
 
 export type TrashWorkspaceItemsData = {
     body: {

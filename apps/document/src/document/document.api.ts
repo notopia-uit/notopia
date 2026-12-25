@@ -1,6 +1,6 @@
 import { HttpStatus, Logger, UnauthorizedException } from '@nestjs/common';
 import { DocumentApi as DocumentApiDefinition } from '@notopia-uit/api-document-nestjs-server/api';
-import { CommittedRevision } from '@notopia-uit/api-document-nestjs-server/models';
+import { CommittedRevision, TemplateContent } from '@notopia-uit/api-document-nestjs-server/models';
 import type { Request as ExpressRequest } from 'express';
 import { Traceable } from 'nestjs-otel';
 
@@ -8,6 +8,7 @@ import { User } from '#/common';
 
 import { AuthorizationService } from '../authorization/authorization.service';
 import { HocuspocusService } from '../hocuspocus';
+import { NoteService } from '../note';
 import { DocumentPermissionException } from './document-permission.exception';
 import { DocumentService } from './document.service';
 
@@ -18,9 +19,25 @@ export class DocumentApi extends DocumentApiDefinition {
   constructor(
     private readonly documentService: DocumentService,
     private readonly hocuspocusService: HocuspocusService,
-    private readonly authorizationService: AuthorizationService
+    private readonly authorizationService: AuthorizationService,
+    private readonly noteService: NoteService
   ) {
     super();
+  }
+
+  override async getTemplateContent(
+    documentId: string,
+    templateNoteId: string,
+    req: Request
+  ): Promise<TemplateContent> {
+    const user = (req as unknown as Record<string, unknown>).user as User | undefined;
+    if (!user) {
+      throw new UnauthorizedException('User not authenticated');
+    }
+    await this.noteService.checkTemplateInsertion(user.id, documentId, templateNoteId ?? '');
+    const content = await this.documentService.getLatestCommittedContent(templateNoteId);
+    (req as unknown as ExpressRequest).res?.setHeader('Cache-Control', 'no-store');
+    return { content };
   }
 
   override async commitDocument(documentId: string, req: Request): Promise<CommittedRevision> {

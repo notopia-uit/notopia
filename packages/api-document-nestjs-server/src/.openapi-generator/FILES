@@ -20,3 +20,4 @@ models/rename-revision-request.ts
 models/revision-trigger.ts
 models/revision-with-content.ts
 models/revision.ts
+models/template-content.ts
