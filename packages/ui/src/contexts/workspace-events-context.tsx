@@ -3,6 +3,8 @@
 import { getWorkspaceEvents, type GetWorkspaceEventsResponse } from '@notopia-uit/api-gen';
 import { createContext, useCallback, useContext, useEffect, useRef } from 'react';
 
+import { fetchAccessTokenClientSide } from '../lib/get-access-token-client-side';
+
 type WorkspaceEventPayload = GetWorkspaceEventsResponse;
 
 interface WorkspaceEventsContextValue {
@@ -29,23 +31,34 @@ export function WorkspaceEventsProvider({
 
   useEffect(() => {
     const abortController = new AbortController();
+    let reconnect: ReturnType<typeof setTimeout> | undefined;
 
     const connect = async () => {
       try {
-        const result = getWorkspaceEvents({
+        const { stream } = await getWorkspaceEvents({
           path: { workspaceId },
           signal: abortController.signal,
+          security: [],
+          fetch: async (input) => {
+            const request = new Request(input);
+            request.headers.set('Authorization', `Bearer ${await fetchAccessTokenClientSide()}`);
+            return fetch(request);
+          },
           onSseEvent: (raw) => {
             handlersRef.current.forEach((handler) => handler(raw.data));
           },
           onSseError: (error) => {
-            console.error('Workspace events SSE error:', error);
+            if (!abortController.signal.aborted) {
+              console.error('Workspace events SSE error:', error);
+            }
           },
         });
 
-        const { stream } = await result;
         for await (const _ of stream) {
           // consume stream to keep connection alive
+        }
+        if (!abortController.signal.aborted) {
+          reconnect = setTimeout(() => void connect(), 3000);
         }
       } catch (error) {
         if (!abortController.signal.aborted) {
@@ -58,6 +71,7 @@ export function WorkspaceEventsProvider({
 
     return () => {
       abortController.abort();
+      clearTimeout(reconnect);
     };
   }, [workspaceId]);
 

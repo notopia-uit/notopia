@@ -85,7 +85,22 @@ spec:
   hostnames:
   - notopia-api.${PUBLIC_DOMAIN}
   rules:
-  - backendRefs:
+  - matches:
+    - path:
+        type: RegularExpression
+        value: "^/note/workspaces/[^/]+/events$"
+      method: GET
+    backendRefs:
+    - name: notopia-edge-proxy
+      port: 8080
+    timeouts:
+      request: 0s
+  # Keep both matches regex-based so the more specific stream wins on Istio.
+  - matches:
+    - path:
+        type: RegularExpression
+        value: "^/.*$"
+    backendRefs:
     - name: notopia-edge-proxy
       port: 8080
     timeouts:

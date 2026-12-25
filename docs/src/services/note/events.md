@@ -38,3 +38,10 @@ A `poison` topic under the same prefix receives messages that failed handling.
 | `events.integration.document.document.committed`  | Updates note size, tags and outgoing links                                                |
 | `events.integration.billing.subscription.changed` | Publishes `WorkspaceBillingChangedEvent {workspaceId, plan}` to the workspace SSE channel |
 | `events.internal.note.folder.*` and `note.*`      | Notify workspace item updates over SSE                                                    |
+
+## Workspace event stream
+
+`GET /note/workspaces/{workspaceId}/events` sends a heartbeat every 30 seconds. The homelab
+public gateway exempts this path from its 180-second request deadline; the edge proxy
+still applies a 180-second idle read timeout. The browser reconnects when the stream closes
+and resolves a current access token on each connection attempt.

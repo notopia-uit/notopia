@@ -182,6 +182,13 @@ function SessionWorkspace({
   const { refresh } = queries;
   const accessLost = !queries.enabled || assistantAccessLost(local.error);
   const session = queries.detail.data;
+  const conversationError = [queries.detail, queries.history].find(
+    (query) => query.error && (!query.data || assistantAccessLost(query.error))
+  )?.error;
+  const showListError =
+    !queries.list.data ||
+    queries.list.isFetchNextPageError ||
+    assistantAccessLost(queries.list.error);
   const history = useMemo(
     () => savedMessages(queries.history.data?.pages ?? []),
     [queries.history.data]
@@ -272,7 +279,7 @@ function SessionWorkspace({
       selected={selected}
       canCreate={capabilities.canWrite}
       loading={queries.list.isPending}
-      error={queries.list.error}
+      error={showListError ? queries.list.error : null}
       more={queries.list.hasNextPage}
       fetching={queries.list.isFetchingNextPage}
       onSelect={(id) => {
@@ -280,7 +287,10 @@ function SessionWorkspace({
       }}
       onCreate={newConversation}
       onMore={() => void queries.list.fetchNextPage()}
-      onRetry={() => void queries.list.refetch()}
+      onRetry={() => {
+        if (queries.list.isFetchNextPageError) void queries.list.fetchNextPage();
+        else void queries.list.refetch();
+      }}
     />
   );
   if (accessLost)
@@ -365,11 +375,8 @@ function SessionWorkspace({
               </Button>
             )}
           </div>
-        ) : queries.detail.error || queries.history.error ? (
-          <RequestError
-            error={queries.detail.error ?? queries.history.error}
-            onRetry={() => void queries.refresh()}
-          />
+        ) : conversationError ? (
+          <RequestError error={conversationError} onRetry={() => void queries.refresh()} />
         ) : !session || !queries.history.data ? (
           <output className="p-6">Loading conversation…</output>
         ) : (
@@ -389,14 +396,21 @@ function SessionWorkspace({
             onController={bind}
             onStateChange={changed}
             historyControls={
-              queries.history.hasNextPage && (
-                <Button
-                  variant="outline"
-                  disabled={queries.history.isFetchingNextPage || local.busy || local.review}
-                  onClick={() => void queries.history.fetchNextPage()}
-                >
-                  {queries.history.isFetchingNextPage ? 'Loading…' : 'Load older messages'}
-                </Button>
+              queries.history.isFetchNextPageError ? (
+                <RequestError
+                  error={queries.history.error}
+                  onRetry={() => void queries.history.fetchNextPage()}
+                />
+              ) : (
+                queries.history.hasNextPage && (
+                  <Button
+                    variant="outline"
+                    disabled={queries.history.isFetchingNextPage}
+                    onClick={() => void queries.history.fetchNextPage()}
+                  >
+                    {queries.history.isFetchingNextPage ? 'Loading…' : 'Load older messages'}
+                  </Button>
+                )
               )
             }
           />
