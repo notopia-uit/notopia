@@ -601,26 +601,26 @@ catalogs:
       specifier: 1.9.1
       version: 1.9.1
     '@opentelemetry/api-logs':
-      specifier: 0.223.2
-      version: 0.223.2
+      specifier: 0.223.3
+      version: 0.223.3
     '@opentelemetry/exporter-logs-otlp-proto':
-      specifier: 0.223.2
-      version: 0.223.2
+      specifier: 0.223.3
+      version: 0.223.3
     '@opentelemetry/instrumentation':
-      specifier: 0.223.2
-      version: 0.223.2
+      specifier: 0.223.3
+      version: 0.223.3
     '@opentelemetry/resources':
-      specifier: 2.12.1
-      version: 2.12.1
+      specifier: 2.12.2
+      version: 2.12.2
     '@opentelemetry/sdk-logs':
-      specifier: 0.223.2
-      version: 0.223.2
+      specifier: 0.223.3
+      version: 0.223.3
     '@opentelemetry/sdk-metrics':
-      specifier: 2.12.1
-      version: 2.12.1
+      specifier: 2.12.2
+      version: 2.12.2
     '@opentelemetry/sdk-trace-base':
-      specifier: 2.12.1
-      version: 2.12.1
+      specifier: 2.12.2
+      version: 2.12.2
 
 overrides:
   '@nestjs/common': ^11.2.7
@@ -1353,25 +1353,25 @@ importers:
         version: 1.9.1
       '@opentelemetry/api-logs':
         specifier: catalog:web-otel
-        version: 0.223.2
+        version: 0.223.3
       '@opentelemetry/exporter-logs-otlp-proto':
         specifier: catalog:web-otel
-        version: 0.223.2(@opentelemetry/api@1.9.1)
+        version: 0.223.3(@opentelemetry/api@1.9.1)
       '@opentelemetry/instrumentation':
         specifier: catalog:web-otel
-        version: 0.223.2(@opentelemetry/api@1.9.1)(supports-color@8.1.1)
+        version: 0.223.3(@opentelemetry/api@1.9.1)(supports-color@8.1.1)
       '@opentelemetry/resources':
         specifier: catalog:web-otel
-        version: 2.12.1(@opentelemetry/api@1.9.1)
+        version: 2.12.2(@opentelemetry/api@1.9.1)
       '@opentelemetry/sdk-logs':
         specifier: catalog:web-otel
-        version: 0.223.2(@opentelemetry/api@1.9.1)
+        version: 0.223.3(@opentelemetry/api@1.9.1)
       '@opentelemetry/sdk-metrics':
         specifier: catalog:web-otel
-        version: 2.12.1(@opentelemetry/api@1.9.1)
+        version: 2.12.2(@opentelemetry/api@1.9.1)
       '@opentelemetry/sdk-trace-base':
         specifier: catalog:web-otel
-        version: 2.12.1(@opentelemetry/api@1.9.1)
+        version: 2.12.2(@opentelemetry/api@1.9.1)
       '@tailwindcss/postcss':
         specifier: 'catalog:'
         version: 4.3.5
@@ -1380,7 +1380,7 @@ importers:
         version: 5.107.2(@types/react@19.3.4)(react@19.3.1)
       '@vercel/otel':
         specifier: 'catalog:'
-        version: 2.3.0(@opentelemetry/api-logs@0.223.2)(@opentelemetry/api@1.9.1)(@opentelemetry/instrumentation@0.223.2(@opentelemetry/api@1.9.1)(supports-color@8.1.1))(@opentelemetry/resources@2.12.1(@opentelemetry/api@1.9.1))(@opentelemetry/sdk-logs@0.223.2(@opentelemetry/api@1.9.1))(@opentelemetry/sdk-metrics@2.12.1(@opentelemetry/api@1.9.1))(@opentelemetry/sdk-trace-base@2.12.1(@opentelemetry/api@1.9.1))
+        version: 2.3.0(@opentelemetry/api-logs@0.223.3)(@opentelemetry/api@1.9.1)(@opentelemetry/instrumentation@0.223.3(@opentelemetry/api@1.9.1)(supports-color@8.1.1))(@opentelemetry/resources@2.12.2(@opentelemetry/api@1.9.1))(@opentelemetry/sdk-logs@0.223.3(@opentelemetry/api@1.9.1))(@opentelemetry/sdk-metrics@2.12.2(@opentelemetry/api@1.9.1))(@opentelemetry/sdk-trace-base@2.12.2(@opentelemetry/api@1.9.1))
       better-auth:
         specifier: 'catalog:'
         version: 1.7.30(@opentelemetry/api@1.9.1)(next@16.4.6(@babel/core@7.29.13(supports-color@8.1.1))(@opentelemetry/api@1.9.1)(@types/node@26.6.12)(babel-plugin-macros@3.1.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(sass@1.108.1))(pg@8.23.1)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(vitest@5.1.2)(vue@3.5.48(typescript@7.1.0-beta))
@@ -4856,8 +4856,8 @@ packages:
     engines: {node: '>=22.0.0'}
     hasBin: true
 
-  '@opentelemetry/api-logs@0.223.2':
-    resolution: {integrity: sha512-pKr/0bxkzNPhWKTqqSP2KtPVxqmC2oQrWjUjr4EDHrJCCiRkGIN52m2c7ILhCnQkYKmlTQBiESIEeyg0hlmotQ==}
+  '@opentelemetry/api-logs@0.223.3':
+    resolution: {integrity: sha512-QrilPPkh8Vd+NqLYGFDbMwH9s8ZrwtaW/6K26Q5f3ReqOxT3N8ikfs1EokgpRlab6mDP1Ppz5DOHlQ3tvXr1sg==}
     engines: {node: '>=8.0.0'}
 
   '@opentelemetry/api@1.10.0':
@@ -4887,8 +4887,8 @@ packages:
     peerDependencies:
       '@opentelemetry/api': '>=1.0.0 <1.11.0'
 
-  '@opentelemetry/core@2.12.1':
-    resolution: {integrity: sha512-3hr6Pj0/G0oVgIGb97IVcw9BjZ6eudonKjrmQxw7JquyU/XmVbJelkmyoU0sT/OvHGkv+r1tcrwv8MbSX7aKHw==}
+  '@opentelemetry/core@2.12.2':
+    resolution: {integrity: sha512-4co/p65IsiwdAQznSrZ/V3/ABPp7ymix48IHhTX4ay9fPfb6wXjf5kITJ8yWYGEfclTbEkNIrS1RKR3Bk6CxQg==}
     engines: {node: ^18.19.0 || >=20.6.0}
     peerDependencies:
       '@opentelemetry/api': '>=1.0.0 <1.10.0'
@@ -4911,8 +4911,8 @@ packages:
     peerDependencies:
       '@opentelemetry/api': ^1.10.0
 
-  '@opentelemetry/exporter-logs-otlp-proto@0.223.2':
-    resolution: {integrity: sha512-YeLfxkE3tFQOwqeFEmsPOOGUn8OHHPEK1FXrWCjsxqlWyI5l/8viqjX5EpytZRDGZZa6cpfbzdWEKhkTk2vzfQ==}
+  '@opentelemetry/exporter-logs-otlp-proto@0.223.3':
+    resolution: {integrity: sha512-BeK/7xfDWA/Y7jIPAL3YX7PWzoPHXSHV6BBgAbIWcrJ32vMmS3d1pVX4grfSRDdRwaV7f2pZyF4Eh7Xm7mgyjA==}
     engines: {node: ^18.19.0 || >=20.6.0}
     peerDependencies:
       '@opentelemetry/api': ^1.3.0
@@ -5223,8 +5223,8 @@ packages:
     peerDependencies:
       '@opentelemetry/api': ^1.10.0
 
-  '@opentelemetry/instrumentation@0.223.2':
-    resolution: {integrity: sha512-2tRpOgQ91+wC2/h6IDt+dsQNuUlfUR+CVwABceAEtiWtON9JumZR6YQcYCsisNRTX942TnCjPDuBI0xxGgVLHQ==}
+  '@opentelemetry/instrumentation@0.223.3':
+    resolution: {integrity: sha512-gx9tVXX/+xB6V2uQ8sx74vCtUgMNBlLCkwoINBfVVKAfu1EIcA1aY+IQUfs8MQ0CIk8JslNocQUyU3JIP890Iw==}
     engines: {node: ^18.19.0 || >=20.6.0}
     peerDependencies:
       '@opentelemetry/api': ^1.3.0
@@ -5235,8 +5235,8 @@ packages:
     peerDependencies:
       '@opentelemetry/api': '>=1.10.0 <1.11.0'
 
-  '@opentelemetry/otlp-exporter-base@0.223.2':
-    resolution: {integrity: sha512-xiDR0ECXojG2zq5ZK2gnjP7FeHM0aLSfDVlpokbViY2BcgEySnbvazb/li8Ddd6XnUrt2g3kVVg5PFkvWYpFGw==}
+  '@opentelemetry/otlp-exporter-base@0.223.3':
+    resolution: {integrity: sha512-LeXYQwKoH6zhJwOMw48icXDg97APETI1dh028weWM/CVuG2ho3ZM350a4cMAeJV9QSYmivcSWPuKpcq+boqAHg==}
     engines: {node: ^18.19.0 || >=20.6.0}
     peerDependencies:
       '@opentelemetry/api': ^1.3.0
@@ -5253,8 +5253,8 @@ packages:
     peerDependencies:
       '@opentelemetry/api': ^1.10.0
 
-  '@opentelemetry/otlp-transformer@0.223.2':
-    resolution: {integrity: sha512-EQcjay0lf1HDW0ykqOSakUpxpYyaV3URhWPhcFQCu19Dp5hYt8K44TOGp3ZAphZNQDBpRqLqMO8hkVyME54oXg==}
+  '@opentelemetry/otlp-transformer@0.223.3':
+    resolution: {integrity: sha512-KYOKOCevsAklzgS8EMpWSS3CajO1K/EaAtivDKrhoE1AgqxbDx5gJ/T8UPMmVdpOHhvr73KIJHyiCHBBRGJSAQ==}
     engines: {node: ^18.19.0 || >=20.6.0}
     peerDependencies:
       '@opentelemetry/api': ^1.3.0
@@ -5311,8 +5311,8 @@ packages:
     peerDependencies:
       '@opentelemetry/api': ^1.10.0
 
-  '@opentelemetry/resources@2.12.1':
-    resolution: {integrity: sha512-IwrNcuLCvnJAnNLkXxx0Uw+rjBkVW6VGQrhd7PanNf0LavOzkTk9sDAjdqegM7p/VdxefNRrii6d+wBRJfz35g==}
+  '@opentelemetry/resources@2.12.2':
+    resolution: {integrity: sha512-O9KHazb57JbkBl/Nj3KHxEo2yOe6FcUW/P4s8TR3GKVA4H021IeBW8OGqFlUJk8+x1+x72cJG9+R/aRh1WzAuA==}
     engines: {node: ^18.19.0 || >=20.6.0}
     peerDependencies:
       '@opentelemetry/api': '>=1.3.0 <1.10.0'
@@ -5323,8 +5323,8 @@ packages:
     peerDependencies:
       '@opentelemetry/api': '>=1.10.0 <1.11.0'
 
-  '@opentelemetry/sdk-logs@0.223.2':
-    resolution: {integrity: sha512-gMCNZzXvb89w8MxZWYZLIRImgromnT6iloTQaSbQNyIdjtl9KPiZMrfBv3fYbR3sQl5EYBDJhFN/W3gycbEICw==}
+  '@opentelemetry/sdk-logs@0.223.3':
+    resolution: {integrity: sha512-aFfia2VyQY2RHVkp3tGbhUdjwiVkuihRFrYA5x+8KHhKwyfSVj/BVOfQro2LFC+KNX1PG4t9PPHW06fYlX0QBw==}
     engines: {node: ^18.19.0 || >=20.6.0}
     peerDependencies:
       '@opentelemetry/api': '>=1.4.0 <1.10.0'
@@ -5335,8 +5335,8 @@ packages:
     peerDependencies:
       '@opentelemetry/api': '>=1.10.0 <1.11.0'
 
-  '@opentelemetry/sdk-metrics@2.12.1':
-    resolution: {integrity: sha512-HeSblYhpds4QWliBE7ANCfoa2p3QH83uUxX4vO2qtk6BhIcqP7qDYYT36z3LOXftEBpdfbDStZxv+Cw5mqKX5g==}
+  '@opentelemetry/sdk-metrics@2.12.2':
+    resolution: {integrity: sha512-zIf1ZanHBHvrygN/1gzvT/cXlVfSHy5KNaMG2BTJQSCDZz2rW5EsOHu/NyLgzTsa7M8weyG/63mIllWmvMxj6Q==}
     engines: {node: ^18.19.0 || >=20.6.0}
     peerDependencies:
       '@opentelemetry/api': '>=1.9.0 <1.10.0'
@@ -5353,14 +5353,14 @@ packages:
     peerDependencies:
       '@opentelemetry/api': '>=1.10.0 <1.11.0'
 
-  '@opentelemetry/sdk-trace-base@2.12.1':
-    resolution: {integrity: sha512-CMrcqFxTikYmYQCuHToBO4kQvWIseRk2ztzWidTd7VutIxj1rljvJZCZnFPJEGNOS7FvaSmRL21Jeuu3/wrCAQ==}
+  '@opentelemetry/sdk-trace-base@2.12.2':
+    resolution: {integrity: sha512-C51e2dioNJ2+7moAjMNcRZRhHfZbjKS7e4tlSI0t5XLrO9jtm3vRKCD7U+qANA5bnbBdphN4Y3O7FEuDE7/U6g==}
     engines: {node: ^18.19.0 || >=20.6.0}
     peerDependencies:
       '@opentelemetry/api': '>=1.3.0 <1.10.0'
 
-  '@opentelemetry/sdk-trace@2.12.1':
-    resolution: {integrity: sha512-vANdmCYnn+Ka/alBKxwICMl4Koa+aQBlRC9zAZy+Ig1Obbo3RZt2oiyv+8/gET5rrBBYrO3YniPcXfwZrN01rg==}
+  '@opentelemetry/sdk-trace@2.12.2':
+    resolution: {integrity: sha512-ed/nVbQUNWvrcH9SqlZq+KXI/T2K9R8X12oU6KlDfTZNA5JfmnrOjOO4Ak+Ls3KR/hNYrq0IG5sG0TcUgYKZ7A==}
     engines: {node: ^18.19.0 || >=20.6.0}
     peerDependencies:
       '@opentelemetry/api': '>=1.3.0 <1.10.0'
@@ -19537,7 +19537,7 @@ snapshots:
       - kerberos
       - supports-color
 
-  '@opentelemetry/api-logs@0.223.2':
+  '@opentelemetry/api-logs@0.223.3':
     dependencies:
       '@opentelemetry/api': 1.9.1
 
@@ -19611,7 +19611,7 @@ snapshots:
     dependencies:
       '@opentelemetry/api': 1.10.0
 
-  '@opentelemetry/core@2.12.1(@opentelemetry/api@1.9.1)':
+  '@opentelemetry/core@2.12.2(@opentelemetry/api@1.9.1)':
     dependencies:
       '@opentelemetry/api': 1.9.1
       '@opentelemetry/semantic-conventions': 1.45.0
@@ -19636,12 +19636,12 @@ snapshots:
       '@opentelemetry/otlp-transformer': 0.301.2(@opentelemetry/api@1.10.0)
       '@opentelemetry/sdk-logs': 3.1.1(@opentelemetry/api@1.10.0)
 
-  '@opentelemetry/exporter-logs-otlp-proto@0.223.2(@opentelemetry/api@1.9.1)':
+  '@opentelemetry/exporter-logs-otlp-proto@0.223.3(@opentelemetry/api@1.9.1)':
     dependencies:
       '@opentelemetry/api': 1.9.1
-      '@opentelemetry/otlp-exporter-base': 0.223.2(@opentelemetry/api@1.9.1)
-      '@opentelemetry/otlp-transformer': 0.223.2(@opentelemetry/api@1.9.1)
-      '@opentelemetry/sdk-logs': 0.223.2(@opentelemetry/api@1.9.1)
+      '@opentelemetry/otlp-exporter-base': 0.223.3(@opentelemetry/api@1.9.1)
+      '@opentelemetry/otlp-transformer': 0.223.3(@opentelemetry/api@1.9.1)
+      '@opentelemetry/sdk-logs': 0.223.3(@opentelemetry/api@1.9.1)
 
   '@opentelemetry/exporter-logs-otlp-proto@0.301.2(@opentelemetry/api@1.10.0)':
     dependencies:
@@ -20059,10 +20059,10 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
-  '@opentelemetry/instrumentation@0.223.2(@opentelemetry/api@1.9.1)(supports-color@8.1.1)':
+  '@opentelemetry/instrumentation@0.223.3(@opentelemetry/api@1.9.1)(supports-color@8.1.1)':
     dependencies:
       '@opentelemetry/api': 1.9.1
-      '@opentelemetry/api-logs': 0.223.2
+      '@opentelemetry/api-logs': 0.223.3
       import-in-the-middle: 3.6.0
       require-in-the-middle: 8.0.1(supports-color@8.1.1)
     transitivePeerDependencies:
@@ -20076,11 +20076,11 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
-  '@opentelemetry/otlp-exporter-base@0.223.2(@opentelemetry/api@1.9.1)':
+  '@opentelemetry/otlp-exporter-base@0.223.3(@opentelemetry/api@1.9.1)':
     dependencies:
       '@opentelemetry/api': 1.9.1
-      '@opentelemetry/core': 2.12.1(@opentelemetry/api@1.9.1)
-      '@opentelemetry/otlp-transformer': 0.223.2(@opentelemetry/api@1.9.1)
+      '@opentelemetry/core': 2.12.2(@opentelemetry/api@1.9.1)
+      '@opentelemetry/otlp-transformer': 0.223.3(@opentelemetry/api@1.9.1)
 
   '@opentelemetry/otlp-exporter-base@0.301.2(@opentelemetry/api@1.10.0)':
     dependencies:
@@ -20096,15 +20096,15 @@ snapshots:
       '@opentelemetry/otlp-exporter-base': 0.301.2(@opentelemetry/api@1.10.0)
       '@opentelemetry/otlp-transformer': 0.301.2(@opentelemetry/api@1.10.0)
 
-  '@opentelemetry/otlp-transformer@0.223.2(@opentelemetry/api@1.9.1)':
+  '@opentelemetry/otlp-transformer@0.223.3(@opentelemetry/api@1.9.1)':
     dependencies:
       '@opentelemetry/api': 1.9.1
-      '@opentelemetry/api-logs': 0.223.2
-      '@opentelemetry/core': 2.12.1(@opentelemetry/api@1.9.1)
-      '@opentelemetry/resources': 2.12.1(@opentelemetry/api@1.9.1)
-      '@opentelemetry/sdk-logs': 0.223.2(@opentelemetry/api@1.9.1)
-      '@opentelemetry/sdk-metrics': 2.12.1(@opentelemetry/api@1.9.1)
-      '@opentelemetry/sdk-trace': 2.12.1(@opentelemetry/api@1.9.1)
+      '@opentelemetry/api-logs': 0.223.3
+      '@opentelemetry/core': 2.12.2(@opentelemetry/api@1.9.1)
+      '@opentelemetry/resources': 2.12.2(@opentelemetry/api@1.9.1)
+      '@opentelemetry/sdk-logs': 0.223.3(@opentelemetry/api@1.9.1)
+      '@opentelemetry/sdk-metrics': 2.12.2(@opentelemetry/api@1.9.1)
+      '@opentelemetry/sdk-trace': 2.12.2(@opentelemetry/api@1.9.1)
 
   '@opentelemetry/otlp-transformer@0.301.2(@opentelemetry/api@1.10.0)':
     dependencies:
@@ -20161,10 +20161,10 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
-  '@opentelemetry/resources@2.12.1(@opentelemetry/api@1.9.1)':
+  '@opentelemetry/resources@2.12.2(@opentelemetry/api@1.9.1)':
     dependencies:
       '@opentelemetry/api': 1.9.1
-      '@opentelemetry/core': 2.12.1(@opentelemetry/api@1.9.1)
+      '@opentelemetry/core': 2.12.2(@opentelemetry/api@1.9.1)
       '@opentelemetry/semantic-conventions': 1.45.0
 
   '@opentelemetry/resources@3.1.1(@opentelemetry/api@1.10.0)':
@@ -20173,12 +20173,12 @@ snapshots:
       '@opentelemetry/core': 3.1.1(@opentelemetry/api@1.10.0)
       '@opentelemetry/semantic-conventions': 1.45.0
 
-  '@opentelemetry/sdk-logs@0.223.2(@opentelemetry/api@1.9.1)':
+  '@opentelemetry/sdk-logs@0.223.3(@opentelemetry/api@1.9.1)':
     dependencies:
       '@opentelemetry/api': 1.9.1
-      '@opentelemetry/api-logs': 0.223.2
-      '@opentelemetry/core': 2.12.1(@opentelemetry/api@1.9.1)
-      '@opentelemetry/resources': 2.12.1(@opentelemetry/api@1.9.1)
+      '@opentelemetry/api-logs': 0.223.3
+      '@opentelemetry/core': 2.12.2(@opentelemetry/api@1.9.1)
+      '@opentelemetry/resources': 2.12.2(@opentelemetry/api@1.9.1)
       '@opentelemetry/semantic-conventions': 1.45.0
 
   '@opentelemetry/sdk-logs@3.1.1(@opentelemetry/api@1.10.0)':
@@ -20188,11 +20188,11 @@ snapshots:
       '@opentelemetry/resources': 3.1.1(@opentelemetry/api@1.10.0)
       '@opentelemetry/semantic-conventions': 1.45.0
 
-  '@opentelemetry/sdk-metrics@2.12.1(@opentelemetry/api@1.9.1)':
+  '@opentelemetry/sdk-metrics@2.12.2(@opentelemetry/api@1.9.1)':
     dependencies:
       '@opentelemetry/api': 1.9.1
-      '@opentelemetry/core': 2.12.1(@opentelemetry/api@1.9.1)
-      '@opentelemetry/resources': 2.12.1(@opentelemetry/api@1.9.1)
+      '@opentelemetry/core': 2.12.2(@opentelemetry/api@1.9.1)
+      '@opentelemetry/resources': 2.12.2(@opentelemetry/api@1.9.1)
 
   '@opentelemetry/sdk-metrics@3.1.1(@opentelemetry/api@1.10.0)':
     dependencies:
@@ -20229,19 +20229,19 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
-  '@opentelemetry/sdk-trace-base@2.12.1(@opentelemetry/api@1.9.1)':
+  '@opentelemetry/sdk-trace-base@2.12.2(@opentelemetry/api@1.9.1)':
     dependencies:
       '@opentelemetry/api': 1.9.1
-      '@opentelemetry/core': 2.12.1(@opentelemetry/api@1.9.1)
-      '@opentelemetry/resources': 2.12.1(@opentelemetry/api@1.9.1)
-      '@opentelemetry/sdk-trace': 2.12.1(@opentelemetry/api@1.9.1)
+      '@opentelemetry/core': 2.12.2(@opentelemetry/api@1.9.1)
+      '@opentelemetry/resources': 2.12.2(@opentelemetry/api@1.9.1)
+      '@opentelemetry/sdk-trace': 2.12.2(@opentelemetry/api@1.9.1)
       '@opentelemetry/semantic-conventions': 1.45.0
 
-  '@opentelemetry/sdk-trace@2.12.1(@opentelemetry/api@1.9.1)':
+  '@opentelemetry/sdk-trace@2.12.2(@opentelemetry/api@1.9.1)':
     dependencies:
       '@opentelemetry/api': 1.9.1
-      '@opentelemetry/core': 2.12.1(@opentelemetry/api@1.9.1)
-      '@opentelemetry/resources': 2.12.1(@opentelemetry/api@1.9.1)
+      '@opentelemetry/core': 2.12.2(@opentelemetry/api@1.9.1)
+      '@opentelemetry/resources': 2.12.2(@opentelemetry/api@1.9.1)
       '@opentelemetry/semantic-conventions': 1.45.0
 
   '@opentelemetry/sdk-trace@3.1.1(@opentelemetry/api@1.10.0)':
@@ -23694,15 +23694,15 @@ snapshots:
 
   '@vercel/oidc@3.2.0': {}
 
-  '@vercel/otel@2.3.0(@opentelemetry/api-logs@0.223.2)(@opentelemetry/api@1.9.1)(@opentelemetry/instrumentation@0.223.2(@opentelemetry/api@1.9.1)(supports-color@8.1.1))(@opentelemetry/resources@2.12.1(@opentelemetry/api@1.9.1))(@opentelemetry/sdk-logs@0.223.2(@opentelemetry/api@1.9.1))(@opentelemetry/sdk-metrics@2.12.1(@opentelemetry/api@1.9.1))(@opentelemetry/sdk-trace-base@2.12.1(@opentelemetry/api@1.9.1))':
+  '@vercel/otel@2.3.0(@opentelemetry/api-logs@0.223.3)(@opentelemetry/api@1.9.1)(@opentelemetry/instrumentation@0.223.3(@opentelemetry/api@1.9.1)(supports-color@8.1.1))(@opentelemetry/resources@2.12.2(@opentelemetry/api@1.9.1))(@opentelemetry/sdk-logs@0.223.3(@opentelemetry/api@1.9.1))(@opentelemetry/sdk-metrics@2.12.2(@opentelemetry/api@1.9.1))(@opentelemetry/sdk-trace-base@2.12.2(@opentelemetry/api@1.9.1))':
     dependencies:
       '@opentelemetry/api': 1.9.1
-      '@opentelemetry/api-logs': 0.223.2
-      '@opentelemetry/instrumentation': 0.223.2(@opentelemetry/api@1.9.1)(supports-color@8.1.1)
-      '@opentelemetry/resources': 2.12.1(@opentelemetry/api@1.9.1)
-      '@opentelemetry/sdk-logs': 0.223.2(@opentelemetry/api@1.9.1)
-      '@opentelemetry/sdk-metrics': 2.12.1(@opentelemetry/api@1.9.1)
-      '@opentelemetry/sdk-trace-base': 2.12.1(@opentelemetry/api@1.9.1)
+      '@opentelemetry/api-logs': 0.223.3
+      '@opentelemetry/instrumentation': 0.223.3(@opentelemetry/api@1.9.1)(supports-color@8.1.1)
+      '@opentelemetry/resources': 2.12.2(@opentelemetry/api@1.9.1)
+      '@opentelemetry/sdk-logs': 0.223.3(@opentelemetry/api@1.9.1)
+      '@opentelemetry/sdk-metrics': 2.12.2(@opentelemetry/api@1.9.1)
+      '@opentelemetry/sdk-trace-base': 2.12.2(@opentelemetry/api@1.9.1)
 
   '@vitejs/plugin-react-swc@4.3.3(@swc/helpers@0.5.24)(vite@8.3.8(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(less@4.9.1(supports-color@8.1.1))(sass-embedded@1.108.1)(sass@1.108.1)(terser@5.51.2)(tsx@4.23.16)(yaml@2.9.1))':
     dependencies:
