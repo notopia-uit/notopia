@@ -188,7 +188,7 @@ export class DocumentService {
 
   async getLatestCommittedContent(documentId: string) {
     const latest = await this.dataSource.getRepository(RevisionEntity).findOne({
-      select: { content: true },
+      select: { id: true, createdAt: true, content: true },
       where: { document: { id: documentId } },
       order: { createdAt: 'DESC', id: 'DESC' },
     });
