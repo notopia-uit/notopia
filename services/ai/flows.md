@@ -22,7 +22,7 @@ sequenceDiagram
     participant Model as Model provider
 
     User->>Browser: Submit prompt
-    Browser->>Gateway: POST /ai with context and UI messages
+    Browser->>Gateway: POST /ai/editor/chat with context and UI messages
     Gateway->>AI: Forward authenticated user ID
     AI->>AI: Validate request and final user prompt
     AI->>Redis: Throttle user

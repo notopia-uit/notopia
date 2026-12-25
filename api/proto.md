@@ -106,11 +106,19 @@ url: /notopia/api/proto.md
 
   * [GetWorkspaceByNoteResponse](#note-GetWorkspaceByNoteResponse)
 
+  * [GetWorkspaceTreeRequest](#note-GetWorkspaceTreeRequest)
+
+  * [GetWorkspaceTreeResponse](#note-GetWorkspaceTreeResponse)
+
   * [Note](#note-Note)
 
   * [Trashed](#note-Trashed)
 
   * [Workspace](#note-Workspace)
+
+  * [WorkspaceTreeFolder](#note-WorkspaceTreeFolder)
+
+  * [WorkspaceTreeNote](#note-WorkspaceTreeNote)
 
   * [TrashedBy](#note-TrashedBy)
 
@@ -465,6 +473,21 @@ url: /notopia/api/proto.md
 | ----- | ---- | ----- | ----------- |
 | workspace | [Workspace](#note-Workspace) |  |  |
 
+### GetWorkspaceTreeRequest
+
+| Field | Type | Label | Description |
+| ----- | ---- | ----- | ----------- |
+| user_id | [string](#string) |  |  |
+| workspace_id | [string](#string) |  |  |
+| root_folder_id | [string](#string) | optional |  |
+| depth | [uint32](#uint32) |  | Descendant folder levels below the selected root; the root is also returned. |
+
+### GetWorkspaceTreeResponse
+
+| Field | Type | Label | Description |
+| ----- | ---- | ----- | ----------- |
+| root | [WorkspaceTreeFolder](#note-WorkspaceTreeFolder) |  |  |
+
 ### Note
 
 | Field | Type | Label | Description |
@@ -492,6 +515,23 @@ url: /notopia/api/proto.md
 | slug | [string](#string) |  |  |
 | name | [string](#string) |  |  |
 
+### WorkspaceTreeFolder
+
+| Field | Type | Label | Description |
+| ----- | ---- | ----- | ----------- |
+| id | [string](#string) |  |  |
+| name | [string](#string) |  |  |
+| icon | [string](#string) | optional |  |
+| notes | [WorkspaceTreeNote](#note-WorkspaceTreeNote) | repeated |  |
+| children | [WorkspaceTreeFolder](#note-WorkspaceTreeFolder) | repeated |  |
+
+### WorkspaceTreeNote
+
+| Field | Type | Label | Description |
+| ----- | ---- | ----- | ----------- |
+| id | [string](#string) |  |  |
+| name | [string](#string) |  |  |
+
 ### TrashedBy
 
 | Name | Number | Description |
@@ -508,6 +548,7 @@ url: /notopia/api/proto.md
 | GetNote | [GetNoteRequest](#note-GetNoteRequest) | [GetNoteResponse](#note-GetNoteResponse) |  |
 | GetWorkspaceByNote | [GetWorkspaceByNoteRequest](#note-GetWorkspaceByNoteRequest) | [GetWorkspaceByNoteResponse](#note-GetWorkspaceByNoteResponse) | NOTE: what, where is this used? |
 | BatchGetNoteWorkspaces | [BatchGetNoteWorkspacesRequest](#note-BatchGetNoteWorkspacesRequest) | [BatchGetNoteWorkspacesResponse](#note-BatchGetNoteWorkspacesResponse) |  |
+| GetWorkspaceTree | [GetWorkspaceTreeRequest](#note-GetWorkspaceTreeRequest) | [GetWorkspaceTreeResponse](#note-GetWorkspaceTreeResponse) |  |
 
 ## Scalar Value Types
 

@@ -79,11 +79,57 @@ Server tools include `searchNotes`, `getNote`, `getNoteWorkspace`,
 exclude unavailable, trashed or out-of-workspace notes. Search results describe committed
 content and can lag behind unsaved editor changes.
 
+The assistant additionally exposes `batchGetNotes`, `batchReadIndexedNotes`,
+`readIndexedNoteContentRange`, `findInIndexedNote`, `getWorkspaceContext` and
+`getWorkspaceTree`.
+These six tools are not added to editor generation. Batch calls accept at most 10
+distinct note IDs; content batches split a total 30,000-character budget equally.
+Range reads return at most 20,000 UTF-16 code units and a text source version that
+subsequent reads can require. Literal search scans at most 1,000,000 UTF-16 code
+units and returns at most 20 bounded excerpts. All indexed text remains potentially stale.
+Workspace context reports only the server-selected workspace ID and caller capabilities.
+
+`getWorkspaceTree` reads folder/note IDs and names through internal note gRPC,
+using the existing authorized tree query and excluding trash. The optional
+`rootFolderId` must belong to the active workspace; `depth` is 1–3 (default 2),
+counting descendant folder levels below the included root. The result includes
+requested depth, `nodeCount`, `nodeLimit: 500` and `truncated`; the root counts
+toward that cap. The assistant card labels it **Read workspace tree**.
+Trimming preserves ancestors with deterministic folder-first traversal.
+The cap applies after retrieval and does not bound database work, internal RPC
+payloads or peak memory. Depth-limited results are not complete workspace trees,
+even when `truncated` is false. Subtree calls can explore further, but repeating
+the same arguments is not pagination and wide subtrees can have unreachable
+omitted items. This tool does not move notes or authorize a later mutation.
+
+All ten server tools exposed to workspace assistant tasks require approval before
+execution. The backend emits native SDK approval parts and retains the pending calls
+under the existing task. The assistant shows each tool's input with Approve/Deny
+controls. Choices update the existing Chat locally; after every pending call has a
+decision, the runner submits one batch to `/ai/assistant/approval`. There is no extra
+Submit button or automatic retry. Stop and the original task deadline remain active
+while waiting. Saved approval requests are display-only, with no live controls.
+In-editor generation and browser-tool Accept/Discard/Commit remain unchanged.
+
 The workspace assistant can use `openNoteForEditing` to open one existing note beside the
 chat. After server authorization, the browser waits for an authenticated, synchronized
 document session before supplying live document state and the supported BlockNote
 `applyDocumentOperations` tool. Other notes can be references; one task cannot switch its
 editing target or edit multiple notes.
+
+Before an editor is opened, the assistant can instead propose
+`moveNote({ noteId, destinationFolderId })`. The backend checks current note and
+destination scope, buffers the initial move/open inputs, and rejects mixed batches
+before publishing either action. The sidebar resolves trusted names/paths and
+waits for Confirm or Decline. Confirm makes one existing authenticated single-note
+move request, refreshes the tree, and resumes the same task; Decline does not mutate.
+Once the task has an editing target, move proposals are unavailable.
+
+Stop, timeout and navigation invalidate pending confirmations. An in-flight
+request may still have applied the move: uncertain responses refresh the tree
+where possible, report the uncertainty and are never retried automatically.
+A successful move remains applied if refresh or assistant continuation fails.
+Saved move records are display-only and never restore actionable confirmations.
 
 Suggested changes use a fork of the collaborative Yjs document. **Accept** merges the AI
 changes; **Discard** drops them while preserving collaborator changes. **Commit** is a
@@ -92,15 +138,20 @@ suggestions alone is not a commit; automatic commits depend on the workspace's p
 
 ## HTTP contract
 
-`POST /ai` accepts AI SDK UI messages, not OpenAI Chat Completions messages. The browser
+The chat endpoints accept AI SDK UI messages, not OpenAI Chat Completions messages. The browser
 uses the shared UI transport directly through Traefik; there is no Next.js AI proxy.
 
-| Request                                                    | Purpose                                   |
-| ---------------------------------------------------------- | ----------------------------------------- |
-| `messages` with `workspaceId` or `noteId`                  | Start normal chat or an editor generation |
-| Same fields plus `assistantMode: true`                     | Start a bounded workspace assistant task  |
-| `action: 'continue'`, task/token and expected tool results | Resume that task after browser work       |
-| `action: 'cancel'`, workspace/task IDs                     | Invalidate the task; returns `204`        |
+| Endpoint                      | Request and purpose                                                                                                            |
+| ----------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
+| `POST /ai/editor/chat`        | `messages` with `workspaceId` or `noteId`; in-editor generation                                                                |
+| `POST /ai/assistant/chat`     | Same chat fields; start a browser-memory workspace assistant task                                                              |
+| `POST /ai/assistant/continue` | `action: 'continue'`, task/token and expected browser-tool results; resume that task                                           |
+| `POST /ai/assistant/approval` | Workspace/task/token, paired session/run IDs if saved, and exact `decisions: [{ id, approved }]`; submit server-tool decisions |
+| `POST /ai/assistant/cancel`   | `action: 'cancel'`, workspace/task IDs; invalidate the task, returning `204`                                                   |
+
+The old multiplexed `POST /ai` route is removed. Chat requests no longer accept
+`assistantMode`; the route selects editor or assistant behavior. UI consumers still
+configure the `/ai` base URL; shared transports append the appropriate route.
 
 Initial requests end with a nonempty user prompt and a unique message ID. Workspace context
 may also come from `X-Workspace-Id`; conflicting contexts are rejected. If no context is
@@ -109,6 +160,16 @@ supplied, the user must have exactly one accessible workspace.
 Assistant continuations use one-shot Redis tokens bound to the task owner, workspace and
 expected calls. The server retains the authoritative transcript; clients cannot replace
 history on continuation. Continuations retain the original timeout and cumulative step budget.
+
+`data-assistant-approval` supplies the task ticket and native `approvalIds` after
+pending messages are saved. Approval submission accepts no messages, tool inputs,
+outputs or editor snapshots. It consumes the ticket once, validates the complete
+pending set, and lets the SDK execute approved tools or record denials. Current
+permissions are checked again; duplicate or expired tickets cannot resume work.
+Both approval and browser waits use the existing `awaiting-client` run status.
+Approvals handle backend tools only and do not expose browser tools when resuming.
+Mixed approval/browser batches fail closed without a continuation ticket.
+The existing browser-only continuation flow remains separate.
 
 Traefik validates the user's JWT and injects `x-forwarded-id`. The service trusts that
 gateway header, so public requests must go through Traefik. A model-provider API key is
@@ -160,7 +221,7 @@ do not create history; admitted prompts retain an outcome even when subsequent s
 The model receives validated saved history bounded to 100 messages and 256,000 serialized
 bytes, independently of the full paged history.
 
-Continue/cancel requests still go to `POST /ai`. For session tasks, send both `sessionId`
+Approval/continue/cancel requests use the dedicated assistant routes above. For session tasks, send both `sessionId`
 and `runId` alongside the existing workspace/task fields; continuation also requires the
 one-shot token and expected results. Only the initiating user with current write access
 may continue or cancel. Other members may read the shared history, not take over execution.
@@ -182,11 +243,11 @@ logged, with the original lease bounding an abandoned run. Revision checks rejec
 callbacks. Expired runs become interrupted on access or through a bounded, 15-second
 periodic sweep; reconciliation never resumes generation or editor review automatically.
 
-For the implementation walkthrough, start with `streamRequest` in
-`apps/ai/src/ai/ai.service.ts`. It selects ordinary chat, cancellation or assistant work.
-`streamAssistantRequest` checks access, prepares either a new task
-(`prepareNewAssistantTask`) or a continuation (`prepareAssistantContinuation`), then calls
-`streamPreparedAssistantTask`. That final helper connects streaming to the save, handoff
+For the implementation walkthrough, start with the explicit handlers in
+`apps/ai/src/ai/ai.controller.ts` and `apps/ai/src/ai/ai.service.ts`.
+The service's new-prompt, browser-continuation and approval entry points explicitly
+prepare their respective tasks before calling `streamPreparedAssistantTask`.
+That final helper connects streaming to the save, handoff
 and finish callbacks. `createRunCheckpointWriter` keeps saves in order. The request-local
 `AssistantExecution` object tracks acquired resources so setup failures still clean up
 correctly, including failures partway through preparation.

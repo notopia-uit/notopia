@@ -148,7 +148,11 @@ Shared workspace assistant history and generation
 
 Existing stateless AI and assistant task transport
 
-- [Stream stateless AI or continue/cancel an assistant task](/notopia/api/rest/operations/streamAi.md) `POST /ai`
+- [Stream an in-editor AI request](/notopia/api/rest/operations/streamEditorChat.md) `POST /ai/editor/chat`
+- [Start a browser-memory workspace assistant task](/notopia/api/rest/operations/streamAssistantChat.md) `POST /ai/assistant/chat`
+- [Continue an assistant task with browser-tool results](/notopia/api/rest/operations/continueAssistantTask.md) `POST /ai/assistant/continue`
+- [Submit approval decisions for assistant server tools](/notopia/api/rest/operations/submitAssistantApproval.md) `POST /ai/assistant/approval`
+- [Cancel the initiating user's assistant task](/notopia/api/rest/operations/cancelAssistantTask.md) `POST /ai/assistant/cancel`
 
 ## AiSessionStream
 
