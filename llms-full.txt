@@ -3303,6 +3303,20 @@ Lua operations do not support Redis Cluster.
 | Kafka/Redpanda      | Deliver workspace-deletion events for idempotent local cleanup                                 |
 | Document/Hocuspocus | Authorize and synchronize the browser's live editing session                                   |
 
+### Telemetry
+
+The service initializes OpenTelemetry before loading the application. By default, it enables
+gRPC, HTTP, KafkaJS, Pino, PostgreSQL and Node runtime instrumentation. Set
+`OTEL_NODE_ENABLED_INSTRUMENTATIONS` before starting the process to override that list, or
+`OTEL_SDK_DISABLED=true` to disable the SDK. Configure `OTEL_SERVICE_NAME` and the OTLP
+exporter through the deployment environment; the local service name is `ai`.
+
+AI SDK v6 generation tracing is enabled for assistant and editor streams through the same
+OpenTelemetry provider. Spans include model, usage and timing metadata; prompt and response
+recording is disabled. `OTEL_SDK_DISABLED=true` also disables exporting these spans.
+Other telemetry can contain operational metadata, including URLs and database statements.
+Restrict collector access and retention accordingly.
+
 ### Search, editing and persistence
 
 Server tools include `searchNotes`, `getNote`, `getNoteWorkspace`,
