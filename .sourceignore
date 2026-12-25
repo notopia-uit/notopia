@@ -1,0 +1,6 @@
+/*
+!/deploy/k8s/
+/deploy/k8s/**/*.md
+/deploy/k8s/**/project.json
+/deploy/k8s/**/values.schema.json
+/deploy/k8s/**/tests/
