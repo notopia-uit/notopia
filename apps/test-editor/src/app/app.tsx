@@ -4,20 +4,11 @@ import { useCreateBlockNote } from '@blocknote/react';
 import { BlockNoteView } from '@blocknote/shadcn';
 import { HocuspocusProviderWebsocketComponent, HocuspocusRoom } from '@hocuspocus/provider-react';
 import { useHocuspocusProvider, useHocuspocusConnectionStatus } from '@hocuspocus/provider-react';
-import { createBlockNoteSchema } from '@notopia-uit/ui';
+import { createBlockNoteSchema, getDeterministicColor } from '@notopia-uit/ui';
 import { AiProvider } from '@notopia-uit/ui/contexts/ai-context';
 import type { User } from 'oidc-client-ts';
 import { useMemo } from 'react';
 import { useAuth } from 'react-oidc-context';
-
-function getDeterministicColor(id: string): string {
-  let hash = 0;
-  for (let i = 0; i < id.length; i++) {
-    hash = id.charCodeAt(i) + ((hash << 5) - hash);
-  }
-  const hue = Math.abs(hash) % 360;
-  return `hsl(${hue}, 65%, 55%)`;
-}
 
 function AuthenticatedEditor({ user }: { user: User }) {
   const schema = useMemo(

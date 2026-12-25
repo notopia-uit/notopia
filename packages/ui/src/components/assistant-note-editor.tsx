@@ -23,6 +23,7 @@ import { useEditorState } from '../hooks/use-editor-state';
 import type { AssistantEditorSession, AssistantTarget } from '../lib/assistant-session';
 import { getAuthClient } from '../lib/auth-client';
 import { fetchAccessTokenClientSide } from '../lib/get-access-token-client-side';
+import { getDeterministicColor } from '../lib/utils/color';
 import { EditorCore } from './editor-core';
 import { Button } from './shadcn/button';
 import { Spinner } from './shadcn/spinner';
@@ -113,7 +114,7 @@ function ConnectedEditor(props: Props) {
               onEditorReady={onReady}
               sessionUser={{
                 name: identity?.user?.name ?? 'User',
-                color: 'var(--primary)',
+                color: getDeterministicColor(identity?.user?.id ?? 'assistant'),
                 avatar: identity?.user?.image ?? '',
               }}
             />
