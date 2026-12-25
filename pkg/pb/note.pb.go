@@ -72,6 +72,102 @@ func (TrashedBy) EnumDescriptor() ([]byte, []int) {
 	return file_note_proto_rawDescGZIP(), []int{0}
 }
 
+type CheckTemplateInsertionRequest struct {
+	state             protoimpl.MessageState `protogen:"open.v1"`
+	UserId            string                 `protobuf:"bytes,1,opt,name=user_id,json=userId,proto3" json:"user_id,omitempty"`
+	DestinationNoteId string                 `protobuf:"bytes,2,opt,name=destination_note_id,json=destinationNoteId,proto3" json:"destination_note_id,omitempty"`
+	TemplateNoteId    string                 `protobuf:"bytes,3,opt,name=template_note_id,json=templateNoteId,proto3" json:"template_note_id,omitempty"`
+	unknownFields     protoimpl.UnknownFields
+	sizeCache         protoimpl.SizeCache
+}
+
+func (x *CheckTemplateInsertionRequest) Reset() {
+	*x = CheckTemplateInsertionRequest{}
+	mi := &file_note_proto_msgTypes[0]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *CheckTemplateInsertionRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*CheckTemplateInsertionRequest) ProtoMessage() {}
+
+func (x *CheckTemplateInsertionRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_note_proto_msgTypes[0]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use CheckTemplateInsertionRequest.ProtoReflect.Descriptor instead.
+func (*CheckTemplateInsertionRequest) Descriptor() ([]byte, []int) {
+	return file_note_proto_rawDescGZIP(), []int{0}
+}
+
+func (x *CheckTemplateInsertionRequest) GetUserId() string {
+	if x != nil {
+		return x.UserId
+	}
+	return ""
+}
+
+func (x *CheckTemplateInsertionRequest) GetDestinationNoteId() string {
+	if x != nil {
+		return x.DestinationNoteId
+	}
+	return ""
+}
+
+func (x *CheckTemplateInsertionRequest) GetTemplateNoteId() string {
+	if x != nil {
+		return x.TemplateNoteId
+	}
+	return ""
+}
+
+type CheckTemplateInsertionResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *CheckTemplateInsertionResponse) Reset() {
+	*x = CheckTemplateInsertionResponse{}
+	mi := &file_note_proto_msgTypes[1]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *CheckTemplateInsertionResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*CheckTemplateInsertionResponse) ProtoMessage() {}
+
+func (x *CheckTemplateInsertionResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_note_proto_msgTypes[1]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use CheckTemplateInsertionResponse.ProtoReflect.Descriptor instead.
+func (*CheckTemplateInsertionResponse) Descriptor() ([]byte, []int) {
+	return file_note_proto_rawDescGZIP(), []int{1}
+}
+
 type Trashed struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	By            TrashedBy              `protobuf:"varint,1,opt,name=by,proto3,enum=note.TrashedBy" json:"by,omitempty"`
@@ -82,7 +178,7 @@ type Trashed struct {
 
 func (x *Trashed) Reset() {
 	*x = Trashed{}
-	mi := &file_note_proto_msgTypes[0]
+	mi := &file_note_proto_msgTypes[2]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -94,7 +190,7 @@ func (x *Trashed) String() string {
 func (*Trashed) ProtoMessage() {}
 
 func (x *Trashed) ProtoReflect() protoreflect.Message {
-	mi := &file_note_proto_msgTypes[0]
+	mi := &file_note_proto_msgTypes[2]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -107,7 +203,7 @@ func (x *Trashed) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Trashed.ProtoReflect.Descriptor instead.
 func (*Trashed) Descriptor() ([]byte, []int) {
-	return file_note_proto_rawDescGZIP(), []int{0}
+	return file_note_proto_rawDescGZIP(), []int{2}
 }
 
 func (x *Trashed) GetBy() TrashedBy {
@@ -139,7 +235,7 @@ type Note struct {
 
 func (x *Note) Reset() {
 	*x = Note{}
-	mi := &file_note_proto_msgTypes[1]
+	mi := &file_note_proto_msgTypes[3]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -151,7 +247,7 @@ func (x *Note) String() string {
 func (*Note) ProtoMessage() {}
 
 func (x *Note) ProtoReflect() protoreflect.Message {
-	mi := &file_note_proto_msgTypes[1]
+	mi := &file_note_proto_msgTypes[3]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -164,7 +260,7 @@ func (x *Note) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Note.ProtoReflect.Descriptor instead.
 func (*Note) Descriptor() ([]byte, []int) {
-	return file_note_proto_rawDescGZIP(), []int{1}
+	return file_note_proto_rawDescGZIP(), []int{3}
 }
 
 func (x *Note) GetId() string {
@@ -227,7 +323,7 @@ type Workspace struct {
 
 func (x *Workspace) Reset() {
 	*x = Workspace{}
-	mi := &file_note_proto_msgTypes[2]
+	mi := &file_note_proto_msgTypes[4]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -239,7 +335,7 @@ func (x *Workspace) String() string {
 func (*Workspace) ProtoMessage() {}
 
 func (x *Workspace) ProtoReflect() protoreflect.Message {
-	mi := &file_note_proto_msgTypes[2]
+	mi := &file_note_proto_msgTypes[4]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -252,7 +348,7 @@ func (x *Workspace) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Workspace.ProtoReflect.Descriptor instead.
 func (*Workspace) Descriptor() ([]byte, []int) {
-	return file_note_proto_rawDescGZIP(), []int{2}
+	return file_note_proto_rawDescGZIP(), []int{4}
 }
 
 func (x *Workspace) GetId() string {
@@ -285,7 +381,7 @@ type GetNoteNameRequest struct {
 
 func (x *GetNoteNameRequest) Reset() {
 	*x = GetNoteNameRequest{}
-	mi := &file_note_proto_msgTypes[3]
+	mi := &file_note_proto_msgTypes[5]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -297,7 +393,7 @@ func (x *GetNoteNameRequest) String() string {
 func (*GetNoteNameRequest) ProtoMessage() {}
 
 func (x *GetNoteNameRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_note_proto_msgTypes[3]
+	mi := &file_note_proto_msgTypes[5]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -310,7 +406,7 @@ func (x *GetNoteNameRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetNoteNameRequest.ProtoReflect.Descriptor instead.
 func (*GetNoteNameRequest) Descriptor() ([]byte, []int) {
-	return file_note_proto_rawDescGZIP(), []int{3}
+	return file_note_proto_rawDescGZIP(), []int{5}
 }
 
 func (x *GetNoteNameRequest) GetId() string {
@@ -329,7 +425,7 @@ type GetNoteNameResponse struct {
 
 func (x *GetNoteNameResponse) Reset() {
 	*x = GetNoteNameResponse{}
-	mi := &file_note_proto_msgTypes[4]
+	mi := &file_note_proto_msgTypes[6]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -341,7 +437,7 @@ func (x *GetNoteNameResponse) String() string {
 func (*GetNoteNameResponse) ProtoMessage() {}
 
 func (x *GetNoteNameResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_note_proto_msgTypes[4]
+	mi := &file_note_proto_msgTypes[6]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -354,7 +450,7 @@ func (x *GetNoteNameResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetNoteNameResponse.ProtoReflect.Descriptor instead.
 func (*GetNoteNameResponse) Descriptor() ([]byte, []int) {
-	return file_note_proto_rawDescGZIP(), []int{4}
+	return file_note_proto_rawDescGZIP(), []int{6}
 }
 
 func (x *GetNoteNameResponse) GetName() string {
@@ -375,7 +471,7 @@ type GetNoteRequest struct {
 
 func (x *GetNoteRequest) Reset() {
 	*x = GetNoteRequest{}
-	mi := &file_note_proto_msgTypes[5]
+	mi := &file_note_proto_msgTypes[7]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -387,7 +483,7 @@ func (x *GetNoteRequest) String() string {
 func (*GetNoteRequest) ProtoMessage() {}
 
 func (x *GetNoteRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_note_proto_msgTypes[5]
+	mi := &file_note_proto_msgTypes[7]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -400,7 +496,7 @@ func (x *GetNoteRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetNoteRequest.ProtoReflect.Descriptor instead.
 func (*GetNoteRequest) Descriptor() ([]byte, []int) {
-	return file_note_proto_rawDescGZIP(), []int{5}
+	return file_note_proto_rawDescGZIP(), []int{7}
 }
 
 func (x *GetNoteRequest) GetId() string {
@@ -433,7 +529,7 @@ type GetNoteResponse struct {
 
 func (x *GetNoteResponse) Reset() {
 	*x = GetNoteResponse{}
-	mi := &file_note_proto_msgTypes[6]
+	mi := &file_note_proto_msgTypes[8]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -445,7 +541,7 @@ func (x *GetNoteResponse) String() string {
 func (*GetNoteResponse) ProtoMessage() {}
 
 func (x *GetNoteResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_note_proto_msgTypes[6]
+	mi := &file_note_proto_msgTypes[8]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -458,7 +554,7 @@ func (x *GetNoteResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetNoteResponse.ProtoReflect.Descriptor instead.
 func (*GetNoteResponse) Descriptor() ([]byte, []int) {
-	return file_note_proto_rawDescGZIP(), []int{6}
+	return file_note_proto_rawDescGZIP(), []int{8}
 }
 
 func (x *GetNoteResponse) GetNote() *Note {
@@ -478,7 +574,7 @@ type GetWorkspaceByNoteRequest struct {
 
 func (x *GetWorkspaceByNoteRequest) Reset() {
 	*x = GetWorkspaceByNoteRequest{}
-	mi := &file_note_proto_msgTypes[7]
+	mi := &file_note_proto_msgTypes[9]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -490,7 +586,7 @@ func (x *GetWorkspaceByNoteRequest) String() string {
 func (*GetWorkspaceByNoteRequest) ProtoMessage() {}
 
 func (x *GetWorkspaceByNoteRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_note_proto_msgTypes[7]
+	mi := &file_note_proto_msgTypes[9]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -503,7 +599,7 @@ func (x *GetWorkspaceByNoteRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetWorkspaceByNoteRequest.ProtoReflect.Descriptor instead.
 func (*GetWorkspaceByNoteRequest) Descriptor() ([]byte, []int) {
-	return file_note_proto_rawDescGZIP(), []int{7}
+	return file_note_proto_rawDescGZIP(), []int{9}
 }
 
 func (x *GetWorkspaceByNoteRequest) GetNoteId() string {
@@ -529,7 +625,7 @@ type GetWorkspaceByNoteResponse struct {
 
 func (x *GetWorkspaceByNoteResponse) Reset() {
 	*x = GetWorkspaceByNoteResponse{}
-	mi := &file_note_proto_msgTypes[8]
+	mi := &file_note_proto_msgTypes[10]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -541,7 +637,7 @@ func (x *GetWorkspaceByNoteResponse) String() string {
 func (*GetWorkspaceByNoteResponse) ProtoMessage() {}
 
 func (x *GetWorkspaceByNoteResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_note_proto_msgTypes[8]
+	mi := &file_note_proto_msgTypes[10]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -554,7 +650,7 @@ func (x *GetWorkspaceByNoteResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetWorkspaceByNoteResponse.ProtoReflect.Descriptor instead.
 func (*GetWorkspaceByNoteResponse) Descriptor() ([]byte, []int) {
-	return file_note_proto_rawDescGZIP(), []int{8}
+	return file_note_proto_rawDescGZIP(), []int{10}
 }
 
 func (x *GetWorkspaceByNoteResponse) GetWorkspace() *Workspace {
@@ -573,7 +669,7 @@ type BatchGetNoteWorkspacesRequest struct {
 
 func (x *BatchGetNoteWorkspacesRequest) Reset() {
 	*x = BatchGetNoteWorkspacesRequest{}
-	mi := &file_note_proto_msgTypes[9]
+	mi := &file_note_proto_msgTypes[11]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -585,7 +681,7 @@ func (x *BatchGetNoteWorkspacesRequest) String() string {
 func (*BatchGetNoteWorkspacesRequest) ProtoMessage() {}
 
 func (x *BatchGetNoteWorkspacesRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_note_proto_msgTypes[9]
+	mi := &file_note_proto_msgTypes[11]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -598,7 +694,7 @@ func (x *BatchGetNoteWorkspacesRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use BatchGetNoteWorkspacesRequest.ProtoReflect.Descriptor instead.
 func (*BatchGetNoteWorkspacesRequest) Descriptor() ([]byte, []int) {
-	return file_note_proto_rawDescGZIP(), []int{9}
+	return file_note_proto_rawDescGZIP(), []int{11}
 }
 
 func (x *BatchGetNoteWorkspacesRequest) GetNoteIds() []string {
@@ -617,7 +713,7 @@ type BatchGetNoteWorkspacesResponse struct {
 
 func (x *BatchGetNoteWorkspacesResponse) Reset() {
 	*x = BatchGetNoteWorkspacesResponse{}
-	mi := &file_note_proto_msgTypes[10]
+	mi := &file_note_proto_msgTypes[12]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -629,7 +725,7 @@ func (x *BatchGetNoteWorkspacesResponse) String() string {
 func (*BatchGetNoteWorkspacesResponse) ProtoMessage() {}
 
 func (x *BatchGetNoteWorkspacesResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_note_proto_msgTypes[10]
+	mi := &file_note_proto_msgTypes[12]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -642,7 +738,7 @@ func (x *BatchGetNoteWorkspacesResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use BatchGetNoteWorkspacesResponse.ProtoReflect.Descriptor instead.
 func (*BatchGetNoteWorkspacesResponse) Descriptor() ([]byte, []int) {
-	return file_note_proto_rawDescGZIP(), []int{10}
+	return file_note_proto_rawDescGZIP(), []int{12}
 }
 
 func (x *BatchGetNoteWorkspacesResponse) GetWorkspaceIds() map[string]string {
@@ -665,7 +761,7 @@ type GetWorkspaceTreeRequest struct {
 
 func (x *GetWorkspaceTreeRequest) Reset() {
 	*x = GetWorkspaceTreeRequest{}
-	mi := &file_note_proto_msgTypes[11]
+	mi := &file_note_proto_msgTypes[13]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -677,7 +773,7 @@ func (x *GetWorkspaceTreeRequest) String() string {
 func (*GetWorkspaceTreeRequest) ProtoMessage() {}
 
 func (x *GetWorkspaceTreeRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_note_proto_msgTypes[11]
+	mi := &file_note_proto_msgTypes[13]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -690,7 +786,7 @@ func (x *GetWorkspaceTreeRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetWorkspaceTreeRequest.ProtoReflect.Descriptor instead.
 func (*GetWorkspaceTreeRequest) Descriptor() ([]byte, []int) {
-	return file_note_proto_rawDescGZIP(), []int{11}
+	return file_note_proto_rawDescGZIP(), []int{13}
 }
 
 func (x *GetWorkspaceTreeRequest) GetUserId() string {
@@ -730,7 +826,7 @@ type GetWorkspaceTreeResponse struct {
 
 func (x *GetWorkspaceTreeResponse) Reset() {
 	*x = GetWorkspaceTreeResponse{}
-	mi := &file_note_proto_msgTypes[12]
+	mi := &file_note_proto_msgTypes[14]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -742,7 +838,7 @@ func (x *GetWorkspaceTreeResponse) String() string {
 func (*GetWorkspaceTreeResponse) ProtoMessage() {}
 
 func (x *GetWorkspaceTreeResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_note_proto_msgTypes[12]
+	mi := &file_note_proto_msgTypes[14]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -755,7 +851,7 @@ func (x *GetWorkspaceTreeResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetWorkspaceTreeResponse.ProtoReflect.Descriptor instead.
 func (*GetWorkspaceTreeResponse) Descriptor() ([]byte, []int) {
-	return file_note_proto_rawDescGZIP(), []int{12}
+	return file_note_proto_rawDescGZIP(), []int{14}
 }
 
 func (x *GetWorkspaceTreeResponse) GetRoot() *WorkspaceTreeFolder {
@@ -778,7 +874,7 @@ type WorkspaceTreeFolder struct {
 
 func (x *WorkspaceTreeFolder) Reset() {
 	*x = WorkspaceTreeFolder{}
-	mi := &file_note_proto_msgTypes[13]
+	mi := &file_note_proto_msgTypes[15]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -790,7 +886,7 @@ func (x *WorkspaceTreeFolder) String() string {
 func (*WorkspaceTreeFolder) ProtoMessage() {}
 
 func (x *WorkspaceTreeFolder) ProtoReflect() protoreflect.Message {
-	mi := &file_note_proto_msgTypes[13]
+	mi := &file_note_proto_msgTypes[15]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -803,7 +899,7 @@ func (x *WorkspaceTreeFolder) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use WorkspaceTreeFolder.ProtoReflect.Descriptor instead.
 func (*WorkspaceTreeFolder) Descriptor() ([]byte, []int) {
-	return file_note_proto_rawDescGZIP(), []int{13}
+	return file_note_proto_rawDescGZIP(), []int{15}
 }
 
 func (x *WorkspaceTreeFolder) GetId() string {
@@ -851,7 +947,7 @@ type WorkspaceTreeNote struct {
 
 func (x *WorkspaceTreeNote) Reset() {
 	*x = WorkspaceTreeNote{}
-	mi := &file_note_proto_msgTypes[14]
+	mi := &file_note_proto_msgTypes[16]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -863,7 +959,7 @@ func (x *WorkspaceTreeNote) String() string {
 func (*WorkspaceTreeNote) ProtoMessage() {}
 
 func (x *WorkspaceTreeNote) ProtoReflect() protoreflect.Message {
-	mi := &file_note_proto_msgTypes[14]
+	mi := &file_note_proto_msgTypes[16]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -876,7 +972,7 @@ func (x *WorkspaceTreeNote) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use WorkspaceTreeNote.ProtoReflect.Descriptor instead.
 func (*WorkspaceTreeNote) Descriptor() ([]byte, []int) {
-	return file_note_proto_rawDescGZIP(), []int{14}
+	return file_note_proto_rawDescGZIP(), []int{16}
 }
 
 func (x *WorkspaceTreeNote) GetId() string {
@@ -898,7 +994,12 @@ var File_note_proto protoreflect.FileDescriptor
 const file_note_proto_rawDesc = "" +
 	"\n" +
 	"\n" +
-	"note.proto\x12\x04note\x1a\x1bbuf/validate/validate.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"f\n" +
+	"note.proto\x12\x04note\x1a\x1bbuf/validate/validate.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"\xaf\x01\n" +
+	"\x1dCheckTemplateInsertionRequest\x12 \n" +
+	"\auser_id\x18\x01 \x01(\tB\a\xbaH\x04r\x02\x10\x01R\x06userId\x128\n" +
+	"\x13destination_note_id\x18\x02 \x01(\tB\b\xbaH\x05r\x03\xb0\x01\x01R\x11destinationNoteId\x122\n" +
+	"\x10template_note_id\x18\x03 \x01(\tB\b\xbaH\x05r\x03\xb0\x01\x01R\x0etemplateNoteId\" \n" +
+	"\x1eCheckTemplateInsertionResponse\"f\n" +
 	"\aTrashed\x12'\n" +
 	"\x02by\x18\x01 \x01(\x0e2\x0f.note.TrashedByB\x06\xbaH\x03\xc8\x01\x01R\x02by\x122\n" +
 	"\x02at\x18\x02 \x01(\v2\x1a.google.protobuf.TimestampB\x06\xbaH\x03\xc8\x01\x01R\x02at\"\x9c\x02\n" +
@@ -962,13 +1063,14 @@ const file_note_proto_rawDesc = "" +
 	"\tTrashedBy\x12\x1a\n" +
 	"\x16TRASHED_BY_UNSPECIFIED\x10\x00\x12\x16\n" +
 	"\x12TRASHED_BY_PURPOSE\x10\x01\x12\x15\n" +
-	"\x11TRASHED_BY_PARENT\x10\x022\x9a\x03\n" +
+	"\x11TRASHED_BY_PARENT\x10\x022\xff\x03\n" +
 	"\vNoteService\x12B\n" +
 	"\vGetNoteName\x12\x18.note.GetNoteNameRequest\x1a\x19.note.GetNoteNameResponse\x126\n" +
 	"\aGetNote\x12\x14.note.GetNoteRequest\x1a\x15.note.GetNoteResponse\x12W\n" +
 	"\x12GetWorkspaceByNote\x12\x1f.note.GetWorkspaceByNoteRequest\x1a .note.GetWorkspaceByNoteResponse\x12c\n" +
 	"\x16BatchGetNoteWorkspaces\x12#.note.BatchGetNoteWorkspacesRequest\x1a$.note.BatchGetNoteWorkspacesResponse\x12Q\n" +
-	"\x10GetWorkspaceTree\x12\x1d.note.GetWorkspaceTreeRequest\x1a\x1e.note.GetWorkspaceTreeResponseBl\n" +
+	"\x10GetWorkspaceTree\x12\x1d.note.GetWorkspaceTreeRequest\x1a\x1e.note.GetWorkspaceTreeResponse\x12c\n" +
+	"\x16CheckTemplateInsertion\x12#.note.CheckTemplateInsertionRequest\x1a$.note.CheckTemplateInsertionResponseBl\n" +
 	"\bcom.noteB\tNoteProtoP\x01Z%github.com/notopia-uit/notopia/pkg/pb\xa2\x02\x03NXX\xaa\x02\x04Note\xca\x02\x04Note\xe2\x02\x10Note\\GPBMetadata\xea\x02\x04Noteb\x06proto3"
 
 var (
@@ -984,50 +1086,54 @@ func file_note_proto_rawDescGZIP() []byte {
 }
 
 var file_note_proto_enumTypes = make([]protoimpl.EnumInfo, 1)
-var file_note_proto_msgTypes = make([]protoimpl.MessageInfo, 16)
+var file_note_proto_msgTypes = make([]protoimpl.MessageInfo, 18)
 var file_note_proto_goTypes = []any{
 	(TrashedBy)(0),                         // 0: note.TrashedBy
-	(*Trashed)(nil),                        // 1: note.Trashed
-	(*Note)(nil),                           // 2: note.Note
-	(*Workspace)(nil),                      // 3: note.Workspace
-	(*GetNoteNameRequest)(nil),             // 4: note.GetNoteNameRequest
-	(*GetNoteNameResponse)(nil),            // 5: note.GetNoteNameResponse
-	(*GetNoteRequest)(nil),                 // 6: note.GetNoteRequest
-	(*GetNoteResponse)(nil),                // 7: note.GetNoteResponse
-	(*GetWorkspaceByNoteRequest)(nil),      // 8: note.GetWorkspaceByNoteRequest
-	(*GetWorkspaceByNoteResponse)(nil),     // 9: note.GetWorkspaceByNoteResponse
-	(*BatchGetNoteWorkspacesRequest)(nil),  // 10: note.BatchGetNoteWorkspacesRequest
-	(*BatchGetNoteWorkspacesResponse)(nil), // 11: note.BatchGetNoteWorkspacesResponse
-	(*GetWorkspaceTreeRequest)(nil),        // 12: note.GetWorkspaceTreeRequest
-	(*GetWorkspaceTreeResponse)(nil),       // 13: note.GetWorkspaceTreeResponse
-	(*WorkspaceTreeFolder)(nil),            // 14: note.WorkspaceTreeFolder
-	(*WorkspaceTreeNote)(nil),              // 15: note.WorkspaceTreeNote
-	nil,                                    // 16: note.BatchGetNoteWorkspacesResponse.WorkspaceIdsEntry
-	(*timestamppb.Timestamp)(nil),          // 17: google.protobuf.Timestamp
+	(*CheckTemplateInsertionRequest)(nil),  // 1: note.CheckTemplateInsertionRequest
+	(*CheckTemplateInsertionResponse)(nil), // 2: note.CheckTemplateInsertionResponse
+	(*Trashed)(nil),                        // 3: note.Trashed
+	(*Note)(nil),                           // 4: note.Note
+	(*Workspace)(nil),                      // 5: note.Workspace
+	(*GetNoteNameRequest)(nil),             // 6: note.GetNoteNameRequest
+	(*GetNoteNameResponse)(nil),            // 7: note.GetNoteNameResponse
+	(*GetNoteRequest)(nil),                 // 8: note.GetNoteRequest
+	(*GetNoteResponse)(nil),                // 9: note.GetNoteResponse
+	(*GetWorkspaceByNoteRequest)(nil),      // 10: note.GetWorkspaceByNoteRequest
+	(*GetWorkspaceByNoteResponse)(nil),     // 11: note.GetWorkspaceByNoteResponse
+	(*BatchGetNoteWorkspacesRequest)(nil),  // 12: note.BatchGetNoteWorkspacesRequest
+	(*BatchGetNoteWorkspacesResponse)(nil), // 13: note.BatchGetNoteWorkspacesResponse
+	(*GetWorkspaceTreeRequest)(nil),        // 14: note.GetWorkspaceTreeRequest
+	(*GetWorkspaceTreeResponse)(nil),       // 15: note.GetWorkspaceTreeResponse
+	(*WorkspaceTreeFolder)(nil),            // 16: note.WorkspaceTreeFolder
+	(*WorkspaceTreeNote)(nil),              // 17: note.WorkspaceTreeNote
+	nil,                                    // 18: note.BatchGetNoteWorkspacesResponse.WorkspaceIdsEntry
+	(*timestamppb.Timestamp)(nil),          // 19: google.protobuf.Timestamp
 }
 var file_note_proto_depIdxs = []int32{
 	0,  // 0: note.Trashed.by:type_name -> note.TrashedBy
-	17, // 1: note.Trashed.at:type_name -> google.protobuf.Timestamp
-	17, // 2: note.Note.updated_at:type_name -> google.protobuf.Timestamp
-	1,  // 3: note.Note.trashed:type_name -> note.Trashed
-	2,  // 4: note.GetNoteResponse.note:type_name -> note.Note
-	3,  // 5: note.GetWorkspaceByNoteResponse.workspace:type_name -> note.Workspace
-	16, // 6: note.BatchGetNoteWorkspacesResponse.workspace_ids:type_name -> note.BatchGetNoteWorkspacesResponse.WorkspaceIdsEntry
-	14, // 7: note.GetWorkspaceTreeResponse.root:type_name -> note.WorkspaceTreeFolder
-	15, // 8: note.WorkspaceTreeFolder.notes:type_name -> note.WorkspaceTreeNote
-	14, // 9: note.WorkspaceTreeFolder.children:type_name -> note.WorkspaceTreeFolder
-	4,  // 10: note.NoteService.GetNoteName:input_type -> note.GetNoteNameRequest
-	6,  // 11: note.NoteService.GetNote:input_type -> note.GetNoteRequest
-	8,  // 12: note.NoteService.GetWorkspaceByNote:input_type -> note.GetWorkspaceByNoteRequest
-	10, // 13: note.NoteService.BatchGetNoteWorkspaces:input_type -> note.BatchGetNoteWorkspacesRequest
-	12, // 14: note.NoteService.GetWorkspaceTree:input_type -> note.GetWorkspaceTreeRequest
-	5,  // 15: note.NoteService.GetNoteName:output_type -> note.GetNoteNameResponse
-	7,  // 16: note.NoteService.GetNote:output_type -> note.GetNoteResponse
-	9,  // 17: note.NoteService.GetWorkspaceByNote:output_type -> note.GetWorkspaceByNoteResponse
-	11, // 18: note.NoteService.BatchGetNoteWorkspaces:output_type -> note.BatchGetNoteWorkspacesResponse
-	13, // 19: note.NoteService.GetWorkspaceTree:output_type -> note.GetWorkspaceTreeResponse
-	15, // [15:20] is the sub-list for method output_type
-	10, // [10:15] is the sub-list for method input_type
+	19, // 1: note.Trashed.at:type_name -> google.protobuf.Timestamp
+	19, // 2: note.Note.updated_at:type_name -> google.protobuf.Timestamp
+	3,  // 3: note.Note.trashed:type_name -> note.Trashed
+	4,  // 4: note.GetNoteResponse.note:type_name -> note.Note
+	5,  // 5: note.GetWorkspaceByNoteResponse.workspace:type_name -> note.Workspace
+	18, // 6: note.BatchGetNoteWorkspacesResponse.workspace_ids:type_name -> note.BatchGetNoteWorkspacesResponse.WorkspaceIdsEntry
+	16, // 7: note.GetWorkspaceTreeResponse.root:type_name -> note.WorkspaceTreeFolder
+	17, // 8: note.WorkspaceTreeFolder.notes:type_name -> note.WorkspaceTreeNote
+	16, // 9: note.WorkspaceTreeFolder.children:type_name -> note.WorkspaceTreeFolder
+	6,  // 10: note.NoteService.GetNoteName:input_type -> note.GetNoteNameRequest
+	8,  // 11: note.NoteService.GetNote:input_type -> note.GetNoteRequest
+	10, // 12: note.NoteService.GetWorkspaceByNote:input_type -> note.GetWorkspaceByNoteRequest
+	12, // 13: note.NoteService.BatchGetNoteWorkspaces:input_type -> note.BatchGetNoteWorkspacesRequest
+	14, // 14: note.NoteService.GetWorkspaceTree:input_type -> note.GetWorkspaceTreeRequest
+	1,  // 15: note.NoteService.CheckTemplateInsertion:input_type -> note.CheckTemplateInsertionRequest
+	7,  // 16: note.NoteService.GetNoteName:output_type -> note.GetNoteNameResponse
+	9,  // 17: note.NoteService.GetNote:output_type -> note.GetNoteResponse
+	11, // 18: note.NoteService.GetWorkspaceByNote:output_type -> note.GetWorkspaceByNoteResponse
+	13, // 19: note.NoteService.BatchGetNoteWorkspaces:output_type -> note.BatchGetNoteWorkspacesResponse
+	15, // 20: note.NoteService.GetWorkspaceTree:output_type -> note.GetWorkspaceTreeResponse
+	2,  // 21: note.NoteService.CheckTemplateInsertion:output_type -> note.CheckTemplateInsertionResponse
+	16, // [16:22] is the sub-list for method output_type
+	10, // [10:16] is the sub-list for method input_type
 	10, // [10:10] is the sub-list for extension type_name
 	10, // [10:10] is the sub-list for extension extendee
 	0,  // [0:10] is the sub-list for field type_name
@@ -1038,16 +1144,16 @@ func file_note_proto_init() {
 	if File_note_proto != nil {
 		return
 	}
-	file_note_proto_msgTypes[1].OneofWrappers = []any{}
-	file_note_proto_msgTypes[11].OneofWrappers = []any{}
+	file_note_proto_msgTypes[3].OneofWrappers = []any{}
 	file_note_proto_msgTypes[13].OneofWrappers = []any{}
+	file_note_proto_msgTypes[15].OneofWrappers = []any{}
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_note_proto_rawDesc), len(file_note_proto_rawDesc)),
 			NumEnums:      1,
-			NumMessages:   16,
+			NumMessages:   18,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

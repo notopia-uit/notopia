@@ -3,7 +3,7 @@
 import type { Client, ClientMeta, Options as Options2, RequestResult, ServerSentEventsResult, TDataShape } from './client';
 import { client } from './client.gen';
 import { adminArchivePriceResponseTransformer, adminCreatePriceResponseTransformer, adminListPlansResponseTransformer, adminListPricesResponseTransformer, adminUpdatePlanResponseTransformer, cancelNowResponseTransformer, createAiSessionResponseTransformer, getAiSessionResponseTransformer, getNoteResponseTransformer, getRevisionsResponseTransformer, getRevisionWithContentResponseTransformer, getWorkspaceBillingResponseTransformer, getWorkspaceEntitlementsResponseTransformer, getWorkspaceSearchTokenResponseTransformer, getWorkspaceTreeResponseTransformer, listAiSessionMessagesResponseTransformer, listAiSessionsResponseTransformer, listPlansResponseTransformer, previewCancelNowResponseTransformer, renameAiSessionResponseTransformer, showTrashResponseTransformer } from './transformers.gen';
-import type { AdminArchivePriceData, AdminArchivePriceErrors, AdminArchivePriceResponses, AdminCreatePriceData, AdminCreatePriceErrors, AdminCreatePriceResponses, AdminGetPolicyData, AdminGetPolicyErrors, AdminGetPolicyResponses, AdminListPlansData, AdminListPlansErrors, AdminListPlansResponses, AdminListPricesData, AdminListPricesErrors, AdminListPricesResponses, AdminUpdatePlanData, AdminUpdatePlanErrors, AdminUpdatePlanResponses, AdminUpdatePolicyData, AdminUpdatePolicyErrors, AdminUpdatePolicyResponses, CancelAssistantTaskData, CancelAssistantTaskErrors, CancelAssistantTaskResponses, CancelNowData, CancelNowErrors, CancelNowResponses, ChangeWorkspaceSlugData, ChangeWorkspaceSlugErrors, ChangeWorkspaceSlugResponses, CheckWorkspaceSlugExistsData, CheckWorkspaceSlugExistsErrors, CheckWorkspaceSlugExistsResponses, ClaimPayerData, ClaimPayerErrors, ClaimPayerResponses, CommitDocumentData, CommitDocumentErrors, CommitDocumentResponses, ContinueAssistantTaskData, ContinueAssistantTaskErrors, ContinueAssistantTaskResponse, ContinueAssistantTaskResponses, CreateAiSessionData, CreateAiSessionErrors, CreateAiSessionResponses, CreateCheckoutSessionData, CreateCheckoutSessionErrors, CreateCheckoutSessionResponses, CreateFolderData, CreateFolderErrors, CreateFolderResponses, CreateNoteData, CreateNoteErrors, CreateNoteResponses, CreatePortalSessionData, CreatePortalSessionErrors, CreatePortalSessionResponses, CreateWorkspaceData, CreateWorkspaceErrors, CreateWorkspaceResponses, DeleteAiSessionData, DeleteAiSessionErrors, DeleteAiSessionResponses, DeleteRevisionData, DeleteRevisionErrors, DeleteRevisionResponses, DeleteWorkspaceData, DeleteWorkspaceErrors, DeleteWorkspaceResponses, EmptyTrashData, EmptyTrashErrors, EmptyTrashResponses, GetAiSessionData, GetAiSessionErrors, GetAiSessionResponses, GetDocumentAttachmentUploadUrlData, GetDocumentAttachmentUploadUrlErrors, GetDocumentAttachmentUploadUrlResponses, GetMyWorkspacesData, GetMyWorkspacesErrors, GetMyWorkspacesResponses, GetNoteData, GetNoteErrors, GetNoteGraphData, GetNoteGraphErrors, GetNoteGraphResponses, GetNoteLinksData, GetNoteLinksErrors, GetNoteLinksResponses, GetNoteResponses, GetRevisionsData, GetRevisionsErrors, GetRevisionsResponses, GetRevisionWithContentData, GetRevisionWithContentErrors, GetRevisionWithContentResponses, GetWorkspaceBillingData, GetWorkspaceBillingErrors, GetWorkspaceBillingResponses, GetWorkspaceData, GetWorkspaceEntitlementsData, GetWorkspaceEntitlementsErrors, GetWorkspaceEntitlementsResponses, GetWorkspaceErrors, GetWorkspaceEventsData, GetWorkspaceEventsErrors, GetWorkspaceEventsResponse, GetWorkspaceEventsResponses, GetWorkspaceGraphData, GetWorkspaceGraphErrors, GetWorkspaceGraphResponses, GetWorkspaceMembersData, GetWorkspaceMembersErrors, GetWorkspaceMembersResponses, GetWorkspaceResponses, GetWorkspaceSearchTokenData, GetWorkspaceSearchTokenErrors, GetWorkspaceSearchTokenResponses, GetWorkspaceTreeData, GetWorkspaceTreeErrors, GetWorkspaceTreeResponses, LeaveWorkspaceData, LeaveWorkspaceErrors, LeaveWorkspaceResponses, ListAiSessionMessagesData, ListAiSessionMessagesErrors, ListAiSessionMessagesResponses, ListAiSessionsData, ListAiSessionsErrors, ListAiSessionsResponses, ListPlansData, ListPlansErrors, ListPlansResponses, MoveWorkspaceItemsData, MoveWorkspaceItemsErrors, MoveWorkspaceItemsResponses, PermanentlyDeleteFolderData, PermanentlyDeleteFolderErrors, PermanentlyDeleteFolderResponses, PermanentlyDeleteNoteData, PermanentlyDeleteNoteErrors, PermanentlyDeleteNoteResponses, PermanentlyDeleteWorkspaceItemsData, PermanentlyDeleteWorkspaceItemsErrors, PermanentlyDeleteWorkspaceItemsResponses, PreviewCancelNowData, PreviewCancelNowErrors, PreviewCancelNowResponses, PublishNoteData, PublishNoteErrors, PublishNoteResponses, PublishWorkspaceData, PublishWorkspaceErrors, PublishWorkspaceResponses, RenameAiSessionData, RenameAiSessionErrors, RenameAiSessionResponses, RenameFolderData, RenameFolderErrors, RenameFolderResponses, RenameNoteData, RenameNoteErrors, RenameNoteResponses, RenameRevisionData, RenameRevisionErrors, RenameRevisionResponses, RenameWorkspaceData, RenameWorkspaceErrors, RenameWorkspaceResponses, RestoreTrashedWorkspaceItemsData, RestoreTrashedWorkspaceItemsErrors, RestoreTrashedWorkspaceItemsResponses, SearchUsersData, SearchUsersErrors, SearchUsersResponses, SendAiSessionMessageData, SendAiSessionMessageErrors, SendAiSessionMessageResponse, SendAiSessionMessageResponses, ShowTrashData, ShowTrashErrors, ShowTrashResponses, StreamAssistantChatData, StreamAssistantChatErrors, StreamAssistantChatResponse, StreamAssistantChatResponses, StreamEditorChatData, StreamEditorChatErrors, StreamEditorChatResponse, StreamEditorChatResponses, StripeWebhookData, StripeWebhookErrors, StripeWebhookResponses, SubmitAssistantApprovalData, SubmitAssistantApprovalErrors, SubmitAssistantApprovalResponse, SubmitAssistantApprovalResponses, TrashWorkspaceItemsData, TrashWorkspaceItemsErrors, TrashWorkspaceItemsResponses, UnpublishNoteData, UnpublishNoteErrors, UnpublishNoteResponses, UnpublishWorkspaceData, UnpublishWorkspaceErrors, UnpublishWorkspaceResponses, UpdateWorkspaceMembersData, UpdateWorkspaceMembersErrors, UpdateWorkspaceMembersResponses } from './types.gen';
+import type { AdminArchivePriceData, AdminArchivePriceErrors, AdminArchivePriceResponses, AdminCreatePriceData, AdminCreatePriceErrors, AdminCreatePriceResponses, AdminGetPolicyData, AdminGetPolicyErrors, AdminGetPolicyResponses, AdminListPlansData, AdminListPlansErrors, AdminListPlansResponses, AdminListPricesData, AdminListPricesErrors, AdminListPricesResponses, AdminUpdatePlanData, AdminUpdatePlanErrors, AdminUpdatePlanResponses, AdminUpdatePolicyData, AdminUpdatePolicyErrors, AdminUpdatePolicyResponses, CancelAssistantTaskData, CancelAssistantTaskErrors, CancelAssistantTaskResponses, CancelNowData, CancelNowErrors, CancelNowResponses, ChangeWorkspaceSlugData, ChangeWorkspaceSlugErrors, ChangeWorkspaceSlugResponses, CheckWorkspaceSlugExistsData, CheckWorkspaceSlugExistsErrors, CheckWorkspaceSlugExistsResponses, ClaimPayerData, ClaimPayerErrors, ClaimPayerResponses, ClearWorkspaceTemplateFolderData, ClearWorkspaceTemplateFolderErrors, ClearWorkspaceTemplateFolderResponses, CommitDocumentData, CommitDocumentErrors, CommitDocumentResponses, ContinueAssistantTaskData, ContinueAssistantTaskErrors, ContinueAssistantTaskResponse, ContinueAssistantTaskResponses, CreateAiSessionData, CreateAiSessionErrors, CreateAiSessionResponses, CreateCheckoutSessionData, CreateCheckoutSessionErrors, CreateCheckoutSessionResponses, CreateFolderData, CreateFolderErrors, CreateFolderResponses, CreateNoteData, CreateNoteErrors, CreateNoteResponses, CreatePortalSessionData, CreatePortalSessionErrors, CreatePortalSessionResponses, CreateWorkspaceData, CreateWorkspaceErrors, CreateWorkspaceResponses, DeleteAiSessionData, DeleteAiSessionErrors, DeleteAiSessionResponses, DeleteRevisionData, DeleteRevisionErrors, DeleteRevisionResponses, DeleteWorkspaceData, DeleteWorkspaceErrors, DeleteWorkspaceResponses, EmptyTrashData, EmptyTrashErrors, EmptyTrashResponses, GetAiSessionData, GetAiSessionErrors, GetAiSessionResponses, GetDocumentAttachmentUploadUrlData, GetDocumentAttachmentUploadUrlErrors, GetDocumentAttachmentUploadUrlResponses, GetMyWorkspacesData, GetMyWorkspacesErrors, GetMyWorkspacesResponses, GetNoteData, GetNoteErrors, GetNoteGraphData, GetNoteGraphErrors, GetNoteGraphResponses, GetNoteLinksData, GetNoteLinksErrors, GetNoteLinksResponses, GetNoteResponses, GetRevisionsData, GetRevisionsErrors, GetRevisionsResponses, GetRevisionWithContentData, GetRevisionWithContentErrors, GetRevisionWithContentResponses, GetTemplateContentData, GetTemplateContentErrors, GetTemplateContentResponses, GetWorkspaceBillingData, GetWorkspaceBillingErrors, GetWorkspaceBillingResponses, GetWorkspaceData, GetWorkspaceEntitlementsData, GetWorkspaceEntitlementsErrors, GetWorkspaceEntitlementsResponses, GetWorkspaceErrors, GetWorkspaceEventsData, GetWorkspaceEventsErrors, GetWorkspaceEventsResponse, GetWorkspaceEventsResponses, GetWorkspaceGraphData, GetWorkspaceGraphErrors, GetWorkspaceGraphResponses, GetWorkspaceMembersData, GetWorkspaceMembersErrors, GetWorkspaceMembersResponses, GetWorkspaceResponses, GetWorkspaceSearchTokenData, GetWorkspaceSearchTokenErrors, GetWorkspaceSearchTokenResponses, GetWorkspaceTemplateFolderData, GetWorkspaceTemplateFolderErrors, GetWorkspaceTemplateFolderResponses, GetWorkspaceTreeData, GetWorkspaceTreeErrors, GetWorkspaceTreeResponses, LeaveWorkspaceData, LeaveWorkspaceErrors, LeaveWorkspaceResponses, ListAiSessionMessagesData, ListAiSessionMessagesErrors, ListAiSessionMessagesResponses, ListAiSessionsData, ListAiSessionsErrors, ListAiSessionsResponses, ListPlansData, ListPlansErrors, ListPlansResponses, ListWorkspaceTemplatesData, ListWorkspaceTemplatesErrors, ListWorkspaceTemplatesResponses, MoveWorkspaceItemsData, MoveWorkspaceItemsErrors, MoveWorkspaceItemsResponses, PermanentlyDeleteFolderData, PermanentlyDeleteFolderErrors, PermanentlyDeleteFolderResponses, PermanentlyDeleteNoteData, PermanentlyDeleteNoteErrors, PermanentlyDeleteNoteResponses, PermanentlyDeleteWorkspaceItemsData, PermanentlyDeleteWorkspaceItemsErrors, PermanentlyDeleteWorkspaceItemsResponses, PreviewCancelNowData, PreviewCancelNowErrors, PreviewCancelNowResponses, PublishNoteData, PublishNoteErrors, PublishNoteResponses, PublishWorkspaceData, PublishWorkspaceErrors, PublishWorkspaceResponses, RenameAiSessionData, RenameAiSessionErrors, RenameAiSessionResponses, RenameFolderData, RenameFolderErrors, RenameFolderResponses, RenameNoteData, RenameNoteErrors, RenameNoteResponses, RenameRevisionData, RenameRevisionErrors, RenameRevisionResponses, RenameWorkspaceData, RenameWorkspaceErrors, RenameWorkspaceResponses, RestoreTrashedWorkspaceItemsData, RestoreTrashedWorkspaceItemsErrors, RestoreTrashedWorkspaceItemsResponses, SearchUsersData, SearchUsersErrors, SearchUsersResponses, SendAiSessionMessageData, SendAiSessionMessageErrors, SendAiSessionMessageResponse, SendAiSessionMessageResponses, SetWorkspaceTemplateFolderData, SetWorkspaceTemplateFolderErrors, SetWorkspaceTemplateFolderResponses, ShowTrashData, ShowTrashErrors, ShowTrashResponses, StreamAssistantChatData, StreamAssistantChatErrors, StreamAssistantChatResponse, StreamAssistantChatResponses, StreamEditorChatData, StreamEditorChatErrors, StreamEditorChatResponse, StreamEditorChatResponses, StripeWebhookData, StripeWebhookErrors, StripeWebhookResponses, SubmitAssistantApprovalData, SubmitAssistantApprovalErrors, SubmitAssistantApprovalResponse, SubmitAssistantApprovalResponses, TrashWorkspaceItemsData, TrashWorkspaceItemsErrors, TrashWorkspaceItemsResponses, UnpublishNoteData, UnpublishNoteErrors, UnpublishNoteResponses, UnpublishWorkspaceData, UnpublishWorkspaceErrors, UnpublishWorkspaceResponses, UpdateWorkspaceMembersData, UpdateWorkspaceMembersErrors, UpdateWorkspaceMembersResponses } from './types.gen';
 
 export type Options<TData extends TDataShape = TDataShape, ThrowOnError extends boolean = boolean, TResponse = unknown> = Options2<TData, ThrowOnError, TResponse> & {
     /**
@@ -18,6 +18,23 @@ export type Options<TData extends TDataShape = TDataShape, ThrowOnError extends 
      */
     meta?: keyof ClientMeta extends never ? Record<string, unknown> : ClientMeta;
 };
+
+/**
+ * Read a template's latest committed snapshot for insertion
+ */
+export const getTemplateContent = <ThrowOnError extends boolean = false>(options: Options<GetTemplateContentData, ThrowOnError>): RequestResult<GetTemplateContentResponses, GetTemplateContentErrors, ThrowOnError> => (options.client ?? client).get<GetTemplateContentResponses, GetTemplateContentErrors, ThrowOnError>({
+    security: [{
+            key: 'document_Oauth2',
+            scheme: 'bearer',
+            type: 'http'
+        }, {
+            key: 'document_OIDC',
+            scheme: 'bearer',
+            type: 'http'
+        }],
+    url: '/document/documents/{documentId}/template-content',
+    ...options
+});
 
 /**
  * Get document attachment upload url
@@ -697,6 +714,78 @@ export const showTrash = <ThrowOnError extends boolean = false>(options: Options
             type: 'http'
         }],
     url: '/note/workspaces/{workspaceId}/show-trash',
+    ...options
+});
+
+/**
+ * Clear the workspace template folder
+ */
+export const clearWorkspaceTemplateFolder = <ThrowOnError extends boolean = false>(options: Options<ClearWorkspaceTemplateFolderData, ThrowOnError>): RequestResult<ClearWorkspaceTemplateFolderResponses, ClearWorkspaceTemplateFolderErrors, ThrowOnError> => (options.client ?? client).delete<ClearWorkspaceTemplateFolderResponses, ClearWorkspaceTemplateFolderErrors, ThrowOnError>({
+    security: [{
+            key: 'note_Oauth2',
+            scheme: 'bearer',
+            type: 'http'
+        }, {
+            key: 'note_OIDC',
+            scheme: 'bearer',
+            type: 'http'
+        }],
+    url: '/note/workspaces/{workspaceId}/template-folder',
+    ...options
+});
+
+/**
+ * Get the workspace template folder
+ */
+export const getWorkspaceTemplateFolder = <ThrowOnError extends boolean = false>(options: Options<GetWorkspaceTemplateFolderData, ThrowOnError>): RequestResult<GetWorkspaceTemplateFolderResponses, GetWorkspaceTemplateFolderErrors, ThrowOnError> => (options.client ?? client).get<GetWorkspaceTemplateFolderResponses, GetWorkspaceTemplateFolderErrors, ThrowOnError>({
+    security: [{
+            key: 'note_Oauth2',
+            scheme: 'bearer',
+            type: 'http'
+        }, {
+            key: 'note_OIDC',
+            scheme: 'bearer',
+            type: 'http'
+        }],
+    url: '/note/workspaces/{workspaceId}/template-folder',
+    ...options
+});
+
+/**
+ * Set the workspace template folder
+ */
+export const setWorkspaceTemplateFolder = <ThrowOnError extends boolean = false>(options: Options<SetWorkspaceTemplateFolderData, ThrowOnError>): RequestResult<SetWorkspaceTemplateFolderResponses, SetWorkspaceTemplateFolderErrors, ThrowOnError> => (options.client ?? client).put<SetWorkspaceTemplateFolderResponses, SetWorkspaceTemplateFolderErrors, ThrowOnError>({
+    security: [{
+            key: 'note_Oauth2',
+            scheme: 'bearer',
+            type: 'http'
+        }, {
+            key: 'note_OIDC',
+            scheme: 'bearer',
+            type: 'http'
+        }],
+    url: '/note/workspaces/{workspaceId}/template-folder',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Search workspace templates
+ */
+export const listWorkspaceTemplates = <ThrowOnError extends boolean = false>(options: Options<ListWorkspaceTemplatesData, ThrowOnError>): RequestResult<ListWorkspaceTemplatesResponses, ListWorkspaceTemplatesErrors, ThrowOnError> => (options.client ?? client).get<ListWorkspaceTemplatesResponses, ListWorkspaceTemplatesErrors, ThrowOnError>({
+    security: [{
+            key: 'note_Oauth2',
+            scheme: 'bearer',
+            type: 'http'
+        }, {
+            key: 'note_OIDC',
+            scheme: 'bearer',
+            type: 'http'
+        }],
+    url: '/note/workspaces/{workspaceId}/templates',
     ...options
 });
 

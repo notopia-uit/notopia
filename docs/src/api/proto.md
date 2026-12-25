@@ -55,6 +55,8 @@
     - [BatchGetNoteWorkspacesRequest](#note-BatchGetNoteWorkspacesRequest)
     - [BatchGetNoteWorkspacesResponse](#note-BatchGetNoteWorkspacesResponse)
     - [BatchGetNoteWorkspacesResponse.WorkspaceIdsEntry](#note-BatchGetNoteWorkspacesResponse-WorkspaceIdsEntry)
+    - [CheckTemplateInsertionRequest](#note-CheckTemplateInsertionRequest)
+    - [CheckTemplateInsertionResponse](#note-CheckTemplateInsertionResponse)
     - [GetNoteNameRequest](#note-GetNoteNameRequest)
     - [GetNoteNameResponse](#note-GetNoteNameResponse)
     - [GetNoteRequest](#note-GetNoteRequest)
@@ -770,6 +772,33 @@
 
 
 
+<a name="note-CheckTemplateInsertionRequest"></a>
+
+### CheckTemplateInsertionRequest
+
+
+
+| Field | Type | Label | Description |
+| ----- | ---- | ----- | ----------- |
+| user_id | [string](#string) |  |  |
+| destination_note_id | [string](#string) |  |  |
+| template_note_id | [string](#string) |  |  |
+
+
+
+
+
+
+<a name="note-CheckTemplateInsertionResponse"></a>
+
+### CheckTemplateInsertionResponse
+
+
+
+
+
+
+
 <a name="note-GetNoteNameRequest"></a>
 
 ### GetNoteNameRequest
@@ -1016,6 +1045,7 @@
 | GetWorkspaceByNote | [GetWorkspaceByNoteRequest](#note-GetWorkspaceByNoteRequest) | [GetWorkspaceByNoteResponse](#note-GetWorkspaceByNoteResponse) | NOTE: what, where is this used? |
 | BatchGetNoteWorkspaces | [BatchGetNoteWorkspacesRequest](#note-BatchGetNoteWorkspacesRequest) | [BatchGetNoteWorkspacesResponse](#note-BatchGetNoteWorkspacesResponse) |  |
 | GetWorkspaceTree | [GetWorkspaceTreeRequest](#note-GetWorkspaceTreeRequest) | [GetWorkspaceTreeResponse](#note-GetWorkspaceTreeResponse) |  |
+| CheckTemplateInsertion | [CheckTemplateInsertionRequest](#note-CheckTemplateInsertionRequest) | [CheckTemplateInsertionResponse](#note-CheckTemplateInsertionResponse) |  |
 
  
 

@@ -3,8 +3,8 @@
 import { type InfiniteData, infiniteQueryOptions, queryOptions, useMutation, type UseMutationOptions, useQuery } from '@tanstack/react-query';
 
 import { client } from '../client.gen';
-import { adminArchivePrice, adminCreatePrice, adminGetPolicy, adminListPlans, adminListPrices, adminUpdatePlan, adminUpdatePolicy, cancelAssistantTask, cancelNow, changeWorkspaceSlug, checkWorkspaceSlugExists, claimPayer, commitDocument, createAiSession, createCheckoutSession, createFolder, createNote, createPortalSession, createWorkspace, deleteAiSession, deleteRevision, deleteWorkspace, emptyTrash, getAiSession, getDocumentAttachmentUploadUrl, getMyWorkspaces, getNote, getNoteGraph, getNoteLinks, getRevisions, getRevisionWithContent, getWorkspace, getWorkspaceBilling, getWorkspaceEntitlements, getWorkspaceGraph, getWorkspaceMembers, getWorkspaceSearchToken, getWorkspaceTree, leaveWorkspace, listAiSessionMessages, listAiSessions, listPlans, moveWorkspaceItems, type Options, permanentlyDeleteFolder, permanentlyDeleteNote, permanentlyDeleteWorkspaceItems, previewCancelNow, publishNote, publishWorkspace, renameAiSession, renameFolder, renameNote, renameRevision, renameWorkspace, restoreTrashedWorkspaceItems, searchUsers, showTrash, stripeWebhook, trashWorkspaceItems, unpublishNote, unpublishWorkspace, updateWorkspaceMembers } from '../sdk.gen';
-import type { AdminArchivePriceData, AdminArchivePriceError, AdminArchivePriceResponse, AdminCreatePriceData, AdminCreatePriceError, AdminCreatePriceResponse, AdminGetPolicyData, AdminGetPolicyError, AdminGetPolicyResponse, AdminListPlansData, AdminListPlansError, AdminListPlansResponse, AdminListPricesData, AdminListPricesError, AdminListPricesResponse, AdminUpdatePlanData, AdminUpdatePlanError, AdminUpdatePlanResponse, AdminUpdatePolicyData, AdminUpdatePolicyError, AdminUpdatePolicyResponse, CancelAssistantTaskData, CancelAssistantTaskError, CancelAssistantTaskResponse, CancelNowData, CancelNowError, CancelNowResponse, ChangeWorkspaceSlugData, ChangeWorkspaceSlugError, ChangeWorkspaceSlugResponse, CheckWorkspaceSlugExistsData, CheckWorkspaceSlugExistsError, ClaimPayerData, ClaimPayerError, ClaimPayerResponse, CommitDocumentData, CommitDocumentError, CommitDocumentResponse, CreateAiSessionData, CreateAiSessionError, CreateAiSessionResponse, CreateCheckoutSessionData, CreateCheckoutSessionError, CreateCheckoutSessionResponse, CreateFolderData, CreateFolderError, CreateFolderResponse, CreateNoteData, CreateNoteError, CreateNoteResponse, CreatePortalSessionData, CreatePortalSessionError, CreatePortalSessionResponse, CreateWorkspaceData, CreateWorkspaceError, CreateWorkspaceResponse, DeleteAiSessionData, DeleteAiSessionError, DeleteAiSessionResponse, DeleteRevisionData, DeleteRevisionError, DeleteRevisionResponse, DeleteWorkspaceData, DeleteWorkspaceError, DeleteWorkspaceResponse, EmptyTrashData, EmptyTrashError, EmptyTrashResponse, GetAiSessionData, GetAiSessionError, GetAiSessionResponse, GetDocumentAttachmentUploadUrlData, GetDocumentAttachmentUploadUrlError, GetDocumentAttachmentUploadUrlResponse, GetMyWorkspacesData, GetMyWorkspacesError, GetMyWorkspacesResponse, GetNoteData, GetNoteError, GetNoteGraphData, GetNoteGraphError, GetNoteGraphResponse, GetNoteLinksData, GetNoteLinksError, GetNoteLinksResponse, GetNoteResponse, GetRevisionsData, GetRevisionsError, GetRevisionsResponse, GetRevisionWithContentData, GetRevisionWithContentError, GetRevisionWithContentResponse, GetWorkspaceBillingData, GetWorkspaceBillingError, GetWorkspaceBillingResponse, GetWorkspaceData, GetWorkspaceEntitlementsData, GetWorkspaceEntitlementsError, GetWorkspaceEntitlementsResponse, GetWorkspaceError, GetWorkspaceGraphData, GetWorkspaceGraphError, GetWorkspaceGraphResponse, GetWorkspaceMembersData, GetWorkspaceMembersError, GetWorkspaceMembersResponse, GetWorkspaceResponse, GetWorkspaceSearchTokenData, GetWorkspaceSearchTokenError, GetWorkspaceSearchTokenResponse, GetWorkspaceTreeData, GetWorkspaceTreeError, GetWorkspaceTreeResponse, LeaveWorkspaceData, LeaveWorkspaceError, LeaveWorkspaceResponse, ListAiSessionMessagesData, ListAiSessionMessagesError, ListAiSessionMessagesResponse, ListAiSessionsData, ListAiSessionsError, ListAiSessionsResponse, ListPlansData, ListPlansError, ListPlansResponse, MoveWorkspaceItemsData, MoveWorkspaceItemsError, MoveWorkspaceItemsResponse, PermanentlyDeleteFolderData, PermanentlyDeleteFolderError, PermanentlyDeleteFolderResponse, PermanentlyDeleteNoteData, PermanentlyDeleteNoteError, PermanentlyDeleteNoteResponse, PermanentlyDeleteWorkspaceItemsData, PermanentlyDeleteWorkspaceItemsError, PermanentlyDeleteWorkspaceItemsResponse, PreviewCancelNowData, PreviewCancelNowError, PreviewCancelNowResponse, PublishNoteData, PublishNoteError, PublishNoteResponse, PublishWorkspaceData, PublishWorkspaceError, PublishWorkspaceResponse, RenameAiSessionData, RenameAiSessionError, RenameAiSessionResponse, RenameFolderData, RenameFolderError, RenameFolderResponse, RenameNoteData, RenameNoteError, RenameNoteResponse, RenameRevisionData, RenameRevisionError, RenameRevisionResponse, RenameWorkspaceData, RenameWorkspaceError, RenameWorkspaceResponse, RestoreTrashedWorkspaceItemsData, RestoreTrashedWorkspaceItemsError, RestoreTrashedWorkspaceItemsResponse, SearchUsersData, SearchUsersError, SearchUsersResponse, ShowTrashData, ShowTrashError, ShowTrashResponse, StripeWebhookData, StripeWebhookError, StripeWebhookResponse, TrashWorkspaceItemsData, TrashWorkspaceItemsError, TrashWorkspaceItemsResponse, UnpublishNoteData, UnpublishNoteError, UnpublishNoteResponse, UnpublishWorkspaceData, UnpublishWorkspaceError, UnpublishWorkspaceResponse, UpdateWorkspaceMembersData, UpdateWorkspaceMembersError, UpdateWorkspaceMembersResponse } from '../types.gen';
+import { adminArchivePrice, adminCreatePrice, adminGetPolicy, adminListPlans, adminListPrices, adminUpdatePlan, adminUpdatePolicy, cancelAssistantTask, cancelNow, changeWorkspaceSlug, checkWorkspaceSlugExists, claimPayer, clearWorkspaceTemplateFolder, commitDocument, createAiSession, createCheckoutSession, createFolder, createNote, createPortalSession, createWorkspace, deleteAiSession, deleteRevision, deleteWorkspace, emptyTrash, getAiSession, getDocumentAttachmentUploadUrl, getMyWorkspaces, getNote, getNoteGraph, getNoteLinks, getRevisions, getRevisionWithContent, getTemplateContent, getWorkspace, getWorkspaceBilling, getWorkspaceEntitlements, getWorkspaceGraph, getWorkspaceMembers, getWorkspaceSearchToken, getWorkspaceTemplateFolder, getWorkspaceTree, leaveWorkspace, listAiSessionMessages, listAiSessions, listPlans, listWorkspaceTemplates, moveWorkspaceItems, type Options, permanentlyDeleteFolder, permanentlyDeleteNote, permanentlyDeleteWorkspaceItems, previewCancelNow, publishNote, publishWorkspace, renameAiSession, renameFolder, renameNote, renameRevision, renameWorkspace, restoreTrashedWorkspaceItems, searchUsers, setWorkspaceTemplateFolder, showTrash, stripeWebhook, trashWorkspaceItems, unpublishNote, unpublishWorkspace, updateWorkspaceMembers } from '../sdk.gen';
+import type { AdminArchivePriceData, AdminArchivePriceError, AdminArchivePriceResponse, AdminCreatePriceData, AdminCreatePriceError, AdminCreatePriceResponse, AdminGetPolicyData, AdminGetPolicyError, AdminGetPolicyResponse, AdminListPlansData, AdminListPlansError, AdminListPlansResponse, AdminListPricesData, AdminListPricesError, AdminListPricesResponse, AdminUpdatePlanData, AdminUpdatePlanError, AdminUpdatePlanResponse, AdminUpdatePolicyData, AdminUpdatePolicyError, AdminUpdatePolicyResponse, CancelAssistantTaskData, CancelAssistantTaskError, CancelAssistantTaskResponse, CancelNowData, CancelNowError, CancelNowResponse, ChangeWorkspaceSlugData, ChangeWorkspaceSlugError, ChangeWorkspaceSlugResponse, CheckWorkspaceSlugExistsData, CheckWorkspaceSlugExistsError, ClaimPayerData, ClaimPayerError, ClaimPayerResponse, ClearWorkspaceTemplateFolderData, ClearWorkspaceTemplateFolderError, ClearWorkspaceTemplateFolderResponse, CommitDocumentData, CommitDocumentError, CommitDocumentResponse, CreateAiSessionData, CreateAiSessionError, CreateAiSessionResponse, CreateCheckoutSessionData, CreateCheckoutSessionError, CreateCheckoutSessionResponse, CreateFolderData, CreateFolderError, CreateFolderResponse, CreateNoteData, CreateNoteError, CreateNoteResponse, CreatePortalSessionData, CreatePortalSessionError, CreatePortalSessionResponse, CreateWorkspaceData, CreateWorkspaceError, CreateWorkspaceResponse, DeleteAiSessionData, DeleteAiSessionError, DeleteAiSessionResponse, DeleteRevisionData, DeleteRevisionError, DeleteRevisionResponse, DeleteWorkspaceData, DeleteWorkspaceError, DeleteWorkspaceResponse, EmptyTrashData, EmptyTrashError, EmptyTrashResponse, GetAiSessionData, GetAiSessionError, GetAiSessionResponse, GetDocumentAttachmentUploadUrlData, GetDocumentAttachmentUploadUrlError, GetDocumentAttachmentUploadUrlResponse, GetMyWorkspacesData, GetMyWorkspacesError, GetMyWorkspacesResponse, GetNoteData, GetNoteError, GetNoteGraphData, GetNoteGraphError, GetNoteGraphResponse, GetNoteLinksData, GetNoteLinksError, GetNoteLinksResponse, GetNoteResponse, GetRevisionsData, GetRevisionsError, GetRevisionsResponse, GetRevisionWithContentData, GetRevisionWithContentError, GetRevisionWithContentResponse, GetTemplateContentData, GetTemplateContentError, GetTemplateContentResponse, GetWorkspaceBillingData, GetWorkspaceBillingError, GetWorkspaceBillingResponse, GetWorkspaceData, GetWorkspaceEntitlementsData, GetWorkspaceEntitlementsError, GetWorkspaceEntitlementsResponse, GetWorkspaceError, GetWorkspaceGraphData, GetWorkspaceGraphError, GetWorkspaceGraphResponse, GetWorkspaceMembersData, GetWorkspaceMembersError, GetWorkspaceMembersResponse, GetWorkspaceResponse, GetWorkspaceSearchTokenData, GetWorkspaceSearchTokenError, GetWorkspaceSearchTokenResponse, GetWorkspaceTemplateFolderData, GetWorkspaceTemplateFolderError, GetWorkspaceTemplateFolderResponse, GetWorkspaceTreeData, GetWorkspaceTreeError, GetWorkspaceTreeResponse, LeaveWorkspaceData, LeaveWorkspaceError, LeaveWorkspaceResponse, ListAiSessionMessagesData, ListAiSessionMessagesError, ListAiSessionMessagesResponse, ListAiSessionsData, ListAiSessionsError, ListAiSessionsResponse, ListPlansData, ListPlansError, ListPlansResponse, ListWorkspaceTemplatesData, ListWorkspaceTemplatesError, ListWorkspaceTemplatesResponse, MoveWorkspaceItemsData, MoveWorkspaceItemsError, MoveWorkspaceItemsResponse, PermanentlyDeleteFolderData, PermanentlyDeleteFolderError, PermanentlyDeleteFolderResponse, PermanentlyDeleteNoteData, PermanentlyDeleteNoteError, PermanentlyDeleteNoteResponse, PermanentlyDeleteWorkspaceItemsData, PermanentlyDeleteWorkspaceItemsError, PermanentlyDeleteWorkspaceItemsResponse, PreviewCancelNowData, PreviewCancelNowError, PreviewCancelNowResponse, PublishNoteData, PublishNoteError, PublishNoteResponse, PublishWorkspaceData, PublishWorkspaceError, PublishWorkspaceResponse, RenameAiSessionData, RenameAiSessionError, RenameAiSessionResponse, RenameFolderData, RenameFolderError, RenameFolderResponse, RenameNoteData, RenameNoteError, RenameNoteResponse, RenameRevisionData, RenameRevisionError, RenameRevisionResponse, RenameWorkspaceData, RenameWorkspaceError, RenameWorkspaceResponse, RestoreTrashedWorkspaceItemsData, RestoreTrashedWorkspaceItemsError, RestoreTrashedWorkspaceItemsResponse, SearchUsersData, SearchUsersError, SearchUsersResponse, SetWorkspaceTemplateFolderData, SetWorkspaceTemplateFolderError, SetWorkspaceTemplateFolderResponse, ShowTrashData, ShowTrashError, ShowTrashResponse, StripeWebhookData, StripeWebhookError, StripeWebhookResponse, TrashWorkspaceItemsData, TrashWorkspaceItemsError, TrashWorkspaceItemsResponse, UnpublishNoteData, UnpublishNoteError, UnpublishNoteResponse, UnpublishWorkspaceData, UnpublishWorkspaceError, UnpublishWorkspaceResponse, UpdateWorkspaceMembersData, UpdateWorkspaceMembersError, UpdateWorkspaceMembersResponse } from '../types.gen';
 
 export type QueryKey<TOptions extends Options> = [
     Pick<TOptions, 'baseUrl' | 'body' | 'headers' | 'path' | 'query'> & {
@@ -38,6 +38,29 @@ const createQueryKey = <TOptions extends Options>(id: string, options?: TOptions
     }
     return [params];
 };
+
+export const getTemplateContentQueryKey = (options: Options<GetTemplateContentData>) => createQueryKey('getTemplateContent', options);
+
+/**
+ * Read a template's latest committed snapshot for insertion
+ */
+export const getTemplateContentOptions = (options: Options<GetTemplateContentData>) => queryOptions<GetTemplateContentResponse, GetTemplateContentError, GetTemplateContentResponse, ReturnType<typeof getTemplateContentQueryKey>>({
+    queryFn: async ({ queryKey, signal }) => {
+        const { data } = await getTemplateContent({
+            ...options,
+            ...queryKey[0],
+            signal,
+            throwOnError: true
+        });
+        return data;
+    },
+    queryKey: getTemplateContentQueryKey(options)
+});
+
+/**
+ * Read a template's latest committed snapshot for insertion
+ */
+export const useGetTemplateContentQuery = (options: Options<GetTemplateContentData>) => useQuery(getTemplateContentOptions(options));
 
 export const getDocumentAttachmentUploadUrlQueryKey = (options: Options<GetDocumentAttachmentUploadUrlData>) => createQueryKey('getDocumentAttachmentUploadUrl', options);
 
@@ -914,6 +937,96 @@ export const showTrashOptions = (options: Options<ShowTrashData>) => queryOption
  * Trashed items older than the plan's `trash_retention_days` are purged daily.
  */
 export const useShowTrashQuery = (options: Options<ShowTrashData>) => useQuery(showTrashOptions(options));
+
+/**
+ * Clear the workspace template folder
+ */
+export const clearWorkspaceTemplateFolderMutation = (options?: Partial<Options<ClearWorkspaceTemplateFolderData>>): UseMutationOptions<ClearWorkspaceTemplateFolderResponse, ClearWorkspaceTemplateFolderError, Options<ClearWorkspaceTemplateFolderData>> => {
+    const mutationOptions: UseMutationOptions<ClearWorkspaceTemplateFolderResponse, ClearWorkspaceTemplateFolderError, Options<ClearWorkspaceTemplateFolderData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await clearWorkspaceTemplateFolder({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+/**
+ * Clear the workspace template folder
+ */
+export const useClearWorkspaceTemplateFolderMutation = (mutationOptions?: Partial<Omit<UseMutationOptions<ClearWorkspaceTemplateFolderResponse, ClearWorkspaceTemplateFolderError, Options<ClearWorkspaceTemplateFolderData>>, 'mutationFn'>>) => useMutation({ ...clearWorkspaceTemplateFolderMutation(), ...mutationOptions });
+
+export const getWorkspaceTemplateFolderQueryKey = (options: Options<GetWorkspaceTemplateFolderData>) => createQueryKey('getWorkspaceTemplateFolder', options);
+
+/**
+ * Get the workspace template folder
+ */
+export const getWorkspaceTemplateFolderOptions = (options: Options<GetWorkspaceTemplateFolderData>) => queryOptions<GetWorkspaceTemplateFolderResponse, GetWorkspaceTemplateFolderError, GetWorkspaceTemplateFolderResponse, ReturnType<typeof getWorkspaceTemplateFolderQueryKey>>({
+    queryFn: async ({ queryKey, signal }) => {
+        const { data } = await getWorkspaceTemplateFolder({
+            ...options,
+            ...queryKey[0],
+            signal,
+            throwOnError: true
+        });
+        return data;
+    },
+    queryKey: getWorkspaceTemplateFolderQueryKey(options)
+});
+
+/**
+ * Get the workspace template folder
+ */
+export const useGetWorkspaceTemplateFolderQuery = (options: Options<GetWorkspaceTemplateFolderData>) => useQuery(getWorkspaceTemplateFolderOptions(options));
+
+/**
+ * Set the workspace template folder
+ */
+export const setWorkspaceTemplateFolderMutation = (options?: Partial<Options<SetWorkspaceTemplateFolderData>>): UseMutationOptions<SetWorkspaceTemplateFolderResponse, SetWorkspaceTemplateFolderError, Options<SetWorkspaceTemplateFolderData>> => {
+    const mutationOptions: UseMutationOptions<SetWorkspaceTemplateFolderResponse, SetWorkspaceTemplateFolderError, Options<SetWorkspaceTemplateFolderData>> = {
+        mutationFn: async (fnOptions) => {
+            const { data } = await setWorkspaceTemplateFolder({
+                ...options,
+                ...fnOptions,
+                throwOnError: true
+            });
+            return data;
+        }
+    };
+    return mutationOptions;
+};
+
+/**
+ * Set the workspace template folder
+ */
+export const useSetWorkspaceTemplateFolderMutation = (mutationOptions?: Partial<Omit<UseMutationOptions<SetWorkspaceTemplateFolderResponse, SetWorkspaceTemplateFolderError, Options<SetWorkspaceTemplateFolderData>>, 'mutationFn'>>) => useMutation({ ...setWorkspaceTemplateFolderMutation(), ...mutationOptions });
+
+export const listWorkspaceTemplatesQueryKey = (options: Options<ListWorkspaceTemplatesData>) => createQueryKey('listWorkspaceTemplates', options);
+
+/**
+ * Search workspace templates
+ */
+export const listWorkspaceTemplatesOptions = (options: Options<ListWorkspaceTemplatesData>) => queryOptions<ListWorkspaceTemplatesResponse, ListWorkspaceTemplatesError, ListWorkspaceTemplatesResponse, ReturnType<typeof listWorkspaceTemplatesQueryKey>>({
+    queryFn: async ({ queryKey, signal }) => {
+        const { data } = await listWorkspaceTemplates({
+            ...options,
+            ...queryKey[0],
+            signal,
+            throwOnError: true
+        });
+        return data;
+    },
+    queryKey: listWorkspaceTemplatesQueryKey(options)
+});
+
+/**
+ * Search workspace templates
+ */
+export const useListWorkspaceTemplatesQuery = (options: Options<ListWorkspaceTemplatesData>) => useQuery(listWorkspaceTemplatesOptions(options));
 
 /**
  * Trash workspace's items

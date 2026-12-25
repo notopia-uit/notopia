@@ -1,9 +1,12 @@
 import { status } from '@grpc/grpc-js';
 import {
+  BadRequestException,
+  ForbiddenException,
   Inject,
   Injectable,
   InternalServerErrorException,
   Logger,
+  NotFoundException,
   OnModuleInit,
 } from '@nestjs/common';
 import { type ClientGrpc } from '@nestjs/microservices';
@@ -81,6 +84,30 @@ export class NoteService implements OnModuleInit {
       updatedAt: note.updatedAt,
       trashed: note.trashed ? this.toTrashedModel(note.trashed) : undefined,
     };
+  }
+
+  async checkTemplateInsertion(
+    userId: string,
+    destinationNoteId: string,
+    templateNoteId: string
+  ): Promise<void> {
+    try {
+      await firstValueFrom(
+        this.noteServiceClient.checkTemplateInsertion({ userId, destinationNoteId, templateNoteId })
+      );
+    } catch (error) {
+      if (isGrpcError(error)) {
+        switch (error.code) {
+          case status.INVALID_ARGUMENT:
+            throw new BadRequestException('Invalid destination or template note ID.');
+          case status.PERMISSION_DENIED:
+            throw new ForbiddenException('You no longer have permission to insert templates here.');
+          case status.NOT_FOUND:
+            throw new NotFoundException('The template or destination note is no longer available.');
+        }
+      }
+      throw error;
+    }
   }
 
   // TODO: previously used to fetch each, but we might going to change batch, maybe this will be removed

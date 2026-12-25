@@ -144,6 +144,7 @@ import { StorageModule } from './storage';
           AuthorizationModule,
           DocumentModule,
           HocuspocusModule,
+          NoteModule,
           RevisionModule,
         ],
       }

@@ -13,7 +13,16 @@ service NoteService {
   rpc GetWorkspaceByNote(GetWorkspaceByNoteRequest) returns (GetWorkspaceByNoteResponse);
   rpc BatchGetNoteWorkspaces(BatchGetNoteWorkspacesRequest) returns (BatchGetNoteWorkspacesResponse);
   rpc GetWorkspaceTree(GetWorkspaceTreeRequest) returns (GetWorkspaceTreeResponse);
+  rpc CheckTemplateInsertion(CheckTemplateInsertionRequest) returns (CheckTemplateInsertionResponse);
 }
+
+message CheckTemplateInsertionRequest {
+  string user_id = 1 [(buf.validate.field).string.min_len = 1];
+  string destination_note_id = 2 [(buf.validate.field).string.uuid = true];
+  string template_note_id = 3 [(buf.validate.field).string.uuid = true];
+}
+
+message CheckTemplateInsertionResponse {}
 
 enum TrashedBy {
   TRASHED_BY_UNSPECIFIED = 0;

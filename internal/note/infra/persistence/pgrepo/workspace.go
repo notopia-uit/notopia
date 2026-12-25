@@ -99,6 +99,34 @@ func (w *Workspace) CheckSlugExists(ctx context.Context, slug string) (bool, err
 	return result, nil
 }
 
+func (w *Workspace) ResolveTemplateFolderPath(ctx context.Context, workspaceID uuid.UUID, path []string) ([]uuid.UUID, error) {
+	folders, err := w.queries.ResolveTemplateFolderPath(ctx, &pgsqlc.ResolveTemplateFolderPathParams{
+		WorkspaceID: workspaceID,
+		Path:        path,
+	})
+	if err != nil {
+		return nil, toErr(err)
+	}
+	return folders, nil
+}
+
+func (w *Workspace) SetTemplateFolder(ctx context.Context, workspaceID, folderID uuid.UUID) error {
+	if err := w.queries.SetTemplateFolder(ctx, &pgsqlc.SetTemplateFolderParams{
+		WorkspaceID: workspaceID,
+		FolderID:    folderID,
+	}); err != nil {
+		return toErr(err)
+	}
+	return nil
+}
+
+func (w *Workspace) ClearTemplateFolder(ctx context.Context, workspaceID uuid.UUID) error {
+	if err := w.queries.ClearTemplateFolder(ctx, workspaceID); err != nil {
+		return toErr(err)
+	}
+	return nil
+}
+
 func (w *Workspace) Save(ctx context.Context, workspace *domain.Workspace) (cerr error) {
 	return w.runInTx.Execute(ctx, &runInTxParams{
 		pgxPool:       w.pgxPool,

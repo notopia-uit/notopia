@@ -727,6 +727,15 @@ type WorkspaceSlugChangedEventData struct {
 // WorkspaceSlugChangedEventEvent Examples: WorkspaceSlugChangedEvent
 type WorkspaceSlugChangedEventEvent string
 
+// WorkspaceTemplate defines model for WorkspaceTemplate.
+type WorkspaceTemplate struct {
+	// Id Examples: 8309ec87-b439-4c0f-843e-02560cb83d97
+	Id openapi_types.UUID `json:"id"`
+
+	// Name Examples: Meeting notes
+	Name string `json:"name"`
+}
+
 // WorkspaceTreeFolder defines model for WorkspaceTreeFolder.
 type WorkspaceTreeFolder struct {
 	Children []WorkspaceTreeFolder `json:"children"`
@@ -957,6 +966,20 @@ type RestoreTrashedWorkspaceItemsJSONBody struct {
 	NoteIds   *[]openapi_types.UUID `json:"noteIds,omitempty"`
 }
 
+// SetWorkspaceTemplateFolderJSONBody defines body for SetWorkspaceTemplateFolder for application/json ContentType.
+type SetWorkspaceTemplateFolderJSONBody struct {
+	// Path Exact workspace-relative path, such as Templates/
+	//
+	// Examples: Projects/Templates/
+	Path string `json:"path"`
+}
+
+// ListWorkspaceTemplatesParams defines parameters for ListWorkspaceTemplates.
+type ListWorkspaceTemplatesParams struct {
+	Query         *string             `form:"query,omitempty" json:"query,omitempty"`
+	ExcludeNoteId *openapi_types.UUID `form:"excludeNoteId,omitempty" json:"excludeNoteId,omitempty"`
+}
+
 // TrashWorkspaceItemsJSONBody defines body for TrashWorkspaceItems for application/json ContentType.
 type TrashWorkspaceItemsJSONBody struct {
 	FolderIds *[]openapi_types.UUID `json:"folderIds,omitempty"`
@@ -1024,6 +1047,9 @@ type RenameWorkspaceJSONRequestBody RenameWorkspaceJSONBody
 
 // RestoreTrashedWorkspaceItemsJSONRequestBody defines body for RestoreTrashedWorkspaceItems for application/json ContentType.
 type RestoreTrashedWorkspaceItemsJSONRequestBody RestoreTrashedWorkspaceItemsJSONBody
+
+// SetWorkspaceTemplateFolderJSONRequestBody defines body for SetWorkspaceTemplateFolder for application/json ContentType.
+type SetWorkspaceTemplateFolderJSONRequestBody SetWorkspaceTemplateFolderJSONBody
 
 // TrashWorkspaceItemsJSONRequestBody defines body for TrashWorkspaceItems for application/json ContentType.
 type TrashWorkspaceItemsJSONRequestBody TrashWorkspaceItemsJSONBody

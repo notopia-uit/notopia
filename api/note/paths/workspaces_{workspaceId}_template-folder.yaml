@@ -1,0 +1,76 @@
+parameters:
+  - $ref: ../components/parameters/workspaceIdPath.yaml
+get:
+  security: &security
+    - Oauth2: [openid]
+    - OIDC: [openid]
+  tags: [Workspace]
+  summary: Get the workspace template folder
+  operationId: getWorkspaceTemplateFolder
+  responses:
+    200:
+      description: Current template folder setting
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [active]
+            properties:
+              folderId:
+                type: string
+                format: uuid
+                examples: [f2896739-0f0d-4b11-a1db-682f24487090]
+              path:
+                type: string
+                description: Current workspace-relative path, when resolvable
+                examples: [Templates/]
+              active:
+                type: boolean
+                examples: [true]
+    401: &unauthorized
+      $ref: ../../common/components/responses/UnauthorizedError.yaml
+    403: &forbidden
+      $ref: ../../common/components/responses/ForbiddenError.yaml
+    404: &notFound
+      $ref: ../../common/components/responses/NotFoundError.yaml
+    500: &internal
+      $ref: ../../common/components/responses/InternalServerError.yaml
+put:
+  security: *security
+  tags: [Workspace]
+  summary: Set the workspace template folder
+  operationId: setWorkspaceTemplateFolder
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          type: object
+          required: [path]
+          properties:
+            path:
+              type: string
+              minLength: 1
+              description: Exact workspace-relative path, such as Templates/
+              examples: [Projects/Templates/]
+  responses:
+    204:
+      description: Template folder set
+    400:
+      $ref: ../../common/components/responses/BadRequestError.yaml
+    401: *unauthorized
+    403: *forbidden
+    404: *notFound
+    500: *internal
+delete:
+  security: *security
+  tags: [Workspace]
+  summary: Clear the workspace template folder
+  operationId: clearWorkspaceTemplateFolder
+  responses:
+    204:
+      description: Template folder cleared
+    401: *unauthorized
+    403: *forbidden
+    404: *notFound
+    500: *internal

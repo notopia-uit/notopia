@@ -7,4 +7,5 @@ export * from './rename-revision-request';
 export * from './revision';
 export * from './revision-trigger';
 export * from './revision-with-content';
+export * from './template-content';
  

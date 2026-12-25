@@ -116,3 +116,25 @@ func (s *ServiceServer) GetWorkspaceTree(
 	}
 	return &pb.GetWorkspaceTreeResponse{Root: toWorkspaceTreeDTO(tree)}, nil
 }
+
+func (s *ServiceServer) CheckTemplateInsertion(
+	ctx context.Context, req *pb.CheckTemplateInsertionRequest,
+) (*pb.CheckTemplateInsertionResponse, error) {
+	destinationNoteID, err := uuid.Parse(req.DestinationNoteId)
+	if err != nil {
+		return nil, errs.NewInvalid("invalid destination note id")
+	}
+	templateNoteID, err := uuid.Parse(req.TemplateNoteId)
+	if err != nil {
+		return nil, errs.NewInvalid("invalid template note id")
+	}
+	_, err = s.app.Queries.CheckTemplateInsertion.Handle(ctx, &app.CheckTemplateInsertion{
+		UserID:            req.UserId,
+		DestinationNoteID: destinationNoteID,
+		TemplateNoteID:    templateNoteID,
+	})
+	if err != nil {
+		return nil, err
+	}
+	return &pb.CheckTemplateInsertionResponse{}, nil
+}
