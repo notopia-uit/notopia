@@ -31,6 +31,7 @@ Notopia API
 
 Note content for editing, collaborating
 
+- [Read a template's latest committed snapshot for insertion](/notopia/api/rest/operations/getTemplateContent.md) `GET /document/documents/{documentId}/template-content`
 - [Get document attachment upload url](/notopia/api/rest/operations/getDocumentAttachmentUploadUrl.md) `GET /document/documents/{documentId}/attachment-url`
 - [Commit document](/notopia/api/rest/operations/commitDocument.md) `POST /document/documents/{documentId}/commit`
 
@@ -66,6 +67,10 @@ Workspace
 - [Restore trashed workspace items](/notopia/api/rest/operations/restoreTrashedWorkspaceItems.md) `POST /note/workspaces/{workspaceId}/restore-trashed-items`
 - [Get Workspace Search Token](/notopia/api/rest/operations/getWorkspaceSearchToken.md) `GET /note/workspaces/{workspaceId}/search-token`
 - [Show trash](/notopia/api/rest/operations/showTrash.md) `GET /note/workspaces/{workspaceId}/show-trash`
+- [Get the workspace template folder](/notopia/api/rest/operations/getWorkspaceTemplateFolder.md) `GET /note/workspaces/{workspaceId}/template-folder`
+- [Set the workspace template folder](/notopia/api/rest/operations/setWorkspaceTemplateFolder.md) `PUT /note/workspaces/{workspaceId}/template-folder`
+- [Clear the workspace template folder](/notopia/api/rest/operations/clearWorkspaceTemplateFolder.md) `DELETE /note/workspaces/{workspaceId}/template-folder`
+- [Search workspace templates](/notopia/api/rest/operations/listWorkspaceTemplates.md) `GET /note/workspaces/{workspaceId}/templates`
 - [Trash workspace's items](/notopia/api/rest/operations/trashWorkspaceItems.md) `POST /note/workspaces/{workspaceId}/trash-items`
 - [Get workspace tree](/notopia/api/rest/operations/getWorkspaceTree.md) `GET /note/workspaces/{workspaceId}/tree`
 - [Unpublish workspace](/notopia/api/rest/operations/unpublishWorkspace.md) `POST /note/workspaces/{workspaceId}/unpublish`

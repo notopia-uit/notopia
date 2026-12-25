@@ -27,6 +27,19 @@ editable binary content lives in the [Document service](../document/).
 See [Flows](./flows) for authorization, billing, deletion and asynchronous event paths.
 Note and workspace publishing handlers are currently stubs, not implemented publishing workflows.
 
+### Workspace templates
+
+Owners and editors can set or clear an optional **Template folder** in **Settings → General**.
+Enter the folder’s exact workspace-relative path, such as `Templates/` or `Projects/Templates/`.
+Escape slashes inside names with `\/` and backslashes with `\\`. Only direct, non-trashed notes
+are listed. Renaming or moving the folder preserves the setting; trashing it pauses template
+insertion until it’s restored, and permanently deleting it clears the setting.
+
+Use `/Insert template` in a note to search for templates by name. The Document service rechecks
+eligibility and write access, then returns the latest committed revision. Autosaved changes aren’t
+included until they’re committed. Insertion copies the blocks with fresh IDs and makes no continuing
+link to the source. Templates have no plan requirement.
+
 ## Architecture
 
 ```d2

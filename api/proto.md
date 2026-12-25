@@ -94,6 +94,10 @@ url: /notopia/api/proto.md
 
   * [BatchGetNoteWorkspacesResponse.WorkspaceIdsEntry](#note-BatchGetNoteWorkspacesResponse-WorkspaceIdsEntry)
 
+  * [CheckTemplateInsertionRequest](#note-CheckTemplateInsertionRequest)
+
+  * [CheckTemplateInsertionResponse](#note-CheckTemplateInsertionResponse)
+
   * [GetNoteNameRequest](#note-GetNoteNameRequest)
 
   * [GetNoteNameResponse](#note-GetNoteNameResponse)
@@ -434,6 +438,16 @@ url: /notopia/api/proto.md
 | key | [string](#string) |  |  |
 | value | [string](#string) |  |  |
 
+### CheckTemplateInsertionRequest
+
+| Field | Type | Label | Description |
+| ----- | ---- | ----- | ----------- |
+| user_id | [string](#string) |  |  |
+| destination_note_id | [string](#string) |  |  |
+| template_note_id | [string](#string) |  |  |
+
+### CheckTemplateInsertionResponse
+
 ### GetNoteNameRequest
 
 | Field | Type | Label | Description |
@@ -549,6 +563,7 @@ url: /notopia/api/proto.md
 | GetWorkspaceByNote | [GetWorkspaceByNoteRequest](#note-GetWorkspaceByNoteRequest) | [GetWorkspaceByNoteResponse](#note-GetWorkspaceByNoteResponse) | NOTE: what, where is this used? |
 | BatchGetNoteWorkspaces | [BatchGetNoteWorkspacesRequest](#note-BatchGetNoteWorkspacesRequest) | [BatchGetNoteWorkspacesResponse](#note-BatchGetNoteWorkspacesResponse) |  |
 | GetWorkspaceTree | [GetWorkspaceTreeRequest](#note-GetWorkspaceTreeRequest) | [GetWorkspaceTreeResponse](#note-GetWorkspaceTreeResponse) |  |
+| CheckTemplateInsertion | [CheckTemplateInsertionRequest](#note-CheckTemplateInsertionRequest) | [CheckTemplateInsertionResponse](#note-CheckTemplateInsertionResponse) |  |
 
 ## Scalar Value Types
 
