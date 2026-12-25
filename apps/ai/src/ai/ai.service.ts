@@ -1,3 +1,5 @@
+import { randomUUID } from 'node:crypto';
+
 import { createOpenAICompatible } from '@ai-sdk/openai-compatible';
 import {
   aiDocumentFormats,
@@ -67,6 +69,30 @@ export class AiService {
     @Optional() private readonly runs?: SessionRunsService,
     @Optional() private readonly sessions?: SessionsService
   ) {}
+
+  // OpenCode Go chat models reject requests without `x-opencode-session`; only
+  // attach it for opencode.ai base URLs so other providers stay untouched.
+  private createLlmModel(sessionId: string) {
+    const isOpencode = new URL(this.llm.baseUrl).hostname.endsWith('opencode.ai');
+    if (!isOpencode) {
+      return createOpenAICompatible({
+        baseURL: this.llm.baseUrl,
+        apiKey: this.llm.apiKey,
+        name: 'llm',
+      })(this.llm.model);
+    }
+    const injectSession: typeof globalThis.fetch = (input, init) => {
+      const headers = new Headers(init?.headers);
+      headers.set('x-opencode-session', sessionId);
+      return fetch(input, { ...init, headers });
+    };
+    return createOpenAICompatible({
+      baseURL: this.llm.baseUrl,
+      apiKey: this.llm.apiKey,
+      name: 'llm',
+      fetch: injectSession,
+    })(this.llm.model);
+  }
 
   async streamSessionRequest(
     body: {
@@ -384,11 +410,7 @@ export class AiService {
       signal: deps.abortSignal,
       canEdit: canWrite,
       maxOutputTokens: this.config.maxOutputTokens,
-      model: createOpenAICompatible({
-        baseURL: this.llm.baseUrl,
-        apiKey: this.llm.apiKey,
-        name: 'llm',
-      })(this.llm.model),
+      model: this.createLlmModel(task.owner.sessionId ?? task.id),
       authorize: (noteId, current) => authorizeEditingTarget(deps, noteId, current),
       authorizeMove: (input) => authorizeMoveTarget(deps, input),
       checkpoint: execution.binding ? (messages) => save(messages, AiRunStatus.Running) : undefined,
@@ -539,11 +561,7 @@ export class AiService {
     signal.addEventListener('abort', abort, { once: true });
     try {
       signal.throwIfAborted();
-      const model = createOpenAICompatible({
-        baseURL: this.llm.baseUrl,
-        apiKey: this.llm.apiKey,
-        name: 'llm',
-      })(this.llm.model);
+      const model = this.createLlmModel(randomUUID());
       await reservation.start();
       started = true;
       signal.throwIfAborted();
