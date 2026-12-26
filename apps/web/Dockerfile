@@ -1,4 +1,4 @@
-FROM node:26.13.1-alpine3.23 AS production
+FROM node:26.14.0-alpine3.23 AS production
 ENV NODE_ENV=production
 ENV NEXT_TELEMETRY_DISABLED=1
 WORKDIR /app
