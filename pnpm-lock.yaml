@@ -542,7 +542,7 @@ catalogs:
       version: 4.23.16
     tw-animate-css:
       specifier: ^1.4.0
-      version: 1.4.0
+      version: 1.5.0
     typeorm:
       specifier: ^1.0.0
       version: 1.1.4
@@ -1326,7 +1326,7 @@ importers:
         version: 4.3.5
       tw-animate-css:
         specifier: 'catalog:'
-        version: 1.4.0
+        version: 1.5.0
 
   apps/web:
     dependencies:
@@ -1429,7 +1429,7 @@ importers:
         version: 3.7.3
       tw-animate-css:
         specifier: 'catalog:'
-        version: 1.4.0
+        version: 1.5.0
       typescript:
         specifier: catalog:typescript-native
         version: 7.1.0-beta
@@ -1794,7 +1794,7 @@ importers:
         version: 3.7.3
       tw-animate-css:
         specifier: 'catalog:'
-        version: 1.4.0
+        version: 1.5.0
       vitest:
         specifier: 'catalog:'
         version: 5.1.2(@opentelemetry/api@1.10.0)(@types/node@26.6.12)(@vitest/coverage-v8@5.1.2)(@vitest/ui@5.1.2)(jsdom@28.1.0(@noble/hashes@2.4.0)(supports-color@8.1.1))(vite@8.3.8(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(less@4.9.1(supports-color@8.1.1))(sass-embedded@1.108.1)(sass@1.108.1)(terser@5.51.2)(tsx@4.23.16)(yaml@2.9.1))
@@ -14771,9 +14771,8 @@ packages:
     resolution: {integrity: sha512-1h/Lnq9yajKY2PEbBadPXj3VxsDDu844OnaAo52UVmIzIvwwtBPIuNvkjuzBlTWpfJyUbG3ez0KSBibQkj4ojg==}
     engines: {node: '>=0.6.11 <=0.7.0 || >=0.7.3'}
 
-  tw-animate-css@1.4.0:
-    resolution: {integrity: sha512-7bziOlRqH0hJx80h/3mbicLW7o8qLsH5+RaLR2t+OHM3D0JlWGODQKQ4cxbK7WlvmUxpcj6Kgu6EKqjrGFe3QQ==}
-    deprecated: Versions prior to 1.5.0 are no longer maintained. Please update to version 1.5.0+
+  tw-animate-css@1.5.0:
+    resolution: {integrity: sha512-t3zACF31P7/cJrlEHJH+aDuUQi36PoSWOlzZ4Purw+omgPcLBFOxa50ZCnflMVvcHPNajI7C/UGE1u6e/cRzWA==}
 
   type-check@0.4.0:
     resolution: {integrity: sha512-XleUoc9uwGXqjWwXaUTZAmzMcFZ5858QA2vvx1Ur5xIcixXIP+8LnFDgRplU30us6teqdlskFfu+ae4K79Ooew==}
@@ -31252,7 +31251,7 @@ snapshots:
 
   tunnel@0.0.6: {}
 
-  tw-animate-css@1.4.0: {}
+  tw-animate-css@1.5.0: {}
 
   type-check@0.4.0:
     dependencies:
