@@ -19,6 +19,7 @@ realtime websocket. Note content is committed back to the Note service through e
 | Commit content                  | A writer can commit manually. Eligible plans also commit after stores or sweep idle modified documents. A commit creates a revision and publishes content, tags, and outgoing links for downstream consumers.   |
 | Manage revision history         | List revisions with pagination and an optional trigger filter, read a snapshot with content, rename it, or hard-delete it. A retention job purges old revisions according to the plan while keeping the latest. |
 | Upload an attachment            | A writer requests a presigned upload URL and public URL for an attachment associated with the document.                                                                                                         |
+| Export notes                    | Workspace readers can download the open note as Markdown or export the active workspace as a ZIP of committed notes and their uploaded attachments. See [Export notes](./flows#export-notes).                   |
 | React to access or note changes | Workspace role and membership events update or close live connections. A note deletion closes connections and removes its document and revisions.                                                               |
 
 HTTP authentication trusts gateway-forwarded user headers; the WebSocket validates its own JWT.

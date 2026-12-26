@@ -83,6 +83,30 @@ background paths skip work rather than prevent editing. The Kafka emit occurs in
 transaction, but it is not a transactional outbox: database and event delivery are not atomic.
 Search and note metadata reflect committed content, not every collaborative edit.
 
+## Export notes
+
+The editor's **Export Markdown** action downloads the open note body, including edits that
+have not been committed. The action is unavailable when the body is empty. The file keeps
+Notopia links to referenced notes and the original attachment URLs.
+
+**Settings → General → Export workspace (.zip)** is available to Owners, Editors, and Viewers.
+The browser fetches the active tree from the Note service, then requests the latest committed
+content in batches from the Document service. The Document service checks workspace item read
+permission and verifies that each requested note belongs to the active workspace tree before
+returning content. Each note is read when its batch is fetched, so the archive is not a
+point-in-time snapshot of the whole workspace.
+
+The ZIP preserves the folder hierarchy, including empty folders. Notes without a revision are
+included as empty Markdown files; Trash is not included. Referenced uploaded files are copied
+into `attachments/`, and links to files and notes in the archive use relative paths. External
+URLs remain links. The browser shows progress, allows cancellation, and does not offer a
+partial ZIP if a required request fails. Keep the tab open until the download begins.
+Very large exports can exceed browser memory or ZIP format limits.
+
+Uploaded file downloads require the configured object storage to allow browser reads from
+the web app's origin. For external RustFS deployments, verify public object reads and CORS
+against the deployed origin using the [RustFS runbook](../../deploy/homelab/rustfs).
+
 ## Delete a note
 
 ```mermaid

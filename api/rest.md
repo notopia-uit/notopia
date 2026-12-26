@@ -31,6 +31,7 @@ Notopia API
 
 Note content for editing, collaborating
 
+- [Read latest committed content for workspace export](/notopia/api/rest/operations/getWorkspaceExportContent.md) `POST /document/workspaces/{workspaceId}/export-content`
 - [Read a template's latest committed snapshot for insertion](/notopia/api/rest/operations/getTemplateContent.md) `GET /document/documents/{documentId}/template-content`
 - [Get document attachment upload url](/notopia/api/rest/operations/getDocumentAttachmentUploadUrl.md) `GET /document/documents/{documentId}/attachment-url`
 - [Commit document](/notopia/api/rest/operations/commitDocument.md) `POST /document/documents/{documentId}/commit`
