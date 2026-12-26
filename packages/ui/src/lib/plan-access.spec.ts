@@ -1,24 +1,9 @@
-import type { BillingEntitlements } from '@notopia-uit/api-gen';
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
 
 import { QueryErrorFallback } from '../hooks/query-error-fallback';
-import { planInfo, planRestriction } from './plan-access';
-
-const entitlements: BillingEntitlements = {
-  workspaceId: 'workspace',
-  plan: 'free',
-  status: 'none',
-  accessUntil: null,
-  features: { auto_commit: false },
-  limits: {
-    members: 3n,
-    note_graph_max_depth: 1n,
-    trash_retention_days: 7n,
-    revision_history_days: 7n,
-  },
-};
+import { planRestriction } from './plan-access';
 
 describe('workspace plan guidance', () => {
   it('renders plan guidance instead of a generic graph error and retry', () => {
@@ -80,23 +65,5 @@ describe('workspace plan guidance', () => {
     ]) {
       expect(planRestriction(error)).toBeNull();
     }
-  });
-  it('explains silently applied limits and preserves manual commits and member reductions', () => {
-    expect(planInfo(entitlements, 'members')).toContain('Removing members');
-    expect(planInfo(entitlements, 'note-graph')).toContain('1 level');
-    expect(planInfo(entitlements, 'auto-commit')).toContain('live edits still sync');
-    expect(planInfo(entitlements, 'history')).toContain('7 days');
-    expect(planInfo(entitlements, 'trash')).toContain('cannot restore');
-  });
-  it('does not invent missing limits and handles unlimited retention', () => {
-    expect(planInfo({ ...entitlements, limits: {} }, 'members')).toBeNull();
-    expect(
-      planInfo({ ...entitlements, limits: { revision_history_days: -1n } }, 'history')
-    ).toContain('unlimited');
-  });
-  it('does not show an auto-commit notice when the feature is enabled', () => {
-    expect(
-      planInfo({ ...entitlements, features: { auto_commit: true } }, 'auto-commit')
-    ).toBeNull();
   });
 });

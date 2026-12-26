@@ -10,8 +10,6 @@ import { useQueryErrorHandler } from '@notopia-uit/ui/hooks/use-query-error-hand
 import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 
-import { WorkspacePlanInfo } from './billing/plan-access-notice';
-
 const defaultLocalGraphSettings: Partial<D3Config> = {
   drag: true,
   zoom: true,
@@ -104,25 +102,22 @@ export default function LocalNoteGraphView({
   }
 
   return (
-    <div className="flex size-full flex-col">
-      <WorkspacePlanInfo workspaceId={workspaceId} area="note-graph" />
-      <div className="relative min-h-0 flex-1">
-        <Graph
-          data={graphData}
-          currentSlug={noteId}
-          options={{
-            localGraph: graphSettings,
-          }}
-          onNodeClick={handleNodeClick}
-        />
-        <GraphSettingsDialog
-          isOpen={showSettings}
-          onOpenChange={setShowSettings}
-          isLocalGraph={true}
-          currentSettings={graphSettings}
-          onSettingsChange={handleSettingsChange}
-        />
-      </div>
+    <div className="relative size-full">
+      <Graph
+        data={graphData}
+        currentSlug={noteId}
+        options={{
+          localGraph: graphSettings,
+        }}
+        onNodeClick={handleNodeClick}
+      />
+      <GraphSettingsDialog
+        isOpen={showSettings}
+        onOpenChange={setShowSettings}
+        isLocalGraph={true}
+        currentSettings={graphSettings}
+        onSettingsChange={handleSettingsChange}
+      />
     </div>
   );
 }

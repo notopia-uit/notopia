@@ -18,7 +18,6 @@ import { History, RotateCcw, Search } from 'lucide-react';
 import { useTheme } from 'next-themes';
 import { useState, useMemo, useCallback } from 'react';
 
-import { WorkspacePlanInfo } from './billing/plan-access-notice';
 import {
   AlertDialog,
   AlertDialogAction,
@@ -55,11 +54,10 @@ function ReadOnlyRevisionEditor({ initialContent }: { initialContent: Block[] })
 
 interface RevisionModalProps {
   noteId: string;
-  workspaceId?: string;
   currentEditor: MyEditor | null;
 }
 
-export function RevisionModal({ noteId, workspaceId, currentEditor }: RevisionModalProps) {
+export function RevisionModal({ noteId, currentEditor }: RevisionModalProps) {
   const [open, setOpen] = useState(false);
   const [selectedRevisionId, setSelectedRevisionId] = useState<string | null>(null);
   const [searchQuery, setSearchQuery] = useState('');
@@ -315,7 +313,6 @@ export function RevisionModal({ noteId, workspaceId, currentEditor }: RevisionMo
           <DialogHeader className="border-b px-6 py-4">
             <DialogTitle>Version History</DialogTitle>
           </DialogHeader>
-          <WorkspacePlanInfo workspaceId={workspaceId} area="history" enabled={open} />
           {renderContent()}
         </DialogContent>
       </Dialog>

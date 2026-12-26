@@ -20,7 +20,7 @@ import { Search, Trash2, UserPlus } from 'lucide-react';
 import { useState, useMemo, useRef, useEffect } from 'react';
 
 import { planRestriction } from '../lib/plan-access';
-import { PlanAccessNotice, WorkspacePlanInfo } from './billing/plan-access-notice';
+import { PlanAccessNotice } from './billing/plan-access-notice';
 import { RoleSelectItems } from './role-select-items';
 import { Select, SelectContent, SelectTrigger, SelectValue } from './shadcn/select';
 
@@ -203,11 +203,7 @@ export function WorkspaceMembersView({ workspaceId }: { workspaceId: string }) {
 
   return (
     <div className="min-w-0 space-y-4">
-      {planError ? (
-        <PlanAccessNotice error={planError} workspaceId={workspaceId} />
-      ) : (
-        <WorkspacePlanInfo workspaceId={workspaceId} area="members" enabled />
-      )}
+      {planError ? <PlanAccessNotice error={planError} workspaceId={workspaceId} /> : null}
 
       <div className="relative">
         <UserPlus className="text-muted-foreground absolute top-1/2 left-3 size-4 -translate-y-1/2" />

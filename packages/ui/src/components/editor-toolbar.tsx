@@ -146,7 +146,7 @@ export function EditorToolbarActions({
 
   return (
     <div className="flex shrink-0 items-center gap-1">
-      <RevisionModal noteId={noteId} workspaceId={workspaceId} currentEditor={currentEditor} />
+      <RevisionModal noteId={noteId} currentEditor={currentEditor} />
       <Tooltip>
         <TooltipTrigger asChild>
           <Button
