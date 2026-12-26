@@ -267,26 +267,7 @@
     }
   ],
   "release": {
-    "changelog": {
-      "automaticFromRef": true
-    },
     "groups": {
-      "npm": {
-        "releaseTag": {
-          "pattern": "notopia-packages@{version}",
-          "requireSemver": true
-        },
-        "projects": ["packages/*"],
-        "projectsRelationship": "fixed",
-        "version": {
-          "conventionalCommits": true,
-          "fallbackCurrentVersionResolver": "disk"
-        },
-        "changelog": {
-          "createRelease": "github",
-          "file": false
-        }
-      },
       "docker": {
         "projects": ["web", "note", "authorization", "billing", "document", "search-worker", "ai"],
         "releaseTag": {
