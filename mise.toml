@@ -30,7 +30,7 @@ gotestsum = "1.13.0"
 protoc-gen-go = "1.36.12"
 protoc-gen-go-grpc = "1.6.2"
 "npm:ts-proto" = "2.22.0"
-shellcheck = "0.11.0"
+shellcheck = "0.12.0"
 node = "26.13.1"
 go = "1.27.5"
 
