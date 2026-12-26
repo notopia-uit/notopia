@@ -153,7 +153,7 @@ export function InsertTemplateDialog({
             value={search}
             onValueChange={setSearch}
           />
-          <CommandList>
+          <CommandList className="mt-2">
             {searching && (
               <p role="status" className="p-2">
                 Loading templates…
