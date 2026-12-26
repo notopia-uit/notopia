@@ -610,14 +610,14 @@ catalogs:
       specifier: 0.223.3
       version: 0.223.3
     '@opentelemetry/resources':
-      specifier: 2.12.2
-      version: 2.12.2
+      specifier: 3.2.0
+      version: 3.2.0
     '@opentelemetry/sdk-logs':
-      specifier: 0.223.3
-      version: 0.223.3
+      specifier: 3.2.0
+      version: 3.2.0
     '@opentelemetry/sdk-metrics':
-      specifier: 2.12.2
-      version: 2.12.2
+      specifier: 3.2.0
+      version: 3.2.0
     '@opentelemetry/sdk-trace-base':
       specifier: 2.12.2
       version: 2.12.2
@@ -885,7 +885,7 @@ importers:
         version: 1.10.0
       '@opentelemetry/auto-instrumentations-node':
         specifier: 'catalog:'
-        version: 0.83.1(@opentelemetry/api@1.10.0)(@opentelemetry/core@3.1.1(@opentelemetry/api@1.10.0))(supports-color@8.1.1)
+        version: 0.83.1(@opentelemetry/api@1.10.0)(@opentelemetry/core@3.2.0(@opentelemetry/api@1.10.0))(supports-color@8.1.1)
       '@opentelemetry/sdk-node':
         specifier: 'catalog:'
         version: 0.301.2(@opentelemetry/api@1.10.0)(supports-color@8.1.1)
@@ -1060,7 +1060,7 @@ importers:
         version: 1.10.0
       '@opentelemetry/auto-instrumentations-node':
         specifier: 'catalog:'
-        version: 0.83.1(@opentelemetry/api@1.10.0)(@opentelemetry/core@3.1.1(@opentelemetry/api@1.10.0))(supports-color@8.1.1)
+        version: 0.83.1(@opentelemetry/api@1.10.0)(@opentelemetry/core@3.2.0(@opentelemetry/api@1.10.0))(supports-color@8.1.1)
       '@opentelemetry/sdk-node':
         specifier: 'catalog:'
         version: 0.301.2(@opentelemetry/api@1.10.0)(supports-color@8.1.1)
@@ -1220,7 +1220,7 @@ importers:
         version: 1.10.0
       '@opentelemetry/auto-instrumentations-node':
         specifier: 'catalog:'
-        version: 0.83.1(@opentelemetry/api@1.10.0)(@opentelemetry/core@3.1.1(@opentelemetry/api@1.10.0))(supports-color@8.1.1)
+        version: 0.83.1(@opentelemetry/api@1.10.0)(@opentelemetry/core@3.2.0(@opentelemetry/api@1.10.0))(supports-color@8.1.1)
       '@opentelemetry/sdk-node':
         specifier: 'catalog:'
         version: 0.301.2(@opentelemetry/api@1.10.0)(supports-color@8.1.1)
@@ -1362,13 +1362,13 @@ importers:
         version: 0.223.3(@opentelemetry/api@1.9.1)(supports-color@8.1.1)
       '@opentelemetry/resources':
         specifier: catalog:web-otel
-        version: 2.12.2(@opentelemetry/api@1.9.1)
+        version: 3.2.0(@opentelemetry/api@1.9.1)
       '@opentelemetry/sdk-logs':
         specifier: catalog:web-otel
-        version: 0.223.3(@opentelemetry/api@1.9.1)
+        version: 3.2.0(@opentelemetry/api@1.9.1)
       '@opentelemetry/sdk-metrics':
         specifier: catalog:web-otel
-        version: 2.12.2(@opentelemetry/api@1.9.1)
+        version: 3.2.0(@opentelemetry/api@1.9.1)
       '@opentelemetry/sdk-trace-base':
         specifier: catalog:web-otel
         version: 2.12.2(@opentelemetry/api@1.9.1)
@@ -1380,7 +1380,7 @@ importers:
         version: 5.107.2(@types/react@19.3.4)(react@19.3.1)
       '@vercel/otel':
         specifier: 'catalog:'
-        version: 2.3.0(@opentelemetry/api-logs@0.223.3)(@opentelemetry/api@1.9.1)(@opentelemetry/instrumentation@0.223.3(@opentelemetry/api@1.9.1)(supports-color@8.1.1))(@opentelemetry/resources@2.12.2(@opentelemetry/api@1.9.1))(@opentelemetry/sdk-logs@0.223.3(@opentelemetry/api@1.9.1))(@opentelemetry/sdk-metrics@2.12.2(@opentelemetry/api@1.9.1))(@opentelemetry/sdk-trace-base@2.12.2(@opentelemetry/api@1.9.1))
+        version: 2.3.0(@opentelemetry/api-logs@0.223.3)(@opentelemetry/api@1.9.1)(@opentelemetry/instrumentation@0.223.3(@opentelemetry/api@1.9.1)(supports-color@8.1.1))(@opentelemetry/resources@3.2.0(@opentelemetry/api@1.9.1))(@opentelemetry/sdk-logs@3.2.0(@opentelemetry/api@1.9.1))(@opentelemetry/sdk-metrics@3.2.0(@opentelemetry/api@1.9.1))(@opentelemetry/sdk-trace-base@2.12.2(@opentelemetry/api@1.9.1))
       better-auth:
         specifier: 'catalog:'
         version: 1.7.30(@opentelemetry/api@1.9.1)(next@16.4.6(@babel/core@7.29.13(supports-color@8.1.1))(@opentelemetry/api@1.9.1)(@types/node@26.6.12)(babel-plugin-macros@3.1.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(sass@1.108.1))(pg@8.23.1)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(vitest@5.1.2)(vue@3.5.48(typescript@7.1.0-beta))
@@ -4896,6 +4896,12 @@ packages:
     peerDependencies:
       '@opentelemetry/api': '>=1.10.0 <1.11.0'
 
+  '@opentelemetry/core@3.2.0':
+    resolution: {integrity: sha512-Hh6syhhRVNkgHAnFbW8Hcw/To9OfPkPhJpM6YHLloVZA9qNpnhTozadMFZf0yk6rEea05vymb4zWHnZfYEi+Qg==}
+    engines: {node: '>=22.15.0'}
+    peerDependencies:
+      '@opentelemetry/api': '>=1.10.0 <1.11.0'
+
   '@opentelemetry/exporter-logs-otlp-grpc@0.301.2':
     resolution: {integrity: sha512-feriP2q4TNxTXZcYnbSt/vNHd0AJP7G8i9YYyDcdKUBDP2S0AnYjg8LMvBlBy1SYrH9LiP+TW19pJhS9k8zCVw==}
     engines: {node: '>=22.15.0'}
@@ -5320,6 +5326,12 @@ packages:
     peerDependencies:
       '@opentelemetry/api': '>=1.10.0 <1.11.0'
 
+  '@opentelemetry/resources@3.2.0':
+    resolution: {integrity: sha512-eMWIdtAd3Yu41Tk+a4dUJT8lq9jkfNZcvDPyml2cuwKDUUNUdlHeuGwX/TnEH7dxpfagHgideFrLK2D0ly+rEg==}
+    engines: {node: '>=22.15.0'}
+    peerDependencies:
+      '@opentelemetry/api': '>=1.10.0 <1.11.0'
+
   '@opentelemetry/sdk-logs@0.223.3':
     resolution: {integrity: sha512-aFfia2VyQY2RHVkp3tGbhUdjwiVkuihRFrYA5x+8KHhKwyfSVj/BVOfQro2LFC+KNX1PG4t9PPHW06fYlX0QBw==}
     engines: {node: ^18.19.0 || >=20.6.0}
@@ -5332,6 +5344,12 @@ packages:
     peerDependencies:
       '@opentelemetry/api': '>=1.10.0 <1.11.0'
 
+  '@opentelemetry/sdk-logs@3.2.0':
+    resolution: {integrity: sha512-bo2Z99Bpefm8m5h78kitE0LwM1wSvasZYBwteeVgLOyjIbmvrraKxOmDzd8eLa9lgEwH3n374MK/gBFeKUowdQ==}
+    engines: {node: '>=22.15.0'}
+    peerDependencies:
+      '@opentelemetry/api': '>=1.10.0 <1.11.0'
+
   '@opentelemetry/sdk-metrics@2.12.2':
     resolution: {integrity: sha512-zIf1ZanHBHvrygN/1gzvT/cXlVfSHy5KNaMG2BTJQSCDZz2rW5EsOHu/NyLgzTsa7M8weyG/63mIllWmvMxj6Q==}
     engines: {node: ^18.19.0 || >=20.6.0}
@@ -5340,6 +5358,12 @@ packages:
 
   '@opentelemetry/sdk-metrics@3.1.1':
     resolution: {integrity: sha512-QBDkERTMERMxwtH7hHbE6esoo+5Tdb79MtF9lMh1EIFlij39prkSEWlfSD2flUGGv15b0GQ1X2jj/JqG9gQBTw==}
+    engines: {node: '>=22.15.0'}
+    peerDependencies:
+      '@opentelemetry/api': '>=1.10.0 <1.11.0'
+
+  '@opentelemetry/sdk-metrics@3.2.0':
+    resolution: {integrity: sha512-dHwuqtMX6F+4FyaZ0PFuaD6NLWQICMb5bCxc4lq5y3Ho++NkK0+Do1NjPMh/ZzsBSJf5x9Y1rOmU2JiM2Gj3dQ==}
     engines: {node: '>=22.15.0'}
     peerDependencies:
       '@opentelemetry/api': '>=1.10.0 <1.11.0'
@@ -19535,10 +19559,10 @@ snapshots:
 
   '@opentelemetry/api@1.9.1': {}
 
-  '@opentelemetry/auto-instrumentations-node@0.83.1(@opentelemetry/api@1.10.0)(@opentelemetry/core@3.1.1(@opentelemetry/api@1.10.0))(supports-color@8.1.1)':
+  '@opentelemetry/auto-instrumentations-node@0.83.1(@opentelemetry/api@1.10.0)(@opentelemetry/core@3.2.0(@opentelemetry/api@1.10.0))(supports-color@8.1.1)':
     dependencies:
       '@opentelemetry/api': 1.10.0
-      '@opentelemetry/core': 3.1.1(@opentelemetry/api@1.10.0)
+      '@opentelemetry/core': 3.2.0(@opentelemetry/api@1.10.0)
       '@opentelemetry/instrumentation': 0.301.2(@opentelemetry/api@1.10.0)(supports-color@8.1.1)
       '@opentelemetry/instrumentation-amqplib': 0.72.0(@opentelemetry/api@1.10.0)(supports-color@8.1.1)
       '@opentelemetry/instrumentation-aws-lambda': 0.77.1(@opentelemetry/api@1.10.0)(supports-color@8.1.1)
@@ -19609,6 +19633,16 @@ snapshots:
   '@opentelemetry/core@3.1.1(@opentelemetry/api@1.10.0)':
     dependencies:
       '@opentelemetry/api': 1.10.0
+      '@opentelemetry/semantic-conventions': 1.45.0
+
+  '@opentelemetry/core@3.2.0(@opentelemetry/api@1.10.0)':
+    dependencies:
+      '@opentelemetry/api': 1.10.0
+      '@opentelemetry/semantic-conventions': 1.45.0
+
+  '@opentelemetry/core@3.2.0(@opentelemetry/api@1.9.1)':
+    dependencies:
+      '@opentelemetry/api': 1.9.1
       '@opentelemetry/semantic-conventions': 1.45.0
 
   '@opentelemetry/exporter-logs-otlp-grpc@0.301.2(@opentelemetry/api@1.10.0)':
@@ -20163,6 +20197,12 @@ snapshots:
       '@opentelemetry/core': 3.1.1(@opentelemetry/api@1.10.0)
       '@opentelemetry/semantic-conventions': 1.45.0
 
+  '@opentelemetry/resources@3.2.0(@opentelemetry/api@1.9.1)':
+    dependencies:
+      '@opentelemetry/api': 1.9.1
+      '@opentelemetry/core': 3.2.0(@opentelemetry/api@1.9.1)
+      '@opentelemetry/semantic-conventions': 1.45.0
+
   '@opentelemetry/sdk-logs@0.223.3(@opentelemetry/api@1.9.1)':
     dependencies:
       '@opentelemetry/api': 1.9.1
@@ -20178,6 +20218,13 @@ snapshots:
       '@opentelemetry/resources': 3.1.1(@opentelemetry/api@1.10.0)
       '@opentelemetry/semantic-conventions': 1.45.0
 
+  '@opentelemetry/sdk-logs@3.2.0(@opentelemetry/api@1.9.1)':
+    dependencies:
+      '@opentelemetry/api': 1.9.1
+      '@opentelemetry/core': 3.2.0(@opentelemetry/api@1.9.1)
+      '@opentelemetry/resources': 3.2.0(@opentelemetry/api@1.9.1)
+      '@opentelemetry/semantic-conventions': 1.45.0
+
   '@opentelemetry/sdk-metrics@2.12.2(@opentelemetry/api@1.9.1)':
     dependencies:
       '@opentelemetry/api': 1.9.1
@@ -20189,6 +20236,12 @@ snapshots:
       '@opentelemetry/api': 1.10.0
       '@opentelemetry/core': 3.1.1(@opentelemetry/api@1.10.0)
       '@opentelemetry/resources': 3.1.1(@opentelemetry/api@1.10.0)
+
+  '@opentelemetry/sdk-metrics@3.2.0(@opentelemetry/api@1.9.1)':
+    dependencies:
+      '@opentelemetry/api': 1.9.1
+      '@opentelemetry/core': 3.2.0(@opentelemetry/api@1.9.1)
+      '@opentelemetry/resources': 3.2.0(@opentelemetry/api@1.9.1)
 
   '@opentelemetry/sdk-node@0.301.2(@opentelemetry/api@1.10.0)(supports-color@8.1.1)':
     dependencies:
@@ -23684,14 +23737,14 @@ snapshots:
 
   '@vercel/oidc@3.2.0': {}
 
-  '@vercel/otel@2.3.0(@opentelemetry/api-logs@0.223.3)(@opentelemetry/api@1.9.1)(@opentelemetry/instrumentation@0.223.3(@opentelemetry/api@1.9.1)(supports-color@8.1.1))(@opentelemetry/resources@2.12.2(@opentelemetry/api@1.9.1))(@opentelemetry/sdk-logs@0.223.3(@opentelemetry/api@1.9.1))(@opentelemetry/sdk-metrics@2.12.2(@opentelemetry/api@1.9.1))(@opentelemetry/sdk-trace-base@2.12.2(@opentelemetry/api@1.9.1))':
+  '@vercel/otel@2.3.0(@opentelemetry/api-logs@0.223.3)(@opentelemetry/api@1.9.1)(@opentelemetry/instrumentation@0.223.3(@opentelemetry/api@1.9.1)(supports-color@8.1.1))(@opentelemetry/resources@3.2.0(@opentelemetry/api@1.9.1))(@opentelemetry/sdk-logs@3.2.0(@opentelemetry/api@1.9.1))(@opentelemetry/sdk-metrics@3.2.0(@opentelemetry/api@1.9.1))(@opentelemetry/sdk-trace-base@2.12.2(@opentelemetry/api@1.9.1))':
     dependencies:
       '@opentelemetry/api': 1.9.1
       '@opentelemetry/api-logs': 0.223.3
       '@opentelemetry/instrumentation': 0.223.3(@opentelemetry/api@1.9.1)(supports-color@8.1.1)
-      '@opentelemetry/resources': 2.12.2(@opentelemetry/api@1.9.1)
-      '@opentelemetry/sdk-logs': 0.223.3(@opentelemetry/api@1.9.1)
-      '@opentelemetry/sdk-metrics': 2.12.2(@opentelemetry/api@1.9.1)
+      '@opentelemetry/resources': 3.2.0(@opentelemetry/api@1.9.1)
+      '@opentelemetry/sdk-logs': 3.2.0(@opentelemetry/api@1.9.1)
+      '@opentelemetry/sdk-metrics': 3.2.0(@opentelemetry/api@1.9.1)
       '@opentelemetry/sdk-trace-base': 2.12.2(@opentelemetry/api@1.9.1)
 
   '@vitejs/plugin-react-swc@4.3.3(@swc/helpers@0.5.24)(vite@8.3.8(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(less@4.9.1(supports-color@8.1.1))(sass-embedded@1.108.1)(sass@1.108.1)(terser@5.51.2)(tsx@4.23.16)(yaml@2.9.1))':
