@@ -33,6 +33,8 @@ import { cn } from '@notopia-uit/ui/lib/shadcn/utils';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import {
   ChevronRight,
+  CircleMinus,
+  CirclePlus,
   FilePlus,
   FileText,
   Folder,
@@ -57,6 +59,10 @@ import { useMovePreviewDetails } from '../hooks/use-move-preview-details';
 import { IconPicker } from './icon-picker';
 import { MovePreview } from './move-preview';
 type TreeData = Record<TreeItemIndex, TreeItem<string> & { icon: string | null }>;
+
+const MOVE_PREVIEW_ITEM_ID = '__move-preview__';
+
+const isMovePreviewItem = (index: TreeItemIndex) => index === MOVE_PREVIEW_ITEM_ID;
 
 const mapDtoTreeData = (rootFolder: NoteWorkspaceTreeFolder) => {
   const tree: TreeData = {};
@@ -222,7 +228,7 @@ const TreeView: React.FC<{ currentWorkspaceId: string; onNavigate: (href: string
 }) => {
   const queryClient = useQueryClient();
   const preview = useMovePreviewDetails();
-  const { decision } = useMovePreview();
+  const { proposal, decision, choosePreview } = useMovePreview();
   const activePreview = preview.status === 'ready' && !decision ? preview : undefined;
   const { retry } = useQueryErrorHandler();
 
@@ -353,6 +359,28 @@ const TreeView: React.FC<{ currentWorkspaceId: string; onNavigate: (href: string
 
   const [items, setItems] = useState<TreeData>({});
 
+  const displayItems = useMemo(() => {
+    if (!activePreview) return items;
+
+    const nextItems = { ...items };
+    const destination = nextItems[activePreview.destination.id];
+    if (destination?.isFolder) {
+      nextItems[activePreview.destination.id] = {
+        ...destination,
+        children: [...(destination.children ?? []), MOVE_PREVIEW_ITEM_ID],
+      };
+    }
+    nextItems[MOVE_PREVIEW_ITEM_ID] = {
+      index: MOVE_PREVIEW_ITEM_ID,
+      data: activePreview.note.name,
+      icon: null,
+      isFolder: false,
+      canMove: false,
+      canRename: false,
+    };
+    return nextItems;
+  }, [items, activePreview]);
+
   const updateItemIcon = useCallback((itemId: TreeItemIndex, icon: string | null) => {
     setItems((prevItems) => {
       const item = prevItems[itemId];
@@ -408,7 +436,7 @@ const TreeView: React.FC<{ currentWorkspaceId: string; onNavigate: (href: string
     }
   }, [workspaceTreeData]);
 
-  const dataProvider = useMemo(() => new TreeDataProvider<string>(items), [items]);
+  const dataProvider = useMemo(() => new TreeDataProvider<string>(displayItems), [displayItems]);
   const getTargetParentId = useCallback(
     (targetId: TreeItemIndex) => {
       const target = items[targetId];
@@ -443,6 +471,8 @@ const TreeView: React.FC<{ currentWorkspaceId: string; onNavigate: (href: string
 
   const onDrop = useCallback(
     (draggedItems: TreeItem<string>[], target: DraggingPosition) => {
+      if (draggedItems.some((item) => isMovePreviewItem(item.index))) return;
+
       let destinationFolderId: TreeItemIndex = rootId;
 
       if (target.targetType === 'item') {
@@ -614,6 +644,7 @@ const TreeView: React.FC<{ currentWorkspaceId: string; onNavigate: (href: string
   const getItemPath = useCallback(
     async (search: string, searchRoot: TreeItemIndex = rootId): Promise<TreeItemIndex[] | null> => {
       const searchTree = async (currentId: TreeItemIndex): Promise<TreeItemIndex[] | null> => {
+        if (isMovePreviewItem(currentId)) return null;
         const item = await dataProvider.getTreeItem(currentId);
 
         if (item.data.toLowerCase().includes(search.toLowerCase())) {
@@ -697,15 +728,21 @@ const TreeView: React.FC<{ currentWorkspaceId: string; onNavigate: (href: string
       </div>
       <div>
         <ControlledTreeEnvironment<string>
-          items={items}
+          items={displayItems}
           getItemTitle={(item) => item.data}
           canSearch={false}
           canSearchByStartingTyping={false}
           canDragAndDrop={true}
           canReorderItems={true}
           canDropOnFolder={true}
+          canDrag={(draggedItems) => draggedItems.every((item) => !isMovePreviewItem(item.index))}
+          canDropAt={(_draggedItems, target) =>
+            !('targetItem' in target && isMovePreviewItem(target.targetItem)) &&
+            !('parentItem' in target && isMovePreviewItem(target.parentItem))
+          }
           canRename={true}
           onRenameItem={(item, name) => {
+            if (isMovePreviewItem(item.index)) return;
             if (item.isFolder) {
               renameFolder({
                 path: {
@@ -792,6 +829,46 @@ const TreeView: React.FC<{ currentWorkspaceId: string; onNavigate: (href: string
             const rowClassName =
               'flex h-8 w-full min-w-0 items-center justify-start gap-1.5 text-sm';
             const rowStyle = { paddingLeft: item.isFolder ? indentation : indentation + 20 };
+            if (isMovePreviewItem(item.index)) {
+              if (!activePreview || !proposal) return null;
+              return (
+                <li
+                  {...context.itemContainerWithChildrenProps}
+                  aria-label="Proposed note move"
+                  className="list-none"
+                >
+                  <div
+                    className={cn(rowClassName, 'bg-accent/60 rounded-md pr-2')}
+                    style={rowStyle}
+                  >
+                    <CirclePlus aria-hidden="true" className="text-primary size-4 shrink-0" />
+                    <span className="truncate" title={activePreview.note.name}>
+                      {activePreview.note.name}
+                    </span>
+                    <span className="text-muted-foreground shrink-0 text-xs">Proposed</span>
+                    <div className="ml-auto flex shrink-0 items-center gap-1">
+                      <Button
+                        type="button"
+                        size="xs"
+                        disabled={!activePreview || Boolean(decision)}
+                        onClick={() => choosePreview('confirmed', proposal)}
+                      >
+                        Confirm
+                      </Button>
+                      <Button
+                        type="button"
+                        variant="outline"
+                        size="xs"
+                        disabled={!activePreview || Boolean(decision)}
+                        onClick={() => choosePreview('declined', proposal)}
+                      >
+                        Decline
+                      </Button>
+                    </div>
+                  </div>
+                </li>
+              );
+            }
             const icon = items[item.index]?.icon?.trim();
             const ItemIcon = item.isFolder ? (context.isExpanded ? FolderOpen : Folder) : FileText;
             const rowContent = (
@@ -892,10 +969,22 @@ const TreeView: React.FC<{ currentWorkspaceId: string; onNavigate: (href: string
                     >
                       {rowContent}
                       {activePreview?.note.id === item.index && (
-                        <span className="shrink-0 text-xs">· Proposed move</span>
+                        <span className="text-muted-foreground flex shrink-0 items-center gap-1 text-xs">
+                          <CircleMinus aria-hidden="true" className="size-3.5" />
+                          Leaving
+                        </span>
+                      )}
+                      {activePreview?.source.id === item.index && (
+                        <span className="text-muted-foreground flex shrink-0 items-center gap-1 text-xs">
+                          <CircleMinus aria-hidden="true" className="size-3.5" />
+                          Source
+                        </span>
                       )}
                       {activePreview?.destination.id === item.index && (
-                        <span className="shrink-0 text-xs">· Destination</span>
+                        <span className="text-muted-foreground flex shrink-0 items-center gap-1 text-xs">
+                          <CirclePlus aria-hidden="true" className="size-3.5" />
+                          Destination
+                        </span>
                       )}
                     </Button>
                   </ContextMenuTrigger>

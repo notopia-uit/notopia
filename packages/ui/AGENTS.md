@@ -76,8 +76,12 @@ We will pass the from the consumer packages like `apps/web` as props. This is gu
 
 ## AI integration
 
-`TreeView` renders `MovePreview` from the shared workspace preview owner and
-resolved tree data. Highlights expand ancestor paths without moving items.
+`TreeView` renders move reviews inside the real sidebar tree. A synthetic preview
+row appears under the proposed destination folder with inline Confirm/Decline
+controls, while the source note stays in place and is marked as leaving. Both
+paths stay expanded for the duration of the review, and the tree returns to the
+user’s own expansion state afterward. `MovePreview` is a status-only row for
+loading, failed, and decided previews; it never renders the review controls.
 Confirm/Decline resolve the move handler's pending decision. Confirm calls the
 existing authenticated single-note mutation; Decline does not mutate. Never label
 confirmation as a completed move or store task credentials in this context.
@@ -147,7 +151,9 @@ and assistant, keyed by workspace ID. `useMovePreview` exposes proposal IDs and
 show/clear actions only; never place continuation tickets or credentials there.
 The preview owner holds no execution credentials; its decision waiter is invoked
 only by a live runner, never by saved history. This does not activate the backend tool.
-`useMovePreviewDetails` reads the existing workspace-tree query only when a proposal
+`TreeView` adds the preview row to the destination folder only while a proposal is
+ready and undecided; it is excluded from search, drag-and-drop, rename, and context
+menus. `useMovePreviewDetails` reads the existing workspace-tree query only when a proposal
 exists and resolves labels, source/destination IDs and full folder paths through
 `lib/resolve-move-preview.ts`. Loading/failed reads, unresolved IDs and same-folder
 proposals are not ready. These are snapshot-based preview checks, not authorization;
