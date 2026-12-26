@@ -5,6 +5,7 @@ import { Button } from '@notopia-uit/ui/components/shadcn/button';
 import { Input } from '@notopia-uit/ui/components/shadcn/input';
 import { Spinner } from '@notopia-uit/ui/components/shadcn/spinner';
 import { QueryErrorFallback } from '@notopia-uit/ui/hooks/query-error-fallback';
+import { useLogout } from '@notopia-uit/ui/hooks/use-logout';
 import { useQueryErrorHandler } from '@notopia-uit/ui/hooks/use-query-error-handler';
 import { getAuthClient } from '@notopia-uit/ui/lib/auth-client';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
@@ -214,6 +215,7 @@ export default function WorkspaceSideBar({
   onNavigate: (href: string) => void;
 }) {
   const { data: sessionData } = getAuthClient().useSession();
+  const { logOut, isLoggingOut } = useLogout();
   const [upgradeOpen, setUpgradeOpen] = useState(false);
   const { retry } = useQueryErrorHandler();
 
@@ -427,12 +429,7 @@ export default function WorkspaceSideBar({
                   </DropdownMenuItem>
                 </DropdownMenuGroup>
                 <DropdownMenuSeparator />
-                <DropdownMenuItem
-                  onClick={async () => {
-                    await getAuthClient().signOut();
-                    window.location.href = '/api/auth/logout';
-                  }}
-                >
+                <DropdownMenuItem disabled={isLoggingOut} onSelect={() => void logOut()}>
                   <LogOut />
                   Log out
                 </DropdownMenuItem>

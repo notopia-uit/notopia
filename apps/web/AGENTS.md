@@ -2,6 +2,9 @@
 
 Next.js 16 App Router. The main user-facing application.
 
+The landing page header and workspace account menu share `useLogout`: end the
+Notopia session before navigating to `/api/auth/logout` for Authentik sign-out.
+
 ## Shared assistant routes
 
 - `/workspace/[workspaceId]/assistant` discovers shared conversations;
