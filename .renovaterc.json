@@ -59,7 +59,8 @@
     "managerFilePatterns": ["/^deploy\\/k8s\\/clusters\\/.+\\/values\\.ya?ml$/"]
   },
   "ignorePaths": ["**/.mise/locks/**"],
-  "schedule": ["* 1-18 * * 3,0"],
+  "schedule": ["* 23 * * 3,6,0", "* 0-4 * * 4,0,1"],
+  "timezone": "Asia/Ho_Chi_Minh",
   "toolSettings": {
     "nodeMaxMemory": 2048
   }
