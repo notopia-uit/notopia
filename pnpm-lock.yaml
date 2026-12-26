@@ -439,8 +439,8 @@ catalogs:
       specifier: ^29.1.1
       version: 29.1.1
     junit-to-ctrf:
-      specifier: 0.2.1
-      version: 0.2.1
+      specifier: 0.2.3
+      version: 0.2.3
     kafkajs:
       specifier: ^2.2.4
       version: 2.2.4
@@ -765,7 +765,7 @@ importers:
         version: 28.1.0(@noble/hashes@2.4.0)(supports-color@8.1.1)
       junit-to-ctrf:
         specifier: 'catalog:'
-        version: 0.2.1
+        version: 0.2.3
       nestjs-doctor:
         specifier: 0.9.10
         version: 0.9.10(@types/react@19.3.4)
@@ -11766,8 +11766,8 @@ packages:
     resolution: {integrity: sha512-p/nXbhSEcu3pZRdkW1OfJhpsVtW1gd4Wa1fnQc9YLiTfAjn0312eMKimbdIQzuZl9aa9xUGaRlP9T/CJE/ditQ==}
     engines: {node: '>=0.10.0'}
 
-  junit-to-ctrf@0.2.1:
-    resolution: {integrity: sha512-/jR3BVPNuJ/3p8CNBkeghF7yGqpv2OJcKDOv+aTBuRmmxFqrOqA7mMv/WPrXhsyoBCukgY2UePhEWBOLuSQkJQ==}
+  junit-to-ctrf@0.2.3:
+    resolution: {integrity: sha512-nbUYFMaEmewrnFXz7p7RiIgtYW/T+u0UbAAWMKyBwlpvSxKOBjVRNbO3Nx8OTZybqWLHJn+GIZ3XpUw2kWd+nA==}
     engines: {node: '>=20.19.0'}
     hasBin: true
 
@@ -13020,10 +13020,6 @@ packages:
   path-scurry@3.0.0:
     resolution: {integrity: sha512-1pTbQqH1wIwMi/eleQ5leFTTCkzFsPcgXNjwOA8YGGW/W4/kHT3dssE7Z6NH+zuqNLOzOB0uaD61yl7cAcVhgg==}
     engines: {node: 18 || 20 || >=22}
-
-  path-scurry@4.1.1:
-    resolution: {integrity: sha512-OUNyapo6VSWqXnt5z4+jhcd6/f8wYPXsxSPPkZXCI6fNHj+2AQk4wmc1KzDMVTKdSMNFjUbTOQGam3WNMIQ+LQ==}
-    engines: {node: 20 || >=22}
 
   path-scurry@4.1.5:
     resolution: {integrity: sha512-yVN2n74Tx+DidAeKDI3u4qjpzNdlbCKQOYZD9pXJ1AD2FiT/ND3t6Mgvh+bMob/wmJMvY3W2dxHHA39EYmx0NA==}
@@ -26367,14 +26363,14 @@ snapshots:
 
   glob@14.0.6:
     dependencies:
-      minimatch: 11.0.8
+      minimatch: 11.0.23
       minipass: 7.1.3
       path-scurry: 3.0.0
 
   glob@15.0.0:
     dependencies:
-      minimatch: 11.0.8
-      path-scurry: 4.1.1
+      minimatch: 11.0.23
+      path-scurry: 4.1.5
 
   glob@15.0.12:
     dependencies:
@@ -27583,7 +27579,7 @@ snapshots:
 
   jsonpointer@5.0.1: {}
 
-  junit-to-ctrf@0.2.1:
+  junit-to-ctrf@0.2.3:
     dependencies:
       ctrf: 0.6.0
       fs-extra: 11.4.1
@@ -29283,8 +29279,6 @@ snapshots:
     dependencies:
       lru-cache: 11.5.4
       minipass: 7.1.3
-
-  path-scurry@4.1.1: {}
 
   path-scurry@4.1.5: {}
 
