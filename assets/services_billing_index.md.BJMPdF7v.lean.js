@@ -1,4 +1,4 @@
-import{Tt as e,at as t,et as n,rt as r,t as i}from"./chunks/framework.DJjW6hRA.js";var a=JSON.parse(`{"title":"Billing","description":"","frontmatter":{"title":"Billing","order":4},"headers":[],"relativePath":"services/billing/index.md","filePath":"services/billing/index.md"}`),o={name:`services/billing/index.md`};function s(i,a,o,s,c,l){return e(),r(`div`,{"data-pagefind-body":!0,"data-pagefind-meta":`date:1798266709000`},[...a[0]||=[t("",10),n(`figure`,{class:`vpd-diagram vpd-diagram--d2`,onclick:`
+import{Tt as e,at as t,et as n,rt as r,t as i}from"./chunks/framework.DJjW6hRA.js";var a=JSON.parse(`{"title":"Billing","description":"","frontmatter":{"title":"Billing","order":4},"headers":[],"relativePath":"services/billing/index.md","filePath":"services/billing/index.md"}`),o={name:`services/billing/index.md`};function s(i,a,o,s,c,l){return e(),r(`div`,{"data-pagefind-body":!0,"data-pagefind-meta":`date:1795284828000`},[...a[0]||=[t("",9),n(`figure`,{class:`vpd-diagram vpd-diagram--d2`,onclick:`
         const figure = this;
         const isFullscreen = figure.classList.contains('vpd-diagram--fullscreen');
 
