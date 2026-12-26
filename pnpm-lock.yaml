@@ -415,8 +415,8 @@ catalogs:
       specifier: ^2.1.1
       version: 2.1.1
     cron:
-      specifier: 4.4.0
-      version: 4.4.0
+      specifier: 5.0.1
+      version: 5.0.1
     d3:
       specifier: ^7.9.0
       version: 7.9.2
@@ -1066,7 +1066,7 @@ importers:
         version: 0.301.2(@opentelemetry/api@1.10.0)(supports-color@8.1.1)
       cron:
         specifier: 'catalog:'
-        version: 4.4.0
+        version: 5.0.1
       express:
         specifier: 'catalog:'
         version: 5.3.0(supports-color@8.1.1)
@@ -9704,6 +9704,10 @@ packages:
 
   cron@4.4.0:
     resolution: {integrity: sha512-fkdfq+b+AHI4cKdhZlppHveI/mgz2qpiYxcm+t5E5TsxX7QrLS1VE0+7GENEk9z0EeGPcpSciGv6ez24duWhwQ==}
+    engines: {node: '>=18.x'}
+
+  cron@5.0.1:
+    resolution: {integrity: sha512-egn1Nv5+iyg513+12gPIWUTBN2iuB22P2kBDIWWKui4fQseWUnqHTFvy2sndT5eXqtMgwmh9QHS/1jkojnlIwA==}
     engines: {node: '>=18.x'}
 
   cross-spawn@7.0.6:
@@ -25038,6 +25042,11 @@ snapshots:
   crelt@1.0.7: {}
 
   cron@4.4.0:
+    dependencies:
+      '@types/luxon': 3.7.6
+      luxon: 3.7.2
+
+  cron@5.0.1:
     dependencies:
       '@types/luxon': 3.7.6
       luxon: 3.7.2
