@@ -575,7 +575,7 @@ catalogs:
       version: 3.0.0
     ws:
       specifier: ^8.19.0
-      version: 8.22.2
+      version: 8.23.4
     yaml:
       specifier: 2.9.1
       version: 2.9.1
@@ -1129,7 +1129,7 @@ importers:
         version: 14.0.3
       ws:
         specifier: 'catalog:'
-        version: 8.22.2
+        version: 8.23.4
       yjs:
         specifier: 'catalog:'
         version: 13.6.33
@@ -15528,8 +15528,8 @@ packages:
       utf-8-validate:
         optional: true
 
-  ws@8.22.2:
-    resolution: {integrity: sha512-/rEZ2ejown2N5gxVTHUu9bVVC7ttu0/Tgzf5hbTOixR3Fs7mbbXgn2DbdbcKgJOmpQMtrIUWivtYuVMnp/W/yA==}
+  ws@8.23.4:
+    resolution: {integrity: sha512-fCvBW950sCPQdxt9hnxMvBNfEuoVX+yoX47AfFV1lrNkH2UVa51ek9M44MbNYqJ8yL6akB3JNdzSYGjeDv3DMw==}
     engines: {node: '>=10.0.0'}
     peerDependencies:
       bufferutil: ^4.0.1
@@ -21892,7 +21892,7 @@ snapshots:
       stdout-update: 4.0.1
       tar-fs: 3.1.2(bare-buffer@3.7.1)
       undici: 8.10.2
-      ws: 8.22.2
+      ws: 8.23.4
       yaml: 2.8.3
     transitivePeerDependencies:
       - bare-abort-controller
@@ -22223,7 +22223,7 @@ snapshots:
       '@scalar/helpers': 0.18.0
       hono: 4.13.17
       js-base64: 3.9.8
-      ws: 8.22.2
+      ws: 8.23.4
     transitivePeerDependencies:
       - bufferutil
       - utf-8-validate
@@ -26851,7 +26851,7 @@ snapshots:
       type-fest: 5.10.0
       widest-line: 6.0.0
       wrap-ansi: 9.0.2
-      ws: 8.22.2
+      ws: 8.23.4
       yoga-layout: 3.2.1
     optionalDependencies:
       '@types/react': 19.3.4
@@ -32123,7 +32123,7 @@ snapshots:
 
   ws@8.21.3: {}
 
-  ws@8.22.2: {}
+  ws@8.23.4: {}
 
   wsl-utils@0.3.1:
     dependencies:
