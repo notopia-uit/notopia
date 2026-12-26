@@ -8,4 +8,7 @@ export * from './revision';
 export * from './revision-trigger';
 export * from './revision-with-content';
 export * from './template-content';
+export * from './workspace-export-content';
+export * from './workspace-export-content-notes-inner';
+export * from './workspace-export-content-request';
  

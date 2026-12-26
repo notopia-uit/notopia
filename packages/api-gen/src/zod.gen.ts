@@ -109,21 +109,33 @@ export const zShareWorkspaceMemberAddedEvent = z.object({
     role: zShareWorkspaceRole
 });
 
-export const zDocumentId = z.uuid();
+export const zDocumentWorkspaceExportContentRequest = z.object({
+    noteIds: z.array(z.uuid()).min(1).max(16)
+});
 
 /**
  * BlockNote model
  */
 export const zDocumentDocumentContent = z.array(z.unknown());
 
-export const zDocumentTemplateContent = z.object({
-    content: zDocumentDocumentContent.optional()
+export const zDocumentWorkspaceExportContent = z.object({
+    attachmentBaseUrl: z.string(),
+    notes: z.array(z.object({
+        noteId: z.uuid(),
+        content: zDocumentDocumentContent.nullable()
+    }))
 });
 
 export const zDocumentError = z.object({
     code: z.string(),
     message: z.string(),
     more_info: z.string().optional()
+});
+
+export const zDocumentId = z.uuid();
+
+export const zDocumentTemplateContent = z.object({
+    content: zDocumentDocumentContent.optional()
 });
 
 export const zDocumentId2 = z.uuid().readonly();
@@ -1042,6 +1054,17 @@ export const zAiLimitQuery = z.int().gte(1).lte(100).default(20);
  * Conversation belonging to the path workspace
  */
 export const zAiSessionId2 = z.uuid();
+
+export const zGetWorkspaceExportContentBody = zDocumentWorkspaceExportContentRequest;
+
+export const zGetWorkspaceExportContentPath = z.object({
+    workspaceId: z.uuid()
+});
+
+/**
+ * Content in request order; null indicates no committed revision
+ */
+export const zGetWorkspaceExportContentResponse = zDocumentWorkspaceExportContent;
 
 export const zGetTemplateContentPath = z.object({
     documentId: zDocumentId

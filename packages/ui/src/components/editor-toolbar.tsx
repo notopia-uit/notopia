@@ -10,6 +10,7 @@ import { CloudCheck, CloudUpload, Network, RefreshCw, Wifi, WifiOff } from 'luci
 import type { ReactNode } from 'react';
 
 import { EditorBodyCount } from './editor-body-count';
+import { ExportNoteButton } from './export-note-button';
 import { Icons } from './icons';
 import { NoteLinksModal } from './note-links-modal';
 import { RevisionModal } from './revision-modal';
@@ -160,6 +161,7 @@ export function EditorToolbarActions({
         </TooltipTrigger>
         <TooltipContent>View note graph</TooltipContent>
       </Tooltip>
+      <ExportNoteButton noteId={noteId} workspaceId={workspaceId} currentEditor={currentEditor} />
       {!isViewer && (
         <Tooltip>
           <TooltipTrigger asChild>

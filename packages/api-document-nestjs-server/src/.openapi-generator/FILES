@@ -21,3 +21,6 @@ models/revision-trigger.ts
 models/revision-with-content.ts
 models/revision.ts
 models/template-content.ts
+models/workspace-export-content-notes-inner.ts
+models/workspace-export-content-request.ts
+models/workspace-export-content.ts

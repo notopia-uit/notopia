@@ -108,6 +108,7 @@ catalog:
   clsx: "^2.1.1"
   cron: "4.4.0" # Match @nestjs/schedule's pinned cron version.
   d3: "^7.9.0"
+  fflate: "^0.8.3"
   eslint-plugin-better-tailwindcss: "^4.7.0"
   express: "^5.2.1"
   google-protobuf: "~4.0.2"

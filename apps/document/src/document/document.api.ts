@@ -1,10 +1,22 @@
-import { HttpStatus, Logger, UnauthorizedException } from '@nestjs/common';
+import { status } from '@grpc/grpc-js';
+import {
+  BadRequestException,
+  ForbiddenException,
+  HttpStatus,
+  Logger,
+  NotFoundException,
+  UnauthorizedException,
+} from '@nestjs/common';
 import { DocumentApi as DocumentApiDefinition } from '@notopia-uit/api-document-nestjs-server/api';
-import { CommittedRevision, TemplateContent } from '@notopia-uit/api-document-nestjs-server/models';
+import {
+  CommittedRevision,
+  TemplateContent,
+  WorkspaceExportContentRequest,
+} from '@notopia-uit/api-document-nestjs-server/models';
 import type { Request as ExpressRequest } from 'express';
 import { Traceable } from 'nestjs-otel';
 
-import { User } from '#/common';
+import { isGrpcError, User } from '#/common';
 
 import { AuthorizationService } from '../authorization/authorization.service';
 import { HocuspocusService } from '../hocuspocus';
@@ -23,6 +35,58 @@ export class DocumentApi extends DocumentApiDefinition {
     private readonly noteService: NoteService
   ) {
     super();
+  }
+
+  override async getWorkspaceExportContent(
+    workspaceId: string,
+    body: WorkspaceExportContentRequest,
+    req: Request
+  ) {
+    const user = (req as unknown as Record<string, unknown>).user as User | undefined;
+    if (!user) {
+      throw new UnauthorizedException('User not authenticated');
+    }
+    const uuidPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+    if (
+      !uuidPattern.test(workspaceId) ||
+      !body ||
+      !Array.isArray(body.noteIds) ||
+      body.noteIds.length < 1 ||
+      body.noteIds.length > 16 ||
+      body.noteIds.some((id) => typeof id !== 'string' || !uuidPattern.test(id)) ||
+      new Set(body.noteIds.map((id) => id.toLowerCase())).size !== body.noteIds.length
+    ) {
+      throw new BadRequestException('Expected a workspace UUID and 1 to 16 unique note UUIDs');
+    }
+    const canRead = await this.authorizationService.hasWorkspaceItemPermission({
+      memberId: user.id,
+      workspaceId,
+      permission: 'read',
+    });
+    if (!canRead) {
+      throw new ForbiddenException('Workspace item read permission required');
+    }
+    for (const noteId of body.noteIds) {
+      let noteWorkspace;
+      try {
+        noteWorkspace = await this.noteService.getWorkspaceByNote({ noteId, userId: user.id });
+      } catch (error) {
+        if (
+          error instanceof NotFoundException ||
+          (isGrpcError(error) && error.code === status.PERMISSION_DENIED)
+        ) {
+          throw new NotFoundException(`Note ${noteId} is unavailable`);
+        }
+        throw error;
+      }
+      if (noteWorkspace.id.toLowerCase() !== workspaceId.toLowerCase()) {
+        throw new NotFoundException(`Note ${noteId} is unavailable`);
+      }
+    }
+    const res = (req as unknown as ExpressRequest).res;
+    res?.setHeader('Cache-Control', 'no-store');
+    res?.status(HttpStatus.OK);
+    return this.documentService.getWorkspaceExportContent(body.noteIds);
   }
 
   override async getTemplateContent(

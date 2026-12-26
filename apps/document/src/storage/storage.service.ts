@@ -40,4 +40,8 @@ export class StorageService {
     this.logger.debug({ key }, 'generateAttachmentPresignedUploadUrl: done');
     return { uploadUrl, publicUrl };
   }
+
+  getAttachmentBaseUrl(): string {
+    return `${this.s3Endpoint.replace(/\/+$/, '')}/${this.bucketName}/document-attachments/`;
+  }
 }

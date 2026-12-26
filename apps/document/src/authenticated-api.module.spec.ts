@@ -5,17 +5,31 @@ import { expect, it, vi } from 'vitest';
 
 import { authenticatedApiModule } from './authenticated-api.module';
 import { SCALING_CONFIG } from './config';
+import { DocumentApi } from './document/document.api';
 import { HEALTH_REDIS, HealthController } from './health/health.controller';
 
 it('protects every generated API route while health remains public', async () => {
   const attachment = vi.fn((_id: string, _filename: string, request: { user: { id: string } }) => ({
     userId: request.user.id,
   }));
+  const workspaceId = '01800000-0000-7000-8000-000000000001';
+  const noteId = '01800000-0000-7000-8000-000000000002';
+  const exportContent = {
+    attachmentBaseUrl: 'https://objects.example.test/bucket/document-attachments/',
+    notes: [{ noteId, content: null }],
+  };
+  const exportApi = new DocumentApi(
+    { getWorkspaceExportContent: () => Promise.resolve(exportContent) } as never,
+    {} as never,
+    { hasWorkspaceItemPermission: () => Promise.resolve(true) } as never,
+    { getWorkspaceByNote: () => Promise.resolve({ id: workspaceId }) } as never
+  );
   class DocumentImplementation {
     commitDocument() {
       return {};
     }
     getDocumentAttachmentUploadUrl = attachment;
+    getWorkspaceExportContent = exportApi.getWorkspaceExportContent.bind(exportApi);
   }
   class RevisionImplementation {
     deleteRevision() {}
@@ -73,6 +87,16 @@ it('protects every generated API route while health remains public', async () =>
       headers: { 'x-forwarded-id': 'user-1' },
     });
     expect(await response.json()).toEqual({ userId: 'user-1' });
+    const exportUrl = `${url}/document/workspaces/${workspaceId}/export-content`;
+    expect((await fetch(exportUrl, { method: 'POST' })).status).toBe(401);
+    const exported = await fetch(exportUrl, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json', 'x-forwarded-id': 'user-1' },
+      body: JSON.stringify({ noteIds: [noteId] }),
+    });
+    expect(exported.status).toBe(200);
+    expect(exported.headers.get('cache-control')).toBe('no-store');
+    expect(await exported.json()).toEqual(exportContent);
     expect((await fetch(`${url}/document/health/live`)).status).toBe(200);
     expect((await fetch(`${url}/document/health/ready`)).status).toBe(200);
     expect((await fetch(`${url}/document/health/startup`)).status).toBe(200);

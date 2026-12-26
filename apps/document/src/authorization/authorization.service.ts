@@ -81,6 +81,25 @@ export class AuthorizationService implements OnModuleInit {
     }
   }
 
+  async hasWorkspaceItemPermission({
+    memberId,
+    workspaceId,
+    permission,
+  }: {
+    memberId: string;
+    workspaceId: string;
+    permission: UserNotePermission;
+  }): Promise<boolean> {
+    const response = await firstValueFrom(
+      this.authorizationServiceClient.hasWorkspaceItemPermission({
+        memberId,
+        workspaceId,
+        permission: this.toWorkspaceItemPermissionPb(permission),
+      })
+    );
+    return response.hasPermission;
+  }
+
   async getWorkspaceItemPermissions({
     memberId,
     workspaceId,

@@ -117,15 +117,24 @@ export const ShareWorkspaceRole = {
 
 export type ShareWorkspaceRole = typeof ShareWorkspaceRole[keyof typeof ShareWorkspaceRole];
 
-export type DocumentId = string;
+export type DocumentWorkspaceExportContentRequest = {
+    /**
+     * Distinct note IDs in the order they should be returned.
+     */
+    noteIds: Array<string>;
+};
 
 /**
  * BlockNote model
  */
 export type DocumentDocumentContent = Array<unknown>;
 
-export type DocumentTemplateContent = {
-    content?: DocumentDocumentContent;
+export type DocumentWorkspaceExportContent = {
+    attachmentBaseUrl: string;
+    notes: Array<{
+        noteId: string;
+        content: DocumentDocumentContent | null;
+    }>;
 };
 
 export type DocumentError = {
@@ -141,6 +150,12 @@ export type DocumentError = {
      * URL with more information about the error
      */
     more_info?: string;
+};
+
+export type DocumentId = string;
+
+export type DocumentTemplateContent = {
+    content?: DocumentDocumentContent;
 };
 
 export type DocumentId2 = string;
@@ -1255,6 +1270,51 @@ export type AiLimitQuery = number;
  * Conversation belonging to the path workspace
  */
 export type AiSessionId2 = string;
+
+export type GetWorkspaceExportContentData = {
+    body: DocumentWorkspaceExportContentRequest;
+    path: {
+        workspaceId: string;
+    };
+    query?: never;
+    url: '/document/workspaces/{workspaceId}/export-content';
+};
+
+export type GetWorkspaceExportContentErrors = {
+    /**
+     * Bad Request Error response
+     */
+    400: DocumentError;
+    /**
+     * Unauthorized Error response
+     */
+    401: {
+        [key: string]: unknown;
+    };
+    /**
+     * Forbidden Error response
+     */
+    403: DocumentError;
+    /**
+     * Not Found Error response
+     */
+    404: DocumentError;
+    /**
+     * Internal Server Error response
+     */
+    500: DocumentError;
+};
+
+export type GetWorkspaceExportContentError = GetWorkspaceExportContentErrors[keyof GetWorkspaceExportContentErrors];
+
+export type GetWorkspaceExportContentResponses = {
+    /**
+     * Content in request order; null indicates no committed revision
+     */
+    200: DocumentWorkspaceExportContent;
+};
+
+export type GetWorkspaceExportContentResponse = GetWorkspaceExportContentResponses[keyof GetWorkspaceExportContentResponses];
 
 export type GetTemplateContentData = {
     body?: never;

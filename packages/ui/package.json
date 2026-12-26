@@ -41,6 +41,7 @@
     "d3": "catalog:",
     "date-fns": "^4.1.0",
     "embla-carousel-react": "^8.6.0",
+    "fflate": "catalog:",
     "input-otp": "^1.5.0",
     "lucide-react": "catalog:",
     "nanoid": "catalog:",
@@ -62,6 +63,7 @@
   },
   "devDependencies": {
     "@blocknote/shadcn": "catalog:",
+    "@d2t/vitest-ctrf-json-reporter": "catalog:",
     "@tanstack/react-query": "catalog:",
     "@types/d3": "catalog:",
     "autoprefixer": "catalog:",
@@ -71,8 +73,7 @@
     "tw-animate-css": "catalog:",
     "vitest": "catalog:",
     "yjs": "catalog:",
-    "zod": "catalog:",
-    "@d2t/vitest-ctrf-json-reporter": "catalog:"
+    "zod": "catalog:"
   },
   "peerDependencies": {
     "@blocknote/shadcn": "catalog:",

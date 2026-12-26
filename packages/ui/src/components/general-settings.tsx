@@ -23,6 +23,7 @@ import {
   AlertDialogTrigger,
 } from './shadcn/alert-dialog';
 import { TemplateFolderSettings } from './template-folder-settings';
+import { WorkspaceExportSection } from './workspace-export-section';
 
 interface GeneralSettingsProps {
   workspaceId: string;
@@ -83,7 +84,8 @@ export function GeneralSettings({ workspaceId }: GeneralSettingsProps) {
     );
   }
 
-  const role = allWorkspaceData.find((ws) => ws.workspace.id === workspaceId)?.role;
+  const currentWorkspace = allWorkspaceData.find((ws) => ws.workspace.id === workspaceId);
+  const role = currentWorkspace?.role;
 
   return (
     <div className="space-y-8">
@@ -129,6 +131,13 @@ export function GeneralSettings({ workspaceId }: GeneralSettingsProps) {
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
+
+      <Separator />
+      <WorkspaceExportSection
+        key={workspaceId}
+        workspaceId={workspaceId}
+        workspaceName={currentWorkspace?.workspace.name ?? ''}
+      />
 
       {(role === 'owner' || role === 'editor') && (
         <>

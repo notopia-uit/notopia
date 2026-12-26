@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { Observable } from 'rxjs';
-import { CommittedRevision, GetDocumentAttachmentUploadUrl200Response, TemplateContent,  } from '../models';
+import { CommittedRevision, GetDocumentAttachmentUploadUrl200Response, TemplateContent, WorkspaceExportContent, WorkspaceExportContentRequest,  } from '../models';
 
 
 @Injectable()
@@ -13,5 +13,8 @@ export abstract class DocumentApi {
 
 
   abstract getTemplateContent(documentId: string, templateNoteId: string,  request: Request): TemplateContent | Promise<TemplateContent> | Observable<TemplateContent>;
+
+
+  abstract getWorkspaceExportContent(workspaceId: string, workspaceExportContentRequest: WorkspaceExportContentRequest,  request: Request): WorkspaceExportContent | Promise<WorkspaceExportContent> | Observable<WorkspaceExportContent>;
 
 } 

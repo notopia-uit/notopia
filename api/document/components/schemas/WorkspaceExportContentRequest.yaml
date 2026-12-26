@@ -1,0 +1,11 @@
+type: object
+required: [noteIds]
+properties:
+  noteIds:
+    type: array
+    description: Distinct note IDs in the order they should be returned.
+    minItems: 1
+    maxItems: 16
+    items:
+      type: string
+      format: uuid

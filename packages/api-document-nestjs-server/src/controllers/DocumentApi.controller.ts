@@ -2,7 +2,7 @@ import { Body, Controller, DefaultValuePipe, Get, Post, Param, ParseIntPipe, Par
 import { Observable } from 'rxjs';
 import { Cookies, Headers } from '../decorators';
 import { DocumentApi } from '../api';
-import { CommittedRevision, GetDocumentAttachmentUploadUrl200Response, TemplateContent,  } from '../models';
+import { CommittedRevision, GetDocumentAttachmentUploadUrl200Response, TemplateContent, WorkspaceExportContent, WorkspaceExportContentRequest,  } from '../models';
 
 @Controller()
 export class DocumentApiController {
@@ -21,6 +21,11 @@ export class DocumentApiController {
   @Get('/document/documents/:documentId/template-content')
   getTemplateContent(@Param('documentId') documentId: string, @Query('templateNoteId') templateNoteId: string, @Req() request: Request): TemplateContent | Promise<TemplateContent> | Observable<TemplateContent> {
     return this.documentApi.getTemplateContent(documentId, templateNoteId, request);
+  }
+
+  @Post('/document/workspaces/:workspaceId/export-content')
+  getWorkspaceExportContent(@Param('workspaceId') workspaceId: string, @Body() workspaceExportContentRequest: WorkspaceExportContentRequest, @Req() request: Request): WorkspaceExportContent | Promise<WorkspaceExportContent> | Observable<WorkspaceExportContent> {
+    return this.documentApi.getWorkspaceExportContent(workspaceId, workspaceExportContentRequest, request);
   }
 
 } 

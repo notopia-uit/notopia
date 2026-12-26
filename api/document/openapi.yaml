@@ -24,6 +24,8 @@ tags:
     description: Document revisions
 
 paths:
+  /document/workspaces/{workspaceId}/export-content:
+    $ref: ./paths/workspaces_{workspaceId}_export-content.yaml
   /document/documents/{documentId}/template-content:
     $ref: ./paths/documents_{documentId}_template-content.yaml
   /document/documents/{documentId}/attachment-url:

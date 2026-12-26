@@ -1,0 +1,37 @@
+post:
+  security:
+    - Oauth2: [openid]
+    - OIDC: [openid]
+  tags: [Document]
+  summary: Read latest committed content for workspace export
+  operationId: getWorkspaceExportContent
+  parameters:
+    - in: path
+      name: workspaceId
+      required: true
+      schema:
+        type: string
+        format: uuid
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          $ref: ../components/schemas/WorkspaceExportContentRequest.yaml
+  responses:
+    200:
+      description: Content in request order; null indicates no committed revision
+      content:
+        application/json:
+          schema:
+            $ref: ../components/schemas/WorkspaceExportContent.yaml
+    400:
+      $ref: ../../common/components/responses/BadRequestError.yaml
+    401:
+      $ref: ../../common/components/responses/UnauthorizedError.yaml
+    403:
+      $ref: ../../common/components/responses/ForbiddenError.yaml
+    404:
+      $ref: ../../common/components/responses/NotFoundError.yaml
+    500:
+      $ref: ../../common/components/responses/InternalServerError.yaml

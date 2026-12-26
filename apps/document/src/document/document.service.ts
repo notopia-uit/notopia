@@ -195,6 +195,30 @@ export class DocumentService {
     return latest?.content;
   }
 
+  async getWorkspaceExportContent(noteIds: string[]) {
+    const revisions = await this.dataSource
+      .getRepository(RevisionEntity)
+      .createQueryBuilder('revision')
+      .innerJoinAndSelect('revision.document', 'document')
+      .select(['revision.id', 'revision.content', 'document.id'])
+      .where('document.id IN (:...noteIds)', { noteIds })
+      .distinctOn(['document.id'])
+      .orderBy('document.id', 'ASC')
+      .addOrderBy('revision.createdAt', 'DESC')
+      .addOrderBy('revision.id', 'DESC')
+      .getMany();
+    const contentByNoteId = new Map(
+      revisions.map((revision) => [revision.document.id, revision.content])
+    );
+    return {
+      attachmentBaseUrl: this.storageService.getAttachmentBaseUrl(),
+      notes: noteIds.map((noteId) => ({
+        noteId,
+        content: contentByNoteId.get(noteId.toLowerCase()) ?? null,
+      })),
+    };
+  }
+
   async mergePendingContributors(id: string, contributors: string[]): Promise<boolean> {
     // Merged in SQL so concurrent instances never drop each other's ids; leaves updatedAt alone
     // because the sweeper's idle check follows content stores only.
