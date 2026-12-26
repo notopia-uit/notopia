@@ -1,8 +1,10 @@
 'use client';
 
+import { LockKeyhole } from 'lucide-react';
 import { lazy, Suspense, useState } from 'react';
 
 import { planRestriction } from '../../lib/plan-access';
+import { Alert, AlertDescription, AlertTitle } from '../shadcn/alert';
 import { Button } from '../shadcn/button';
 
 const UpgradeDialog = lazy(() =>
@@ -12,11 +14,11 @@ const UpgradeDialog = lazy(() =>
 function ExplorePlans({ workspaceId }: { workspaceId: string }) {
   const [open, setOpen] = useState(false);
   return (
-    <>
-      <p className="text-muted-foreground text-xs">
+    <div className="col-start-2 mt-2 space-y-2">
+      <p className="text-muted-foreground">
         Workspace owners can change the plan. Members can compare plans and ask an owner.
       </p>
-      <Button variant="outline" size="sm" onClick={() => setOpen(true)}>
+      <Button type="button" variant="outline" size="sm" onClick={() => setOpen(true)}>
         Explore workspace plans
       </Button>
       {open && (
@@ -24,7 +26,7 @@ function ExplorePlans({ workspaceId }: { workspaceId: string }) {
           <UpgradeDialog workspaceId={workspaceId} open={open} onOpenChange={setOpen} />
         </Suspense>
       )}
-    </>
+    </div>
   );
 }
 
@@ -32,13 +34,11 @@ export function PlanAccessNotice({ error, workspaceId }: { error: unknown; works
   const restriction = planRestriction(error);
   if (!restriction) return null;
   return (
-    <section
-      className="bg-muted/30 space-y-3 rounded-lg border p-4"
-      aria-label="Workspace plan limit"
-    >
-      <h3 className="font-medium">{restriction.title}</h3>
-      <p className="text-muted-foreground text-sm">{restriction.message}</p>
+    <Alert aria-label="Workspace plan limit">
+      <LockKeyhole aria-hidden="true" />
+      <AlertTitle>{restriction.title}</AlertTitle>
+      <AlertDescription>{restriction.message}</AlertDescription>
       {workspaceId && <ExplorePlans workspaceId={workspaceId} />}
-    </section>
+    </Alert>
   );
 }

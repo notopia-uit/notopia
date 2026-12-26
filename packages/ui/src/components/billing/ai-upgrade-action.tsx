@@ -15,17 +15,11 @@ export function AiUpgradeAction({ error, workspaceId }: { error: unknown; worksp
 
   return (
     <>
-      <Button
-        type="button"
-        variant="outline"
-        size="sm"
-        className="mt-2 w-fit"
-        onClick={() => setOpen(true)}
-      >
+      <Button type="button" variant="outline" size="sm" onClick={() => setOpen(true)}>
         Explore workspace plans
       </Button>
       {open && (
-        <Suspense fallback={<p className="text-muted-foreground mt-2 text-sm">Loading plans…</p>}>
+        <Suspense fallback={<p className="text-muted-foreground self-center">Loading plans…</p>}>
           <UpgradeDialog workspaceId={workspaceId} open={open} onOpenChange={setOpen} source="ai" />
         </Suspense>
       )}

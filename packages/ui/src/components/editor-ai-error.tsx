@@ -2,6 +2,7 @@
 
 import type { MyEditor } from '@blocknote/core';
 import { AIExtension } from '@blocknote/xl-ai';
+import { AlertCircleIcon } from 'lucide-react';
 import { useCallback, useSyncExternalStore } from 'react';
 
 import { AiUpgradeAction } from './billing/ai-upgrade-action';
@@ -21,18 +22,15 @@ export function EditorAiError({ editor, workspaceId }: { editor: MyEditor; works
     state.error instanceof Error ? state.error.message : 'The AI request failed. Please try again.';
   return (
     <Alert variant="destructive" className="my-2">
+      <AlertCircleIcon aria-hidden="true" />
       <AlertTitle>AI request failed</AlertTitle>
       <AlertDescription>{message}</AlertDescription>
-      <AiUpgradeAction error={state.error} workspaceId={workspaceId} />
-      <Button
-        type="button"
-        variant="outline"
-        size="sm"
-        className="mt-2 w-fit"
-        onClick={() => ai?.closeAIMenu()}
-      >
-        Dismiss
-      </Button>
+      <div className="col-start-2 mt-2 flex flex-wrap gap-2">
+        <AiUpgradeAction error={state.error} workspaceId={workspaceId} />
+        <Button type="button" variant="outline" size="sm" onClick={() => ai?.closeAIMenu()}>
+          Dismiss
+        </Button>
+      </div>
     </Alert>
   );
 }

@@ -1,29 +1,43 @@
 'use client';
 
-import React from 'react';
-import { useAlert } from '@notopia-uit/ui/hooks/use-alert';
-import { ErrorAlert } from './error-alert';
-import { SuccessAlert } from './success-alert';
+import { AlertCircleIcon, CheckCircle2, X } from 'lucide-react';
+
+import { useAlert } from '../hooks/use-alert';
+import { Alert, AlertAction, AlertDescription, AlertTitle } from './shadcn/alert';
+import { Button } from './shadcn/button';
 
 export function AlertContainer() {
   const { alerts, removeAlert } = useAlert();
 
   return (
-    <div className="fixed bottom-4 left-4 z-50 space-y-2 pointer-events-none">
-      {alerts.map((alert) => (
-        <div
-          key={alert.id}
-          className="animate-in fade-in slide-in-from-left-4 duration-300 pointer-events-auto"
-          onClick={() => removeAlert(alert.id)}
-        >
-          {alert.type === 'success' && (
-            <SuccessAlert title={alert.title} message={alert.message} />
-          )}
-          {alert.type === 'error' && (
-            <ErrorAlert title={alert.title} message={alert.message} />
-          )}
-        </div>
-      ))}
+    <div className="pointer-events-none fixed inset-x-4 bottom-4 z-50 flex max-w-sm flex-col gap-2">
+      {alerts.map(({ id, type, title, message }) => {
+        const isSuccess = type === 'success';
+        const Icon = isSuccess ? CheckCircle2 : AlertCircleIcon;
+        return (
+          <Alert
+            key={id}
+            variant={isSuccess ? 'success' : 'destructive'}
+            role={isSuccess ? 'status' : 'alert'}
+            className="motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-bottom-2 pointer-events-auto shadow-sm motion-safe:duration-200"
+          >
+            <Icon aria-hidden="true" />
+            <AlertTitle>{title}</AlertTitle>
+            <AlertDescription>{message}</AlertDescription>
+            <AlertAction>
+              <Button
+                type="button"
+                size="icon"
+                variant="ghost"
+                aria-label={`Dismiss ${title}`}
+                onClick={() => removeAlert(id)}
+              >
+                <X aria-hidden="true" />
+              </Button>
+            </AlertAction>
+          </Alert>
+        );
+      })}
     </div>
   );
 }

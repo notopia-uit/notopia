@@ -45,7 +45,7 @@ import { useAssistantChat } from '@notopia-uit/ui/hooks/use-assistant-chat';
 import { useQueryErrorHandler } from '@notopia-uit/ui/hooks/use-query-error-handler';
 import { useQuery } from '@tanstack/react-query';
 import { isToolUIPart, getToolName, type UIMessage } from 'ai';
-import { BotMessageSquare, Check, FileText, StickyNote, X } from 'lucide-react';
+import { AlertCircleIcon, BotMessageSquare, Check, FileText, StickyNote, X } from 'lucide-react';
 import { nanoid } from 'nanoid';
 import { useEffect, useState } from 'react';
 import { lazy, Suspense, useCallback } from 'react';
@@ -407,24 +407,26 @@ export function AssistantView({
             <PromptInput onSubmit={handleSubmit}>
               {error && (
                 <Alert variant="destructive" className="mb-2">
+                  <AlertCircleIcon aria-hidden="true" />
                   <AlertTitle>AI request failed</AlertTitle>
                   <AlertDescription>{error.message}</AlertDescription>
-                  <AiUpgradeAction error={error} workspaceId={workspaceId} />
-                  {lastPrompt && (
-                    <Button
-                      type="button"
-                      variant="outline"
-                      size="sm"
-                      className="mt-2 w-fit"
-                      onClick={() => {
-                        setInput(lastPrompt.text);
-                        setAttachedNotes(lastPrompt.notes);
-                        clearError();
-                      }}
-                    >
-                      Edit prompt
-                    </Button>
-                  )}
+                  <div className="col-start-2 mt-2 flex flex-wrap gap-2 empty:hidden">
+                    <AiUpgradeAction error={error} workspaceId={workspaceId} />
+                    {lastPrompt && (
+                      <Button
+                        type="button"
+                        variant="outline"
+                        size="sm"
+                        onClick={() => {
+                          setInput(lastPrompt.text);
+                          setAttachedNotes(lastPrompt.notes);
+                          clearError();
+                        }}
+                      >
+                        Edit prompt
+                      </Button>
+                    )}
+                  </div>
                 </Alert>
               )}
               <PromptInputHeader>
