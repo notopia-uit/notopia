@@ -1,0 +1,1 @@
+import{In as e}from"./c-get-x-badges-CW9AAU-M.js";var t=t=>t.split(`/`).slice(1).map(e);export{t};
