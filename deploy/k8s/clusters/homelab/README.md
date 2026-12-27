@@ -17,10 +17,8 @@ stream entries. Encrypted pre-cutover PostgreSQL dumps and Valkey snapshots are
 stored locally under `tmp/homelab/`; they are not an ongoing backup system.
 Neither the shared CNPG cluster nor the shared Valkey has an ongoing backup
 configured.
-Authorization's suspended HelmRelease still has its old database reference in
-its last Helm manifest; the live deployment was patched to use the shared cluster.
-Do not resume or roll it back without the supervised authorization upgrade and
-external seed procedure using the current values.
+Authorization was upgraded to startup seeding against the shared database.
+Rollback to the legacy chart still requires the supervised external seed procedure.
 
 Manual bootstrap Job specifications and operational instructions are in
 [`operations/README.md`](./operations/README.md).
@@ -29,8 +27,8 @@ This is an operator runbook. As of the initial bootstrap, the Receiver, infra
 and apps Kustomizations are enabled; Meilisearch, the shared CNPG cluster and
 its per-service databases, authorization, search-worker, billing, note, document
 and AI are running. The authorization and worker external seeds and
-chart seed hooks completed. Authorization's HelmRelease is suspended after
-installation to prevent unattended upgrades; suspension does not stop its pods.
+chart seed hooks completed. Authorization can reconcile automatically after the
+supervised transition to startup seeding; suspension does not stop its pods.
 The shared Valkey is enabled with per-service ACL users. Web and the API have separate routes on the shared gateway. Check live
 status before operating; Git and cluster state can change.
 
@@ -551,6 +549,10 @@ digest and current database, then deploy the matching chart and image. Verify
 startup, membership preservation and member/nonmember access before restoring
 traffic and enabling automatic reconciliation. Suspension does not stop pods or
 cancel an already-running Helm action.
+
+When the legacy Deployment uses `RollingUpdate`, server-side apply can retain its
+`rollingUpdate` fields and reject `Recreate`. While replicas are zero, patch the
+strategy to `{"type":"Recreate","rollingUpdate":null}` before the Helm upgrade.
 
 The new chart seeds atomically on startup, uses one replica and `Recreate`, and
 does not support external seeders while serving. Subsequent upgrades cause brief

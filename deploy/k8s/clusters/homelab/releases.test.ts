@@ -214,7 +214,7 @@ test('releases and hashed values', () => {
     assert.deepEqual(set(releases.map((r) => r.metadata.name)), set([...names]));
     for (const { metadata, spec } of releases) {
       const name = metadata.name;
-      assert.equal(spec.suspend, name === 'authorization');
+      assert.equal(spec.suspend, false);
       assert.equal(spec.interval, '12h');
       assert.equal(spec.timeout, '10m');
       assert.equal(spec.install.remediation.retries, 0);
