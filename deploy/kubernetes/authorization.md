@@ -12,54 +12,56 @@ url: /notopia/deploy/kubernetes/authorization.md
 |------------|------|---------|
 | file://../notopia-common-chart | notopia-common-chart | 0.0.0 |
 
-## Required external policy seeding
+## Policy seeding and upgrades
 
-**Before every install and upgrade**, an operator must seed the database using
-`./authorization seed` from the same immutable image that will serve traffic,
-with the same database connection and external secrets. Wait for that command
-to succeed before starting the release. The pre-install/pre-upgrade hook seeds
-again before Helm applies workload resources; it does not replace this required
-external procedure. Policy is loaded only at process startup.
+The Deployment uses one replica and the `Recreate` strategy. The container uses
+`/bin/sh` to run `./authorization seed-atomic` before starting the server, using
+the same binary and database configuration. Use an immutable image digest and an
+image containing the atomic policy seeder; an older image fails to start after
+the old pod has stopped.
+The chart rejects multiple replicas and autoscaling because membership changes
+are not synchronized across authorization instances. Keep separate deployments,
+manual seed jobs and other writers off the same database while it serves traffic.
 
-For an upgrade, schedule a maintenance window: stop all authorization pods and
-block traffic, suspend autoscaling and any controller that could recreate them,
-and wait for termination before running exactly one external seed. Ensure no
-other policy seeder runs concurrently, including while the Helm hook runs. After
-external seeding succeeds, deploy the same image, restore the intended replica
-count and autoscaling, and verify every
-replacement pod is healthy before restoring traffic. On rollback, repeat this
-procedure using the rollback image's policy; do not run the old and new policy
-seeders concurrently. Helm rollback does not run the pre-upgrade hook; external
-seeding with the rollback image is still mandatory.
+For the first upgrade from a release without startup seeding, or a rollback to
+one, use a supervised maintenance window:
 
-The hook service account is created before the seed job; Helm waits for the job
-to succeed before applying workload resources. A failed seed may have partially
-changed shared policy, and a later upgrade failure can leave the old release with
-the new policy. Generic Helm automatic rollback is unsafe: it can restore old
-workloads without restoring matching policy. On any failed upgrade, keep traffic
-blocked and controllers suspended until version-matched manual recovery is complete.
-Stop any remaining pods and
-seed jobs, select the intended recovery image, run its external seed without
-concurrent writers, and verify the policy and recovered workloads match that image
-before restoring controllers and traffic. Coordinate any rollback accordingly.
+1. Suspend the release and other controllers, block traffic, stop all
+   authorization pods, and wait for their termination. Ensure no other seeders
+   or policy writers can run. Back up the database.
+2. Verify the intended image by digest. Run exactly one external seed using that
+   image and the same database and secrets; wait for it to succeed. Use
+   `seed-atomic` for a compatible image or `seed` for a legacy rollback image.
+3. Deploy the corresponding chart, image, and values without automatic rollback
+   across the legacy boundary. Verify the workload, policy, and access before
+   restoring traffic. Keep controllers suspended and traffic blocked on failure.
 
-The chart does not verify that the external seed ran or that the database policy
-matches the selected image. This manual procedure causes downtime and is not an
-automated upgrade guarantee. Failed or omitted seeding can leave Helm waiting or
-leave pods with stale authorization rules. Do not proceed without coordinating
-the database, deployment controller, and traffic controls. The hook does not stop
-old pods, prevent mixed-version policy writers, or make authorization fail closed.
-Provide the database secret and every secret referenced by `envFrom`, `extraEnv`,
-or image pull configuration before starting Helm; the chart does not create or
-verify their readiness. Helm replaces the retained hook service account before
-the next hook run; it must be removed manually after uninstall when no longer needed.
+Do not run legacy seed jobs while the service is running; they do not honor the
+new policy guard. Helm retains old hook resources separately from the release:
+after transition, inspect old seed Jobs and hook ServiceAccounts and remove them
+only after confirming no job is running and they are no longer needed.
+
+Recreate causes downtime on pod replacement. A failed seed prevents the server
+from starting, and Kubernetes retries the container. Startup probes include the
+time spent seeding; repeated timeouts or a missing command cause an outage. Monitor
+startup failures and keep database backups. Existing HPAs or other controllers
+must not scale this Deployment. Confirm seed, rollout and rollback behavior in
+the target environment before enabling unattended reconciliation. Provide the
+database secret and every secret referenced by `envFrom`, `extraEnv`, or image
+pull configuration before starting the release.
+The former `hooks.seed` and `hooks.migrate` values are no longer supported;
+remove them from saved release values before upgrading.
+
+After the database guard connection is lost, detection can take roughly five
+seconds. A replacement or seeder that acquires the lock during that interval
+can overlap a server still using its cached permissions.
 
 ## Values
 
 | Key | Type | Default | Description |
 |-----|------|---------|-------------|
 | affinity | object | `{}` | Pod affinity |
-| autoscaling.enabled | bool | `false` | Enable horizontal scaling |
+| autoscaling.enabled | bool | `false` | Must remain disabled; authorization does not synchronize replicas |
 | autoscaling.maxReplicas | int | `3` | Maximum replicas |
 | autoscaling.minReplicas | int | `1` | Minimum replicas |
 | autoscaling.targetCPUUtilizationPercentage | int | `80` | CPU utilization target |
@@ -71,10 +73,6 @@ the next hook run; it must be removed manually after uninstall when no longer ne
 | extraVolumeMounts | list | `[]` | Additional volume mounts |
 | extraVolumes | list | `[]` | Additional volumes |
 | fullnameOverride | string | `""` | Override release name |
-| hooks.migrate.activeDeadlineSeconds | int | `300` | Migration deadline |
-| hooks.migrate.resources | object | `{}` | Migration resources, defaults to pod resources; memory limit must be an integer quantity |
-| hooks.seed.activeDeadlineSeconds | int | `300` | Seed deadline |
-| hooks.seed.resources | object | `{}` | Seed resources, defaults to pod resources; memory limit must be an integer quantity |
 | image.digest | string | `""` | Immutable image digest |
 | image.pullPolicy | string | `"IfNotPresent"` | Image pull policy |
 | image.repository | string | `"ghcr.io/notopia-uit/authorization"` | Image repository |
@@ -98,7 +96,7 @@ the next hook run; it must be removed manually after uninstall when no longer ne
 | podSecurityContext.runAsGroup | int | `1000` | Numeric primary group ID |
 | podSecurityContext.runAsNonRoot | bool | `true` | Require the container to run as a non-root user |
 | podSecurityContext.runAsUser | int | `1000` | Numeric user ID; image files must be readable and executable by this user |
-| replicaCount | int | `1` | Number of replicas |
+| replicaCount | int | `1` | Must be one; authorization membership state is held in memory |
 | resources.limits | object | `{"memory":"256Mi"}` | Container resource limits; memory must be an integer quantity (e.g. 256Mi or 2Gi), not fractional |
 | resources.requests | object | `{"cpu":"50m","memory":"64Mi"}` | Container resource requests |
 | route.enabled | bool | `false` | Create HTTPRoute |

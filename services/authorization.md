@@ -47,10 +47,13 @@ Casbin's `g` policies associate a user with a role in a workspace. Static `p` po
 grant actions to roles; `g2` maps note and folder objects to the `workspace_item` class.
 The item-check RPCs check the class for the whole workspace, not a particular item ID.
 
-The static policy is seeded separately with `just seed-authorization`; development
-memberships are loaded separately with `just fixtures-authorization`. At startup,
-policy drift is logged and fails the policy health check; the running enforcer does not
-watch the database, so restart it after correcting the seed.
+The static policy can be seeded with `just seed-authorization`; development
+memberships are loaded separately with `just fixtures-authorization`. Stop the
+service before running either command. At startup, the service refuses to run if
+the policy does not match its embedded matrix. The enforcer does not watch the
+database. The Kubernetes chart runs atomic seeding before serving.
+Loss of the policy guard can take roughly five seconds to detect; during that
+window another process can acquire the guard while the old process still serves.
 
 ## Architecture
 
