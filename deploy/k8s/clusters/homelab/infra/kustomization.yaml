@@ -3,11 +3,6 @@ apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
 namespace: notopia
 resources:
-  - cnpg/note.cluster.yaml
-  - cnpg/billing.cluster.yaml
-  - cnpg/authorization.cluster.yaml
-  - cnpg/document.cluster.yaml
-  - cnpg/ai.cluster.yaml
   - cnpg/notopia.cluster.yaml
   - cnpg/notopia-note.database.yaml
   - cnpg/notopia-billing.database.yaml
@@ -15,10 +10,6 @@ resources:
   - cnpg/notopia-document.database.yaml
   - cnpg/notopia-ai.database.yaml
   - valkey/repos/valkey.helmrepository.yaml
-  - valkey/note
-  - valkey/billing
-  - valkey/document
-  - valkey/ai
   - valkey/consolidated
   - meilisearch
   - secrets

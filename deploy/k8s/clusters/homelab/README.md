@@ -1,14 +1,14 @@
 # Homelab infrastructure provisioning
 
-## Database consolidation in progress
+## Consolidated databases
 
-The target is `cnpg-notopia`, with separate CNPG-managed roles and `Database`
+The shared cluster is `cnpg-notopia`, with separate CNPG-managed roles and `Database`
 resources for note, billing, authorization, document and AI, plus
 `valkey-consolidation` with per-service ACL users. Credentials are SOPS-encrypted
-under `infra/secrets/`. The old clusters and Valkey releases remain declared
-until the migration is verified and their removal is explicitly coordinated.
-Do not interpret their presence as permission to switch clients back: after the
-new databases accept writes, rollback requires a fresh reverse migration.
+under `infra/secrets/`. The former clusters and Valkey releases are no longer
+declared. The former PostgreSQL PVs were set to `Retain` before retirement;
+they contain stale pre-cutover data and require manual recovery. After the new
+databases accept writes, rollback requires a fresh reverse migration.
 
 The shared Valkey starts empty by operator decision. This resets AI usage,
 throttling and continuation state and can discard pending workspace-event
@@ -16,6 +16,10 @@ stream entries. Encrypted pre-cutover PostgreSQL dumps and Valkey snapshots are
 stored locally under `tmp/homelab/`; they are not an ongoing backup system.
 The instructions below that refer to dedicated CNPG or Valkey instances describe
 the previous deployment and must not be used to undo the consolidation.
+Authorization's suspended HelmRelease still has its old database reference in
+its last Helm manifest; the live deployment was patched to use the shared cluster.
+Do not resume or roll it back without the supervised authorization upgrade and
+external seed procedure using the current values.
 
 Manual bootstrap Job specifications and operational instructions are in
 [`operations/README.md`](./operations/README.md).

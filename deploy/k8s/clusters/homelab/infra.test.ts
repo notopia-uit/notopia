@@ -22,19 +22,16 @@ test('Postgres clusters', () => {
   const docs = resources();
   const clusters = docs.filter((r) => r.kind === 'Cluster');
   assert.deepEqual(
-    new Set(clusters.map((r) => r.metadata.name)),
-    new Set(
-      ['note', 'billing', 'authorization', 'document', 'ai', 'notopia'].map((s) => `cnpg-${s}`)
-    )
+    clusters.map((r) => r.metadata.name),
+    ['cnpg-notopia']
   );
   for (const { metadata, spec } of clusters) {
-    const service = metadata.name.replace(/^cnpg-/, '');
+    assert.equal(metadata.name, 'cnpg-notopia');
     assert.equal(spec.instances, 1);
-    assert.equal(spec.storage.size, service === 'notopia' ? '5Gi' : '1Gi');
+    assert.equal(spec.storage.size, '5Gi');
     assert.equal(spec.imageCatalogRef.major, 18);
     assert.equal(spec.imageCatalogRef.name, 'postgresql-minimal-trixie');
-    const owner = service === 'notopia' ? 'app' : service;
-    assert.deepEqual(spec.bootstrap.initdb, { database: owner, owner });
+    assert.deepEqual(spec.bootstrap.initdb, { database: 'app', owner: 'app' });
     assert.deepEqual(new Set(spec.managed.services.disabledDefaultServices), new Set(['ro', 'r']));
   }
   const databases = docs.filter((r) => r.kind === 'Database');
@@ -61,16 +58,7 @@ test('infrastructure releases and values', () => {
   );
   const secrets = docs.filter((r) => r.kind === 'Secret' && r.metadata?.namespace === 'notopia');
   for (const service of ['note', 'billing', 'document', 'ai']) {
-    const release: any = releases.get(`valkey-${service}`);
-    checkReleaseSecret(release, secrets, `valkey-${service}`, 'password');
-    const values = parse((configs.get(release.spec.valuesFrom[0].name) as any).data['values.yaml']);
-    assert.equal(release.spec.chart.spec.version, '1.0.0');
-    assert.ok(values.persistence.enabled);
-    assert.equal(values.persistence.size, '1Gi');
-    assert.equal(values.replica.enabled, false);
-    assert.match(values.extraConfig, /maxmemory-policy noeviction/);
-    assert.match(values.extraConfig, /appendonly yes/);
-    assert.equal(values.auth.usersExistingSecret, `valkey-${service}`);
+    assert.equal(releases.has(`valkey-${service}`), false);
   }
   const shared: any = releases.get('valkey-consolidation');
   const sharedValues = parse(
