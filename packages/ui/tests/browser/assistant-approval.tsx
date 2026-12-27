@@ -115,29 +115,41 @@ try {
   render();
   await until(() => !!controller);
   const submitted = controller!.runner.submit(prompt);
-  await until(() => !!button('Approve', 1));
+  await until(() => !!button('Approve all'));
   if (!controller!.runner.state.busy || !host.querySelector('[aria-label="Stop generating"]'))
     throw new Error('Waiting approval lost Stop or busy state');
-  const approve = button('Approve')!;
+  if (!host.textContent?.includes('"noteId": "a"') || !host.textContent?.includes('"noteId": "b"'))
+    throw new Error('Tool inputs are not visible for review');
+  if (button('Approve') || button('Deny')) throw new Error('Individual decisions are available');
+  const approve = button('Approve all')!;
   approve.focus();
   if (document.activeElement !== approve || approve.type !== 'button')
     throw new Error('Approval control is not keyboard focusable');
   approve.click();
   approve.click();
-  await until(() => !button('Approve', 1));
-  if (mutations.length !== 1) throw new Error('Submitted before all decisions were recorded');
-  button('Deny')!.click();
   await submitted;
   await until(() => !!host.textContent?.includes('Approval complete'));
   if (mutations.length !== 2 || mutations[1].path !== '/ai/assistant/approval')
     throw new Error('Expected one approval submission through the shared transport');
+  const approved = mutations[1].body.decisions as { id: string; approved: boolean }[];
+  if (approved.length !== 2 || approved.some((decision) => !decision.approved))
+    throw new Error('Approve all did not approve both tools');
+  const denied = controller!.runner.submit({ ...prompt, id: 'denied' });
+  await until(() => !!button('Deny all'));
+  button('Deny all')!.click();
+  await denied;
+  const denial = mutations.filter((mutation) => mutation.path.endsWith('/approval'))[1];
+  const decisions = denial.body.decisions as { id: string; approved: boolean }[];
+  if (decisions.length !== 2 || decisions.some((decision) => decision.approved))
+    throw new Error('Deny all did not deny both tools');
+  await until(() => !!host.textContent?.includes('Tool execution denied.'));
   if (!host.textContent?.includes('Tool execution denied.'))
     throw new Error('Denial was not displayed');
   const stopped = controller!.runner.submit({ ...prompt, id: 'second' });
-  await until(() => !!button('Approve'));
+  await until(() => !!button('Approve all'));
   host.querySelector<HTMLButtonElement>('[aria-label="Stop generating"]')!.click();
   await stopped;
-  await until(() => !button('Approve'));
+  await until(() => !button('Approve all'));
   await until(() => mutations.some((mutation) => mutation.path.endsWith('/cancel')));
   if (mutations.filter((mutation) => mutation.path.endsWith('/cancel')).length !== 1)
     throw new Error('Stop did not cancel the task once');
@@ -157,12 +169,13 @@ try {
     },
   ]);
   await until(() => !!host.textContent?.includes('Approval unavailable for this request.'));
-  if (button('Approve') || button('Deny')) throw new Error('Saved approval became executable');
+  if (button('Approve all') || button('Deny all'))
+    throw new Error('Saved approval became executable');
   result.textContent = JSON.stringify({
     passed: true,
     checks: [
       'native controls',
-      'local decisions',
+      'batch decisions',
       'one batch',
       'denial',
       'Stop',

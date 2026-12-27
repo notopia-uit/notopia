@@ -182,6 +182,8 @@ pending messages are saved. Approval submission accepts no messages, tool inputs
 outputs or editor snapshots. It consumes the ticket once, validates the complete
 pending set, and lets the SDK execute approved tools or record denials. Current
 permissions are checked again; duplicate or expired tickets cannot resume work.
+The assistant displays each requested tool and its input, with Approve all and Deny all
+actions for the current batch. Later approval requests require a separate decision.
 Both approval and browser waits use the existing `awaiting-client` run status.
 Approvals handle backend tools only and do not expose browser tools when resuming.
 Mixed approval/browser batches fail closed without a continuation ticket.

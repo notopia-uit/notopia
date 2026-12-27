@@ -373,9 +373,6 @@ export function AssistantView({
                                     part.state === 'approval-requested' &&
                                     !!approvalIds?.includes(part.approval.id)
                                   }
-                                  onDecision={(id, approved) => {
-                                    void runner.respondToApproval(id, approved);
-                                  }}
                                 />
                                 {part.state === 'output-error' && (
                                   <p className="text-destructive mt-1">{part.errorText}</p>
@@ -404,6 +401,32 @@ export function AssistantView({
           </Conversation>
 
           <div className="mx-auto w-full max-w-3xl p-4">
+            {!!approvalIds?.length && conversation?.canWrite !== false && (
+              <div className="mb-3 flex flex-wrap items-center gap-2">
+                <span className="text-muted-foreground text-sm">
+                  Allow these backend tools to run?
+                </span>
+                <Button
+                  type="button"
+                  className="min-h-11"
+                  onClick={() => {
+                    for (const id of approvalIds) void runner.respondToApproval(id, true);
+                  }}
+                >
+                  Approve all
+                </Button>
+                <Button
+                  type="button"
+                  variant="outline"
+                  className="min-h-11"
+                  onClick={() => {
+                    for (const id of approvalIds) void runner.respondToApproval(id, false);
+                  }}
+                >
+                  Deny all
+                </Button>
+              </div>
+            )}
             <PromptInput onSubmit={handleSubmit}>
               {error && (
                 <Alert variant="destructive" className="mb-2">
@@ -474,7 +497,7 @@ export function AssistantView({
             </PromptInput>
             <p className="text-muted-foreground mt-2 text-center text-xs">
               {approvalIds?.length
-                ? 'Choose Approve or Deny for each tool. The assistant continues after all decisions.'
+                ? 'Review the tools above, then approve or deny the whole batch.'
                 : review
                   ? 'Accept or discard the current suggestions before sending another prompt.'
                   : conversation?.activeRun && !isTyping
