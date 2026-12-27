@@ -38,7 +38,7 @@ runs:
 
     - name: Setup golangci-lint
       if: ${{ inputs.golangci == 'true' }}
-      uses: golangci/golangci-lint-action@v9
+      uses: golangci/golangci-lint-action@v10.0.0
       with:
         install-only: true
         version-file: .tool-versions
