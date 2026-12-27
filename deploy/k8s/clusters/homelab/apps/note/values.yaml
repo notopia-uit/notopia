@@ -12,14 +12,14 @@ database:
     name: cnpg-notopia-note-credentials
     key: uri
 redis:
-  addr: valkey-consolidation:6379
+  addr: valkey:6379
   passwordSecret:
-    name: valkey-consolidation-note
+    name: valkey-credentials-note
     key: password
 extraEnv:
   - name: NOTOPIA_NOTE_REDIS_USERNAME
     valueFrom:
-      secretKeyRef: {name: valkey-consolidation-note, key: username}
+      secretKeyRef: {name: valkey-credentials-note, key: username}
 envFrom:
   - secretRef:
       name: note

@@ -3,19 +3,20 @@
 ## Consolidated databases
 
 The shared cluster is `cnpg-notopia`, with separate CNPG-managed roles and `Database`
-resources for note, billing, authorization, document and AI, plus
-`valkey-consolidation` with per-service ACL users. Credentials are SOPS-encrypted
-under `infra/secrets/`. The former clusters and Valkey releases are no longer
-declared. The former PostgreSQL PVs were set to `Retain` before retirement;
-they contain stale pre-cutover data and require manual recovery. After the new
-databases accept writes, rollback requires a fresh reverse migration.
+resources for note, billing, authorization, document and AI, plus the shared
+`valkey` release with per-service ACL users (note, billing, AI, document,
+search-worker and admin). Credentials are SOPS-encrypted under `infra/secrets/`.
+The former per-service CNPG clusters and Valkey releases are no longer declared.
+The former PostgreSQL PVs were set to `Retain` before retirement; they contain
+stale pre-cutover data and require manual recovery. After the new databases
+accept writes, rollback requires a fresh reverse migration.
 
-The shared Valkey starts empty by operator decision. This resets AI usage,
+The shared Valkey initially started empty by operator decision. This reset AI usage,
 throttling and continuation state and can discard pending workspace-event
 stream entries. Encrypted pre-cutover PostgreSQL dumps and Valkey snapshots are
 stored locally under `tmp/homelab/`; they are not an ongoing backup system.
-The instructions below that refer to dedicated CNPG or Valkey instances describe
-the previous deployment and must not be used to undo the consolidation.
+Neither the shared CNPG cluster nor the shared Valkey has an ongoing backup
+configured.
 Authorization's suspended HelmRelease still has its old database reference in
 its last Helm manifest; the live deployment was patched to use the shared cluster.
 Do not resume or roll it back without the supervised authorization upgrade and
@@ -25,13 +26,13 @@ Manual bootstrap Job specifications and operational instructions are in
 [`operations/README.md`](./operations/README.md).
 
 This is an operator runbook. As of the initial bootstrap, the Receiver, infra
-and apps Kustomizations are enabled; Meilisearch, the CNPG clusters, authorization,
-search-worker, billing, note, document and AI are running. The authorization and worker external seeds and
+and apps Kustomizations are enabled; Meilisearch, the shared CNPG cluster and
+its per-service databases, authorization, search-worker, billing, note, document
+and AI are running. The authorization and worker external seeds and
 chart seed hooks completed. Authorization's HelmRelease is suspended after
 installation to prevent unattended upgrades; suspension does not stop its pods.
-Valkey for note, billing, document and AI is enabled. Web and the API have
-separate routes on the shared gateway. Check live status before operating;
-Git and cluster state can change.
+The shared Valkey is enabled with per-service ACL users. Web and the API have separate routes on the shared gateway. Check live
+status before operating; Git and cluster state can change.
 
 For this homelab, the operator has deferred end-to-end feature verification and
 backup and restore setup. These are not deployment tasks currently requested;
@@ -98,10 +99,10 @@ to authenticate the proxy.
 
 ## Application release prerequisites
 
-AI and its dedicated `valkey-ai` and `ai` Secrets are provisioned.
-For future deployments, verify the provider credential and model, and the Redis URL
-credentials for `valkey-ai:6379`
-(properly URL-encoded); its password must match the Valkey Secret. The AI
+AI and its `ai` Secret are provisioned. For future deployments, verify the
+provider credential and model, and the Redis URL credentials for the shared
+Valkey's AI ACL user at `valkey:6379` (properly URL-encoded); its username and
+password must match the Valkey ACL user Secret. The AI
 Meilisearch key must have the required note search/read permissions. Configure
 the model base URL and model in `apps/ai/values.yaml` and verify the chosen model
 is available to the provider account. Do not use local development credentials.
@@ -109,15 +110,18 @@ The AI Meilisearch key is scoped to search and document reads on the notes index
 not the master key. Add other SOPS-encrypted Secrets to
 `infra/secrets/kustomization.yaml` only after replacing every placeholder.
 
-AI accounting requires standalone persistent Valkey with no eviction, AOF and
-operational backups; loss of state can lose usage history. Validate restore,
-storage and credentials. Shared conversations also require the AI-owned `cnpg-ai`
-database and Kafka workspace-deletion consumer. The AI values reference the operator-generated
-`cnpg-ai-app` Secret; no database password is copied into application Secrets. Use the stable
-`ai-workspace-cleanup` group for replicas sharing this database.
+AI usage, throttling and continuation accounting live in the shared Valkey,
+which is configured with no eviction and AOF persistence but has no backup:
+loss of its state can lose usage history. Shared conversations also require the
+`ai` database on `cnpg-notopia` and the Kafka workspace-deletion
+consumer. The AI values reference the SOPS-managed
+`cnpg-notopia-ai-credentials` Secret; no database password is copied into
+application Secrets. Use the stable `ai-workspace-cleanup` group for replicas
+sharing this database.
 
-The AI chart now runs `node migrate.cjs` as one pre-install/pre-upgrade Job. Ensure `cnpg-ai`
-and its Secret exist before releasing AI, and verify the selected immutable image actually
+The AI chart now runs `node migrate.cjs` as one pre-install/pre-upgrade Job. Ensure the
+`ai` database and its `cnpg-notopia-ai-credentials` Secret exist before
+releasing AI, and verify the selected immutable image actually
 contains the new migration entrypoint and production dependencies. Existing image pins are
 not automatically verified by this source change. Serialize releases; the hook is not a
 cross-release lock and schema changes must remain compatible with old replicas during upgrade.
@@ -190,9 +194,9 @@ replace placeholders before including its Secret or enabling a dependent release
 
 Keep the existing centralized layout: application and infrastructure Secrets
 remain together. The Meilisearch, search-worker, note, billing, document, AI,
-web and all four Valkey Secrets are included; add other Secrets only when ready.
-CNPG manages its own Secrets and remains unchanged; applications read its generated
-connection fields, including passwords, rather than these drafts.
+web and the per-service Valkey ACL user Secrets are included; add other Secrets
+only when ready. Applications read database connection fields from the SOPS-managed
+CNPG role Secrets.
 
 Before enabling additional releases,
 provision real credentials through the relevant provider or a secure local
@@ -203,10 +207,10 @@ command-line arguments, or unprotected temporary files.
 ### Provisioning with Neovim
 
 For each Notopia Secret, open its existing file from the repository root
-(example for Valkey note):
+(example for the shared Valkey's note ACL user):
 
 ```sh
-nvim deploy/k8s/clusters/homelab/infra/secrets/valkey-note.secret.sops.yaml
+nvim deploy/k8s/clusters/homelab/infra/secrets/valkey-credentials-note.secret.sops.yaml
 ```
 
 1. Enable and trust this repository's `.nvim.lua` in Neovim. It uses the age
@@ -244,15 +248,16 @@ above do not apply to that repository. Add the resulting encrypted file to that
 repository's webhook kustomization, not this one. Do not assume this repository's
 SOPS rule or recipient applies to the other repository.
 
-| Secret                                             | Required contents / source                                                                                                                   |
-| -------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
-| `valkey-note`, `valkey-billing`, `valkey-document` | Each has its own `password` key for the default Valkey user.                                                                                 |
-| `meilisearch`                                      | `MEILI_MASTER_KEY`, a production master key.                                                                                                 |
-| `search-worker`                                    | `NOTOPIA_SEARCH_WORKER_MEILI_API_KEY`: the same Meilisearch master key.                                                                      |
-| `note`                                             | `NOTOPIA_NOTE_MEILISEARCH_API_KEY`: worker-seeded search key; `NOTOPIA_NOTE_AUTHENTIK_TOKEN`: least-privilege Authentik API token.           |
-| `billing`                                          | `NOTOPIA_BILLING_STRIPE_SECRET_KEY`: Stripe API secret; `NOTOPIA_BILLING_STRIPE_WEBHOOK_SECRET`: signing secret for the configured endpoint. |
-| `document`                                         | `NOTOPIA_DOCUMENT_S3_ACCESS_KEY_ID` and `NOTOPIA_DOCUMENT_S3_SECRET_ACCESS_KEY`: RustFS credentials scoped to the document bucket.           |
-| `web`                                              | `BETTER_AUTH_SECRET`: independently generated secret; `AUTHENTIK_CLIENT_SECRET`: confidential provider secret.                               |
+| Secret                                                                                                                                                                          | Required contents / source                                                                                                                          |
+| ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `valkey-users`                                                                                                                                                                  | The shared `valkey` release's ACL Secret: one password key per ACL user (`default`, `note`, `billing`, `ai`, `document`, `search-worker`, `admin`). |
+| `valkey-credentials-note`, `valkey-credentials-billing`, `valkey-credentials-document`, `valkey-credentials-ai`, `valkey-credentials-search-worker`, `valkey-credentials-admin` | Per-service ACL credentials: `username` and `password`; connection fields vary by consumer.                                                         |
+| `meilisearch`                                                                                                                                                                   | `MEILI_MASTER_KEY`, a production master key.                                                                                                        |
+| `search-worker`                                                                                                                                                                 | `NOTOPIA_SEARCH_WORKER_MEILI_API_KEY`: the same Meilisearch master key.                                                                             |
+| `note`                                                                                                                                                                          | `NOTOPIA_NOTE_MEILISEARCH_API_KEY`: worker-seeded search key; `NOTOPIA_NOTE_AUTHENTIK_TOKEN`: least-privilege Authentik API token.                  |
+| `billing`                                                                                                                                                                       | `NOTOPIA_BILLING_STRIPE_SECRET_KEY`: Stripe API secret; `NOTOPIA_BILLING_STRIPE_WEBHOOK_SECRET`: signing secret for the configured endpoint.        |
+| `document`                                                                                                                                                                      | `NOTOPIA_DOCUMENT_S3_ACCESS_KEY_ID` and `NOTOPIA_DOCUMENT_S3_SECRET_ACCESS_KEY`: RustFS credentials scoped to the document bucket.                  |
+| `web`                                                                                                                                                                           | `BETTER_AUTH_SECRET`: independently generated secret; `AUTHENTIK_CLIENT_SECRET`: confidential provider secret.                                      |
 
 The Secret keys above are passed through `envFrom`, except the explicit Valkey
 and Meilisearch chart references. CNPG supplies database credentials separately.
@@ -284,11 +289,12 @@ configured search key UID, retrieve that key over authenticated HTTPS from
 resume note. Never expose the master key to browsers. Tenant tokens authorize the
 public search route; CORS is not an authorization control.
 
-CNPG generates `cnpg-<service>-app` for each service. Wire the `uri` key to the
+SOPS-managed `cnpg-notopia-<service>-credentials` Secrets provide each role on the shared
+cluster. Wire the `uri` key to the
 Go charts' `database.urlSecret`. For document, map `host`, `port`, `username`,
-`password`, and `dbname` to its discrete database environment variables. These
-single-instance clusters have no backup configured; provision backups before
-relying on their data.
+`password`, and `dbname` to its discrete database environment variables. The
+shared single-instance cluster has no backup configured; provision backups before
+relying on its data.
 
 The route uses the homelab's Gateway API CORS filter for the deployed web origin
 and the local gateway origin `https://notopia.${LOCAL_DOMAIN}`. Confirm the
@@ -331,17 +337,19 @@ not just its Kubernetes Secret.
 3. Update provider and encrypted Secrets in the coordinated order supported by each
    provider, reconcile only the Secret resources, and verify the intended Secret
    versions reached the cluster without printing values. Do not revoke old credentials.
-4. Restart affected servers before their clients. For `meilisearch` and
-   `valkey-note`, `valkey-billing`, `valkey-document`, inspect
+4. Restart affected servers before their clients. For `meilisearch` and the
+   shared `valkey` release, inspect
    each installed release's `helm get manifest <release> -n notopia` and live
    workload to identify its exact Deployment or StatefulSet name, controller,
    replica count and Secret mounts; chart versions can differ. After confirming
    the supported reload/rotation procedure, use `kubectl -n notopia rollout
    restart <deployment-or-statefulset>/<actual-name>` followed by `kubectl -n
    notopia rollout status <deployment-or-statefulset>/<actual-name> --timeout=10m`.
-   Do not guess selectors or restart all workloads. Coordinate Valkey server and
-   its note or billing client; document currently has no Valkey URL configured,
-   so inventory any separately configured consumers. For Meilisearch coordinate
+   Do not guess selectors or restart all workloads. The shared Valkey serves
+   every service through per-service ACL users, so restarting its server affects
+   note, billing, document, AI and search-worker at once; verify each consumer's
+   replacement credential before rotating, and inventory any separately
+   configured consumers. For Meilisearch coordinate
    the server and search-worker master key as described above. Confirm Meilisearch
    accepts the new worker credential with an authenticated request before restoring
    the worker's previous replica count; health alone does not verify the key. If
@@ -381,8 +389,8 @@ Stop at any failed gate; do not expose an incomplete deployment.
    `initdb` creates new databases; it does not migrate existing data. Arrange
    tested backups and an explicit restore/migration plan, migration compatibility
    and maintenance windows; do not overwrite existing volumes or assume a Helm
-   rollback reverses schema changes. The single-instance CNPG clusters have no
-   configured backups. Validate image pull access and immutable, chart-compatible
+   rollback reverses schema changes. The shared CNPG cluster and shared Valkey
+   have no configured backups. Validate image pull access and immutable, chart-compatible
    images for every release; empty tags are not verified versions.
 2. **Verify the platform.** Confirm the Flux source, `sops-age` decryption,
    `clustersetting` substitutions, Gateway API CORS support, DNS, TLS, storage,
@@ -420,7 +428,7 @@ Stop at any failed gate; do not expose an incomplete deployment.
 5. **Start infrastructure and worker.** In this repository change the relevant
    infrastructure HelmRelease `spec.suspend` to `false` in Git after its Secret
    and prerequisites are ready. Reconcile source and infra and verify CNPG,
-   Meilisearch, and required Valkey instances are healthy. Then set a verified
+   Meilisearch, and the shared Valkey are healthy. Then set a verified
    worker image tag, change `apps/search-worker/helmrelease.yaml` to
    `spec.suspend: false`, commit and reconcile apps. The worker's seed hook must
    complete independently of note. Both worker and note currently use UID
@@ -487,25 +495,28 @@ connectivity. Stop on failure; investigate and recover before moving on. See
    cannot be verified, keep it suspended. The initial external seed and chart
    seed completed and its deployment became Ready; its HelmRelease is suspended
    again to require supervised upgrades.
-3. **Note:** Provision and verify `valkey-note` credentials, enable that release
-   and verify it is healthy. Initial bootstrap verified an authenticated `PING`.
+3. **Note:** Verify the shared Valkey's note ACL user credential, then confirm
+   note resolves and authenticates against it. Initial bootstrap verified an
+   authenticated `PING`.
    Once authorization, the search key, Authentik
    settings, image and database are ready, enable note alone. Inspect migration
    Jobs, readiness and internal authorization/search connectivity.
 4. **Document:** Provision and verify its RustFS bucket and scoped credentials,
-   database and image. Enable any required Valkey instance only after verifying
-   it is actually configured as a dependency. Enable document alone, keep one
+   database and image. Confirm the shared Valkey document ACL user is actually
+   configured as a dependency. Enable document alone, keep one
    replica, and inspect migrations, readiness and storage access.
-5. **Billing:** Provision Stripe and `valkey-billing` credentials, enable and
-   verify Valkey, then verify the billing image and database. Enable billing
+5. **Billing:** Provision Stripe credentials and verify the shared Valkey's
+   billing ACL user, then verify the billing image and database. Enable billing
    alone and inspect its migration and chart seed Jobs and readiness. Do not
    launch a second billing seeder without establishing that it is required.
    Initial bootstrap verified an authenticated Valkey `PING`; Stripe credentials
    and image compatibility still need verification.
-6. **AI:** Provision dedicated Valkey and appropriately scoped Meilisearch
-   credentials, LLM credentials and working model configuration. Verify Valkey
-   persistence and recovery, then enable AI alone and check its dependencies
-   and streaming as described above. Do not use the Meilisearch master key.
+6. **AI:** Verify the shared Valkey's AI ACL user and noeviction/AOF settings,
+   appropriately scoped Meilisearch credentials, LLM credentials and working
+   model configuration. Valkey state is persisted but not backed up; confirm
+   what recovery is possible before enabling AI, then enable AI alone and check
+   its dependencies and streaming as described above. Do not use the Meilisearch
+   master key.
 7. **Web and edge:** Verify the web image and Authentik configuration, reconcile
    the encrypted web Secret, then start web and verify its route through the
    shared gateway. Web can be reached independently of the API edge, but

@@ -286,13 +286,13 @@ test('service wiring', () => {
   for (const name of ['note', 'billing', 'authorization'])
     assert.equal(values[name].database.urlSecret.name, `cnpg-notopia-${name}-credentials`);
   for (const name of ['note', 'billing']) {
-    assert.equal(values[name].redis.addr, 'valkey-consolidation:6379');
-    assert.equal(values[name].redis.passwordSecret.name, `valkey-consolidation-${name}`);
+    assert.equal(values[name].redis.addr, 'valkey:6379');
+    assert.equal(values[name].redis.passwordSecret.name, `valkey-credentials-${name}`);
     assert.ok(
       values[name].extraEnv.some(
         (e: any) =>
           e.name === `NOTOPIA_${name.toUpperCase()}_REDIS_USERNAME` &&
-          e.valueFrom.secretKeyRef.name === `valkey-consolidation-${name}` &&
+          e.valueFrom.secretKeyRef.name === `valkey-credentials-${name}` &&
           e.valueFrom.secretKeyRef.key === 'username'
       )
     );
@@ -309,7 +309,7 @@ test('service wiring', () => {
       ...['host', 'port', 'username', 'password', 'dbname'].map(
         (key) => `cnpg-notopia-ai-credentials:${key}`
       ),
-      'valkey-consolidation-ai:url',
+      'valkey-credentials-ai:url',
       'ai:NOTOPIA_AI_LLM_API_KEY',
       'ai:NOTOPIA_AI_MEILI_API_KEY',
     ])

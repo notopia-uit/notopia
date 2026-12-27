@@ -10,6 +10,6 @@ resources:
   - cnpg/notopia-document.database.yaml
   - cnpg/notopia-ai.database.yaml
   - valkey/repos/valkey.helmrepository.yaml
-  - valkey/consolidated
+  - valkey
   - meilisearch
   - secrets

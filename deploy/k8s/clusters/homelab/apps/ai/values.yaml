@@ -42,7 +42,7 @@ extraEnv:
       secretKeyRef: {name: cnpg-notopia-ai-credentials, key: dbname}
   - name: NOTOPIA_AI_REDIS_URL
     valueFrom:
-      secretKeyRef: {name: valkey-consolidation-ai, key: url}
+      secretKeyRef: {name: valkey-credentials-ai, key: url}
   - name: NOTOPIA_AI_LLM_API_KEY
     valueFrom:
       secretKeyRef: {name: ai, key: NOTOPIA_AI_LLM_API_KEY}

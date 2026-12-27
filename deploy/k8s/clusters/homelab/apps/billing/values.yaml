@@ -13,14 +13,14 @@ database:
     name: cnpg-notopia-billing-credentials
     key: uri
 redis:
-  addr: valkey-consolidation:6379
+  addr: valkey:6379
   passwordSecret:
-    name: valkey-consolidation-billing
+    name: valkey-credentials-billing
     key: password
 extraEnv:
   - name: NOTOPIA_BILLING_REDIS_USERNAME
     valueFrom:
-      secretKeyRef: {name: valkey-consolidation-billing, key: username}
+      secretKeyRef: {name: valkey-credentials-billing, key: username}
 envFrom:
   - secretRef:
       name: billing

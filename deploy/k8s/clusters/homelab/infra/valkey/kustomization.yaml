@@ -1,11 +1,10 @@
-# yaml-language-server: $schema=https://www.schemastore.org/kustomization.json
 apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
 namespace: notopia
 resources:
   - helmrelease.yaml
 configMapGenerator:
-  - name: valkey-consolidation-helm-values
+  - name: valkey-helm-values
     files:
       - values.yaml
 configurations:

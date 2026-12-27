@@ -1,0 +1,36 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/valkey-io/valkey-helm/valkey-1.0.0/valkey/values.schema.json
+fullnameOverride: valkey
+deploymentStrategy: Recreate
+replica:
+  enabled: false
+persistence:
+  enabled: true
+  size: 2Gi
+extraConfig: |
+  maxmemory-policy noeviction
+  appendonly yes
+auth:
+  enabled: true
+  usersExistingSecret: valkey-users
+  aclUsers:
+    default:
+      permissions: +ping
+      passwordKey: default
+    note:
+      permissions: "~events:workspaces +@all -@dangerous"
+      passwordKey: note
+    billing:
+      permissions: +ping
+      passwordKey: billing
+    ai:
+      permissions: "~ai:* +@all -@dangerous +info"
+      passwordKey: ai
+    document:
+      permissions: "~locks:* ~hocuspocus:* +@all -@dangerous"
+      passwordKey: document
+    search-worker:
+      permissions: "~search-worker:tombstone:* +@all -@dangerous"
+      passwordKey: search-worker
+    admin:
+      permissions: "~* +@all"
+      passwordKey: admin

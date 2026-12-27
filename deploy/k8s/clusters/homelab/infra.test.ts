@@ -60,19 +60,19 @@ test('infrastructure releases and values', () => {
   for (const service of ['note', 'billing', 'document', 'ai']) {
     assert.equal(releases.has(`valkey-${service}`), false);
   }
-  const shared: any = releases.get('valkey-consolidation');
+  const shared: any = releases.get('valkey');
   const sharedValues = parse(
     (configs.get(shared.spec.valuesFrom[0].name) as any).data['values.yaml']
   );
   assert.equal(shared.spec.chart.spec.version, '1.0.0');
-  assert.equal(sharedValues.auth.usersExistingSecret, 'valkey-consolidation-users');
+  assert.equal(sharedValues.auth.usersExistingSecret, 'valkey-users');
   assert.ok(sharedValues.persistence.enabled);
   assert.match(sharedValues.extraConfig, /maxmemory-policy noeviction/);
   assert.match(sharedValues.extraConfig, /appendonly yes/);
   assert.match(sharedValues.auth.aclUsers.ai.permissions, /\+info/);
   for (const name of ['note', 'billing', 'ai', 'document', 'search-worker', 'admin']) {
     assert.equal(sharedValues.auth.aclUsers[name].passwordKey, name);
-    checkReleaseSecret(shared, secrets, 'valkey-consolidation-users', name);
+    checkReleaseSecret(shared, secrets, 'valkey-users', name);
   }
   const release: any = releases.get('meilisearch');
   checkReleaseSecret(release, secrets, 'meilisearch', 'MEILI_MASTER_KEY');
