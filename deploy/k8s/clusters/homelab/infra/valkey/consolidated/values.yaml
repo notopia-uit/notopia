@@ -1,0 +1,59 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/valkey-io/valkey-helm/valkey-1.0.0/valkey/values.schema.json
+fullnameOverride: valkey-consolidation
+deploymentStrategy: Recreate
+replica:
+  enabled: false
+persistence:
+  enabled: true
+  size: 2Gi
+extraConfig: |
+  maxmemory-policy noeviction
+  appendonly yes
+auth:
+  enabled: true
+  # single secret holding one password key per ACL user (key = username);
+  # chart init container sha256-hashes each into users.acl at startup
+  usersExistingSecret: valkey-consolidation-users
+  aclUsers:
+    # Chart health probes exec `valkey-cli ping` and readiness only passes on
+    # PONG (NOAUTH never passes readiness). The chart authenticates the probe
+    # as the aclUsers["default"] user, so a real (restricted) default user is
+    # required. It is a probe-only account: PING, nothing else.
+    default:
+      permissions: +ping
+      passwordKey: default
+    # note: watermill-redisstream stream for workspace events. The key pattern
+    # must match note's configured topic
+    # (note.workspace_event.message_general_topic, default "events:workspaces").
+    # Stream consumer groups / PEL only touch this key. No pub/sub channels.
+    note:
+      permissions: "~events:workspaces +@all -@dangerous"
+      passwordKey: note
+    # billing: today the Go client only PINGs for health (verified live: 0 keys).
+    # Widen deliberately when billing actually starts storing keys.
+    billing:
+      permissions: +ping
+      passwordKey: billing
+    # ai: EVAL-based usage/throttle/continuation accounting (ai:* keys).
+    # EVAL sub-commands are ACL-checked per script; all used commands are in
+    # @write/@string/@sortedset/@generic, none in @dangerous.
+    ai:
+      permissions: "~ai:* +@all -@dangerous +info"
+      passwordKey: ai
+    # document: lib-server RedisLockStore (locks:key:* + global
+    # locks:fencing-token counter) today; hocuspocus extension-redis keys if
+    # scaling is ever enabled. NOTE: if search-worker also adopts the locks
+    # store it shares the locks:* namespace and the fencing counter.
+    document:
+      permissions: "~locks:* ~hocuspocus:* +@all -@dangerous"
+      passwordKey: document
+    # search-worker: RedisTombstoneStore only.
+    search-worker:
+      permissions: "~search-worker:tombstone:* +@all -@dangerous"
+      passwordKey: search-worker
+    # admin: migration tooling (SCAN/DUMP/RESTORE on any key), verification
+    # (INFO/CONFIG), health, and ACL administration. Needs @dangerous (@admin
+    # commands live there), so it is intentionally unrestricted.
+    admin:
+      permissions: "~* +@all"
+      passwordKey: admin

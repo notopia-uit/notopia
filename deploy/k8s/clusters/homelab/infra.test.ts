@@ -19,19 +19,35 @@ const resources = () =>
   parseDocuments(execFileSync('kubectl', ['kustomize', join(root, 'infra')], { encoding: 'utf8' }));
 
 test('Postgres clusters', () => {
-  const clusters = resources().filter((r) => r.kind === 'Cluster');
+  const docs = resources();
+  const clusters = docs.filter((r) => r.kind === 'Cluster');
   assert.deepEqual(
     new Set(clusters.map((r) => r.metadata.name)),
-    new Set(['note', 'billing', 'authorization', 'document'].map((s) => `cnpg-${s}`))
+    new Set(
+      ['note', 'billing', 'authorization', 'document', 'ai', 'notopia'].map((s) => `cnpg-${s}`)
+    )
   );
   for (const { metadata, spec } of clusters) {
     const service = metadata.name.replace(/^cnpg-/, '');
     assert.equal(spec.instances, 1);
-    assert.equal(spec.storage.size, '1Gi');
+    assert.equal(spec.storage.size, service === 'notopia' ? '5Gi' : '1Gi');
     assert.equal(spec.imageCatalogRef.major, 18);
     assert.equal(spec.imageCatalogRef.name, 'postgresql-minimal-trixie');
-    assert.deepEqual(spec.bootstrap.initdb, { database: service, owner: service });
+    const owner = service === 'notopia' ? 'app' : service;
+    assert.deepEqual(spec.bootstrap.initdb, { database: owner, owner });
     assert.deepEqual(new Set(spec.managed.services.disabledDefaultServices), new Set(['ro', 'r']));
+  }
+  const databases = docs.filter((r) => r.kind === 'Database');
+  const services = ['note', 'billing', 'authorization', 'document', 'ai'];
+  assert.deepEqual(new Set(databases.map((r) => r.spec.name)), new Set(services));
+  for (const { spec } of databases) {
+    assert.equal(spec.cluster.name, 'cnpg-notopia');
+    assert.equal(spec.owner, spec.name);
+    assert.equal(spec.databaseReclaimPolicy, 'retain');
+    assert.deepEqual(spec.permissions.all, [
+      { name: 'public', type: 'revoke' },
+      { name: spec.name, type: 'grant' },
+    ]);
   }
 });
 
@@ -55,6 +71,20 @@ test('infrastructure releases and values', () => {
     assert.match(values.extraConfig, /maxmemory-policy noeviction/);
     assert.match(values.extraConfig, /appendonly yes/);
     assert.equal(values.auth.usersExistingSecret, `valkey-${service}`);
+  }
+  const shared: any = releases.get('valkey-consolidation');
+  const sharedValues = parse(
+    (configs.get(shared.spec.valuesFrom[0].name) as any).data['values.yaml']
+  );
+  assert.equal(shared.spec.chart.spec.version, '1.0.0');
+  assert.equal(sharedValues.auth.usersExistingSecret, 'valkey-consolidation-users');
+  assert.ok(sharedValues.persistence.enabled);
+  assert.match(sharedValues.extraConfig, /maxmemory-policy noeviction/);
+  assert.match(sharedValues.extraConfig, /appendonly yes/);
+  assert.match(sharedValues.auth.aclUsers.ai.permissions, /\+info/);
+  for (const name of ['note', 'billing', 'ai', 'document', 'search-worker', 'admin']) {
+    assert.equal(sharedValues.auth.aclUsers[name].passwordKey, name);
+    checkReleaseSecret(shared, secrets, 'valkey-consolidation-users', name);
   }
   const release: any = releases.get('meilisearch');
   checkReleaseSecret(release, secrets, 'meilisearch', 'MEILI_MASTER_KEY');

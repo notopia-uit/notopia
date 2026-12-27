@@ -11,7 +11,7 @@ istio:
     - cluster.local/ns/notopia/sa/billing
 database:
   urlSecret:
-    name: cnpg-authorization-app
+    name: cnpg-notopia-authorization-credentials
     key: uri
 route:
   enabled: true

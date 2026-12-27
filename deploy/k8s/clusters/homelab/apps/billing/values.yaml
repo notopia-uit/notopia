@@ -10,13 +10,17 @@ istio:
     - cluster.local/ns/notopia/sa/document
 database:
   urlSecret:
-    name: cnpg-billing-app
+    name: cnpg-notopia-billing-credentials
     key: uri
 redis:
-  addr: valkey-billing:6379
+  addr: valkey-consolidation:6379
   passwordSecret:
-    name: valkey-billing
+    name: valkey-consolidation-billing
     key: password
+extraEnv:
+  - name: NOTOPIA_BILLING_REDIS_USERNAME
+    valueFrom:
+      secretKeyRef: {name: valkey-consolidation-billing, key: username}
 envFrom:
   - secretRef:
       name: billing

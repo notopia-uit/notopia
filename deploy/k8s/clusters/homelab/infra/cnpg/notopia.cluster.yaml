@@ -1,0 +1,50 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/datreeio/CRDs-catalog/main/postgresql.cnpg.io/cluster_v1.json
+apiVersion: postgresql.cnpg.io/v1
+kind: Cluster
+metadata:
+  name: cnpg-notopia
+  namespace: notopia
+spec:
+  instances: 1
+  imageCatalogRef:
+    apiGroup: postgresql.cnpg.io
+    kind: ClusterImageCatalog
+    name: postgresql-minimal-trixie
+    major: 18
+  storage:
+    size: 5Gi
+  postgresql:
+    parameters:
+      timezone: ${TIMEZONE}
+      log_timezone: ${TIMEZONE}
+  bootstrap:
+    # CNPG convention creates the `app` database/owner; there is no supported
+    # opt-out yet (cloudnative-pg#3242). It stays unused: real databases are
+    # declared as separate Database resources, never as this app database.
+    initdb:
+      database: app
+      owner: app
+  managed:
+    services:
+      disabledDefaultServices: [ro, r]
+    roles:
+      - name: note
+        login: true
+        passwordSecret:
+          name: cnpg-notopia-note-credentials
+      - name: billing
+        login: true
+        passwordSecret:
+          name: cnpg-notopia-billing-credentials
+      - name: authorization
+        login: true
+        passwordSecret:
+          name: cnpg-notopia-authorization-credentials
+      - name: document
+        login: true
+        passwordSecret:
+          name: cnpg-notopia-document-credentials
+      - name: ai
+        login: true
+        passwordSecret:
+          name: cnpg-notopia-ai-credentials

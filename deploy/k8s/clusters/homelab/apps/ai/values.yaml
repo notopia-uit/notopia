@@ -27,22 +27,22 @@ env:
 extraEnv:
   - name: NOTOPIA_AI_DB_HOST
     valueFrom:
-      secretKeyRef: {name: cnpg-ai-app, key: host}
+      secretKeyRef: {name: cnpg-notopia-ai-credentials, key: host}
   - name: NOTOPIA_AI_DB_PORT
     valueFrom:
-      secretKeyRef: {name: cnpg-ai-app, key: port}
+      secretKeyRef: {name: cnpg-notopia-ai-credentials, key: port}
   - name: NOTOPIA_AI_DB_USER
     valueFrom:
-      secretKeyRef: {name: cnpg-ai-app, key: username}
+      secretKeyRef: {name: cnpg-notopia-ai-credentials, key: username}
   - name: NOTOPIA_AI_DB_PASSWORD
     valueFrom:
-      secretKeyRef: {name: cnpg-ai-app, key: password}
+      secretKeyRef: {name: cnpg-notopia-ai-credentials, key: password}
   - name: NOTOPIA_AI_DB_NAME
     valueFrom:
-      secretKeyRef: {name: cnpg-ai-app, key: dbname}
+      secretKeyRef: {name: cnpg-notopia-ai-credentials, key: dbname}
   - name: NOTOPIA_AI_REDIS_URL
     valueFrom:
-      secretKeyRef: {name: ai, key: NOTOPIA_AI_REDIS_URL}
+      secretKeyRef: {name: valkey-consolidation-ai, key: url}
   - name: NOTOPIA_AI_LLM_API_KEY
     valueFrom:
       secretKeyRef: {name: ai, key: NOTOPIA_AI_LLM_API_KEY}

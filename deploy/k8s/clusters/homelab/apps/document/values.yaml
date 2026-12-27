@@ -31,25 +31,25 @@ extraEnv:
   - name: NOTOPIA_DOCUMENT_DB_HOST
     valueFrom:
       secretKeyRef:
-        name: cnpg-document-app
+        name: cnpg-notopia-document-credentials
         key: host
   - name: NOTOPIA_DOCUMENT_DB_PORT
     valueFrom:
       secretKeyRef:
-        name: cnpg-document-app
+        name: cnpg-notopia-document-credentials
         key: port
   - name: NOTOPIA_DOCUMENT_DB_USER
     valueFrom:
       secretKeyRef:
-        name: cnpg-document-app
+        name: cnpg-notopia-document-credentials
         key: username
   - name: NOTOPIA_DOCUMENT_DB_PASSWORD
     valueFrom:
       secretKeyRef:
-        name: cnpg-document-app
+        name: cnpg-notopia-document-credentials
         key: password
   - name: NOTOPIA_DOCUMENT_DB_NAME
     valueFrom:
       secretKeyRef:
-        name: cnpg-document-app
+        name: cnpg-notopia-document-credentials
         key: dbname

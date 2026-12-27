@@ -284,10 +284,18 @@ test('service wiring', () => {
   );
   assert.ok(values.web.env.DOCUMENT_WS_URL.startsWith('wss://'));
   for (const name of ['note', 'billing', 'authorization'])
-    assert.equal(values[name].database.urlSecret.name, `cnpg-${name}-app`);
+    assert.equal(values[name].database.urlSecret.name, `cnpg-notopia-${name}-credentials`);
   for (const name of ['note', 'billing']) {
-    assert.equal(values[name].redis.addr, `valkey-${name}:6379`);
-    assert.equal(values[name].redis.passwordSecret.name, `valkey-${name}`);
+    assert.equal(values[name].redis.addr, 'valkey-consolidation:6379');
+    assert.equal(values[name].redis.passwordSecret.name, `valkey-consolidation-${name}`);
+    assert.ok(
+      values[name].extraEnv.some(
+        (e: any) =>
+          e.name === `NOTOPIA_${name.toUpperCase()}_REDIS_USERNAME` &&
+          e.valueFrom.secretKeyRef.name === `valkey-consolidation-${name}` &&
+          e.valueFrom.secretKeyRef.key === 'username'
+      )
+    );
   }
   assert.deepEqual(values['search-worker'].envFrom, [{ secretRef: { name: 'search-worker' } }]);
   assert.equal(values.ai.route.requestTimeout, '150s');
@@ -297,7 +305,14 @@ test('service wiring', () => {
         (e: any) => `${e.valueFrom.secretKeyRef.name}:${e.valueFrom.secretKeyRef.key}`
       )
     ),
-    new Set(['ai:NOTOPIA_AI_REDIS_URL', 'ai:NOTOPIA_AI_LLM_API_KEY', 'ai:NOTOPIA_AI_MEILI_API_KEY'])
+    new Set([
+      ...['host', 'port', 'username', 'password', 'dbname'].map(
+        (key) => `cnpg-notopia-ai-credentials:${key}`
+      ),
+      'valkey-consolidation-ai:url',
+      'ai:NOTOPIA_AI_LLM_API_KEY',
+      'ai:NOTOPIA_AI_MEILI_API_KEY',
+    ])
   );
   assert.equal(
     values.note.env.NOTOPIA_NOTE_MEILISEARCH_NOTE_SEARCH_KEY_UID,
@@ -306,6 +321,11 @@ test('service wiring', () => {
   assert.deepEqual(
     set(values.document.extraEnv.map((e: any) => e.valueFrom.secretKeyRef.key)),
     set(['host', 'port', 'username', 'password', 'dbname'])
+  );
+  assert.ok(
+    values.document.extraEnv.every(
+      (e: any) => e.valueFrom.secretKeyRef.name === 'cnpg-notopia-document-credentials'
+    )
   );
   const addresses: Record<string, Record<string, string>> = {
     note: {

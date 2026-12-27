@@ -1,0 +1,32 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/datreeio/CRDs-catalog/main/postgresql.cnpg.io/database_v1.json
+apiVersion: postgresql.cnpg.io/v1
+kind: Database
+metadata:
+  name: cnpg-notopia-ai
+  namespace: notopia
+spec:
+  cluster:
+    name: cnpg-notopia
+  name: ai
+  owner: ai
+  databaseReclaimPolicy: retain
+  permissions:
+    all:
+      - name: public
+        type: revoke
+      - name: ai
+        type: grant
+  schemas:
+    - name: public
+      owner: ai
+      permissions:
+        create:
+          - name: public
+            type: revoke
+          - name: ai
+            type: grant
+        usage:
+          - name: public
+            type: revoke
+          - name: ai
+            type: grant

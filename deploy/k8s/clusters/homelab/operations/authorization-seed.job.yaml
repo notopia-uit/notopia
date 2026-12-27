@@ -25,7 +25,7 @@ spec:
             - name: NOTOPIA_AUTHORIZATION_DATABASE_URL
               valueFrom:
                 secretKeyRef:
-                  name: cnpg-authorization-app
+                  name: cnpg-notopia-authorization-credentials
                   key: uri
             - name: NOTOPIA_AUTHORIZATION_KAFKA_BROKERS
               value: redpanda.redpanda.svc.cluster.local:9093

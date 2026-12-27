@@ -9,13 +9,17 @@ istio:
     - cluster.local/ns/notopia/sa/document
 database:
   urlSecret:
-    name: cnpg-note-app
+    name: cnpg-notopia-note-credentials
     key: uri
 redis:
-  addr: valkey-note:6379
+  addr: valkey-consolidation:6379
   passwordSecret:
-    name: valkey-note
+    name: valkey-consolidation-note
     key: password
+extraEnv:
+  - name: NOTOPIA_NOTE_REDIS_USERNAME
+    valueFrom:
+      secretKeyRef: {name: valkey-consolidation-note, key: username}
 envFrom:
   - secretRef:
       name: note
