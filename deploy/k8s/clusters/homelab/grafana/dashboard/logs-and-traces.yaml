@@ -61,7 +61,7 @@ spec:
                         spec:
                           expr:
                             sum by (job) (count_over_time({exporter="OTLP",job=~"${service:regex}",level=~"(?i)${severity:regex}"} |= ${search:doublequote} |=
-                            ${trace_id:doublequote} | json k8s_namespace=`resources["k8s.namespace.name"]`, k8s_pod=`resources["k8s.pod.name"]` | k8s_namespace="notopia" | k8s_pod=~"${jobs:raw}" | __error__="" [1m]))
+                            ${trace_id:doublequote} | json k8s_namespace=`resources["k8s.namespace.name"]` | k8s_namespace="notopia" | __error__="" [1m]))
                           legendFormat: "{{job}}"
                           queryType: range
                       refId: A
@@ -76,7 +76,7 @@ spec:
                           name: loki
                         spec:
                           expr:
-                            sum by (pod_container_name) (count_over_time({namespace="notopia",pod_label_app_kubernetes_io_name="web",pod_container_name=~"${service:regex}",pod=~"${jobs:raw}"}
+                            sum by (pod_container_name) (count_over_time({namespace="notopia",pod_label_app_kubernetes_io_name="web",pod_container_name=~"${service:regex}"}
                             |= ${search:doublequote} |= ${trace_id:doublequote} | detected_level=~"(?i)${severity:regex}" [1m]))
                           legendFormat: "{{pod_container_name}}"
                           queryType: range
@@ -118,7 +118,7 @@ spec:
                         spec:
                           expr:
                             sum by (job) (count_over_time({exporter="OTLP",job=~"${service:regex}",level=~"(?i)(error|fatal|critical)"} |= ${search:doublequote}
-                            |= ${trace_id:doublequote} | json k8s_namespace=`resources["k8s.namespace.name"]`, k8s_pod=`resources["k8s.pod.name"]` | k8s_namespace="notopia" | k8s_pod=~"${jobs:raw}" | __error__="" [1m]))
+                            |= ${trace_id:doublequote} | json k8s_namespace=`resources["k8s.namespace.name"]` | k8s_namespace="notopia" | __error__="" [1m]))
                           legendFormat: "{{job}}"
                           queryType: range
                       refId: A
@@ -133,7 +133,7 @@ spec:
                           name: loki
                         spec:
                           expr:
-                            sum by (pod_container_name) (count_over_time({namespace="notopia",pod_label_app_kubernetes_io_name="web",pod_container_name=~"${service:regex}",pod=~"${jobs:raw}"}
+                            sum by (pod_container_name) (count_over_time({namespace="notopia",pod_label_app_kubernetes_io_name="web",pod_container_name=~"${service:regex}"}
                             |= ${search:doublequote} |= ${trace_id:doublequote} | detected_level=~"(?i)(error|fatal|critical)" [1m]))
                           legendFormat: "{{pod_container_name}}"
                           queryType: range
@@ -177,8 +177,8 @@ spec:
                           name: loki
                         spec:
                           expr:
-                            '{exporter="OTLP",job=~"${service:regex}",level=~"(?i)${severity:regex}"} |= ${search:doublequote} | json k8s_namespace=`resources["k8s.namespace.name"]`, k8s_pod=`resources["k8s.pod.name"]`,
-                            otel_trace_id="traceid" | k8s_namespace="notopia" | k8s_pod=~"${jobs:raw}" | otel_trace_id=~"(?i)(${trace_id:regex})[a-f0-9]*" | __error__=""'
+                            '{exporter="OTLP",job=~"${service:regex}",level=~"(?i)${severity:regex}"} |= ${search:doublequote} | json k8s_namespace=`resources["k8s.namespace.name"]`,
+                            otel_trace_id="traceid" | k8s_namespace="notopia" | otel_trace_id=~"(?i)(${trace_id:regex})[a-f0-9]*" | __error__=""'
                           maxLines: 250
                           queryType: range
                       refId: A
@@ -193,7 +193,7 @@ spec:
                           name: loki
                         spec:
                           expr:
-                            '{namespace="notopia",pod_label_app_kubernetes_io_name="web",pod_container_name=~"${service:regex}",pod=~"${jobs:raw}"} |= ${search:doublequote} |= ${trace_id:doublequote}
+                            '{namespace="notopia",pod_label_app_kubernetes_io_name="web",pod_container_name=~"${service:regex}"} |= ${search:doublequote} |= ${trace_id:doublequote}
                             | detected_level=~"(?i)${severity:regex}"'
                           maxLines: 250
                           queryType: range
@@ -242,7 +242,7 @@ spec:
                           filters: []
                           limit: 30
                           query:
-                            '{ resource.k8s.namespace.name = "notopia" && resource.k8s.pod.name =~ "${jobs:raw}" && resource.service.name =~ "${service:regex}" && (trace:id = ${trace_id:doublequote}
+                            '{ resource.k8s.namespace.name = "notopia" && resource.service.name =~ "${service:regex}" && (trace:id = ${trace_id:doublequote}
                             || ${trace_id:doublequote} = "") }'
                           queryType: traceql
                           tableType: traces
@@ -287,7 +287,7 @@ spec:
                           filters: []
                           limit: 30
                           query:
-                            '{ resource.k8s.namespace.name = "notopia" && resource.k8s.pod.name =~ "${jobs:raw}" && resource.service.name =~ "${service:regex}" && (trace:id = ${trace_id:doublequote}
+                            '{ resource.k8s.namespace.name = "notopia" && resource.service.name =~ "${service:regex}" && (trace:id = ${trace_id:doublequote}
                             || ${trace_id:doublequote} = "") && (span:status = error || (span:duration >= 500ms && (span:kind = server || span:kind = consumer)))
                             }'
                           queryType: traceql
@@ -409,21 +409,6 @@ spec:
             hide: dontHide
             skipUrlSync: false
             allowCustomValue: true
-        - kind: CustomVariable
-          spec:
-            name: jobs
-            query: "All : .*,Job runs : seed|migrate"
-            current:
-              text: All
-              value: .*
-            options: []
-            multi: false
-            includeAll: false
-            label: Job runs
-            hide: dontHide
-            skipUrlSync: false
-            allowCustomValue: true
-            description: Filter by pod name. Job runs are seed and migrate Jobs, whose pod names contain those words.
         - kind: CustomVariable
           spec:
             name: severity
