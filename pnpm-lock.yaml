@@ -1449,8 +1449,8 @@ importers:
         specifier: 1.6.0
         version: 1.6.0
       vitepress-mermaid-renderer:
-        specifier: 1.2.3
-        version: 1.2.3(mermaid@11.17.2)(vue@3.5.48(typescript@7.1.0-beta))
+        specifier: 1.3.0
+        version: 1.3.0(mermaid@11.17.2)(vue@3.5.48(typescript@7.1.0-beta))
       vitepress-openapi:
         specifier: 0.2.24
         version: 0.2.24(vitepress@2.0.0-alpha.21(@types/node@26.6.12)(axios@1.21.0(debug@4.4.3(supports-color@8.1.1))(supports-color@8.1.1))(esbuild@0.28.2)(fuse.js@7.5.0)(jiti@2.7.0)(jwt-decode@4.0.0)(less@4.9.1(supports-color@8.1.1))(postcss@8.5.35)(sass-embedded@1.108.1)(sass@1.108.1)(terser@5.51.2)(tsx@4.23.16)(typescript@7.1.0-beta)(yaml@2.9.1))(vue@3.5.48(typescript@7.1.0-beta))
@@ -15215,12 +15215,12 @@ packages:
       yaml:
         optional: true
 
-  vitepress-mermaid-renderer@1.2.3:
-    resolution: {integrity: sha512-qcUM8CPLZSH920rAQctUPKwkbp+Pxc/ZnO6m1ne3k0Vyx/1T0svMlCfgH55ylVFHZgAiL70/OxR0TYDOyx8rKw==}
+  vitepress-mermaid-renderer@1.3.0:
+    resolution: {integrity: sha512-JtKXwXq4poNFL9GjY5lk/KBEPi7SMIXAQJo0O5rKEPU70+JAYbTNQl9JcYpD3CuYIBzrPT6AmQlEoDk9LPzM0w==}
     engines: {node: '>=16.0.0'}
     peerDependencies:
-      '@mermaid-js/mermaid-zenuml': ^1.0.0
-      mermaid: ^11.0.0 || ^12.0.0
+      '@mermaid-js/mermaid-zenuml': ^0.2.3 || ^1.0.0
+      mermaid: ^11.0.0 || ^12.0.0 || ^13.0.0
       vue: ^3.0.0
     peerDependenciesMeta:
       '@mermaid-js/mermaid-zenuml':
@@ -31685,9 +31685,10 @@ snapshots:
       tsx: 4.23.16
       yaml: 2.9.1
 
-  vitepress-mermaid-renderer@1.2.3(mermaid@11.17.2)(vue@3.5.48(typescript@7.1.0-beta)):
+  vitepress-mermaid-renderer@1.3.0(mermaid@11.17.2)(vue@3.5.48(typescript@7.1.0-beta)):
     dependencies:
       mermaid: 11.17.2
+      type-fest: 4.41.0
       vue: 3.5.48(typescript@7.1.0-beta)
 
   vitepress-openapi@0.2.24(vitepress@2.0.0-alpha.21(@types/node@26.6.12)(axios@1.21.0(debug@4.4.3(supports-color@8.1.1))(supports-color@8.1.1))(esbuild@0.28.2)(fuse.js@7.5.0)(jiti@2.7.0)(jwt-decode@4.0.0)(less@4.9.1(supports-color@8.1.1))(postcss@8.5.35)(sass-embedded@1.108.1)(sass@1.108.1)(terser@5.51.2)(tsx@4.23.16)(typescript@7.1.0-beta)(yaml@2.9.1))(vue@3.5.48(typescript@7.1.0-beta)):
