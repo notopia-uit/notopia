@@ -10,7 +10,7 @@ export function AlertContainer() {
   const { alerts, removeAlert } = useAlert();
 
   return (
-    <div className="pointer-events-none fixed inset-x-4 bottom-4 z-50 flex max-w-sm flex-col gap-2">
+    <div className="pointer-events-none fixed inset-x-4 top-4 z-50 ml-auto flex max-w-sm flex-col gap-2">
       {alerts.map(({ id, type, title, message }) => {
         const isSuccess = type === 'success';
         const Icon = isSuccess ? CheckCircle2 : AlertCircleIcon;

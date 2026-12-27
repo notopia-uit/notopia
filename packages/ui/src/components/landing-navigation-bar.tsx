@@ -31,7 +31,7 @@ export default function LandingNavigationBar() {
           <NavigationMenuList className="gap-1">
             {NAV_ITEMS.map((item) => (
               <NavigationMenuItem key={item}>
-                <NavigationMenuTrigger className="text-foreground hover:bg-muted h-auto rounded-lg bg-transparent p-2  text-sm font-medium sm:px-4">
+                <NavigationMenuTrigger className="text-foreground hover:bg-muted h-auto rounded-lg bg-transparent p-2 text-sm font-medium sm:px-4">
                   {item}
                 </NavigationMenuTrigger>
               </NavigationMenuItem>
