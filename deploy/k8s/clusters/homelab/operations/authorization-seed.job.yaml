@@ -14,7 +14,7 @@ spec:
         runAsGroup: 1000
       containers:
         - name: seed
-          image: ghcr.io/notopia-uit/authorization@sha256:b586ea937ffa1f4fc97dcc720cc6fcd8ab181168a17c5e4573047c7b9ce15e06
+          image: ghcr.io/notopia-uit/authorization:atomic-20261227-0600
           command: ["./authorization", "seed-atomic"]
           securityContext:
             readOnlyRootFilesystem: true

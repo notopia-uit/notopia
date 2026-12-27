@@ -257,6 +257,10 @@ test('service images use configured tags or digests', () => {
   for (const name of services) {
     const value = readYaml(join(root, 'apps', name, 'values.yaml'));
     assert.ok(value.image.tag || value.image.digest);
+    if (name === 'authorization') {
+      assert.ok(value.image.tag);
+      assert.ok(!value.image.digest);
+    }
     const deployment = render(name).find((doc) => doc.kind === 'Deployment');
     assert.equal(
       deployment.spec.template.spec.containers[0].image,
