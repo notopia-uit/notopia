@@ -1,7 +1,7 @@
 'use client';
 
-import Link from 'next/link';
 import { CircleDashed, Inbox } from 'lucide-react';
+import Link from 'next/link';
 
 import { Button } from './shadcn/button';
 import { Card, CardContent } from './shadcn/card';
@@ -14,7 +14,11 @@ const FEATURE_TILES = [
   { label: 'Secure', title: 'Privacy First' },
 ];
 
-export default function LandingHero() {
+export default function LandingHero({
+  getStartedHref = '/workspace',
+}: {
+  getStartedHref?: string;
+}) {
   return (
     <section className="bg-background flex min-h-screen w-full justify-center px-6 py-12">
       <div className="flex w-full max-w-6xl flex-col items-center gap-12 lg:flex-row lg:items-center">
@@ -40,7 +44,9 @@ export default function LandingHero() {
 
           <div className="flex items-center gap-3">
             <Button asChild size="lg" className="rounded-lg px-6">
-              <Link href="/workspace">Get Started</Link>
+              <Link href={getStartedHref} prefetch={false}>
+                Get Started
+              </Link>
             </Button>
             <Button asChild size="lg" variant="secondary" className="rounded-lg px-6">
               <Link href="#features">Learn More</Link>

@@ -1,5 +1,5 @@
 import { assistantCapabilities, assistantId } from '@lib/assistant-route';
-import { assistantViewer } from '@lib/assistant-viewer';
+import { gatewayUserId } from '@lib/gateway-user-id';
 import { fetchAccessTokenServerSide } from '@lib/get-access-token';
 import { getMyWorkspaces } from '@notopia-uit/api-gen';
 import { notFound } from 'next/navigation';
@@ -32,6 +32,9 @@ export default async function AssistantLayout({
     notFound();
   }
   if (!membership) notFound();
+  const userId = gatewayUserId(token);
+  if (!userId) throw new Error('Missing assistant viewer identity.');
+
   origin.protocol = origin.protocol === 'https:' ? 'wss:' : 'ws:';
   origin.pathname = '/document/ws/document';
   return (
@@ -39,7 +42,7 @@ export default async function AssistantLayout({
       <AssistantBoundary
         key={workspaceId}
         workspaceId={workspaceId}
-        userId={assistantViewer(token)}
+        userId={userId}
         capabilities={assistantCapabilities(membership.role)}
         apiUrl={apiUrl}
         documentWsUrl={process.env.DOCUMENT_WS_URL || origin.toString()}

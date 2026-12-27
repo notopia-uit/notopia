@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
 import { assistantCapabilities, assistantHref, assistantRoute } from '../lib/assistant-route.ts';
-import { assistantViewer } from '../lib/assistant-viewer.ts';
+import { gatewayUserId } from '../lib/gateway-user-id.ts';
 
 const workspaceId = '11111111-1111-4111-8111-111111111111';
 const sessionId = '22222222-2222-4222-8222-222222222222';
@@ -31,8 +31,8 @@ test('workspace role hints follow the current item permission matrix and unknown
 
 test('the viewer uses the gateway subject, not the local auth session ID', () => {
   const token = (claims) => `header.${Buffer.from(JSON.stringify(claims)).toString('base64url')}.signature`;
-  assert.equal(assistantViewer(token({ sub: 'gateway-user', id: 'different-local-user' })), 'gateway-user');
+  assert.equal(gatewayUserId(token({ sub: 'gateway-user', id: 'different-local-user' })), 'gateway-user');
   for (const value of ['invalid', token({}), token({ sub: ' ' }), token({ sub: 'x'.repeat(201) })]) {
-    assert.throws(() => assistantViewer(value));
+    assert.equal(gatewayUserId(value), undefined);
   }
 });

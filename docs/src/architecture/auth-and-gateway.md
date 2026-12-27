@@ -17,6 +17,13 @@ service excludes its own health path from the middleware, and endpoints that mus
 - NestJS services use `UserGuard` and the `@User()` decorator.
 - Exception: the `apps/document` websocket (`/document/ws/document`) validates the JWT itself.
 
+## Web sign-in
+
+Sign-in returns users to the workspace link they opened. Otherwise, Notopia opens their most
+recent workspace in that browser if they still have access. It opens their only workspace if
+there is no usable preference, or shows the workspace picker. `/workspace` remains the direct
+link to the picker. The web app stores the last visit in an account-scoped browser cookie.
+
 ## Internal traffic
 
 Service-to-service calls use gRPC (definitions in `proto/`, see [protocol reference](../api/proto)).

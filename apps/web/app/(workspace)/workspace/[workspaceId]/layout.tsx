@@ -1,5 +1,7 @@
 import { getApiUrl } from '@lib/api-url';
+import { gatewayUserId } from '@lib/gateway-user-id';
 import { fetchAccessTokenServerSide } from '@lib/get-access-token';
+import { workspaceResumeCookieName } from '@lib/workspace-landing';
 import { getMyWorkspacesOptions, getWorkspaceTreeOptions } from '@notopia-uit/api-gen/index';
 import { AiProvider } from '@notopia-uit/ui/contexts/ai-context';
 import { HydrationBoundary, dehydrate } from '@tanstack/react-query';
@@ -24,17 +26,18 @@ export default async function WorkspaceLayout({ children, params }: WorkspaceLay
     notFound();
   }
   const apiUrl = getApiUrl();
+  const accessToken = await fetchAccessTokenServerSide();
   const queryClient = getQueryClient();
 
   const { queryKey: getMyWorkspacesQueryKey, queryFn: getMyworkspacesQueryFn } =
-    getMyWorkspacesOptions({ baseUrl: apiUrl, auth: fetchAccessTokenServerSide });
+    getMyWorkspacesOptions({ baseUrl: apiUrl, auth: accessToken });
   const { queryKey: getWorkspaceTreeQueryKey, queryFn: getWorkspaceTreeQueryFn } =
     getWorkspaceTreeOptions({
       baseUrl: apiUrl,
       path: {
         workspaceId: workspaceId,
       },
-      auth: fetchAccessTokenServerSide,
+      auth: accessToken,
     });
 
   try {
@@ -52,6 +55,11 @@ export default async function WorkspaceLayout({ children, params }: WorkspaceLay
     notFound();
   }
 
+  const isMember = queryClient
+    .getQueryData(getMyWorkspacesQueryKey)
+    ?.some(({ workspace }) => workspace.id === workspaceId);
+  const userId = isMember ? gatewayUserId(accessToken) : undefined;
+
   return (
     <AiProvider
       aiApiUrl={`${new URL(apiUrl.includes('://') ? apiUrl : `http://${apiUrl}`).origin}/ai`}
@@ -59,6 +67,7 @@ export default async function WorkspaceLayout({ children, params }: WorkspaceLay
       <HydrationBoundary state={dehydrate(queryClient)}>
         <WorkspaceContentWrapperWithNav
           workspaceId={workspaceId}
+          resumeCookieName={userId ? workspaceResumeCookieName(userId) : undefined}
           meilisearchHost={process.env.MEILISEARCH_HOST}
         >
           <SidebarProvider defaultOpen={true}>

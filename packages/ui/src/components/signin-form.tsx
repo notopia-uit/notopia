@@ -11,7 +11,11 @@ import { Field, FieldDescription, FieldGroup } from '@notopia-uit/ui/components/
 import { getAuthClient } from '@notopia-uit/ui/lib/auth-client';
 import { cn } from '@notopia-uit/ui/lib/shadcn/utils';
 
-export function SignInForm({ className, ...props }: React.ComponentProps<'div'>) {
+export function SignInForm({
+  callbackURL = '/',
+  className,
+  ...props
+}: React.ComponentProps<'div'> & { callbackURL?: string }) {
   return (
     <div className={cn('flex flex-col gap-6', className)} {...props}>
       <Card>
@@ -29,7 +33,9 @@ export function SignInForm({ className, ...props }: React.ComponentProps<'div'>)
                   onClick={() => {
                     void getAuthClient().signIn.social({
                       provider: 'authentik',
-                      callbackURL: '/',
+                      callbackURL: callbackURL.includes('#')
+                        ? callbackURL
+                        : `${callbackURL}${window.location.hash}`,
                     });
                   }}
                 >

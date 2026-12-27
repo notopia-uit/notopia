@@ -1,7 +1,14 @@
+import { workspaceSignInDestination } from '@lib/workspace-landing';
 import { Icons } from '@notopia-uit/ui/components/icons';
 import { SignInForm } from '@notopia-uit/ui/components/signin-form';
 
-export default function SignInPage() {
+export default async function SignInPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ next?: string | string[] }>;
+}) {
+  const { next } = await searchParams;
+
   return (
     <div className="bg-muted flex min-h-svh flex-col items-center justify-center gap-6 p-6 md:p-10">
       <div className="flex w-full max-w-sm flex-col gap-6">
@@ -11,7 +18,7 @@ export default function SignInPage() {
           </div>
           Notopia
         </a>
-        <SignInForm />
+        <SignInForm callbackURL={workspaceSignInDestination(next)} />
       </div>
     </div>
   );
