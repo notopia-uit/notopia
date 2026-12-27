@@ -21,9 +21,7 @@ new manifests, then verify both dashboards are present in the Notopia folder.
   find recent, slow, or failed traces. Choose **Investigate selected range** to
   carry the service selection and exact time range across, or click a metric
   point to investigate its service in a ten-minute window. Use **Back to Service
-  Health** to keep the narrowed view. The **Job runs** variable narrows queries
-  to seed and migrate Job pods by pod name (`seed|migrate`); with **All**, their
-  telemetry is included in the owning service's streams.
+  Health** to keep the narrowed view.
 - Use a latency exemplar or a Loki entry's **View trace in Tempo** link to open
   a specific trace. In Tempo, **Logs for this span** searches for logs with the
   same trace ID. The trace table also has **Filter logs to this trace** links.
