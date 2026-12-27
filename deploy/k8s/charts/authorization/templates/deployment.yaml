@@ -7,6 +7,9 @@
 {{- end -}}
 {{- $_ := set $values "extraEnv" $extra -}}
 {{- $_ := set $root "Values" $values -}}
+{{- if or .Values.autoscaling.enabled (ne (int .Values.replicaCount) 1) -}}
+{{- fail "authorization requires one replica and no autoscaling" -}}
+{{- end }}
 apiVersion: apps/v1
 kind: Deployment
 metadata:
@@ -14,9 +17,10 @@ metadata:
   labels:
     {{- include "notopia-common.labels" $root | nindent 4 }}
 spec:
-  {{- if not .Values.autoscaling.enabled }}
   replicas: {{ .Values.replicaCount }}
-  {{- end }}
+  strategy:
+    type: Recreate
+    rollingUpdate: null
   selector:
     matchLabels:
       {{- include "notopia-common.selectorLabels" $root | nindent 6 }}
@@ -40,7 +44,7 @@ spec:
         - name: authorization
           image: {{ include "notopia-common.image" $root | quote }}
           imagePullPolicy: {{ .Values.image.pullPolicy }}
-          command: ["./authorization", "serve"]
+          command: ["/bin/sh", "-ec", "./authorization seed-atomic && exec ./authorization serve"]
           securityContext:
             {{- include "notopia-common.containerSecurityContext" $root | nindent 12 }}
           ports:

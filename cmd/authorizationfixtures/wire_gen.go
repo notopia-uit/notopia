@@ -78,7 +78,7 @@ func InitializeFixtures(ctx context.Context) (*authorizationfixtures.Fixtures, f
 		cleanup()
 		return nil, nil, err
 	}
-	fixtures := authorizationfixtures.NewFixtures(transactionalEnforcer, logger)
+	fixtures := authorizationfixtures.NewFixtures(transactionalEnforcer, db, logger)
 	return fixtures, func() {
 		cleanup4()
 		cleanup3()

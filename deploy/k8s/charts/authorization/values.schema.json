@@ -14,7 +14,7 @@
       "properties": {
         "enabled": {
           "default": false,
-          "description": "Enable horizontal scaling",
+          "description": "Must remain disabled; authorization does not synchronize replicas",
           "title": "enabled",
           "type": "boolean"
         },
@@ -144,105 +144,6 @@
       "description": "Global values are values that can be accessed from any chart or subchart by exactly the same name.",
       "required": [],
       "title": "global",
-      "type": "object"
-    },
-    "hooks": {
-      "additionalProperties": false,
-      "properties": {
-        "migrate": {
-          "additionalProperties": false,
-          "properties": {
-            "activeDeadlineSeconds": {
-              "default": 300,
-              "description": "Migration deadline",
-              "minimum": 1,
-              "title": "activeDeadlineSeconds",
-              "type": "integer"
-            },
-            "resources": {
-              "additionalProperties": true,
-              "description": "Migration resources, defaults to pod resources; memory limit must be an integer quantity",
-              "properties": {
-                "limits": {
-                  "additionalProperties": true,
-                  "properties": {
-                    "memory": {
-                      "anyOf": [
-                        {
-                          "pattern": "^[0-9]+(Ki|Mi|Gi|Ti|K|M|G|T)?$",
-                          "type": "string"
-                        },
-                        {
-                          "minimum": 0,
-                          "type": "integer"
-                        }
-                      ],
-                      "required": []
-                    }
-                  },
-                  "required": [],
-                  "type": "object"
-                }
-              },
-              "required": [],
-              "title": "resources",
-              "type": "object"
-            }
-          },
-          "required": [],
-          "title": "migrate",
-          "type": "object"
-        },
-        "seed": {
-          "additionalProperties": false,
-          "properties": {
-            "activeDeadlineSeconds": {
-              "default": 300,
-              "description": "Seed deadline",
-              "minimum": 1,
-              "title": "activeDeadlineSeconds",
-              "type": "integer"
-            },
-            "resources": {
-              "additionalProperties": true,
-              "description": "Seed resources, defaults to pod resources; memory limit must be an integer quantity",
-              "properties": {
-                "limits": {
-                  "additionalProperties": true,
-                  "properties": {
-                    "memory": {
-                      "anyOf": [
-                        {
-                          "pattern": "^[0-9]+(Ki|Mi|Gi|Ti|K|M|G|T)?$",
-                          "type": "string"
-                        },
-                        {
-                          "minimum": 0,
-                          "type": "integer"
-                        }
-                      ],
-                      "required": []
-                    }
-                  },
-                  "required": [],
-                  "type": "object"
-                }
-              },
-              "required": [],
-              "title": "resources",
-              "type": "object"
-            }
-          },
-          "required": [],
-          "title": "seed",
-          "type": "object"
-        }
-      },
-      "required": [
-        "migrate",
-        "seed"
-      ],
-      "title": "hooks",
       "type": "object"
     },
     "image": {
@@ -460,7 +361,7 @@
     },
     "replicaCount": {
       "default": 1,
-      "description": "Number of replicas",
+      "description": "Must be one; authorization membership state is held in memory",
       "minimum": 0,
       "title": "replicaCount",
       "type": "integer"
@@ -648,7 +549,6 @@
     "autoscaling",
     "podDisruptionBudget",
     "otel",
-    "hooks",
     "istio"
   ],
   "type": "object"

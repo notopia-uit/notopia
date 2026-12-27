@@ -65,7 +65,7 @@ imagePullSecrets: []
 # type: integer
 # minimum: 0
 # @schema
-# -- Number of replicas
+  # -- Must be one; authorization membership state is held in memory
 replicaCount: 1
 serviceAccount:
   # @schema
@@ -183,7 +183,7 @@ autoscaling:
   # @schema
   # type: boolean
   # @schema
-  # -- Enable horizontal scaling
+  # -- Must remain disabled; authorization does not synchronize replicas
   enabled: false
   # @schema
   # type: integer
@@ -240,55 +240,6 @@ otel:
   # @schema
   # -- Additional resource attributes
   resourceAttributes: {}
-hooks:
-  migrate:
-    # @schema
-    # type: integer
-    # minimum: 1
-    # @schema
-    # -- Migration deadline
-    activeDeadlineSeconds: 300
-    # @schema
-    # type: object
-    # additionalProperties: true
-    # properties:
-    #   limits:
-    #     type: object
-    #     additionalProperties: true
-    #     properties:
-    #       memory:
-    #         anyOf:
-    #           - type: string
-    #             pattern: '^[0-9]+(Ki|Mi|Gi|Ti|K|M|G|T)?$'
-    #           - type: integer
-    #             minimum: 0
-    # @schema
-    # -- Migration resources, defaults to pod resources; memory limit must be an integer quantity
-    resources: {}
-  seed:
-    # @schema
-    # type: integer
-    # minimum: 1
-    # @schema
-    # -- Seed deadline
-    activeDeadlineSeconds: 300
-    # @schema
-    # type: object
-    # additionalProperties: true
-    # properties:
-    #   limits:
-    #     type: object
-    #     additionalProperties: true
-    #     properties:
-    #       memory:
-    #         anyOf:
-    #           - type: string
-    #             pattern: '^[0-9]+(Ki|Mi|Gi|Ti|K|M|G|T)?$'
-    #           - type: integer
-    #             minimum: 0
-    # @schema
-    # -- Seed resources, defaults to pod resources; memory limit must be an integer quantity
-    resources: {}
 istio:
   # @schema
   # type: boolean

@@ -123,7 +123,7 @@ func InitializeServer(ctx context.Context) (cli.Runner, func(), error) {
 		return nil, nil, err
 	}
 	healthHealth := health.New(db, transactionalEnforcer, serverConfig, kafka)
-	authorizationServer, err := authorization.NewServer(ctx, server, healthHealth, logger, global, general, appApp)
+	authorizationServer, err := authorization.NewServer(ctx, server, healthHealth, logger, global, general, appApp, db)
 	if err != nil {
 		cleanup6()
 		cleanup5()
@@ -208,7 +208,7 @@ func InitializeSeeder(ctx context.Context) (cli.Seeder, func(), error) {
 		cleanup()
 		return nil, nil, err
 	}
-	seeder := seed.NewSeeder(transactionalEnforcer, logger)
+	seeder := seed.NewSeeder(transactionalEnforcer, db, logger)
 	return seeder, func() {
 		cleanup4()
 		cleanup3()

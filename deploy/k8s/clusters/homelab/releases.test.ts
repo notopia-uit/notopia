@@ -253,15 +253,16 @@ test('web routes through the shared gateway', () => {
   );
 });
 
-test('service images use configured tags', () => {
+test('service images use configured tags or digests', () => {
   for (const name of services) {
     const value = readYaml(join(root, 'apps', name, 'values.yaml'));
-    assert.ok('tag' in value.image);
-    assert.ok(!value.image.digest);
+    assert.ok(value.image.tag || value.image.digest);
     const deployment = render(name).find((doc) => doc.kind === 'Deployment');
     assert.equal(
       deployment.spec.template.spec.containers[0].image,
-      `ghcr.io/notopia-uit/${name}:${value.image.tag}`
+      value.image.digest
+        ? `ghcr.io/notopia-uit/${name}@${value.image.digest}`
+        : `ghcr.io/notopia-uit/${name}:${value.image.tag}`
     );
   }
 });

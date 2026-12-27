@@ -1,6 +1,7 @@
 package app_test
 
 import (
+	"context"
 	_ "embed"
 	"fmt"
 	"testing"
@@ -57,11 +58,11 @@ func GetLocalEnforcer(t testing.TB, params *GetLocalEnforcerParams) (*casbin.Tra
 			return nil, fmt.Errorf("failed to create Casbin enforcer: %w", err)
 		}
 
-		if err := policy.Seed(enforcer); err != nil {
+		if err := policy.Seed(context.Background(), enforcer, db); err != nil {
 			return nil, err
 		}
 		if params.LoadTestPolicies {
-			if err := policy.LoadFixtures(enforcer); err != nil {
+			if err := policy.LoadFixtures(context.Background(), enforcer, db); err != nil {
 				return nil, fmt.Errorf("failed to load fixtures: %w", err)
 			}
 		}

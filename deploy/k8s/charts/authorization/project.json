@@ -27,7 +27,7 @@
           "mkdir -p tmp/chart-lock",
           "flock tmp/chart-lock/authorization.lock helm dependency build --skip-refresh deploy/k8s/charts/authorization",
           "flock -s tmp/chart-lock/authorization.lock helm lint --strict deploy/k8s/charts/authorization --set istio.enabled=false",
-          "flock -s tmp/chart-lock/authorization.lock bash -o pipefail -c 'helm template test deploy/k8s/charts/authorization --set route.enabled=true --set autoscaling.enabled=true --set podDisruptionBudget.enabled=true --set istio.enabled=true --set istio.allowedPrincipals[0]=cluster.local/ns/default/sa/gateway | kubeconform -strict -schema-location default -schema-location \"https://raw.githubusercontent.com/datreeio/CRDs-catalog/main/{{.Group}}/{{.ResourceKind}}_{{.ResourceAPIVersion}}.json\"'"
+          "flock -s tmp/chart-lock/authorization.lock bash -o pipefail -c 'helm template test deploy/k8s/charts/authorization --set route.enabled=true --set podDisruptionBudget.enabled=true --set istio.enabled=true --set istio.allowedPrincipals[0]=cluster.local/ns/default/sa/gateway | kubeconform -strict -schema-location default -schema-location \"https://raw.githubusercontent.com/datreeio/CRDs-catalog/main/{{.Group}}/{{.ResourceKind}}_{{.ResourceAPIVersion}}.json\"'"
         ],
         "parallel": false
       },

@@ -171,11 +171,9 @@ document and confirm that its `issuer` exactly matches `istio.jwt.issuer` in
 `edge/values.yaml`. Authentik's issuer mode determines the value; update the
 configuration if needed and verify authenticated requests at runtime.
 
-Authorization requires external policy seeding from the same image before every
-install, upgrade, and rollback; follow `charts/authorization/README.md`.
-Authorization upgrades are blocked until the controls in
-[`Authorization upgrade and recovery`](#authorization-upgrade-and-recovery)
-are verified; ordinary automatic remediation is incompatible with its policy seed.
+The first authorization upgrade from the legacy chart and any rollback across
+that boundary require an exclusive external seed. Later upgrades use startup
+seeding; follow [`Authorization upgrade and recovery`](#authorization-upgrade-and-recovery).
 Do not set `security.externalBoundaryAcknowledged` until the independent edge
 boundary has been implemented and verified as described in the edge chart README.
 Suspending a HelmRelease does not remove an already deployed release.
@@ -448,15 +446,10 @@ Stop at any failed gate; do not expose an incomplete deployment.
    resumed. The master key must never reach a browser. A master-key rotation can
    change derived keys: coordinate worker and Meilisearch credentials, retrieve
    the new search key, update note and verify tenant tokens before revocation.
-7. **Seed authorization and start applications.** Before every authorization
-   install, upgrade **and rollback**, follow
-   [`authorization/README.md`](../../charts/authorization/README.md): run
-   exactly one external `./authorization seed` using the same verified image,
-   database and secrets as the intended deployment. For upgrades and rollbacks,
-   block traffic, stop all authorization pods and prevent recreation and
-   concurrent seeders; restore traffic only after replacement pods are healthy.
-   The chart also runs a pre-install/pre-upgrade seed hook, but it does not replace
-   the required external seed or protect against concurrent policy writers. Then
+7. **Seed authorization and start applications.** Follow
+   [`authorization/README.md`](../../charts/authorization/README.md). The first
+   upgrade from the legacy chart and rollback to it require an exclusive external
+   seed. The new chart seeds with its serving image at startup. Then
    resume authorization and each other
    app in Git only after its own secrets, image, dependencies and migrations are
    ready; keep document at one replica. Explicitly inspect migrate and seed Jobs.
@@ -489,12 +482,10 @@ connectivity. Stop on failure; investigate and recover before moving on. See
    with no expiry, and stored in the encrypted note Secret. The Authentik token
    remains to be provisioned before that Secret is included in Flux.
 2. **Authorization:** Verify its immutable image, database and the supervised
-   upgrade controls below. Run the exclusive external seed using that same image
-   and database, wait for success, then enable authorization alone. Inspect its
-   chart seed Job and verify pods and policy before proceeding. If the controls
-   cannot be verified, keep it suspended. The initial external seed and chart
-   seed completed and its deployment became Ready; its HelmRelease is suspended
-   again to require supervised upgrades.
+   transition controls below. For the first upgrade from the legacy chart, run the
+   exclusive external seed using that same image and database, wait for success,
+   then enable authorization alone. Verify startup seeding, pods, policy and access.
+   If the controls cannot be verified, keep it suspended.
 3. **Note:** Verify the shared Valkey's note ACL user credential, then confirm
    note resolves and authenticates against it. Initial bootstrap verified an
    authenticated `PING`.
@@ -552,25 +543,20 @@ remains configured but no final-failure remediation is requested. Other releases
 retain the planned automatic rollback. See the
 [Flux HelmRelease failure handling documentation](https://fluxcd.io/flux/components/helm/helmreleases/#configuring-failure-handling).
 
-**Do not permit unattended authorization upgrades.** Before initial install or
-any later upgrade, verify the deployed helm-controller version honors these
-settings, the live HelmRelease has observed them, and no other automation can
-rollback, reinstall, change the chart or values, or restart authorization pods
-during seeding and failure recovery. This has not been tested in the homelab.
-If those controls cannot be verified, keep authorization suspended and do not
-upgrade it. A false remediation setting alone does not enforce policy seeding,
-stop running pods, or prevent new source revisions from triggering upgrades.
+For the first upgrade from the legacy chart, use a supervised maintenance window.
+Suspend the HelmRelease and its managing Kustomization, confirm no Helm action is
+in flight, block traffic, stop all authorization pods, and prevent recreation and
+concurrent seeders. Back up the database. Seed once with the verified target image
+digest and current database, then deploy the matching chart and image. Verify
+startup, membership preservation and member/nonmember access before restoring
+traffic and enabling automatic reconciliation. Suspension does not stop pods or
+cancel an already-running Helm action.
 
-Use a supervised maintenance window for every desired change, including chart,
-image, and values changes. First suspend the HelmRelease in Git and confirm the
-live suspension has been observed and no Helm action is in flight; block traffic,
-stop pods and prevent their recreation and concurrent seeders as required by the
-authorization chart. Seed once with the target immutable image and database.
-Only after success apply the reviewed desired revision and resume reconciliation
-for that operation. Monitor the result; once stable, suspend the release again to
-prevent unattended subsequent upgrades. Control other reconciler and autoscaler
-activity throughout. Suspension is not a substitute for blocking traffic or
-stopping workloads, and cannot cancel an already-running Helm action.
+The new chart seeds atomically on startup, uses one replica and `Recreate`, and
+does not support external seeders while serving. Subsequent upgrades cause brief
+downtime. Guard connection loss can leave cached permissions active for roughly
+five seconds while another server or seeder acquires the guard. Monitor startup
+failures; a failed seed prevents serving. Keep database backups.
 
 On failed upgrade, keep traffic blocked and stop any remaining target pods;
 ensure no controller can recreate them. Do not force a Flux retry or run a Helm
@@ -610,8 +596,8 @@ Stop reconciliation or traffic as appropriate and investigate failed Jobs,
 health, and logs without publishing secrets. Git-revert the affected desired
 configuration and reconcile only after assessing the data impact; Helm rollback
 cannot undo database or index migrations. Restore from tested backups if needed.
-Authorization rollback requires the exclusive external seed procedure above using
-the rollback image before pods restart. Restore staging dependencies and any
+Authorization rollback to the legacy chart requires the exclusive external seed
+procedure above using the rollback image before pods restart. Restore staging dependencies and any
 temporarily changed wait settings once safe; never remove the edge security gate.
 
 ## Local checks

@@ -1,6 +1,7 @@
 package policy
 
 import (
+	"context"
 	"fmt"
 	"slices"
 	"strings"
@@ -8,6 +9,7 @@ import (
 	"github.com/casbin/casbin/v3"
 	"github.com/casbin/casbin/v3/model"
 	"github.com/casbin/casbin/v3/persist"
+	"gorm.io/gorm"
 )
 
 func parsePolicyCSV(csv string) (model.Model, error) {
@@ -29,67 +31,25 @@ func parsePolicyCSV(csv string) (model.Model, error) {
 	return m, nil
 }
 
-// syncRules adds every rule in csv to the enforcer. With prune, `p` rules
-// missing from csv are removed. `g` rules are runtime memberships and never pruned.
-func syncRules(e *casbin.TransactionalEnforcer, csv string, prune bool) error {
-	desired, err := parsePolicyCSV(csv)
-	if err != nil {
-		return err
-	}
-
-	policies, err := desired.GetPolicy("p", "p")
-	if err != nil {
-		return fmt.Errorf("failed to read p rules: %w", err)
-	}
-
-	if prune {
-		current, err := e.GetPolicy()
-		if err != nil {
-			return fmt.Errorf("failed to read current p rules: %w", err)
-		}
-
-		stale := rulesNotIn(current, policies)
-		if len(stale) > 0 {
-			if _, err := e.RemovePolicies(stale); err != nil {
-				return fmt.Errorf("failed to remove stale p rules: %w", err)
-			}
-		}
-	}
-
-	if len(policies) > 0 {
-		if _, err := e.AddPoliciesEx(policies); err != nil {
-			return fmt.Errorf("failed to add p rules: %w", err)
-		}
-	}
-
-	for _, ptype := range []string{"g", "g2"} {
-		rules, err := desired.GetPolicy("g", ptype)
-		if err != nil {
-			return fmt.Errorf("failed to read %s rules: %w", ptype, err)
-		}
-		if len(rules) == 0 {
-			continue
-		}
-		if _, err := e.AddNamedGroupingPoliciesEx(ptype, rules); err != nil {
-			return fmt.Errorf("failed to add %s rules: %w", ptype, err)
-		}
-	}
-
-	return nil
-}
-
-func Seed(e *casbin.TransactionalEnforcer) error {
-	if err := syncRules(e, CSV, true); err != nil {
+// Seed reconciles the database with policy.csv in a single transaction
+// (syncRules) and reloads the enforcer from the database. `p` and `g2` rules
+// are reconciled exactly: missing rows are added, stale rows and duplicates
+// removed. `g` rows are runtime memberships and are never touched.
+func Seed(ctx context.Context, e *casbin.TransactionalEnforcer, db *gorm.DB) error {
+	if err := syncRules(ctx, db, CSV, seedSync); err != nil {
 		return fmt.Errorf("failed to seed policies: %w", err)
 	}
-	return nil
+	return reloadEnforcer(ctx, e)
 }
 
-func LoadFixtures(e *casbin.TransactionalEnforcer) error {
-	if err := syncRules(e, FixturesCSV, false); err != nil {
+// LoadFixtures adds fixture memberships (policy_fixtures.csv) to the database
+// in a single transaction. Add-only: existing rows, including runtime
+// memberships, are preserved.
+func LoadFixtures(ctx context.Context, e *casbin.TransactionalEnforcer, db *gorm.DB) error {
+	if err := syncRules(ctx, db, FixturesCSV, fixtureSync); err != nil {
 		return fmt.Errorf("failed to load fixture policies: %w", err)
 	}
-	return nil
+	return reloadEnforcer(ctx, e)
 }
 
 func rulesNotIn(rules, reference [][]string) [][]string {
@@ -114,7 +74,7 @@ func (d Drift) IsEmpty() bool {
 
 // DetectDrift checks the enforcer's in-memory policy, which is loaded once at
 // startup, so a seed applied afterwards is only picked up by a restart.
-// Only `p` rules can be unexpected, `g` rules are runtime memberships.
+// Only `p` and `g2` rules can be unexpected, `g` rules are runtime memberships.
 func DetectDrift(e *casbin.TransactionalEnforcer) (Drift, error) {
 	desired, err := parsePolicyCSV(CSV)
 	if err != nil {
@@ -135,7 +95,9 @@ func DetectDrift(e *casbin.TransactionalEnforcer) (Drift, error) {
 	for _, rule := range rulesNotIn(policies, current) {
 		drift.Missing = append(drift.Missing, append([]string{"p"}, rule...))
 	}
-	drift.Unexpected = rulesNotIn(current, policies)
+	for _, rule := range rulesNotIn(current, policies) {
+		drift.Unexpected = append(drift.Unexpected, append([]string{"p"}, rule...))
+	}
 
 	rules, err := desired.GetPolicy("g", "g2")
 	if err != nil {
@@ -149,6 +111,14 @@ func DetectDrift(e *casbin.TransactionalEnforcer) (Drift, error) {
 		if !ok {
 			drift.Missing = append(drift.Missing, append([]string{"g2"}, rule...))
 		}
+	}
+
+	currentG2, err := e.GetNamedGroupingPolicy("g2")
+	if err != nil {
+		return Drift{}, fmt.Errorf("failed to read current g2 rules: %w", err)
+	}
+	for _, rule := range rulesNotIn(currentG2, rules) {
+		drift.Unexpected = append(drift.Unexpected, append([]string{"g2"}, rule...))
 	}
 
 	return drift, nil

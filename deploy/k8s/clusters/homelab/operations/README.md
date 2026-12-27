@@ -19,14 +19,14 @@ was deleted; the chart's `search-worker-seed` hook has since completed successfu
 
 ## Authorization
 
-`authorization-seed.job.yaml` completed for the initial deployment. Before each
-install, upgrade, or rollback, verify that the job and intended release use the
-**same image** and configuration, and follow
-the exclusive external seeding procedure in
-[`authorization/README.md`](../../../charts/authorization/README.md).
-Stop existing authorization pods and concurrent seeders, block traffic, and
-prevent recreation where required. Wait for the Job to succeed before resuming
-the release. The chart's seed hook does not replace this external seed.
+For the first upgrade from the legacy chart, verify that
+`authorization-seed.job.yaml` and the intended release use the **same image**
+and database, then follow the exclusive procedure in
+[`authorization/README.md`](../../../charts/authorization/README.md). Stop
+existing pods and concurrent seeders, block traffic, and prevent recreation.
+Wait for the Job to succeed before resuming the release. Later upgrades using
+the new chart seed at startup. A legacy rollback requires its legacy image and
+`seed` command, not the `seed-atomic` command in this Job.
 
 ## Billing
 

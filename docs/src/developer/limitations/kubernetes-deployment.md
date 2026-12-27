@@ -7,13 +7,14 @@ order: 1
 Chart rendering and unit tests do not establish that deployments, upgrades, or identity boundaries
 are safe. Complete the following checks on the intended cluster and built images before deployment.
 
-- **Authorization seeding:** policy loads at startup. A pre-install/upgrade hook orders seeding
-  before new workload resources but does not stop old pods or prevent concurrent policy writers.
-  Follow the downtime-requiring external seed procedure in the
-  `deploy/k8s/charts/authorization/README.md` for installs,
-  upgrades, and rollbacks. On failed upgrades keep traffic blocked and controllers suspended
-  until version-matched manual recovery; generic automatic rollback is unsafe. The chart cannot
-  verify external seeding occurred. A future design must address rollout, rollback, and concurrency.
+- **Authorization seeding:** the chart starts a single replica using `Recreate` and runs
+  `seed-atomic` from the serving image before it starts serving. Verify the image supports that
+  command and test upgrades, failures, and rollbacks on the intended cluster before allowing
+  unattended reconciliation. The first upgrade from a legacy release, and any rollback to one,
+  still require the exclusive external seed procedure in the authorization chart README.
+  Do not run additional replicas or external seeders while authorization serves traffic.
+  After guard connection loss, detection can take roughly five seconds, during which a replacement
+  or seeder could overlap a server still using cached permissions.
 - **Edge trust boundary:** implement and independently verify a non-bypassable identity-header
   boundary and prevent direct downstream access. NetworkPolicy and acknowledgement flags alone
   are not proof. Follow the blockers in the
