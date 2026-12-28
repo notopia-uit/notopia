@@ -159,4 +159,6 @@ Billing failure returns 503 for graph queries. A note graph request above its pl
 
 The local graph's **Depth** slider filters the graph already returned by the note service. **No limit** removes the UI depth filter; the plan's depth limit still applies to the data returned by the service.
 
-Both graph views open in 2D. Toggle **3D** to orbit the same graph: drag or use the arrow keys to rotate, and scroll or use **+** and **−** to zoom. The opening camera animation is skipped when reduced motion is enabled.
+Graph settings preview changes as you adjust them, without resetting the current view.
+
+Both graph views open in 2D. Toggle **3D** to orbit the same graph: drag or use the arrow keys to rotate, and scroll or use **+** and **−** to zoom. The 3D view frames the graph around its nodes rather than the simulation origin. The opening camera animation is skipped when reduced motion is enabled.
