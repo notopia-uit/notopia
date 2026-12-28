@@ -11,7 +11,7 @@ import (
 	"gorm.io/gorm"
 )
 
-// guardLockKey is the advisory lock key for policy-matrix exclusion. Serve
+// GuardLockKey is the advisory lock key for policy-matrix exclusion. Serve
 // processes hold a session-level EXCLUSIVE lock for their whole lifetime: a
 // single serve process per database is an explicit requirement, and the
 // exclusive guard fails closed against split-brain instances serving divergent
@@ -19,7 +19,7 @@ import (
 // transaction-level exclusive lock on the same key and fail while a serve
 // process holds the guard. Keep the key unique across services that use
 // advisory locks.
-const guardLockKey int64 = 0x6775617264 // "guard"
+const GuardLockKey int64 = 0x6775617264 // "guard"
 
 // Guard is a session-level exclusive advisory lock held by a serve process for
 // its lifetime, on a dedicated single-connection pool. Only one serve process
@@ -57,7 +57,7 @@ func AcquireGuard(ctx context.Context, db *gorm.DB) (*Guard, error) {
 		_ = guardDB.Close()
 		return nil, fmt.Errorf("failed to reserve policy guard connection: %w", err)
 	}
-	if _, err := conn.ExecContext(ctx, "SELECT pg_advisory_lock($1)", guardLockKey); err != nil {
+	if _, err := conn.ExecContext(ctx, "SELECT pg_advisory_lock($1)", GuardLockKey); err != nil {
 		_ = conn.Close()
 		_ = guardDB.Close()
 		return nil, fmt.Errorf("failed to acquire policy guard lock: %w", err)
@@ -82,7 +82,7 @@ func (g *Guard) Verify(ctx context.Context) error {
 		   AND classid::bigint = $1 AND objid::bigint = $2
 		   AND granted AND mode = 'ExclusiveLock'
 		   AND pid = pg_backend_pid()`,
-		guardLockKey>>32, guardLockKey&0xFFFFFFFF,
+		GuardLockKey>>32, GuardLockKey&0xFFFFFFFF,
 	).Scan(&held); err != nil {
 		return fmt.Errorf("failed to verify policy guard lock: %w", err)
 	}
@@ -106,7 +106,7 @@ const releaseUnlockTimeout = 3 * time.Second
 func (g *Guard) Release() error {
 	ctx, cancel := context.WithTimeout(context.Background(), releaseUnlockTimeout)
 	defer cancel()
-	_, unlockErr := g.conn.ExecContext(ctx, "SELECT pg_advisory_unlock($1)", guardLockKey)
+	_, unlockErr := g.conn.ExecContext(ctx, "SELECT pg_advisory_unlock($1)", GuardLockKey)
 	closeConnErr := g.conn.Close()
 	closeDBErr := g.db.Close()
 	if unlockErr != nil {

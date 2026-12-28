@@ -280,7 +280,7 @@ func lockGuardExclusive(tx *gorm.DB) error {
 		return nil
 	}
 	var locked bool
-	if err := tx.Raw("SELECT pg_try_advisory_xact_lock(?)", guardLockKey).Scan(&locked).Error; err != nil {
+	if err := tx.Raw("SELECT pg_try_advisory_xact_lock(?)", GuardLockKey).Scan(&locked).Error; err != nil {
 		return fmt.Errorf("failed to check the policy guard lock: %w", err)
 	}
 	if !locked {

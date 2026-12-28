@@ -1,21 +1,18 @@
-package policy
+//go:build integration
+
+package integration_test
 
 // PostgreSQL integration tests for policy seeding and the guard lock.
-// Skipped unless NOTOPIA_TEST_AUTHORIZATION_PG_DSN points at a disposable
-// database, e.g.:
+// They run against an ephemeral PostgreSQL started with testcontainers:
 //
-//	docker run -d --name authorization-test-pg \
-//	  -e POSTGRES_PASSWORD=temporary-test-password \
-//	  -e POSTGRES_DB=authorization_test \
-//	  -p 32768:5432 postgres:18.7-alpine3.23
-//	NOTOPIA_TEST_AUTHORIZATION_PG_DSN='postgres://postgres:temporary-test-password@127.0.0.1:32768/authorization_test?sslmode=disable' \
-//	  go test ./internal/authorization/policy/ -run TestPG
+//	go test -tags integration ./internal/authorization/integration/...
 //
-// Use a throwaway database: the tests mutate the casbin_rule table and hold
+// Docker must be available. The tests mutate the casbin_rule table and hold
 // advisory locks.
 
 import (
 	"context"
+	"log"
 	"os"
 	"sync"
 	"sync/atomic"
@@ -25,21 +22,50 @@ import (
 	"github.com/casbin/casbin/v3"
 	"github.com/casbin/casbin/v3/model"
 	gormadapter "github.com/casbin/gorm-adapter/v3"
+	"github.com/notopia-uit/notopia/internal/authorization/policy"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
-	"gorm.io/driver/postgres"
+	"github.com/testcontainers/testcontainers-go"
+	pgcontainer "github.com/testcontainers/testcontainers-go/modules/postgres"
+	gormpostgres "gorm.io/driver/postgres"
 	"gorm.io/gorm"
 )
 
+var pgDSN string
+
+func TestMain(m *testing.M) {
+	ctx := context.Background()
+	container, err := pgcontainer.Run(
+		ctx,
+		"postgres:18.7-alpine3.23",
+		pgcontainer.WithDatabase("authorization_test"),
+		pgcontainer.WithUsername("postgres"),
+		pgcontainer.WithPassword("postgres"),
+		pgcontainer.BasicWaitStrategies(),
+	)
+	if err != nil {
+		log.Fatalf("failed to start PostgreSQL test container: %v", err)
+	}
+
+	pgDSN, err = container.ConnectionString(ctx, "sslmode=disable")
+	if err != nil {
+		_ = testcontainers.TerminateContainer(container)
+		log.Fatalf("failed to build PostgreSQL test DSN: %v", err)
+	}
+
+	code := m.Run()
+
+	if err := testcontainers.TerminateContainer(container); err != nil {
+		log.Printf("failed to terminate PostgreSQL test container: %v", err)
+	}
+	os.Exit(code)
+}
+
 func newPGDB(t *testing.T) *gorm.DB {
 	t.Helper()
-	dsn := os.Getenv("NOTOPIA_TEST_AUTHORIZATION_PG_DSN")
-	if dsn == "" {
-		t.Skip("NOTOPIA_TEST_AUTHORIZATION_PG_DSN not set; skipping PostgreSQL integration test")
-	}
-	db, err := gorm.Open(postgres.New(postgres.Config{
+	db, err := gorm.Open(gormpostgres.New(gormpostgres.Config{
 		DriverName: "pgx",
-		DSN:        dsn,
+		DSN:        pgDSN,
 	}), &gorm.Config{})
 	require.NoError(t, err, "connect to test PostgreSQL")
 	sqlDB, err := db.DB()
@@ -57,7 +83,7 @@ func newPGDB(t *testing.T) *gorm.DB {
 
 func newPGENforcer(t *testing.T, db *gorm.DB) *casbin.TransactionalEnforcer {
 	t.Helper()
-	m, err := model.NewModelFromString(ModelConf)
+	m, err := model.NewModelFromString(policy.ModelConf)
 	require.NoError(t, err)
 	adapter, err := gormadapter.NewTransactionalAdapterByDB(db)
 	require.NoError(t, err)
@@ -80,7 +106,7 @@ func TestPGSeed_ReconcilesExactlyAndReportsNoDrift(t *testing.T) {
 	require.NoError(t, db.Create(&gormadapter.CasbinRule{Ptype: "p", V0: "stale", V1: "obj", V2: "act"}).Error)
 	require.NoError(t, db.Create(&gormadapter.CasbinRule{Ptype: "p", V0: "owner", V1: "workspace", V2: "read"}).Error)
 
-	require.NoError(t, Seed(context.Background(), enforcer, db))
+	require.NoError(t, policy.Seed(context.Background(), enforcer, db))
 
 	var pRows []gormadapter.CasbinRule
 	require.NoError(t, db.Where("ptype = ?", "p").Find(&pRows).Error)
@@ -89,7 +115,7 @@ func TestPGSeed_ReconcilesExactlyAndReportsNoDrift(t *testing.T) {
 	}
 	require.Len(t, pRows, 16, "exact reconciliation must leave exactly the CSV p rules")
 
-	drift, err := DetectDrift(enforcer)
+	drift, err := policy.DetectDrift(enforcer)
 	require.NoError(t, err)
 	assert.True(t, drift.IsEmpty())
 }
@@ -98,7 +124,7 @@ func TestPGSeed_SerializedAcrossEnforcers(t *testing.T) {
 	db := newPGDB(t)
 	resetRules(t, db)
 	seedEnforcer := newPGENforcer(t, db)
-	require.NoError(t, Seed(context.Background(), seedEnforcer, db), "migrate the table first")
+	require.NoError(t, policy.Seed(context.Background(), seedEnforcer, db), "migrate the table first")
 
 	const runs = 4
 	enforcers := make([]*casbin.TransactionalEnforcer, runs)
@@ -111,7 +137,7 @@ func TestPGSeed_SerializedAcrossEnforcers(t *testing.T) {
 		wg.Add(1)
 		go func(i int) {
 			defer wg.Done()
-			errs[i] = Seed(context.Background(), enforcers[i], db)
+			errs[i] = policy.Seed(context.Background(), enforcers[i], db)
 		}(i)
 	}
 	wg.Wait()
@@ -119,7 +145,7 @@ func TestPGSeed_SerializedAcrossEnforcers(t *testing.T) {
 		require.NoError(t, err, "seed run %d", i)
 	}
 
-	drift, err := DetectDrift(seedEnforcer)
+	drift, err := policy.DetectDrift(seedEnforcer)
 	require.NoError(t, err)
 	assert.True(t, drift.IsEmpty())
 }
@@ -129,10 +155,10 @@ func TestPGSeed_FailsClosedWhileGuardHeld(t *testing.T) {
 	resetRules(t, db)
 	enforcer := newPGENforcer(t, db)
 
-	guard, err := AcquireGuard(context.Background(), db)
+	guard, err := policy.AcquireGuard(context.Background(), db)
 	require.NoError(t, err)
 
-	err = Seed(context.Background(), enforcer, db)
+	err = policy.Seed(context.Background(), enforcer, db)
 	require.Error(t, err)
 	assert.Contains(t, err.Error(), "serve process holds the policy guard")
 
@@ -142,7 +168,7 @@ func TestPGSeed_FailsClosedWhileGuardHeld(t *testing.T) {
 
 	_ = guard.Release()
 
-	require.NoError(t, Seed(context.Background(), enforcer, db),
+	require.NoError(t, policy.Seed(context.Background(), enforcer, db),
 		"seed must succeed once the guard is released")
 }
 
@@ -155,7 +181,7 @@ func holdGuardKey(t *testing.T, db *gorm.DB, release <-chan struct{}) (done <-ch
 	holdingCh := make(chan struct{})
 	go func() {
 		doneCh <- db.Transaction(func(tx *gorm.DB) error {
-			if err := tx.Exec("SELECT pg_advisory_xact_lock(?)", guardLockKey).Error; err != nil {
+			if err := tx.Exec("SELECT pg_advisory_xact_lock(?)", policy.GuardLockKey).Error; err != nil {
 				return err
 			}
 			close(holdingCh)
@@ -176,7 +202,7 @@ func TestPGGuard_BlocksUntilSeedFinishes(t *testing.T) {
 	var acquired atomic.Bool
 	guardErr := make(chan error, 1)
 	go func() {
-		guard, err := AcquireGuard(context.Background(), db)
+		guard, err := policy.AcquireGuard(context.Background(), db)
 		if err == nil {
 			defer func() { _ = guard.Release() }()
 		}
@@ -203,7 +229,7 @@ func TestPGGuard_BlocksUntilSeedFinishes(t *testing.T) {
 func TestPGGuard_VerifyFailsWhenSessionDies(t *testing.T) {
 	db := newPGDB(t)
 
-	guard, err := AcquireGuard(context.Background(), db)
+	guard, err := policy.AcquireGuard(context.Background(), db)
 	require.NoError(t, err)
 	defer func() { _ = guard.Release() }()
 
@@ -220,7 +246,7 @@ func TestPGGuard_VerifyFailsWhenSessionDies(t *testing.T) {
 		   AND classid::bigint = $1 AND objid::bigint = $2
 		   AND granted AND mode = 'ExclusiveLock'
 		   AND pid <> pg_backend_pid()`,
-		guardLockKey>>32, guardLockKey&0xFFFFFFFF,
+		policy.GuardLockKey>>32, policy.GuardLockKey&0xFFFFFFFF,
 	).Error)
 
 	// pg_terminate_backend is asynchronous; poll until the loss is visible.
@@ -231,13 +257,13 @@ func TestPGGuard_VerifyFailsWhenSessionDies(t *testing.T) {
 
 	// The lock is gone, so policy mutation is possible again.
 	resetRules(t, db)
-	require.NoError(t, Seed(context.Background(), newPGENforcer(t, db), db))
+	require.NoError(t, policy.Seed(context.Background(), newPGENforcer(t, db), db))
 }
 
 func TestPGGuard_ReleaseAfterSessionDeathDoesNotHang(t *testing.T) {
 	db := newPGDB(t)
 
-	guard, err := AcquireGuard(context.Background(), db)
+	guard, err := policy.AcquireGuard(context.Background(), db)
 	require.NoError(t, err)
 
 	// Kill the guard's session: Release must report the unlock failure and
@@ -247,25 +273,25 @@ func TestPGGuard_ReleaseAfterSessionDeathDoesNotHang(t *testing.T) {
 		 WHERE locktype = 'advisory'
 		   AND classid::bigint = $1 AND objid::bigint = $2
 		   AND granted AND pid <> pg_backend_pid()`,
-		guardLockKey>>32, guardLockKey&0xFFFFFFFF,
+		policy.GuardLockKey>>32, policy.GuardLockKey&0xFFFFFFFF,
 	).Error)
 
 	start := time.Now()
 	err = guard.Release()
 	require.Error(t, err, "unlocking a dead session must be reported")
 	assert.Contains(t, err.Error(), "failed to unlock policy guard")
-	assert.Less(t, time.Since(start), releaseUnlockTimeout+time.Second,
+	assert.Less(t, time.Since(start), 5*time.Second,
 		"release must not hang on a dead connection")
 
 	// The lock is gone either way; policy mutation is possible again.
 	resetRules(t, db)
-	require.NoError(t, Seed(context.Background(), newPGENforcer(t, db), db))
+	require.NoError(t, policy.Seed(context.Background(), newPGENforcer(t, db), db))
 }
 
 func TestPGGuard_ReleasedOnClose(t *testing.T) {
 	db := newPGDB(t)
 
-	guard, err := AcquireGuard(context.Background(), db)
+	guard, err := policy.AcquireGuard(context.Background(), db)
 	require.NoError(t, err)
 	_ = guard.Release()
 
@@ -276,26 +302,26 @@ func TestPGGuard_ReleasedOnClose(t *testing.T) {
 		require.NoError(t, db.Raw(
 			`SELECT count(*) FROM pg_locks
 			 WHERE locktype = 'advisory' AND classid::bigint = $1 AND objid::bigint = $2`,
-			guardLockKey>>32, guardLockKey&0xFFFFFFFF,
+			policy.GuardLockKey>>32, policy.GuardLockKey&0xFFFFFFFF,
 		).Scan(&held).Error)
 		return held == 0
 	}, 5*time.Second, 50*time.Millisecond, "guard release must drop the session-level lock")
 
 	require.NoError(t, db.Transaction(func(tx *gorm.DB) error {
-		return tx.Exec("SELECT pg_try_advisory_xact_lock(?)", guardLockKey).Error
+		return tx.Exec("SELECT pg_try_advisory_xact_lock(?)", policy.GuardLockKey).Error
 	}), "guard release must make the key available")
 }
 
 func TestPGGuard_SecondServeBlocksUntilFirstReleases(t *testing.T) {
 	db := newPGDB(t)
 
-	first, err := AcquireGuard(context.Background(), db)
+	first, err := policy.AcquireGuard(context.Background(), db)
 	require.NoError(t, err)
 
 	var secondAcquired atomic.Bool
 	secondErr := make(chan error, 1)
 	go func() {
-		second, err := AcquireGuard(context.Background(), db)
+		second, err := policy.AcquireGuard(context.Background(), db)
 		if err == nil {
 			defer func() { _ = second.Release() }()
 		}
@@ -322,7 +348,7 @@ func TestPGGuard_SecondServeBlocksUntilFirstReleases(t *testing.T) {
 func TestPGGuard_AcquireHonoursContextDeadline(t *testing.T) {
 	db := newPGDB(t)
 
-	first, err := AcquireGuard(context.Background(), db)
+	first, err := policy.AcquireGuard(context.Background(), db)
 	require.NoError(t, err)
 	defer func() { _ = first.Release() }()
 
@@ -330,7 +356,7 @@ func TestPGGuard_AcquireHonoursContextDeadline(t *testing.T) {
 	ctx, cancel := context.WithTimeout(context.Background(), 300*time.Millisecond)
 	defer cancel()
 	start := time.Now()
-	_, err = AcquireGuard(ctx, db)
+	_, err = policy.AcquireGuard(ctx, db)
 	require.Error(t, err, "acquisition must fail when the context deadline passes while blocked")
 	assert.Less(t, time.Since(start), 5*time.Second, "the wait must not outlive the context")
 
@@ -347,7 +373,7 @@ func TestPGSeed_FailsClosedWhileAnotherSeedHoldsGuard(t *testing.T) {
 	<-holding
 
 	enforcer := newPGENforcer(t, db)
-	err := Seed(context.Background(), enforcer, db)
+	err := policy.Seed(context.Background(), enforcer, db)
 	require.Error(t, err)
 	assert.Contains(t, err.Error(), "serve process holds the policy guard")
 

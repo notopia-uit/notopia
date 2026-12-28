@@ -10,6 +10,7 @@ Entrypoint: `cmd/authorization/`. Contract: `proto/authorization/authorization.p
 - `app/casbin.go` — enforcer setup
 - `policy/` — embedded `model.conf`, `policy.csv`, `policy_fixtures.csv`; `Seed`, `LoadFixtures`,
   `DetectDrift` (`policy.go`), atomic DB sync (`sync.go`), serve-process guard (`guard.go`)
+- `integration/` — PostgreSQL integration tests (`//go:build integration`, testcontainers)
 - `infra/` — `db.go` (Casbin postgres adapter), `casbin.go`, `integrationevent.go`
 - `controller/grpc/` — RPC handlers; `errs/` → gRPC status in `controller/grpc/err.go`
 
@@ -57,7 +58,7 @@ stop all serve processes before seeding (a running pod would serve a stale
 in-memory matrix until restart anyway).
 
 At startup (`internal/authorization/server.go`), the serve process acquires a
-session-level EXCLUSIVE advisory guard (`policy/guard.go`, key `guardLockKey`)
+session-level EXCLUSIVE advisory guard (`policy/guard.go`, key `GuardLockKey`)
 on a dedicated single connection BEFORE reading policy, blocking until any
 in-flight seed transaction commits (split-brain serve instances fail closed:
 only one serve process per database can hold the guard). It then reloads the
@@ -69,9 +70,9 @@ losing it — database restart, failover, backend termination, network
 partition — triggers a hard gRPC stop after detection. A seeder or second serve
 process can acquire the lock before detection, leaving a roughly five-second
 window of stale permissions. Postgres integration tests for seeding, serialization,
-guard exclusion, split-brain exclusion and guard loss run against a disposable
-database: set `NOTOPIA_TEST_AUTHORIZATION_PG_DSN` (see
-`policy/pg_integration_test.go` header).
+guard exclusion, split-brain exclusion and guard loss live in `integration/` behind the
+`integration` build tag and run against an ephemeral testcontainers PostgreSQL
+(Docker required): `go test -tags integration ./internal/authorization/integration/...`.
 
 `editor` may `delete` a `workspace_item` but only `read` the `workspace` itself.
 
