@@ -414,8 +414,8 @@ The homelab references the CNPG-generated `cnpg-ai-app` Secret and the existing 
 broker; it does not copy a database password into the AI application Secret.
 
 Build/prune AI before building its container. Docker checks that `main.mjs`,
-`telemetry.mjs`, and `migrate.mjs` are present and that production `typeorm`, `pg` and
-`kafkajs` resolve. The application starts with the OpenTelemetry loader and preload.
+`instrumentation.mjs`, `telemetry.mjs`, and `migrate.mjs` are present and that production `typeorm`, `pg` and
+`kafkajs` resolve. The application starts with the instrumentation hook and telemetry preloads.
 The compiled migration runner uses only database configuration. Validate the actual image
 against a disposable database at the configured non-root UID before rollout: artifact and
 chart checks alone cannot establish runtime connectivity or migrations.

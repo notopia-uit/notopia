@@ -96,6 +96,7 @@
 - [The Helper Enforcer That Erased Everyone's Membership](/developer/story/casbin-role-manager-clobber.md)
 - [The Docs Build Waiting on Git](/developer/story/docs-build-git-history.md)
 - [The Documentation Pages That Wouldn't Disappear](/developer/story/docs-preview-ghost-pages.md)
+- [KafkaJS request queue busy-loops with a 1ms timer](/developer/story/kafkajs-request-queue-timer.md)
 - [Follow-up (2026-10): blocknote 0.55, transitive bundling, and a container that actually boots](/developer/story/nestjs-bundling-otel-2026-10-blocknote-055.md)
 - [Bundling the NestJS apps (document / search-worker): OpenTelemetry logs, CJS, and the externals split](/developer/story/nestjs-bundling-otel.md)
 - [NestJS gRPC: no `.proto` files at runtime, but `@grpc/proto-loader` must be installed](/developer/story/nestjs-grpc-proto-loader.md)
