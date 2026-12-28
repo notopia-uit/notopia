@@ -5,13 +5,12 @@ authorship:
 
 # NestJS 12 and Native ESM Migration Plan
 
-**Research snapshot: 2026-11-21. Status: Stage A framework upgrade implemented 2026-12-28; Stage B native ESM migration not started.**
+**Research snapshot: 2026-11-21. Status: Stages A and B implemented 2026-12-28; live rollout acceptance is pending.**
 
 **Goal:** Manually upgrade NestJS after a compatible stable Nx release, then migrate document, AI,
 and search-worker to native ESM without losing required telemetry or breaking deployment entrypoints.
 
-**Scope:** A deferred implementation plan and supporting research. No package, application,
-infrastructure, or build configuration changes have been applied.
+**Scope:** Migration plan, historical research, and execution records.
 
 **Execution:** Follow the [task checklists](#8-manual-execution-order-and-acceptance-gates) after
 satisfying the [release gate](#2-what-is-actually-waiting-on-nx).
@@ -331,8 +330,8 @@ Published package/source checks at this snapshot establish:
   guarantee compatibility with Nest's changed internal exports.
 - **`nestjs-otel@8.1.1`** accepts Nest 12, but is a different integration from
   `@opentelemetry/instrumentation-nestjs-core`. Do not confuse their compatibility claims.
-- Current defaults are `grpc,http,kafkajs,pino,pg,runtime-node` for document,
-  `kafkajs,pino,runtime-node` for search, and `pino,runtime-node` for AI. Environment overrides may
+- Current defaults are `grpc,http,kafkajs,pino,pg,runtime-node` for document and AI,
+  and `kafkajs,pino,runtime-node` for search. Environment overrides may
   enable more. Neither `nestjs-core` nor `express` is in those defaults.
 
 Therefore the ESM gate is **retaining the telemetry we require**, not “wait until all dependencies
@@ -419,18 +418,17 @@ required baseline telemetry retained. Commit the Stage A changes separately.
 
 **Files to change:** `apps/{document,ai,search-worker}/rspack.config.ts`, `src/main.ts`, `src/otel.ts`,
 `project.json`, `package.json`, and `Dockerfile`; add separate telemetry preload entries as needed.
-Also update `apps/document/src/migrate.ts`, `apps/search-worker/seed/{main,otel}.ts`, deployment
-templates under `deploy/k8s/charts/{document,ai,search-worker}/templates/`, their `Chart.yaml` versions,
-and corresponding chart tests. Inspect the resolved Nx targets before choosing explicit child-process
+Check the document and AI migration runners and the search seed runner. Update deployment
+and hook templates under `deploy/k8s/charts/{document,ai,search-worker}/templates/` and their
+chart tests. Inspect the resolved Nx targets before choosing explicit child-process
 runtime flags. Follow `deploy/k8s/AGENTS.md` for chart generation and release rules.
 
 - [ ] Implement the §6 output/externals/preload changes for all three services, retaining the editor
       cluster policy initially. Choose one startup contract and apply it to Nx, Docker, and Kubernetes.
-- [ ] Keep separate telemetry policies for app, document migration, and search seed. Reconcile SDK
-      ownership and SIGTERM cleanup, including calls currently importing `otelSdk`.
-- [ ] Bump the SemVer `Chart.yaml` version for each changed chart before release: Flux's
-      ChartVersion reconciliation depends on it. Regenerate chart schema/docs through the chart's
-      `gen` target where needed; never hand-edit generated chart READMEs or schemas.
+- [ ] Preserve telemetry for the applications and document migration, the database-only AI migration,
+      and the search seed's limited telemetry. Reconcile SDK ownership and SIGTERM cleanup.
+- [ ] Follow the chart version policy. Homelab uses Flux Revision reconciliation and charts stay
+      at `0.0.0`. Regenerate chart schema/docs through the chart's `gen` target where needed.
 - [ ] Run the static/build checks and every applicable runtime acceptance probe below.
 - [ ] Only simplify bundling exceptions after successful container probes. Native ESM is the goal;
       “zero custom config” is not an acceptance criterion.
@@ -473,7 +471,7 @@ in the selected Nx release before relying on a run-many summary.
 | Probe                                                   | Required outcome                                                                                                                                                                                                                         |
 | ------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Plain Node and pruned containers, not only Nx execution | No missing packages/subpaths, CJS globals, duplicate Yjs/protobuf instances, dropped worker assets, or preload resolution failures. ESM output imports are exercised by actual startup, not the older CJS `require()`-regex check alone. |
-| Real telemetry collector                                | Pino log **sending** and trace-ID correlation both work. Exercise document HTTP/gRPC/PG/Kafka and search Kafka with the enabled instrumentation baseline. Check the AI defaults without claiming gRPC spans it never enabled.            |
+| Real telemetry collector                                | Pino log **sending** and trace-ID correlation both work. Exercise document and AI HTTP/gRPC/PG/Kafka and search Kafka with their enabled instrumentation.                                                                                |
 | Additional instrumentation overrides                    | If Express is enabled, verify route attribution. If Nest core instrumentation is requested, treat its unsupported Nest 12 range as an unresolved gate, not an invisible pass.                                                            |
 | Document workflow                                       | Authorized WebSocket edit, flush, commit, revision snapshot, commit event, and search indexing succeed with the custom BlockNote schema.                                                                                                 |
 | Health / Kafka recovery                                 | Liveness stays up while dependencies retry; readiness reports failures and recovers on consumer group join/heartbeat and dependency recovery.                                                                                            |
@@ -517,7 +515,25 @@ At execution time, update this plan with the selected Nx release and actual prob
   `ai-chart`, and `search-worker-chart`.
 - Not verified in this pass: live runtime workflows, startup/shutdown probes, and baseline telemetry
   collection against real dependencies and a collector. The built images were not run against live
-  infrastructure. Stage B remains pending.
+  infrastructure.
+
+## 11. Stage B execution record (2026-12-28)
+
+- The three app manifests already declared `"type": "module"`. Rspack now emits native `.mjs`
+  entries and chunks, keeps the workspace and editor cluster bundled, and keeps `jsdom` external.
+  BlockNote and Yjs versions did not change.
+- Nx, Docker, and Helm register the OpenTelemetry loader and preload `telemetry.mjs` before the
+  app graph. Applications close Nest before flushing the SDK. Document migrations also preload
+  telemetry; AI migrations and search seed run independently.
+- The three pruned Docker images passed liveness and clean SIGTERM checks against disposable
+  dependencies. Both migration commands completed, and the search seed ran twice successfully.
+- A local KafkaJS probe found Nest 12's producer was uninstrumented without the loader.
+  With the loader, the pruned search-worker image exported a real Kafka send span and a
+  trace-correlated Pino log to console exporters.
+- Published `document`, `search-worker`, and `ai` images `dev-2612.28.0309`, pinned them in the
+  homelab values, and aligned the manual search seed Job to `seed.mjs` on the matching image.
+- Live collector validation, complete application workflows, and shutdown under live
+  deployment load remain rollout gates.
 
 ## References
 

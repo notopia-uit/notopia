@@ -8,4 +8,4 @@
 {{- end -}}
 {{- $_ := set $values "extraEnv" $extra -}}
 {{- $_ := set $root "Values" $values -}}
-{{ include "notopia-common.hookJob" (dict "root" $root "name" "seed" "hook" "post-install,post-upgrade" "weight" 5 "command" (list "node" "seed.cjs")) }}
+{{ include "notopia-common.hookJob" (dict "root" $root "name" "seed" "hook" "post-install,post-upgrade" "weight" 5 "command" (list "node" "seed.mjs")) }}

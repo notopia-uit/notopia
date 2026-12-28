@@ -47,7 +47,7 @@ spec:
         - name: document
           image: {{ include "notopia-common.image" $root | quote }}
           imagePullPolicy: {{ .Values.image.pullPolicy }}
-          command: ["node", "main.cjs"]
+          command: ["node", "--experimental-loader=@opentelemetry/instrumentation/hook.mjs", "--import=./telemetry.mjs", "main.mjs"]
           securityContext:
             {{- include "notopia-common.containerSecurityContext" $root | nindent 12 }}
           ports:

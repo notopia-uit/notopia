@@ -117,7 +117,12 @@ consumer. The AI values reference the SOPS-managed
 application Secrets. Use the stable `ai-workspace-cleanup` group for replicas
 sharing this database.
 
-The AI chart now runs `node migrate.cjs` as one pre-install/pre-upgrade Job. Ensure the
+The AI, document, and search-worker charts start native ESM entrypoints. Their pinned
+`dev-2612.28.0309` images contain those entrypoints and production dependencies.
+Keep image pins and chart commands aligned when updating; Flux Revision reconciliation
+does not verify that an existing image pin contains a changed entrypoint.
+
+The AI chart runs `node migrate.mjs` as one pre-install/pre-upgrade Job. Ensure the
 `ai` database and its `cnpg-notopia-ai-credentials` Secret exist before
 releasing AI, and verify the selected immutable image actually
 contains the new migration entrypoint and production dependencies. Existing image pins are

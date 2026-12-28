@@ -4,5 +4,5 @@ templates:
 tests:
   - it: serves with the correct command and readiness probe
     asserts:
-      - equal: { path: 'spec.template.spec.containers[0].command', value: [node, main.cjs] }
+      - equal: { path: 'spec.template.spec.containers[0].command', value: [node, "--experimental-loader=@opentelemetry/instrumentation/hook.mjs", "--import=./telemetry.mjs", main.mjs] }
       - equal: { path: 'spec.template.spec.containers[0].readinessProbe.httpGet.path', value: /document/health/ready }

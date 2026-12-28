@@ -26,7 +26,7 @@ test('one migration hook precedes any number of application replicas', () => {
     assert.equal(job.metadata.annotations['helm.sh/hook-delete-policy'], 'before-hook-creation');
     assert.equal(job.spec.backoffLimit, 0);
     assert.equal(job.spec.activeDeadlineSeconds, 300);
-    assert.deepEqual(job.spec.template.spec.containers[0].command, ['node', 'migrate.cjs']);
+    assert.deepEqual(job.spec.template.spec.containers[0].command, ['node', 'migrate.mjs']);
     const account = documents.find(
       (document) =>
         document.kind === 'ServiceAccount' &&

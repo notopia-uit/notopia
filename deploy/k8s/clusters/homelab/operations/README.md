@@ -9,7 +9,9 @@ or command arguments.
 ## Search
 
 `search-worker-seed.job.yaml` uses the worker image tag and the
-`search-worker` Secret. Meilisearch must be ready before running it. Its UID
+`search-worker` Secret. Its pinned `dev-2612.28.0309` image contains the native
+ESM entrypoints, so the Job runs `node seed.mjs` like the chart seed hook.
+Meilisearch must be ready before running it. Its UID
 must match the note service configuration. The seed creates the notes index,
 settings, and a search key; it does not backfill existing notes. The Helm chart
 also runs its own seed hook. Verify the key's scope and expiry before storing

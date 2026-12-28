@@ -39,7 +39,7 @@ seeding, security checks, and recovery procedures.
 - [ ] Verify AI streaming and timeouts through every gateway, shared Valkey
   persistence (no backup is configured), and restore on the intended cluster.
 - [ ] Before publishing shared-session configuration, verify AI's image contains
-  `migrate.cjs` and that the `ai` database and
+  `migrate.mjs` and that the `ai` database and
   `cnpg-notopia-ai-credentials` Secret exist. The pre-install/pre-upgrade
   migration Job must finish before rollout; serialize releases sharing this database.
 - [ ] Follow the README's external authorization seeding, migration, and ordered
