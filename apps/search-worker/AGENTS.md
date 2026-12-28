@@ -27,7 +27,16 @@ to search. See `apps/document/AGENTS.md`.
   must match filters embedded in tokens.
 - `kafka-max-retry.exception-filter.ts` bounds retries — throwing handler retried,
   then dropped. Don't rely on throw to reprocess later.
-- `seed/` (`nx run search-worker:seed`, or `node dist/seed.cjs`) ensures Meilisearch index and settings exist; idempotent, required in every environment. Host, master key and note search key UID required. UID must match `NOTOPIA_NOTE_MEILISEARCH_NOTE_SEARCH_KEY_UID`; newly created key values printed only outside production. Seed emits root span without auto-instrumentation to avoid capturing credentials.
+- Build emits native ESM: Rspack bundles `main.mjs`, `seed.mjs`, and a separate
+  `telemetry.mjs` (`src/otel.ts`, exports `otelSdk`). Main imports `./otel` as the external
+  `./telemetry.mjs`, so startup shares one SDK module with the preload.
+- `search-worker` startup requires the OTel loader and telemetry preload:
+  `node --experimental-loader=@opentelemetry/instrumentation/hook.mjs --import=./telemetry.mjs main.mjs`
+  (Nx `run`/`debug` pass workspace-relative paths in `runtimeArgs`; Docker runs from `/app`).
+  `@opentelemetry/instrumentation` is a direct production dependency for the hook.
+- `SIGINT`/`SIGTERM` guard awaits `app.close()` (HTTP, Kafka, tombstones) and then
+  `otelSdk.shutdown()`; do not add `enableShutdownHooks()` or a second signal listener.
+- `seed/` (`nx run search-worker:seed`, or `node dist/seed.mjs`) ensures Meilisearch index and settings exist; idempotent, required in every environment. Host, master key and note search key UID required. UID must match `NOTOPIA_NOTE_MEILISEARCH_NOTE_SEARCH_KEY_UID`; newly created key values printed only outside production. Seed emits root span without auto-instrumentation to avoid capturing credentials and runs without the main OTel loader/preload flags.
 - `/search-worker/health/live` and `/search-worker/health/ready` listen on `NOTOPIA_SEARCH_WORKER_HEALTH_CHECK_PORT` (default 28083), independent of Kafka startup. Readiness checks Meilisearch and consumer group join/heartbeat; goes down after 15 seconds without heartbeat or on consumer failures, recovers on group join or heartbeat.
 - `fixtures/` (`nx run search-worker:fixtures`, after `fixtures:transform`) loads dev-only fake documents into index.
 - Deletion tombstones (`tombstone.ts`): topics separate, so late `note.updated` /

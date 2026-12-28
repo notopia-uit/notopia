@@ -1,6 +1,7 @@
 // oxfmt-ignore
-import './otel';
+import 'reflect-metadata';
 
+import { type INestApplication } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { NestFactory } from '@nestjs/core';
 import { Logger } from 'nestjs-pino';
@@ -11,9 +12,35 @@ import { APP_CONFIG } from './config.factory';
 import { KafkaConsumerState } from './health';
 import { getKafkaConfig } from './kafka.config';
 import { TrackedKafkaServer } from './kafka.server';
+import { otelSdk } from './otel';
+
+let app: INestApplication | undefined;
+let shutdown: Promise<void> | undefined;
+
+function close() {
+  shutdown ??= (async () => {
+    try {
+      await app?.close();
+    } catch (error) {
+      console.error('Application shutdown failed', error);
+      process.exitCode = 1;
+    } finally {
+      try {
+        await otelSdk.shutdown();
+      } catch (error) {
+        console.error('Telemetry shutdown failed', error);
+        process.exitCode = 1;
+      }
+    }
+  })();
+  return shutdown;
+}
 
 async function bootstrap() {
-  const app = await NestFactory.create(AppModule, { bufferLogs: true });
+  app = await NestFactory.create(AppModule, { bufferLogs: true, abortOnError: false });
+  const onSignal = () => void close();
+  process.on('SIGINT', onSignal);
+  process.on('SIGTERM', onSignal);
   const configService = app.get(ConfigService);
   const state = app.get(KafkaConsumerState);
   app.connectMicroservice({
@@ -26,19 +53,14 @@ async function bootstrap() {
   const port = appConfig.port;
   const logger = app.get(Logger);
   app.useLogger(logger);
-  app.enableShutdownHooks();
   await app.listen(port);
   void app.startAllMicroservices().catch((error: unknown) => {
     logger.error(error, 'Failed to start Kafka microservice');
   });
-
-  if (module.hot) {
-    module.hot.accept();
-    module.hot.dispose(() => app.close());
-  }
 }
 
-bootstrap().catch((err) => {
+bootstrap().catch(async (err) => {
   console.error('Failed to start application', err);
+  await close();
   process.exit(1);
 });

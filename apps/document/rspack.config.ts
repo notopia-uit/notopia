@@ -5,7 +5,6 @@ import { NxAppRspackPlugin } from '@nx/rspack/app-plugin.js';
 import { RsdoctorRspackPlugin } from '@rsdoctor/rspack-plugin';
 import type { Configuration } from '@rspack/cli';
 import rspack, { type DevTool } from '@rspack/core';
-// import { RunScriptWebpackPlugin } from 'run-script-webpack-plugin';
 
 const require = createRequire(import.meta.url);
 const __dirname = import.meta.dirname;
@@ -16,12 +15,11 @@ const __dirname = import.meta.dirname;
 // `externalDependencies: 'none'` to Nx (→ empty externals) and set our own
 // externals function in a trailing plugin (ExternalizePlugin) that runs after Nx.
 //
-// Keeping deps external is what lets OpenTelemetry's require-in-the-middle patch
+// Keeping deps external is what lets OpenTelemetry patch
 // them at runtime (pino → logs; pg/kafkajs/grpc/nestjs/express → spans) and keeps
 // the bundle small.
 //
-// What MUST be bundled is the blocknote editor cluster — these can't be loaded
-// natively as external CommonJS requires, so rspack has to compile them in:
+// Keep the established editor cluster bundled for module identity and compatibility:
 //   - @blocknote/*                 broken require()-condition build ("Code.extend
 //                                  is not a function").
 //   - prosemirror-* / @handlewithcare/* / @tiptap/*   ESM editor packages; some
@@ -37,7 +35,7 @@ const __dirname = import.meta.dirname;
 // EVERYTHING ELSE is externalized: backend infra (nestjs, rxjs, typeorm, express,
 // pg, kafkajs, grpc, @aws-sdk, pino, @opentelemetry/*) AND blocknote's dual-package
 // leaf deps (the unified/remark/mdast markdown stack) — they load fine natively.
-// Keeping them external is what lets OpenTelemetry's require-in-the-middle patch
+// Keeping them external is what lets OpenTelemetry patch
 // pino (logs) and pg/kafkajs/grpc/nestjs/express (spans).
 // Deps of an already-bundled third-party module are bundled too (transitively):
 // under pnpm isolated they're not resolvable from dist/ (e.g. prosemirror-model →
@@ -69,7 +67,10 @@ class ExternalizePlugin {
     // Overwrite the externals Nx set (it hard-assigns `config.externals`). Runs
     // after NxAppRspackPlugin because it sits later in the `plugins` array.
     compiler.options.externals = [
-      ({ request, contextInfo }, callback) => {
+      ({ request, contextInfo, dependencyType }, callback) => {
+        if (request === './otel') {
+          return callback(undefined, 'module ./telemetry.mjs');
+        }
         // App code, path aliases (@/, @database, #/) and node builtins → bundle.
         if (
           !request ||
@@ -81,24 +82,27 @@ class ExternalizePlugin {
         ) {
           return callback();
         }
-        if (keepExternal.some((re) => re.test(request))) {
-          return callback(undefined, `commonjs ${request}`);
+        if (
+          !keepExternal.some((re) => re.test(request)) &&
+          (contextInfo?.issuer?.includes('/node_modules/') ||
+            keepBundled.some((re) => re.test(request)))
+        ) {
+          return callback();
         }
-        return contextInfo?.issuer?.includes('/node_modules/') ||
-          keepBundled.some((re) => re.test(request))
-          ? callback()
-          : callback(undefined, `commonjs ${request}`);
+        return callback(
+          undefined,
+          request,
+          dependencyType === 'commonjs' ? 'node-commonjs' : 'module'
+        );
       },
     ];
   }
 }
 
-const isEsm = false;
 const tsConfigFile = join(__dirname, 'tsconfig.app.json');
 
 const NODE_ENV = process.env['NODE_ENV'] || 'development';
 const isDev = NODE_ENV === 'development';
-const useHmr = false; // because nx handle that. But it isn't nicely I guess, it stop the whole process
 
 const devTool: DevTool = isDev ? 'source-map' : false;
 const lazyImports = new Set([
@@ -156,16 +160,22 @@ const lazyImports = new Set([
 const config: Configuration = {
   target: 'node',
   devtool: devTool,
-  entry: { main: './src/main.ts', migrate: './src/migrate.ts' },
+  entry: {
+    main: './src/main.ts',
+    migrate: './src/migrate.ts',
+    telemetry: { import: './src/otel.ts', library: { type: 'module' } },
+  },
   output: {
-    module: isEsm,
+    module: true,
     path: join(__dirname, './dist'),
-    chunkFormat: isEsm ? 'module' : 'array-push',
-    filename: `[name].${isEsm ? 'm' : 'c'}js`,
-    chunkFilename: '[name].[contenthash].js',
+    clean: true,
+    chunkFormat: 'module',
+    chunkLoading: 'import',
+    filename: '[name].mjs',
+    chunkFilename: '[name].[contenthash].mjs',
   },
   experiments: {
-    outputModule: isEsm,
+    outputModule: true,
   },
   externalsPresets: { node: true },
   optimization: {
@@ -208,7 +218,7 @@ const config: Configuration = {
           },
         ],
         exclude: /node_modules/,
-        type: isEsm ? ('javascript/esm' as const) : ('javascript/auto' as const),
+        type: 'javascript/auto',
       },
       {
         test: /\.node$/,
@@ -225,12 +235,10 @@ const config: Configuration = {
   },
   resolve: {
     extensions: ['.tsx', '.ts', '.js'],
-    extensionAlias: isEsm
-      ? {
-          '.js': ['.ts', '.js'],
-          '.mjs': ['.mts', '.mjs'],
-        }
-      : undefined,
+    extensionAlias: {
+      '.js': ['.ts', '.js'],
+      '.mjs': ['.mts', '.mjs'],
+    },
     tsConfig: tsConfigFile,
     alias: {
       '@': join(__dirname, 'src'),
@@ -261,8 +269,6 @@ const config: Configuration = {
         }
       },
     }),
-    useHmr && new rspack.HotModuleReplacementPlugin(),
-    // isDev && new RunScriptWebpackPlugin({ name: 'main.cjs', autoRestart: false }),
     process.env.RSDOCTOR === 'true' ? new RsdoctorRspackPlugin() : undefined,
   ],
   ignoreWarnings: [

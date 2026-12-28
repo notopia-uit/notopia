@@ -11,11 +11,3 @@ export const otelSdk = new NodeSDK({
 });
 
 otelSdk.start();
-
-process.on('SIGTERM', () => {
-  otelSdk
-    .shutdown()
-    .then(() => console.log('Otel SDK shut down successfully'))
-    .catch(() => console.error('Error shutting down Otel SDK'))
-    .finally(() => process.exit(0));
-});

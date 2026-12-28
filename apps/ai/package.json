@@ -28,6 +28,7 @@
     "@notopia-uit/pb": "workspace:",
     "@opentelemetry/api": "catalog:",
     "@opentelemetry/auto-instrumentations-node": "catalog:",
+    "@opentelemetry/instrumentation": "catalog:",
     "@opentelemetry/sdk-node": "catalog:",
     "ai": "catalog:",
     "express": "catalog:",

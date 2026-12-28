@@ -300,6 +300,9 @@ catalogs:
     '@opentelemetry/auto-instrumentations-node':
       specifier: ~0.83.0
       version: 0.83.1
+    '@opentelemetry/instrumentation':
+      specifier: 0.301.2
+      version: 0.301.2
     '@opentelemetry/sdk-node':
       specifier: 0.301.2
       version: 0.301.2
@@ -889,6 +892,9 @@ importers:
       '@opentelemetry/auto-instrumentations-node':
         specifier: 'catalog:'
         version: 0.83.1(@opentelemetry/api@1.10.0)(@opentelemetry/core@3.1.1(@opentelemetry/api@1.10.0))(supports-color@8.1.1)
+      '@opentelemetry/instrumentation':
+        specifier: 'catalog:'
+        version: 0.301.2(@opentelemetry/api@1.10.0)(supports-color@8.1.1)
       '@opentelemetry/sdk-node':
         specifier: 'catalog:'
         version: 0.301.2(@opentelemetry/api@1.10.0)(supports-color@8.1.1)
@@ -1064,6 +1070,9 @@ importers:
       '@opentelemetry/auto-instrumentations-node':
         specifier: 'catalog:'
         version: 0.83.1(@opentelemetry/api@1.10.0)(@opentelemetry/core@3.1.1(@opentelemetry/api@1.10.0))(supports-color@8.1.1)
+      '@opentelemetry/instrumentation':
+        specifier: 'catalog:'
+        version: 0.301.2(@opentelemetry/api@1.10.0)(supports-color@8.1.1)
       '@opentelemetry/sdk-node':
         specifier: 'catalog:'
         version: 0.301.2(@opentelemetry/api@1.10.0)(supports-color@8.1.1)
@@ -1224,6 +1233,9 @@ importers:
       '@opentelemetry/auto-instrumentations-node':
         specifier: 'catalog:'
         version: 0.83.1(@opentelemetry/api@1.10.0)(@opentelemetry/core@3.1.1(@opentelemetry/api@1.10.0))(supports-color@8.1.1)
+      '@opentelemetry/instrumentation':
+        specifier: 'catalog:'
+        version: 0.301.2(@opentelemetry/api@1.10.0)(supports-color@8.1.1)
       '@opentelemetry/sdk-node':
         specifier: 'catalog:'
         version: 0.301.2(@opentelemetry/api@1.10.0)(supports-color@8.1.1)

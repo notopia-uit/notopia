@@ -88,8 +88,8 @@ Extension hooks run descending priority, not array order:
 
 `@notopia-uit/lib-server/locks` provides `LocksSetupModule.forRoot({ redisUrl?, ttl? })`.
 Without `redisUrl`, uses in-memory store (single instance only, logs warning, intended even in production, see `packages/lib-server/AGENTS.md`); with URL uses `RedisLockStore`. Lock
-Redis must use `noeviction` and persistence; app must call
-`app.enableShutdownHooks()`. `redis.url` (`NOTOPIA_DOCUMENT_REDIS_URL`) picks lock store;
+Redis must use `noeviction` and persistence. The app calls `app.close()` before
+flushing telemetry. `redis.url` (`NOTOPIA_DOCUMENT_REDIS_URL`) picks lock store;
 `scaling.enabled` (`NOTOPIA_DOCUMENT_SCALING_ENABLED`, requires URL) only adds
 `@hocuspocus/extension-redis`. Its clients come from app's ioredis via `createClient` (extension's
 own ioredis 5.6.1 parses URLs with deprecated `url.parse()`). Local compose Redis:
@@ -128,7 +128,8 @@ DELETE FROM revisions WHERE "deletedAt" IS NOT NULL;
 
 No sync or migrate on startup (`synchronize: false`). Schema changes via TypeORM
 CLI: `nx run document:db:{sync,generate,create,migrate,revert,status}` (see `package.json`).
-`db:sync` dev only, destructive; production runs `dist/migrate.cjs` before starting
+`db:sync` dev only, destructive; production runs `dist/migrate.mjs` with the OpenTelemetry
+loader and `telemetry.mjs` preload before starting
 service. Initial migration targets empty database; existing schemas need carefully
 verified baseline before recording it as applied. `just fixtures-document` runs `db:sync` first.
 Health endpoints: `/document/health/live`, `/document/health/ready`, and

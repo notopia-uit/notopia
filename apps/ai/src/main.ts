@@ -1,6 +1,4 @@
 // oxfmt-ignore
-import './otel';
-// oxfmt-ignore
 import 'reflect-metadata';
 
 import { ConfigService } from '@nestjs/config';
@@ -13,12 +11,39 @@ import { AiExceptionFilter } from './common/ai-error';
 import { AppConfig } from './config';
 import { APP_CONFIG } from './config.factory';
 import { getKafkaConfig } from './kafka.config';
+import { otelSdk } from './otel';
+
+let app: NestExpressApplication | undefined;
+let shutdown: Promise<void> | undefined;
+
+function close() {
+  shutdown ??= (async () => {
+    try {
+      await app?.close();
+    } catch (error) {
+      console.error('Application shutdown failed', error);
+      process.exitCode = 1;
+    } finally {
+      try {
+        await otelSdk.shutdown();
+      } catch (error) {
+        console.error('Telemetry shutdown failed', error);
+        process.exitCode = 1;
+      }
+    }
+  })();
+  return shutdown;
+}
 
 async function bootstrap() {
-  const app = await NestFactory.create<NestExpressApplication>(AppModule, {
+  app = await NestFactory.create<NestExpressApplication>(AppModule, {
     bufferLogs: true,
     bodyParser: false,
+    abortOnError: false,
   });
+  const onSignal = () => void close();
+  process.on('SIGINT', onSignal);
+  process.on('SIGTERM', onSignal);
   const logger = app.get(Logger);
   const configService = app.get(ConfigService);
   app.connectMicroservice({
@@ -33,17 +58,12 @@ async function bootstrap() {
     throw new Error('APP_CONFIG not found');
   }
   const port = appConfig.port;
-  app.enableShutdownHooks();
   await app.startAllMicroservices();
   await app.listen(port);
-
-  if (module.hot) {
-    module.hot.accept();
-    module.hot.dispose(() => app.close());
-  }
 }
 
-bootstrap().catch((err) => {
+bootstrap().catch(async (err) => {
   console.error('Failed to start application', err);
+  await close();
   process.exit(1);
 });

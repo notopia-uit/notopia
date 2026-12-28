@@ -45,6 +45,10 @@
       "dependsOn": ["build"],
       "options": {
         "buildTarget": "search-worker:build:development",
+        "runtimeArgs": [
+          "--experimental-loader=./apps/search-worker/node_modules/@opentelemetry/instrumentation/hook.mjs",
+          "--import=./apps/search-worker/dist/telemetry.mjs"
+        ],
         "inspect": false,
         "watch": false
       },
@@ -60,6 +64,10 @@
       "dependsOn": ["build"],
       "options": {
         "buildTarget": "search-worker:build:development",
+        "runtimeArgs": [
+          "--experimental-loader=./apps/search-worker/node_modules/@opentelemetry/instrumentation/hook.mjs",
+          "--import=./apps/search-worker/dist/telemetry.mjs"
+        ],
         "inspect": "inspect-brk",
         "port": 9223,
         "watch": true

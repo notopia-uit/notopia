@@ -1,6 +1,4 @@
 // oxfmt-ignore
-import './otel';
-// oxfmt-ignore
 import 'reflect-metadata';
 
 import { Module, OnModuleInit } from '@nestjs/common';

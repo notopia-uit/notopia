@@ -47,6 +47,10 @@
       "dependsOn": ["build"],
       "options": {
         "buildTarget": "document:build:development",
+        "runtimeArgs": [
+          "--experimental-loader=./apps/document/node_modules/@opentelemetry/instrumentation/hook.mjs",
+          "--import=./apps/document/dist/telemetry.mjs"
+        ],
         "inspect": false,
         "watch": false
       },
@@ -62,6 +66,10 @@
       "dependsOn": ["build"],
       "options": {
         "buildTarget": "document:build:development",
+        "runtimeArgs": [
+          "--experimental-loader=./apps/document/node_modules/@opentelemetry/instrumentation/hook.mjs",
+          "--import=./apps/document/dist/telemetry.mjs"
+        ],
         "inspect": "inspect-brk",
         "port": 9222,
         "watch": true
