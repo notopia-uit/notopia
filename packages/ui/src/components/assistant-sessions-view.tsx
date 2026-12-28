@@ -51,6 +51,7 @@ export interface AssistantSessionsViewProps {
   documentWsUrl: string;
   initialSessionId?: string;
   onSessionChange?: (sessionId?: string) => void;
+  onTitleChange?: (title?: string) => void;
   onNavigationGuardChange?: (guard: AssistantNavigationGuard | null) => void;
 }
 
@@ -153,6 +154,7 @@ function SessionWorkspace({
   documentWsUrl,
   initialSessionId,
   onSessionChange,
+  onTitleChange,
   onNavigationGuardChange,
 }: AssistantSessionsViewProps & { api: string }) {
   const [selected, setSelected] = useState(initialSessionId);
@@ -182,6 +184,9 @@ function SessionWorkspace({
   const { refresh } = queries;
   const accessLost = !queries.enabled || assistantAccessLost(local.error);
   const session = queries.detail.data;
+  useEffect(() => {
+    onTitleChange?.(session && session.id === selected ? session.title : undefined);
+  }, [onTitleChange, selected, session?.id, session?.title]);
   const conversationError = [queries.detail, queries.history].find(
     (query) => query.error && (!query.data || assistantAccessLost(query.error))
   )?.error;

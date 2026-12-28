@@ -42,6 +42,7 @@ export default async function AssistantLayout({
       <AssistantBoundary
         key={workspaceId}
         workspaceId={workspaceId}
+        workspaceName={membership.workspace.name}
         userId={userId}
         capabilities={assistantCapabilities(membership.role)}
         apiUrl={apiUrl}

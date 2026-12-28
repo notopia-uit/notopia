@@ -5,7 +5,10 @@ import Link from 'next/link';
 
 import { PricingCatalog } from './pricing-catalog';
 
-export const metadata = { title: 'Pricing | Notopia' };
+export const metadata = {
+  title: 'Pricing',
+  description: 'Compare workspace prices, collaboration limits, and AI allowance.',
+};
 
 export default function PricingPage() {
   return (

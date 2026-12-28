@@ -55,3 +55,4 @@ export default async function WorkspacePage({
     </HydrationBoundary>
   );
 }
+export const metadata = { title: 'Workspaces' };

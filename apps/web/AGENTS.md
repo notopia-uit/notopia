@@ -8,6 +8,14 @@ Notopia session before navigating to `/api/auth/logout` for Authentik sign-out.
 The public `/pricing` page compares prices and workspace limits from `/billing/plans`.
 Workspace owners manage purchases in workspace billing settings.
 
+## Page metadata
+
+The root layout provides the Notopia title template and default description. Public
+pages have content-specific descriptions; sign-in and workspace routes are noindex.
+Workspace titles include the workspace name when available. Note and assistant titles
+also follow client-side renames and conversation changes, with generic fallbacks when
+names cannot be loaded.
+
 ## Shared assistant routes
 
 - `/workspace/[workspaceId]/assistant` discovers shared conversations;

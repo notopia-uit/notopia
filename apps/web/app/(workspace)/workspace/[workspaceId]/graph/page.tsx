@@ -35,3 +35,4 @@ export default async function GraphPage({ params }: { params: Promise<{ workspac
     </div>
   );
 }
+export const metadata = { title: 'Graph' };

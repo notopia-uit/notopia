@@ -34,3 +34,4 @@ export default async function WorkspaceTrashSettingsPage({
     </HydrationBoundary>
   );
 }
+export const metadata = { title: 'Recycle Bin' };

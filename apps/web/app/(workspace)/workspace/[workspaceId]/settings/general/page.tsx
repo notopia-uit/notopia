@@ -26,3 +26,4 @@ export default async function WorkspaceGeneralSettingsPage({
     </HydrationBoundary>
   );
 }
+export const metadata = { title: 'General' };

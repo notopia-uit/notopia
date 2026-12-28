@@ -11,3 +11,13 @@ export default async function AssistantSessionPage({
   // The persistent layout loads authorized history directly from the AI service.
   return null;
 }
+import { conversationName } from '@lib/page-metadata';
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ workspaceId: string; sessionId: string }>;
+}) {
+  const { workspaceId, sessionId } = await params;
+  return { title: (await conversationName(workspaceId, sessionId)) || 'Workspace assistant' };
+}

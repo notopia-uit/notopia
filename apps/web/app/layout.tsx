@@ -5,11 +5,17 @@ import { ApiProvider } from '@notopia-uit/ui/components/token-provider';
 
 import './globals.css';
 import { cn } from '@notopia-uit/ui/lib/shadcn/utils';
+import type { Metadata } from 'next';
 import { Inter as FontSans } from 'next/font/google';
 import localFont from 'next/font/local';
 import { connection } from 'next/server';
 
 import { EnvInit } from './env-init';
+
+export const metadata: Metadata = {
+  title: { default: 'Notopia', template: '%s | Notopia' },
+  description: 'Connect ideas and collaborate on your knowledge in Notopia.',
+};
 
 const fontSans = FontSans({
   subsets: ['latin'],

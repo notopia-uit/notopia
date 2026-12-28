@@ -1,6 +1,7 @@
 import { getApiUrl } from '@lib/api-url';
 import { gatewayUserId } from '@lib/gateway-user-id';
 import { fetchAccessTokenServerSide } from '@lib/get-access-token';
+import { workspaceName } from '@lib/page-metadata';
 import { workspaceResumeCookieName } from '@lib/workspace-landing';
 import { getMyWorkspacesOptions, getWorkspaceTreeOptions } from '@notopia-uit/api-gen/index';
 import { AiProvider } from '@notopia-uit/ui/contexts/ai-context';
@@ -18,6 +19,17 @@ import { WorkspaceSideBarWrapper } from './workspace-sidebar-wrapper';
 interface WorkspaceLayoutProps {
   children: React.ReactNode;
   params: Promise<{ workspaceId: string }>;
+}
+
+export async function generateMetadata({ params }: WorkspaceLayoutProps) {
+  const { workspaceId } = await params;
+  const name = await workspaceName(workspaceId);
+  return {
+    title: {
+      default: name ? `${name} | Notopia` : 'Workspace | Notopia',
+      template: name ? `%s — ${name} | Notopia` : '%s | Notopia',
+    },
+  };
 }
 
 export default async function WorkspaceLayout({ children, params }: WorkspaceLayoutProps) {

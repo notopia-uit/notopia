@@ -1,6 +1,7 @@
 'use client';
 
 import { assistantHref, assistantRoute } from '@lib/assistant-route';
+import { documentTitle } from '@lib/document-title';
 import {
   AssistantSessionsView,
   type AssistantNavigationGuard,
@@ -18,12 +19,14 @@ export function AssistantBoundary({
   capabilities,
   apiUrl,
   documentWsUrl,
+  workspaceName,
 }: {
   workspaceId: string;
   userId: string;
   capabilities: AssistantCapabilities;
   apiUrl: string;
   documentWsUrl: string;
+  workspaceName?: string;
 }) {
   const pathname = usePathname();
   const route = assistantRoute(pathname, workspaceId);
@@ -45,6 +48,12 @@ export function AssistantBoundary({
     },
     [workspaceId]
   );
+  const titleChanged = useCallback(
+    (title?: string) => {
+      document.title = documentTitle(title, 'Workspace assistant', workspaceName);
+    },
+    [workspaceName]
+  );
   useEffect(() => {
     if (route.valid && route.sessionId !== selected.current) {
       selected.current = route.sessionId;
@@ -61,6 +70,7 @@ export function AssistantBoundary({
           capabilities={capabilities}
           initialSessionId={route.sessionId}
           onSessionChange={changed}
+          onTitleChange={titleChanged}
           onNavigationGuardChange={bind}
           apiUrl={apiUrl}
           documentWsUrl={documentWsUrl}

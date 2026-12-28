@@ -23,3 +23,8 @@ export default async function SignInPage({
     </div>
   );
 }
+export const metadata = {
+  title: 'Sign in',
+  description: 'Sign in to Notopia.',
+  robots: { index: false, follow: false },
+};

@@ -8,3 +8,4 @@ export default async function MembersPage({
   const { workspaceId } = await params;
   return <MembersBoundary workspaceId={workspaceId} />;
 }
+export const metadata = { title: 'Members' };

@@ -16,3 +16,4 @@ export default async function BillingPage({
       : null;
   return <BillingBoundary workspaceId={workspaceId} returnType={returnType} />;
 }
+export const metadata = { title: 'Plans & billing' };
