@@ -15,11 +15,6 @@ import { formatMoney } from '@notopia-uit/ui/lib/billing';
 import { cn } from '@notopia-uit/ui/lib/shadcn/utils';
 
 const tiers = ['free', 'plus', 'pro'] as const;
-const tierColors = {
-  free: 'bg-slate-500 dark:bg-slate-400',
-  plus: 'bg-sky-600 dark:bg-sky-400',
-  pro: 'bg-amber-600 dark:bg-amber-400',
-};
 
 const priceLabels = { month: 'Monthly', year: 'Yearly', lifetime: 'One-time' };
 const intervals = ['month', 'year', 'lifetime'] as const;
@@ -44,11 +39,7 @@ function PlanPriceCard({ plan }: { plan: BillingPlan }) {
   );
 
   return (
-    <Card className="relative min-w-0 overflow-hidden">
-      <div
-        aria-hidden="true"
-        className={cn('absolute inset-x-0 top-0 h-1', tierColors[plan.tier])}
-      />
+    <Card className={cn('min-w-0', plan.tier === 'pro' && 'bg-primary/5 ring-primary/40')}>
       <CardHeader>
         <h2 className="text-xl font-semibold capitalize">{plan.tier}</h2>
       </CardHeader>
@@ -63,7 +54,7 @@ function PlanPriceCard({ plan }: { plan: BillingPlan }) {
                 className="flex flex-wrap items-baseline justify-between gap-x-3 py-2.5 first:pt-0 last:pb-0"
               >
                 <dt className="text-muted-foreground text-sm">{priceLabels[price.interval]}</dt>
-                <dd className="text-lg font-semibold tabular-nums">
+                <dd className="text-lg font-semibold tracking-tight tabular-nums">
                   {formatMoney(price.amount, price.currency)}
                 </dd>
               </div>
@@ -94,14 +85,12 @@ function PlanLimitsTable({ plans }: { plans: BillingPlan[] }) {
                 Per workspace
               </TableHead>
               {plans.map(({ tier }) => (
-                <TableHead key={tier} scope="col" className="px-1.5 py-3 sm:px-5">
-                  <span className="inline-flex items-center gap-1.5 capitalize">
-                    <span
-                      aria-hidden="true"
-                      className={cn('size-2 rounded-full', tierColors[tier])}
-                    />
-                    {tier}
-                  </span>
+                <TableHead
+                  key={tier}
+                  scope="col"
+                  className="px-1.5 py-3 font-semibold capitalize sm:px-5"
+                >
+                  {tier}
                 </TableHead>
               ))}
             </TableRow>
@@ -134,7 +123,7 @@ function PlanLimitsTable({ plans }: { plans: BillingPlan[] }) {
                               className="bg-muted mt-1.5 h-1.5 overflow-hidden rounded-full"
                             >
                               <div
-                                className={cn('h-full rounded-full', tierColors[tier])}
+                                className="bg-primary h-full rounded-full"
                                 style={{ width: `${max ? (Number(value) / max) * 100 : 0}%` }}
                               />
                             </div>
@@ -182,16 +171,18 @@ export function PricingCatalog() {
 
   if (!plans.length) {
     return (
-      <div className="border-border bg-card space-y-4 rounded-xl border p-6">
-        <output className="text-muted-foreground block">
-          {catalog.isFetching ? 'Loading plans…' : 'Pricing is currently unavailable.'}
-        </output>
-        {!catalog.isFetching && (
-          <Button variant="outline" onClick={() => void catalog.refetch()}>
-            Try again
-          </Button>
-        )}
-      </div>
+      <Card>
+        <CardContent className="space-y-4">
+          <output className="text-muted-foreground block">
+            {catalog.isFetching ? 'Loading plans…' : 'Pricing is currently unavailable.'}
+          </output>
+          {!catalog.isFetching && (
+            <Button variant="outline" onClick={() => void catalog.refetch()}>
+              Try again
+            </Button>
+          )}
+        </CardContent>
+      </Card>
     );
   }
 
