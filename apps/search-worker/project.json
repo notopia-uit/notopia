@@ -46,7 +46,7 @@
       "options": {
         "buildTarget": "search-worker:build:development",
         "runtimeArgs": [
-          "--experimental-loader=./apps/search-worker/node_modules/@opentelemetry/instrumentation/hook.mjs",
+          "--import=./apps/search-worker/dist/instrumentation.mjs",
           "--import=./apps/search-worker/dist/telemetry.mjs"
         ],
         "inspect": false,
@@ -65,7 +65,7 @@
       "options": {
         "buildTarget": "search-worker:build:development",
         "runtimeArgs": [
-          "--experimental-loader=./apps/search-worker/node_modules/@opentelemetry/instrumentation/hook.mjs",
+          "--import=./apps/search-worker/dist/instrumentation.mjs",
           "--import=./apps/search-worker/dist/telemetry.mjs"
         ],
         "inspect": "inspect-brk",

@@ -128,9 +128,8 @@ DELETE FROM revisions WHERE "deletedAt" IS NOT NULL;
 
 No sync or migrate on startup (`synchronize: false`). Schema changes via TypeORM
 CLI: `nx run document:db:{sync,generate,create,migrate,revert,status}` (see `package.json`).
-`db:sync` dev only, destructive; production runs `dist/migrate.mjs` with the OpenTelemetry
-loader and `telemetry.mjs` preload before starting
-service. Initial migration targets empty database; existing schemas need carefully
+`db:sync` dev only, destructive; production runs `dist/migrate.mjs` with the
+`instrumentation.mjs` hook and `telemetry.mjs` preload before starting service. Initial migration targets empty database; existing schemas need carefully
 verified baseline before recording it as applied. `just fixtures-document` runs `db:sync` first.
 Health endpoints: `/document/health/live`, `/document/health/ready`, and
 `/document/health/startup` on main port.

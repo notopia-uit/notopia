@@ -5,7 +5,7 @@ import { test } from 'node:test';
 import { parseAllDocuments } from 'yaml';
 
 const telemetryFlags = [
-  '--experimental-loader=@opentelemetry/instrumentation/hook.mjs',
+  '--import=./instrumentation.mjs',
   '--import=./telemetry.mjs',
 ];
 

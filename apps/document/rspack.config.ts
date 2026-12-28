@@ -164,6 +164,7 @@ const config: Configuration = {
     main: './src/main.ts',
     migrate: './src/migrate.ts',
     telemetry: { import: './src/otel.ts', library: { type: 'module' } },
+    instrumentation: { import: './src/instrumentation.ts', library: { type: 'module' } },
   },
   output: {
     module: true,
