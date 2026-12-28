@@ -5,7 +5,7 @@ authorship:
 
 # NestJS 12 and Native ESM Migration Plan
 
-**Research snapshot: 2026-11-21. Status: preparation, not an implemented migration.**
+**Research snapshot: 2026-11-21. Status: Stage A framework upgrade implemented 2026-12-28; Stage B native ESM migration not started.**
 
 **Goal:** Manually upgrade NestJS after a compatible stable Nx release, then migrate document, AI,
 and search-worker to native ESM without losing required telemetry or breaking deployment entrypoints.
@@ -497,6 +497,27 @@ in the selected Nx release before relying on a run-many summary.
 This preparation verifies repository/source facts, published package metadata, and the cited CI
 diagnostic. It does **not** claim a Nest 12/BlockNote 0.57/ESM image has been built or runtime-tested.
 At execution time, update this plan with the selected Nx release and actual probe results.
+
+## 10. Stage A execution record (2026-12-28)
+
+- The Nx release gate is satisfied by stable **Nx 24.2.1**; `@nx/nest@24.2.1` accepts
+  `@nestjs/common` and `@nestjs/core` `>=10.0.0 <13.0.0`.
+- Upgraded the catalog to the current compatible releases: core family
+  (`common`, `core`, `microservices`, `platform-express`, `platform-socket.io`, `platform-ws`,
+  `websockets`, `testing`) `^12.7.6`, `@nestjs/schematics` `^12.1.0`, `@nestjs/config` `^12.1.2`,
+  `@nestjs/typeorm` `^12.0.4`, and `@nestjs/terminus` `^12.2.1`. Kept `@nestjs/schedule` `12.0.5`,
+  `@nestjs/locks` `0.0.6`, the TypeScript 6 alias, `nestjs-pino`, and `nestjs-otel`.
+- Made the existing TypeORM resolution explicit as `^1.1.4` and upgraded `typeorm-extension` to
+  `^4.10.0`, whose peer requires TypeORM `^1.1.4`.
+- Changed only the `apps/search-worker/src/readiness.spec.ts` Kafka mock from `mockReturnValue` to
+  `mockResolvedValue`; no other source changes were required.
+- Verified locally: `pnpm install --frozen-lockfile`; typecheck, tests, and lint for `document`, `ai`,
+  `search-worker`, and shared packages; `nx gen api` produced no diffs; production builds for all
+  three services; `docker:build` for all three services; and chart lint/tests for `document-chart`,
+  `ai-chart`, and `search-worker-chart`.
+- Not verified in this pass: live runtime workflows, startup/shutdown probes, and baseline telemetry
+  collection against real dependencies and a collector. The built images were not run against live
+  infrastructure. Stage B remains pending.
 
 ## References
 

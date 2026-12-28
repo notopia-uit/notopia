@@ -62,7 +62,7 @@ it('serves liveness while Kafka retries, then tracks consumer failure and recove
     { client: { brokers: ['localhost:9092'] }, consumer: { groupId: 'test' } },
     state
   );
-  vi.spyOn(server, 'createClient').mockReturnValue({
+  vi.spyOn(server, 'createClient').mockResolvedValue({
     consumer: () => consumer,
     producer: () => producer,
   });
