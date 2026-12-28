@@ -1,11 +1,12 @@
 {
   "$schema": "./node_modules/nx/schemas/nx-schema.json",
   "namedInputs": {
-    "oapiCodegenVersion": [
-      {
-        "runtime": "oapi-codegen --version"
-      }
+    "mise": [
+      "{workspaceRoot}/mise.toml",
+      "{workspaceRoot}/mise.dev.toml",
+      "{workspaceRoot}/mise.ci.toml"
     ],
+    "oapiCodegenVersion": ["mise"],
     "openapiFiles": [
       "{projectRoot}/**/*.md",
       "{projectRoot}/**/*.yaml",
@@ -23,61 +24,23 @@
       "!{workspaceRoot}/pkg/**/*_test.{go}"
     ],
     "goFiles": ["{workspaceRoot}/go.mod", "{workspaceRoot}/go.sum", "{projectRoot}/**/*.go"],
-    "goLint": [
-      "{workspaceRoot}/.golangci.yaml",
-      {
-        "runtime": "golangci-lint --version"
-      }
-    ],
+    "goLint": ["{workspaceRoot}/.golangci.yaml", "mise"],
     "protoFiles": [
       "{projectRoot}/**/*.proto",
       "{workspaceRoot}/buf.gen.yaml",
       "{workspaceRoot}/buf.mock.yaml",
       "{workspaceRoot}/buf.yaml"
     ],
-    "bufVersion": [
-      {
-        "runtime": "buf --version"
-      },
-      {
-        "runtime": "protoc-gen-go --version"
-      },
-      {
-        "runtime": "protoc-gen-go-grpc --version"
-      },
-      {
-        "runtime": "protoc-gen-doc --version"
-      },
-      {
-        "runtime": "mise current npm:ts-proto"
-      }
-    ],
-    "sqlcVersion": [
-      {
-        "runtime": "sqlc version"
-      }
-    ],
-    "mockeryVersion": [
-      {
-        "runtime": "mockery version"
-      }
-    ],
-    "goVersion": [
-      {
-        "runtime": "go version"
-      }
-    ],
+    "bufVersion": ["mise"],
+    "sqlcVersion": ["mise"],
+    "mockeryVersion": ["mise"],
+    "goVersion": ["mise"],
     "chart": [
       "{projectRoot}/**/*",
       { "externalDependencies": ["node-test-junit-reporter"] },
       "{workspaceRoot}/deploy/k8s/charts/notopia-common-chart/**/*",
       "{workspaceRoot}/deploy/k8s/charts/notopia-common-chart/.helmignore",
-      {
-        "runtime": "helm version --short"
-      },
-      {
-        "runtime": "helm plugin list"
-      }
+      "mise"
     ],
     "chartSchema": [
       "{projectRoot}/Chart.yaml",

@@ -9,10 +9,7 @@
         "default",
         "{projectRoot}/workflows/**/*.yaml",
         "{projectRoot}/actions/**/*.yaml",
-        "{workspaceRoot}/mise.toml",
-        "{workspaceRoot}/mise.ci.toml",
-        { "runtime": "actionlint -version" },
-        { "runtime": "shellcheck --version" }
+        "mise"
       ],
       "options": {
         "command": "actionlint"
