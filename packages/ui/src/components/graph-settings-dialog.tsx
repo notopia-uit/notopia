@@ -2,7 +2,7 @@
 
 import { UNLIMITED_GRAPH_DEPTH, type D3Config } from '@notopia-uit/ui/graph-view/graph-settings';
 import { ChevronDown, X } from 'lucide-react';
-import { useEffect, useRef, useState } from 'react';
+import { useRef, useState } from 'react';
 
 import { Button } from './shadcn/button';
 import { Checkbox } from './shadcn/checkbox';
@@ -31,50 +31,20 @@ export function GraphSettingsDialog({
   onOrphansOnlyChange: onOrphansChange,
 }: GraphSettingsDialogProps) {
   const [isCollapsed, setIsCollapsed] = useState(false);
-  const [localSettings, setLocalSettings] = useState<Partial<D3Config>>(currentSettings);
-
-  const debounceTimerRef = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
-  const pendingChangesRef = useRef<Partial<D3Config>>({});
-  const latestParentSettingsRef = useRef<Partial<D3Config>>(currentSettings);
-  const onSettingsChangeRef = useRef(onSettingsChange);
-
-  latestParentSettingsRef.current = currentSettings;
-  onSettingsChangeRef.current = onSettingsChange;
-
-  useEffect(() => {
-    setLocalSettings(currentSettings);
-  }, [currentSettings]);
-
-  useEffect(() => {
-    return () => {
-      if (debounceTimerRef.current) {
-        clearTimeout(debounceTimerRef.current);
-      }
-    };
-  }, []);
+  const localSettings = currentSettings;
+  const latestSettingsRef = useRef(currentSettings);
+  latestSettingsRef.current = currentSettings;
 
   const handleNumericChange = (key: keyof D3Config, value: number) => {
-    setLocalSettings((prev) => ({ ...prev, [key]: value }));
-    (pendingChangesRef.current as Record<string, unknown>)[key] = value;
-
-    if (debounceTimerRef.current) {
-      clearTimeout(debounceTimerRef.current);
-    }
-    debounceTimerRef.current = setTimeout(() => {
-      const changes = { ...pendingChangesRef.current };
-      pendingChangesRef.current = {};
-      onSettingsChangeRef.current({
-        ...latestParentSettingsRef.current,
-        ...changes,
-      });
-    }, 200);
+    const next = { ...latestSettingsRef.current, [key]: value };
+    latestSettingsRef.current = next;
+    onSettingsChange(next);
   };
 
   const handleBooleanChange = (key: keyof D3Config, value: boolean) => {
-    onSettingsChangeRef.current({
-      ...latestParentSettingsRef.current,
-      [key]: value,
-    });
+    const next = { ...latestSettingsRef.current, [key]: value };
+    latestSettingsRef.current = next;
+    onSettingsChange(next);
   };
 
   if (!isOpen) return null;

@@ -44,6 +44,15 @@ export default function Graph({
   onNodeClick,
 }: GraphProps) {
   const graphRef = useRef<HTMLDivElement>(null);
+  const settingsRef = useRef(settings);
+  const dataRef = useRef(data);
+  const onNodeClickRef = useRef(onNodeClick);
+  const updateSettingsRef = useRef<
+    ((settings: Partial<D3Config>, data: GraphData) => void) | undefined
+  >(undefined);
+  settingsRef.current = settings;
+  dataRef.current = data;
+  onNodeClickRef.current = onNodeClick;
   const [is3D, setIs3D] = useState(false);
   const { resolvedTheme } = useTheme();
 
@@ -55,14 +64,31 @@ export default function Graph({
     renderGraph(
       graph,
       currentSlug,
-      data,
-      { is3D, signal: controller.signal, onNodeClick },
-      settings
-    ).catch((error) => {
-      if (!controller.signal.aborted) console.error('Unable to render the graph', error);
-    });
-    return () => controller.abort();
-  }, [data, currentSlug, settings, onNodeClick, resolvedTheme, is3D]);
+      dataRef.current,
+      {
+        is3D,
+        signal: controller.signal,
+        onNodeClick: (nodeId, nodeType) => onNodeClickRef.current?.(nodeId, nodeType),
+      },
+      settingsRef.current
+    )
+      .then((update) => {
+        if (controller.signal.aborted || !update) return;
+        updateSettingsRef.current = update;
+        update(settingsRef.current ?? {}, dataRef.current);
+      })
+      .catch((error) => {
+        if (!controller.signal.aborted) console.error('Unable to render the graph', error);
+      });
+    return () => {
+      updateSettingsRef.current = undefined;
+      controller.abort();
+    };
+  }, [currentSlug, resolvedTheme, is3D]);
+
+  useEffect(() => {
+    updateSettingsRef.current?.(settings ?? {}, data);
+  }, [settings, data]);
 
   return (
     <div className={`${styles.graph} ${className} size-full`}>

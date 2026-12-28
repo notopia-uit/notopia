@@ -8,6 +8,7 @@ import Graph, {
   type GraphLink,
   type GraphNode,
 } from '@notopia-uit/ui/graph-view/graph';
+import { isTransientGraphError } from '@notopia-uit/ui/graph-view/graph-refresh-error';
 import {
   defaultWorkspaceGraphSettings,
   type D3Config,
@@ -15,9 +16,7 @@ import {
 import { QueryErrorFallback } from '@notopia-uit/ui/hooks/query-error-fallback';
 import { useQueryErrorHandler } from '@notopia-uit/ui/hooks/use-query-error-handler';
 import { useQuery } from '@tanstack/react-query';
-import { useState } from 'react';
-
-import { planRestriction } from '../lib/plan-access';
+import { useRef, useState } from 'react';
 
 export function mapDtoNoteData(dto: NoteGraph): GraphData {
   return {
@@ -41,30 +40,56 @@ export default function GraphView({ workspaceId }: { workspaceId: string }) {
     defaultWorkspaceGraphSettings
   );
   const [showOrphansOnly, setShowOrphansOnly] = useState(false);
+  const lastGraph = useRef<{ workspaceId: string; data: GraphData } | undefined>(undefined);
+  const blocked = useRef<{ workspaceId: string; dataUpdatedAt: number } | undefined>(undefined);
 
   const {
-    data: graphData = { nodes: [], links: [] },
+    data,
     isError,
     error,
     isPending,
+    isSuccess,
+    isFetching,
+    isPlaceholderData,
+    dataUpdatedAt,
   } = useQuery({
     ...getWorkspaceGraphOptions({
       path: { workspaceId: workspaceId },
       query: { includeOrphans: showOrphansOnly },
     }),
+    placeholderData: (previous, query) =>
+      query?.queryKey[0].path?.workspaceId === workspaceId ? previous : undefined,
     select: (dto: NoteGraph) => mapDtoNoteData(dto),
-    retry: (count, error) => !planRestriction(error) && count < 3,
+    retry: (count, error) => isTransientGraphError(error) && count < 3,
   });
+  if (blocked.current?.workspaceId !== workspaceId) blocked.current = undefined;
+  if (isError && !isTransientGraphError(error)) {
+    blocked.current ??= { workspaceId, dataUpdatedAt };
+    lastGraph.current = undefined;
+  } else if (
+    blocked.current &&
+    isSuccess &&
+    !isFetching &&
+    !isPlaceholderData &&
+    dataUpdatedAt > blocked.current.dataUpdatedAt
+  ) {
+    blocked.current = undefined;
+  }
+  if (data && !blocked.current) lastGraph.current = { workspaceId, data };
+  const graphData = blocked.current
+    ? undefined
+    : (data ??
+      (lastGraph.current?.workspaceId === workspaceId ? lastGraph.current.data : undefined));
 
   const handleSettingsChange = (settings: Partial<D3Config>) => {
     setGraphSettings(settings);
   };
 
-  if (isPending) {
+  if ((isPending || (blocked.current && isFetching)) && !graphData) {
     return <Spinner />;
   }
 
-  if (isError) {
+  if (isError && !graphData) {
     return (
       <div className="flex h-100 items-center justify-center">
         <QueryErrorFallback
@@ -77,10 +102,22 @@ export default function GraphView({ workspaceId }: { workspaceId: string }) {
       </div>
     );
   }
+  if (!graphData) return <Spinner />;
 
   return (
     <div className="relative size-full">
       <Graph data={graphData} settings={graphSettings} />
+      {isError && (
+        <div className="bg-background/95 absolute bottom-4 left-4 z-20 rounded-lg border p-4 shadow-lg">
+          <QueryErrorFallback
+            error={error}
+            workspaceId={workspaceId}
+            onRetry={retry}
+            title="Failed to Update Graph"
+            description="The previous graph is still shown. Please try again."
+          />
+        </div>
+      )}
       <GraphSettingsDialog
         isOpen={showSettings}
         onOpenChange={setShowSettings}

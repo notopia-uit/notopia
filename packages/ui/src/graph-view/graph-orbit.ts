@@ -28,7 +28,7 @@ export function createOrbitProjection(yaw: number, pitch: number, distance: numb
 
 export function createGraphOrbit(
   canvas: HTMLCanvasElement,
-  draggable: boolean,
+  draggable: () => boolean,
   motionPreference: MediaQueryList,
   signal: AbortSignal
 ) {
@@ -45,67 +45,61 @@ export function createGraphOrbit(
     targetPitch = Math.max(-1.25, Math.min(1.25, targetPitch + dy * 0.007));
   }
 
-  canvas.style.touchAction = draggable ? 'none' : 'auto';
-  canvas.style.cursor = draggable ? 'grab' : '';
+  canvas.addEventListener(
+    'pointerdown',
+    (event) => {
+      if (!draggable() || !event.isPrimary || event.button !== 0) return;
+      moved = false;
+      pointer = { id: event.pointerId, x: event.clientX, y: event.clientY };
+      canvas.setPointerCapture(event.pointerId);
+    },
+    { signal }
+  );
 
-  if (draggable) {
-    canvas.addEventListener(
-      'pointerdown',
-      (event) => {
-        if (!event.isPrimary || event.button !== 0) return;
-        moved = false;
-        pointer = { id: event.pointerId, x: event.clientX, y: event.clientY };
-        canvas.setPointerCapture(event.pointerId);
-      },
-      { signal }
-    );
+  canvas.addEventListener(
+    'pointermove',
+    (event) => {
+      if (!draggable() || !pointer || event.pointerId !== pointer.id) return;
+      const dx = event.clientX - pointer.x;
+      const dy = event.clientY - pointer.y;
+      if (!moved && Math.hypot(dx, dy) < 4) return;
+      moved = true;
+      canvas.style.cursor = 'grabbing';
+      pointer.x = event.clientX;
+      pointer.y = event.clientY;
+      orbit(dx, dy);
+    },
+    { signal }
+  );
 
-    canvas.addEventListener(
-      'pointermove',
-      (event) => {
-        if (!pointer || event.pointerId !== pointer.id) return;
-        const dx = event.clientX - pointer.x;
-        const dy = event.clientY - pointer.y;
-        if (!moved && Math.hypot(dx, dy) < 4) return;
-        moved = true;
-        canvas.style.cursor = 'grabbing';
-        pointer.x = event.clientX;
-        pointer.y = event.clientY;
-        orbit(dx, dy);
-      },
-      { signal }
-    );
+  canvas.addEventListener(
+    'lostpointercapture',
+    (event) => {
+      if (event.pointerId !== pointer?.id) return;
+      pointer = undefined;
+      canvas.style.cursor = 'grab';
+    },
+    { signal }
+  );
 
-    canvas.addEventListener(
-      'lostpointercapture',
-      (event) => {
-        if (event.pointerId !== pointer?.id) return;
-        pointer = undefined;
-        canvas.style.cursor = 'grab';
-      },
-      { signal }
-    );
-
-    const directions = new Map([
-      ['ArrowLeft', [-28, 0]],
-      ['ArrowRight', [28, 0]],
-      ['ArrowUp', [0, -28]],
-      ['ArrowDown', [0, 28]],
-    ]);
-    canvas.addEventListener(
-      'keydown',
-      (event) => {
-        const direction = directions.get(event.key);
-        if (!direction) return;
-        event.preventDefault();
-        orbit(direction[0], direction[1]);
-      },
-      { signal }
-    );
-  }
-
+  const directions = new Map([
+    ['ArrowLeft', [-28, 0]],
+    ['ArrowRight', [28, 0]],
+    ['ArrowUp', [0, -28]],
+    ['ArrowDown', [0, 28]],
+  ]);
+  canvas.addEventListener(
+    'keydown',
+    (event) => {
+      const direction = directions.get(event.key);
+      if (!draggable() || !direction) return;
+      event.preventDefault();
+      orbit(direction[0], direction[1]);
+    },
+    { signal }
+  );
   return {
-    canSelect: () => !moved,
+    canSelect: () => !draggable() || !moved,
     projection(time: number, distance: number) {
       const elapsed = Math.max(0, time - lastFrame);
       lastFrame = time;
