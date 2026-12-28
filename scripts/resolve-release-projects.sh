@@ -36,7 +36,7 @@ workflow_dispatch)
     tags="$(git tag --merged HEAD --sort=-version:refname --list "$project@${version_prefix}[0-9]*")"
     last_tag="${tags%%$'\n'*}"
     if [[ -n "$last_tag" ]]; then
-      affected="$(nx show projects --affected --with-target docker:build --base="refs/tags/$last_tag" --head=HEAD --json)"
+      affected="$(pnpm exec nx show projects --affected --with-target docker:build --base="refs/tags/$last_tag" --head=HEAD --json)"
       is_affected="$(jq --arg project "$project" 'index($project) != null' <<<"$affected")"
       if [[ "$is_affected" == false ]]; then
         echo "Skipping $project: not affected since $last_tag" >&2
@@ -48,7 +48,7 @@ workflow_dispatch)
   ;;
 push)
   # Dormant until SHOULD_RELEASE explicitly enables pushes to main.
-  affected="$(nx show projects --affected --with-target docker:build --json)"
+  affected="$(pnpm exec nx show projects --affected --with-target docker:build --json)"
   for project in "${projects[@]}"; do
     if jq -e --arg project "$project" 'index($project) != null' <<<"$affected" >/dev/null; then
       selected+=("$project")
