@@ -121,6 +121,8 @@
 - [2026-11-24](/notopia/reports/2026-11-24.md)
 - [2026-12-24 Detail](/notopia/reports/2026-12-24-detail.md)
 - [2026-12-24](/notopia/reports/2026-12-24.md)
+- [2026-12-28 Detail](/notopia/reports/2026-12-28-detail.md)
+- [2026-12-28](/notopia/reports/2026-12-28.md)
 - [Untitled](/notopia/reports/AGENTS.md)
 
 
