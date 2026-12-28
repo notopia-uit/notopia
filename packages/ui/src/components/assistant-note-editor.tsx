@@ -20,6 +20,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 
 import { NavigationProvider } from '../contexts/navigation-context';
 import { useEditorState } from '../hooks/use-editor-state';
+import { useWorkspaceCanEdit } from '../hooks/use-workspace-can-edit';
 import type { AssistantEditorSession, AssistantTarget } from '../lib/assistant-session';
 import { getAuthClient } from '../lib/auth-client';
 import { fetchAccessTokenClientSide } from '../lib/get-access-token-client-side';
@@ -53,6 +54,7 @@ function ConnectedEditor(props: Props) {
   const editorRef = useRef<MyEditor | null>(null);
   const { data: identity } = getAuthClient().useSession();
   const { data: note } = useGetNoteQuery({ path: { noteId: target.noteId } });
+  const canEdit = useWorkspaceCanEdit(props.workspaceId);
   const { isModified, isCommitingDocument, handleSave } = useEditorState(target.noteId);
   useEffect(() => {
     const synced = () => {
@@ -103,7 +105,9 @@ function ConnectedEditor(props: Props) {
       {review && (
         <div className="flex flex-wrap items-center gap-2 border-b p-3">
           <span className="mr-auto text-sm">Review the suggested changes</span>
-          <Button onClick={props.onAccept}>Accept changes</Button>
+          <Button onClick={props.onAccept} disabled={!canEdit}>
+            Accept changes
+          </Button>
           <Button variant="outline" onClick={props.onReject}>
             Discard changes
           </Button>
@@ -120,6 +124,7 @@ function ConnectedEditor(props: Props) {
             <EditorCore
               noteId={target.noteId}
               apiUrl={props.apiUrl}
+              isViewer={!canEdit}
               assistantChat={chat}
               onEditorReady={onReady}
               sessionUser={{
@@ -148,6 +153,7 @@ function ConnectedEditor(props: Props) {
             review ||
             connection !== 'connected' ||
             sync !== 'synced' ||
+            !canEdit ||
             !isModified ||
             isCommitingDocument
           }

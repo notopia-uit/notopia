@@ -25,6 +25,12 @@ import {
 import { Input } from '@notopia-uit/ui/components/shadcn/input';
 import { Popover, PopoverContent, PopoverTrigger } from '@notopia-uit/ui/components/shadcn/popover';
 import { Spinner } from '@notopia-uit/ui/components/shadcn/spinner';
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger,
+} from '@notopia-uit/ui/components/shadcn/tooltip';
 import { useWorkspaceEvents } from '@notopia-uit/ui/contexts/workspace-events-context';
 import { QueryErrorFallback } from '@notopia-uit/ui/hooks/query-error-fallback';
 import { useAlert } from '@notopia-uit/ui/hooks/use-alert';
@@ -32,6 +38,7 @@ import { useQueryErrorHandler } from '@notopia-uit/ui/hooks/use-query-error-hand
 import { cn } from '@notopia-uit/ui/lib/shadcn/utils';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import {
+  Check,
   ChevronRight,
   CircleMinus,
   CirclePlus,
@@ -42,6 +49,7 @@ import {
   FolderPlus,
   Palette,
   Trash2,
+  X,
 } from 'lucide-react';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
@@ -56,6 +64,7 @@ import {
 
 import { useMovePreview } from '../contexts/move-preview-context';
 import { useMovePreviewDetails } from '../hooks/use-move-preview-details';
+import { getTreeRowIndentation } from '../lib/tree-row-indentation';
 import { IconPicker } from './icon-picker';
 import { MovePreview } from './move-preview';
 type TreeData = Record<TreeItemIndex, TreeItem<string> & { icon: string | null }>;
@@ -713,328 +722,358 @@ const TreeView: React.FC<{ currentWorkspaceId: string; onNavigate: (href: string
       <Spinner />
     </div>
   ) : (
-    <div className="flex flex-col gap-4">
+    <div className="flex max-w-full min-w-0 flex-col gap-4">
       <MovePreview details={preview} />
-      <div className="flex shrink-0 flex-col gap-2">
-        <form onSubmit={onSubmit} className="flex items-center gap-2">
+      <div className="flex min-w-0 shrink-0 flex-col gap-2">
+        <form onSubmit={onSubmit} className="flex min-w-0 items-center gap-2">
           <Input
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Search..."
-            className="h-8 text-sm"
+            className="h-8 min-w-0 text-sm"
           />
-          <Button type="submit">Search</Button>
+          <Button type="submit" className="shrink-0">
+            Search
+          </Button>
         </form>
       </div>
-      <div>
-        <ControlledTreeEnvironment<string>
-          items={displayItems}
-          getItemTitle={(item) => item.data}
-          canSearch={false}
-          canSearchByStartingTyping={false}
-          canDragAndDrop={true}
-          canReorderItems={true}
-          canDropOnFolder={true}
-          canDrag={(draggedItems) => draggedItems.every((item) => !isMovePreviewItem(item.index))}
-          canDropAt={(_draggedItems, target) =>
-            !('targetItem' in target && isMovePreviewItem(target.targetItem)) &&
-            !('parentItem' in target && isMovePreviewItem(target.parentItem))
-          }
-          canRename={true}
-          onRenameItem={(item, name) => {
-            if (isMovePreviewItem(item.index)) return;
-            if (item.isFolder) {
-              renameFolder({
+      <div className="max-w-full min-w-0">
+        <TooltipProvider delayDuration={300}>
+          <ControlledTreeEnvironment<string>
+            items={displayItems}
+            getItemTitle={(item) => item.data}
+            canSearch={false}
+            canSearchByStartingTyping={false}
+            canDragAndDrop={true}
+            canReorderItems={true}
+            canDropOnFolder={true}
+            canDrag={(draggedItems) => draggedItems.every((item) => !isMovePreviewItem(item.index))}
+            canDropAt={(_draggedItems, target) =>
+              !('targetItem' in target && isMovePreviewItem(target.targetItem)) &&
+              !('parentItem' in target && isMovePreviewItem(target.parentItem))
+            }
+            canRename={true}
+            onRenameItem={(item, name) => {
+              if (isMovePreviewItem(item.index)) return;
+              if (item.isFolder) {
+                renameFolder({
+                  path: {
+                    folderId: item.index as string,
+                  },
+                  body: {
+                    name: name,
+                  },
+                });
+                return;
+              }
+              renameNote({
                 path: {
-                  folderId: item.index as string,
+                  noteId: item.index as string,
                 },
                 body: {
                   name: name,
                 },
               });
-              return;
-            }
-            renameNote({
-              path: {
-                noteId: item.index as string,
+            }}
+            viewState={{
+              ...viewState,
+              'tree-sample': {
+                ...viewState['tree-sample'],
+                expandedItems: [
+                  ...new Set([
+                    ...(viewState['tree-sample']?.expandedItems ?? []),
+                    ...(activePreview?.source.path.map((folder) => folder.id) ?? []),
+                    ...(activePreview?.destination.path.map((folder) => folder.id) ?? []),
+                  ]),
+                ],
               },
-              body: {
-                name: name,
-              },
-            });
-          }}
-          viewState={{
-            ...viewState,
-            'tree-sample': {
-              ...viewState['tree-sample'],
-              expandedItems: [
-                ...new Set([
-                  ...(viewState['tree-sample']?.expandedItems ?? []),
-                  ...(activePreview?.source.path.map((folder) => folder.id) ?? []),
-                  ...(activePreview?.destination.path.map((folder) => folder.id) ?? []),
-                ]),
-              ],
-            },
-          }}
-          onDrop={onDrop}
-          onExpandItem={(item, treeId) => {
-            setViewState((prevViewState) => ({
-              ...prevViewState,
-              [treeId]: {
-                ...prevViewState[treeId],
-                expandedItems: [...(prevViewState[treeId]?.expandedItems ?? []), item.index],
-              },
-            }));
-          }}
-          onCollapseItem={(item, treeId) => {
-            setViewState((prevViewState) => ({
-              ...prevViewState,
-              [treeId]: {
-                ...prevViewState[treeId],
-                expandedItems:
-                  prevViewState[treeId]?.expandedItems?.filter((id) => id !== item.index) ?? [],
-              },
-            }));
-          }}
-          onFocusItem={(item, treeId) => {
-            setViewState((prevViewState) => ({
-              ...prevViewState,
-              [treeId]: {
-                ...prevViewState[treeId],
-                focusedItem: item.index,
-              },
-            }));
-            tree.current?.focusTree();
-          }}
-          onSelectItems={(selectedItems, treeId) => {
-            const selectedId = selectedItems.at(-1) ?? '';
-            setViewState((prevViewState) => ({
-              ...prevViewState,
-              [treeId]: {
-                ...prevViewState[treeId],
-                selectedItems: [selectedId],
-              },
-            }));
-          }}
-          renderTreeContainer={({ children, containerProps }) => {
-            return <div {...containerProps}>{children}</div>;
-          }}
-          renderLiveDescriptorContainer={({}) => <></>}
-          renderItemsContainer={({ children, containerProps }) => {
-            return <ul {...containerProps}>{children}</ul>;
-          }}
-          renderItem={({ title, item, arrow, context, depth, children }) => {
-            const indentation = 6 + 14 * depth;
-            // Drag hit-testing uses the first row's height as the stride for every row.
-            const rowClassName =
-              'flex h-8 w-full min-w-0 items-center justify-start gap-1.5 text-sm';
-            const rowStyle = { paddingLeft: item.isFolder ? indentation : indentation + 20 };
-            if (isMovePreviewItem(item.index)) {
-              if (!activePreview || !proposal) return null;
+            }}
+            onDrop={onDrop}
+            onExpandItem={(item, treeId) => {
+              setViewState((prevViewState) => ({
+                ...prevViewState,
+                [treeId]: {
+                  ...prevViewState[treeId],
+                  expandedItems: [...(prevViewState[treeId]?.expandedItems ?? []), item.index],
+                },
+              }));
+            }}
+            onCollapseItem={(item, treeId) => {
+              setViewState((prevViewState) => ({
+                ...prevViewState,
+                [treeId]: {
+                  ...prevViewState[treeId],
+                  expandedItems:
+                    prevViewState[treeId]?.expandedItems?.filter((id) => id !== item.index) ?? [],
+                },
+              }));
+            }}
+            onFocusItem={(item, treeId) => {
+              setViewState((prevViewState) => ({
+                ...prevViewState,
+                [treeId]: {
+                  ...prevViewState[treeId],
+                  focusedItem: item.index,
+                },
+              }));
+              tree.current?.focusTree();
+            }}
+            onSelectItems={(selectedItems, treeId) => {
+              const selectedId = selectedItems.at(-1) ?? '';
+              setViewState((prevViewState) => ({
+                ...prevViewState,
+                [treeId]: {
+                  ...prevViewState[treeId],
+                  selectedItems: [selectedId],
+                },
+              }));
+            }}
+            renderTreeContainer={({ children, containerProps }) => {
               return (
-                <li
-                  {...context.itemContainerWithChildrenProps}
-                  aria-label="Proposed note move"
-                  className="list-none"
-                >
-                  <div
-                    className={cn(rowClassName, 'bg-accent/60 rounded-md pr-2')}
-                    style={rowStyle}
-                  >
-                    <CirclePlus aria-hidden="true" className="text-primary size-4 shrink-0" />
-                    <span className="truncate" title={activePreview.note.name}>
-                      {activePreview.note.name}
-                    </span>
-                    <span className="text-muted-foreground shrink-0 text-xs">Proposed</span>
-                    <div className="ml-auto flex shrink-0 items-center gap-1">
-                      <Button
-                        type="button"
-                        size="xs"
-                        disabled={!activePreview || Boolean(decision)}
-                        onClick={() => choosePreview('confirmed', proposal)}
-                      >
-                        Confirm
-                      </Button>
-                      <Button
-                        type="button"
-                        variant="outline"
-                        size="xs"
-                        disabled={!activePreview || Boolean(decision)}
-                        onClick={() => choosePreview('declined', proposal)}
-                      >
-                        Decline
-                      </Button>
-                    </div>
-                  </div>
-                </li>
-              );
-            }
-            const icon = items[item.index]?.icon?.trim();
-            const ItemIcon = item.isFolder ? (context.isExpanded ? FolderOpen : Folder) : FileText;
-            const rowContent = (
-              <>
-                {item.isFolder && arrow}
-                <Popover
-                  open={iconPickerItemId === item.index}
-                  onOpenChange={(open) => setIconPickerItemId(open ? item.index : null)}
-                >
-                  <PopoverTrigger asChild>
-                    <span
-                      role="button"
-                      aria-label="Change icon"
-                      className="flex size-4 shrink-0 cursor-pointer items-center justify-center"
-                      onClick={(e) => e.stopPropagation()}
-                    >
-                      {icon ? (
-                        <span
-                          aria-hidden="true"
-                          className="size-4 overflow-hidden text-center leading-4"
-                        >
-                          {icon}
-                        </span>
-                      ) : (
-                        <ItemIcon
-                          aria-hidden="true"
-                          className={cn(
-                            'size-4',
-                            item.isFolder ? 'text-muted-foreground' : 'text-muted-foreground/75'
-                          )}
-                        />
-                      )}
-                    </span>
-                  </PopoverTrigger>
-                  <PopoverContent
-                    className="w-auto p-3"
-                    align="start"
-                    onFocusOutside={(e) => e.preventDefault()}
-                  >
-                    <IconPicker
-                      onSelect={(emoji) => handleChangeIcon(item.index, emoji)}
-                      onClear={() => handleChangeIcon(item.index, null)}
-                    />
-                  </PopoverContent>
-                </Popover>
-                {title}
-              </>
-            );
-            if (context.isRenaming) {
-              return (
-                <li {...context.itemContainerWithChildrenProps}>
-                  <div
-                    {...context.itemContainerWithoutChildrenProps}
-                    {...context.interactiveElementProps}
-                    className={rowClassName}
-                    style={rowStyle}
-                  >
-                    {rowContent}
-                  </div>
+                <div {...containerProps} className="max-w-full min-w-0">
                   {children}
-                </li>
+                </div>
               );
-            }
-            return (
-              <li
-                {...context.itemContainerWithChildrenProps}
-                onClick={() => {
-                  if (!item.isFolder) {
-                    onNavigate(`/workspace/${currentWorkspaceId}/note/${item.index}`);
-                  }
-                }}
-                onKeyDown={(e) => {
-                  if (e.key === 'Enter' && !item.isFolder) {
-                    onNavigate(`/workspace/${currentWorkspaceId}/note/${item.index}`);
-                  }
-                }}
-              >
-                <ContextMenu>
-                  <ContextMenuTrigger asChild>
-                    <Button
+            }}
+            renderLiveDescriptorContainer={({}) => <></>}
+            renderItemsContainer={({ children, containerProps }) => {
+              return (
+                <ul {...containerProps} className="max-w-full min-w-0">
+                  {children}
+                </ul>
+              );
+            }}
+            renderItem={({ title, item, arrow, context, depth, children }) => {
+              const indentation = getTreeRowIndentation(depth, Boolean(item.isFolder));
+              // Drag hit-testing uses the first row's height as the stride for every row.
+              const rowClassName =
+                'flex h-8 w-full min-w-0 max-w-full items-center justify-start gap-1.5 overflow-hidden text-start text-sm';
+              const rowStyle = { paddingLeft: indentation };
+              if (isMovePreviewItem(item.index)) {
+                if (!activePreview || !proposal) return null;
+                return (
+                  <li
+                    {...context.itemContainerWithChildrenProps}
+                    aria-label="Proposed note move"
+                    className="max-w-full min-w-0 list-none"
+                  >
+                    <div
+                      className={cn(rowClassName, 'bg-accent/60 rounded-md pr-2')}
+                      style={rowStyle}
+                    >
+                      <CirclePlus aria-hidden="true" className="text-primary size-4 shrink-0" />
+                      <span
+                        className="min-w-0 flex-1 truncate text-start"
+                        title={activePreview.note.name}
+                      >
+                        {activePreview.note.name}
+                      </span>
+                      <span className="sr-only">Proposed</span>
+                      <div className="ml-auto flex shrink-0 items-center gap-1">
+                        <Button
+                          type="button"
+                          size="icon-xs"
+                          aria-label="Confirm"
+                          title="Confirm"
+                          disabled={!activePreview || Boolean(decision)}
+                          onClick={() => choosePreview('confirmed', proposal)}
+                        >
+                          <Check aria-hidden="true" />
+                        </Button>
+                        <Button
+                          type="button"
+                          variant="outline"
+                          size="icon-xs"
+                          aria-label="Decline"
+                          title="Decline"
+                          disabled={!activePreview || Boolean(decision)}
+                          onClick={() => choosePreview('declined', proposal)}
+                        >
+                          <X aria-hidden="true" />
+                        </Button>
+                      </div>
+                    </div>
+                  </li>
+                );
+              }
+              const icon = items[item.index]?.icon?.trim();
+              const ItemIcon = item.isFolder
+                ? context.isExpanded
+                  ? FolderOpen
+                  : Folder
+                : FileText;
+              const rowContent = (
+                <>
+                  {item.isFolder && arrow}
+                  <Popover
+                    open={iconPickerItemId === item.index}
+                    onOpenChange={(open) => setIconPickerItemId(open ? item.index : null)}
+                  >
+                    <PopoverTrigger asChild>
+                      <span
+                        role="button"
+                        aria-label="Change icon"
+                        className="flex size-4 shrink-0 cursor-pointer items-center justify-center"
+                        onClick={(e) => e.stopPropagation()}
+                      >
+                        {icon ? (
+                          <span
+                            aria-hidden="true"
+                            className="size-4 overflow-hidden text-center leading-4"
+                          >
+                            {icon}
+                          </span>
+                        ) : (
+                          <ItemIcon
+                            aria-hidden="true"
+                            className={cn(
+                              'size-4',
+                              item.isFolder ? 'text-muted-foreground' : 'text-muted-foreground/75'
+                            )}
+                          />
+                        )}
+                      </span>
+                    </PopoverTrigger>
+                    <PopoverContent
+                      className="w-auto p-3"
+                      align="start"
+                      onFocusOutside={(e) => e.preventDefault()}
+                    >
+                      <IconPicker
+                        onSelect={(emoji) => handleChangeIcon(item.index, emoji)}
+                        onClear={() => handleChangeIcon(item.index, null)}
+                      />
+                    </PopoverContent>
+                  </Popover>
+                  {title}
+                </>
+              );
+              if (context.isRenaming) {
+                return (
+                  <li {...context.itemContainerWithChildrenProps} className="max-w-full min-w-0">
+                    <div
                       {...context.itemContainerWithoutChildrenProps}
                       {...context.interactiveElementProps}
-                      type="button"
-                      variant="ghost"
-                      size="default"
-                      className={cn(
-                        rowClassName,
-                        'hover:bg-sidebar-accent hover:text-sidebar-accent-foreground dark:hover:bg-sidebar-accent rounded-md border-none pr-2',
-                        !item.isFolder && 'font-normal',
-                        context.isSelected && 'bg-primary/15',
-                        context.isDraggingOver &&
-                          'bg-sidebar-accent ring-primary ring-1 ring-inset',
-                        activePreview?.note.id === item.index && 'bg-accent ring-primary ring-1',
-                        activePreview?.destination.id === item.index &&
-                          'bg-accent ring-primary ring-1'
-                      )}
+                      className={rowClassName}
                       style={rowStyle}
                     >
                       {rowContent}
-                      {activePreview?.note.id === item.index && (
-                        <span className="text-muted-foreground flex shrink-0 items-center gap-1 text-xs">
-                          <CircleMinus aria-hidden="true" className="size-3.5" />
-                          Leaving
-                        </span>
-                      )}
-                      {activePreview?.source.id === item.index && (
-                        <span className="text-muted-foreground flex shrink-0 items-center gap-1 text-xs">
-                          <CircleMinus aria-hidden="true" className="size-3.5" />
-                          Source
-                        </span>
-                      )}
-                      {activePreview?.destination.id === item.index && (
-                        <span className="text-muted-foreground flex shrink-0 items-center gap-1 text-xs">
-                          <CirclePlus aria-hidden="true" className="size-3.5" />
-                          Destination
-                        </span>
-                      )}
-                    </Button>
-                  </ContextMenuTrigger>
-                  <ContextMenuContent>
-                    <ContextMenuItem onClick={() => handleCreateItem(item.index, false)}>
-                      <FilePlus className="mr-2 size-4" />
-                      New Note
-                    </ContextMenuItem>
-                    <ContextMenuItem onClick={() => handleCreateItem(item.index, true)}>
-                      <FolderPlus className="mr-2 size-4" />
-                      New Folder
-                    </ContextMenuItem>
-                    <ContextMenuSeparator />
-                    <ContextMenuItem onClick={() => setIconPickerItemId(item.index)}>
-                      <Palette className="mr-2 size-4" />
-                      Change Icon
-                    </ContextMenuItem>
-                    <ContextMenuSeparator />
-                    <ContextMenuItem
-                      variant="destructive"
-                      onClick={() => handleTrashItem(item.index)}
-                    >
-                      <Trash2 className="mr-2 size-4" />
-                      Move to Trash
-                    </ContextMenuItem>
-                  </ContextMenuContent>
-                </ContextMenu>
-                {children}
-              </li>
-            );
-          }}
-          renderItemArrow={({ context }) => {
-            return (
-              <ChevronRight
-                {...context.arrowProps}
-                className={cn(
-                  'text-muted-foreground size-3.5 shrink-0',
-                  context.isExpanded && 'rotate-90'
-                )}
-              />
-            );
-          }}
-          renderItemTitle={({ title }) => (
-            <span className="truncate" title={title}>
-              {title}
-            </span>
-          )}
-        >
-          <Tree ref={tree} treeId="tree-sample" rootItem={rootId} treeLabel="Sample Tree" />
-        </ControlledTreeEnvironment>
+                    </div>
+                    {children}
+                  </li>
+                );
+              }
+              return (
+                <li
+                  {...context.itemContainerWithChildrenProps}
+                  className="max-w-full min-w-0"
+                  onClick={() => {
+                    if (!item.isFolder) {
+                      onNavigate(`/workspace/${currentWorkspaceId}/note/${item.index}`);
+                    }
+                  }}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter' && !item.isFolder) {
+                      onNavigate(`/workspace/${currentWorkspaceId}/note/${item.index}`);
+                    }
+                  }}
+                >
+                  <Tooltip>
+                    <ContextMenu>
+                      <ContextMenuTrigger asChild>
+                        <TooltipTrigger asChild>
+                          <Button
+                            {...context.itemContainerWithoutChildrenProps}
+                            {...context.interactiveElementProps}
+                            type="button"
+                            variant="ghost"
+                            size="default"
+                            className={cn(
+                              rowClassName,
+                              'hover:bg-sidebar-accent hover:text-sidebar-accent-foreground dark:hover:bg-sidebar-accent rounded-md border-none pr-2',
+                              !item.isFolder && 'font-normal',
+                              context.isSelected && 'bg-primary/15',
+                              context.isDraggingOver &&
+                                'bg-sidebar-accent ring-primary ring-1 ring-inset',
+                              activePreview?.note.id === item.index &&
+                                'bg-accent ring-primary ring-1',
+                              activePreview?.destination.id === item.index &&
+                                'bg-accent ring-primary ring-1'
+                            )}
+                            style={rowStyle}
+                          >
+                            {rowContent}
+                            {activePreview?.note.id === item.index && (
+                              <span className="text-muted-foreground flex shrink-0 items-center gap-1 text-xs">
+                                <CircleMinus aria-hidden="true" className="size-3.5" />
+                                Leaving
+                              </span>
+                            )}
+                            {activePreview?.source.id === item.index && (
+                              <span className="text-muted-foreground flex shrink-0 items-center gap-1 text-xs">
+                                <CircleMinus aria-hidden="true" className="size-3.5" />
+                                Source
+                              </span>
+                            )}
+                            {activePreview?.destination.id === item.index && (
+                              <span className="text-muted-foreground flex shrink-0 items-center gap-1 text-xs">
+                                <CirclePlus aria-hidden="true" className="size-3.5" />
+                                Destination
+                              </span>
+                            )}
+                          </Button>
+                        </TooltipTrigger>
+                      </ContextMenuTrigger>
+                      <ContextMenuContent>
+                        <ContextMenuItem onClick={() => handleCreateItem(item.index, false)}>
+                          <FilePlus className="mr-2 size-4" />
+                          New Note
+                        </ContextMenuItem>
+                        <ContextMenuItem onClick={() => handleCreateItem(item.index, true)}>
+                          <FolderPlus className="mr-2 size-4" />
+                          New Folder
+                        </ContextMenuItem>
+                        <ContextMenuSeparator />
+                        <ContextMenuItem onClick={() => setIconPickerItemId(item.index)}>
+                          <Palette className="mr-2 size-4" />
+                          Change Icon
+                        </ContextMenuItem>
+                        <ContextMenuSeparator />
+                        <ContextMenuItem
+                          variant="destructive"
+                          onClick={() => handleTrashItem(item.index)}
+                        >
+                          <Trash2 className="mr-2 size-4" />
+                          Move to Trash
+                        </ContextMenuItem>
+                      </ContextMenuContent>
+                    </ContextMenu>
+                    <TooltipContent side="right" align="start" className="max-w-xs break-all">
+                      {item.data}
+                    </TooltipContent>
+                  </Tooltip>
+                  {children}
+                </li>
+              );
+            }}
+            renderItemArrow={({ context }) => {
+              return (
+                <ChevronRight
+                  {...context.arrowProps}
+                  className={cn(
+                    'text-muted-foreground size-3.5 shrink-0',
+                    context.isExpanded && 'rotate-90'
+                  )}
+                />
+              );
+            }}
+            renderItemTitle={({ title }) => (
+              <span className="max-w-full min-w-0 flex-1 truncate text-start">{title}</span>
+            )}
+          >
+            <Tree ref={tree} treeId="tree-sample" rootItem={rootId} treeLabel="Sample Tree" />
+          </ControlledTreeEnvironment>
+        </TooltipProvider>
       </div>
     </div>
   );

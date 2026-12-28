@@ -1,6 +1,6 @@
 'use client';
 
-import { CreditCard, ShieldCheck } from 'lucide-react';
+import { CreditCard } from 'lucide-react';
 import { useEffect, useState } from 'react';
 
 import { useWorkspaceBilling } from '../../hooks/use-workspace-billing';
@@ -106,10 +106,6 @@ export function BillingSettings({
           </p>
         </header>
       )}
-      <div className="text-muted-foreground flex items-center gap-2 rounded-lg border border-dashed px-4 py-3 text-sm">
-        <ShieldCheck className="size-4 shrink-0" />
-        Sandbox payments · No live charges
-      </div>
       {returnType === 'success' && !comparisonOnly && (
         <CheckoutReturn
           state={state}

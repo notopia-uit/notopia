@@ -10,25 +10,19 @@ import { useQueryErrorHandler } from '@notopia-uit/ui/hooks/use-query-error-hand
 import { getAuthClient } from '@notopia-uit/ui/lib/auth-client';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import {
-  BadgeCheck,
-  Bell,
   BotMessageSquare,
-  ChevronsUpDown,
-  CreditCard,
-  Folder,
-  Forward,
   GalleryVerticalEnd,
   LogOut,
-  MoreHorizontal,
+  PanelLeftClose,
+  PanelLeftOpen,
   Plus,
   Save,
   Settings2,
   Sparkles,
-  Trash2,
 } from 'lucide-react';
-import { useState } from 'react';
+import { usePathname } from 'next/navigation';
+import { useEffect, useState } from 'react';
 
-import { UpgradeDialog } from './billing/upgrade-dialog';
 import { Avatar, AvatarFallback, AvatarImage } from './shadcn/avatar';
 import {
   Dialog,
@@ -42,11 +36,9 @@ import {
 import {
   DropdownMenu,
   DropdownMenuContent,
-  DropdownMenuGroup,
   DropdownMenuItem,
   DropdownMenuLabel,
   DropdownMenuSeparator,
-  DropdownMenuShortcut,
   DropdownMenuTrigger,
 } from './shadcn/dropdown-menu';
 import { Label } from './shadcn/label';
@@ -57,13 +49,13 @@ import {
   SidebarFooter,
   SidebarGroup,
   SidebarGroupLabel,
-  SidebarHeader,
   SidebarMenu,
-  SidebarMenuAction,
   SidebarMenuButton,
   SidebarMenuItem,
   SidebarRail,
+  useSidebar,
 } from './shadcn/sidebar';
+import { SidebarResizeHandle } from './sidebar-resize-handle';
 import TreeView from './tree-view';
 
 const generateSlug = (name: string) => {
@@ -200,12 +192,25 @@ const data = [
     url: (workspaceId: string) => `/workspace/${workspaceId}/assistant`,
     icon: BotMessageSquare,
   },
-  {
-    name: 'Settings',
-    url: (workspaceId: string) => `/workspace/${workspaceId}/settings/general`,
-    icon: Settings2,
-  },
 ];
+
+function SidebarCollapseTrigger() {
+  const { state, toggleSidebar } = useSidebar();
+  const Icon = state === 'expanded' ? PanelLeftClose : PanelLeftOpen;
+
+  return (
+    <Button
+      type="button"
+      variant="ghost"
+      size="icon"
+      onClick={toggleSidebar}
+      aria-label="Toggle sidebar"
+      className="text-muted-foreground hover:text-foreground size-7 shrink-0"
+    >
+      <Icon className="size-4" />
+    </Button>
+  );
+}
 
 export default function WorkspaceSideBar({
   currentWorkspaceId,
@@ -216,8 +221,13 @@ export default function WorkspaceSideBar({
 }) {
   const { data: sessionData } = getAuthClient().useSession();
   const { logOut, isLoggingOut } = useLogout();
-  const [upgradeOpen, setUpgradeOpen] = useState(false);
   const { retry } = useQueryErrorHandler();
+  const pathname = usePathname();
+  const { isMobile, setOpenMobile } = useSidebar();
+
+  useEffect(() => {
+    if (isMobile) setOpenMobile(false);
+  }, [pathname, isMobile, setOpenMobile]);
 
   const {
     data: allWorkspaceData,
@@ -254,78 +264,20 @@ export default function WorkspaceSideBar({
 
   return (
     <Sidebar collapsible="icon">
-      <SidebarHeader>
-        <SidebarMenu>
-          <SidebarMenuItem>
-            <DropdownMenu>
-              <DropdownMenuTrigger asChild>
-                <SidebarMenuButton
-                  size="lg"
-                  className="data-[state=open]:bg-sidebar-accent data-[state=open]:text-sidebar-accent-foreground"
-                >
-                  <div className="bg-sidebar-primary text-sidebar-primary-foreground flex aspect-square size-8 items-center justify-center rounded-lg">
-                    <GalleryVerticalEnd className="size-4" />
-                  </div>
-                  <div className="grid flex-1 text-left text-sm/tight">
-                    <span className="truncate font-semibold">
-                      {currentWorkspace?.workspace.name}
-                    </span>
-                    {/* <span className="truncate text-xs"> */}
-                    {/*   {currentWorkspace.plan} */}
-                    {/* </span> */}
-                  </div>
-                  <ChevronsUpDown className="ml-auto" />
-                </SidebarMenuButton>
-              </DropdownMenuTrigger>
-              <DropdownMenuContent
-                className="w-[--radix-dropdown-menu-trigger-width] min-w-56 rounded-lg"
-                align="start"
-                side="bottom"
-                sideOffset={4}
-              >
-                <DropdownMenuLabel className="text-muted-foreground text-xs">
-                  Workspace
-                </DropdownMenuLabel>
-                {isPending ? (
-                  <Spinner />
-                ) : (
-                  allWorkspaceData.map((ws, index) => (
-                    <DropdownMenuItem
-                      key={ws.workspace.name}
-                      onClick={() => {
-                        onNavigate(`/workspace/${ws.workspace.id}`);
-                      }}
-                      className="gap-2 p-2"
-                    >
-                      <div className="flex size-6 items-center justify-center rounded-sm border">
-                        <GalleryVerticalEnd className="size-4 shrink-0" />
-                      </div>
-                      {ws.workspace.name}
-                      <DropdownMenuShortcut>⌘{index + 1}</DropdownMenuShortcut>
-                    </DropdownMenuItem>
-                  ))
-                )}
-                <DropdownMenuSeparator />
-                <DropdownMenuItem className="gap-2 p-2">
-                  <div className="bg-background flex size-6 items-center justify-center rounded-md border">
-                    <Plus className="size-4" />
-                  </div>
-                  <div className="text-muted-foreground font-medium">Add workspace</div>
-                </DropdownMenuItem>
-              </DropdownMenuContent>
-            </DropdownMenu>
-          </SidebarMenuItem>
-        </SidebarMenu>
-      </SidebarHeader>
-      <SidebarContent className="flex flex-col overflow-y-auto">
+      <div className="flex h-8 shrink-0 items-center px-2 pt-1">
+        <span className="text-muted-foreground truncate px-1 text-xs font-medium group-data-[collapsible=icon]:hidden">
+          Notes
+        </span>
+        <SidebarCollapseTrigger />
+      </div>
+      <SidebarContent className="flex flex-col overflow-x-hidden overflow-y-auto">
         <SidebarGroup className="flex flex-col group-data-[collapsible=icon]:hidden">
-          <SidebarGroupLabel>Platform</SidebarGroupLabel>
           <SidebarMenu className="flex flex-col">
             <TreeView currentWorkspaceId={currentWorkspaceId} onNavigate={onNavigate} />
           </SidebarMenu>
         </SidebarGroup>
         <SidebarGroup className="shrink-0 group-data-[collapsible=icon]:hidden">
-          <SidebarGroupLabel>Projects</SidebarGroupLabel>
+          <SidebarGroupLabel>Workspace</SidebarGroupLabel>
           <SidebarMenu>
             {data.map((item) => (
               <SidebarMenuItem key={item.name}>
@@ -333,29 +285,6 @@ export default function WorkspaceSideBar({
                   <item.icon />
                   <span>{item.name}</span>
                 </SidebarMenuButton>
-                <DropdownMenu>
-                  <DropdownMenuTrigger asChild>
-                    <SidebarMenuAction showOnHover>
-                      <MoreHorizontal />
-                      <span className="sr-only">More</span>
-                    </SidebarMenuAction>
-                  </DropdownMenuTrigger>
-                  <DropdownMenuContent className="w-48 rounded-lg" side="bottom" align="end">
-                    <DropdownMenuItem>
-                      <Folder className="text-muted-foreground" />
-                      <span>View Project</span>
-                    </DropdownMenuItem>
-                    <DropdownMenuItem>
-                      <Forward className="text-muted-foreground" />
-                      <span>Share Project</span>
-                    </DropdownMenuItem>
-                    <DropdownMenuSeparator />
-                    <DropdownMenuItem>
-                      <Trash2 className="text-muted-foreground" />
-                      <span>Delete Project</span>
-                    </DropdownMenuItem>
-                  </DropdownMenuContent>
-                </DropdownMenu>
               </SidebarMenuItem>
             ))}
           </SidebarMenu>
@@ -368,26 +297,22 @@ export default function WorkspaceSideBar({
               <DropdownMenuTrigger asChild>
                 <SidebarMenuButton
                   size="lg"
+                  aria-label={`Workspace: ${currentWorkspace.workspace.name}`}
+                  title={`Workspace: ${currentWorkspace.workspace.name}`}
                   className="data-[state=open]:bg-sidebar-accent data-[state=open]:text-sidebar-accent-foreground"
                 >
-                  {/* TODO: get user data from betterauth */}
-                  <Avatar className="size-8 rounded-lg">
-                    <AvatarImage src={sessionData.user?.image || ''} alt={'avatar here'} />
-                    <AvatarFallback className="rounded-lg">
-                      {sessionData.user?.name?.slice(0, 2)}
-                    </AvatarFallback>
-                  </Avatar>
-                  <div className="grid flex-1 text-left text-sm/tight">
-                    <span className="truncate font-semibold">{sessionData.user.name}</span>
-                    <span className="truncate text-xs">{sessionData.user.email}</span>
+                  <div className="bg-sidebar-primary text-sidebar-primary-foreground flex aspect-square size-8 shrink-0 items-center justify-center rounded-lg">
+                    <GalleryVerticalEnd className="size-4" />
                   </div>
-                  <ChevronsUpDown className="ml-auto size-4" />
+                  <span className="truncate font-semibold group-data-[collapsible=icon]:hidden">
+                    {currentWorkspace.workspace.name}
+                  </span>
                 </SidebarMenuButton>
               </DropdownMenuTrigger>
               <DropdownMenuContent
                 className="w-[--radix-dropdown-menu-trigger-width] min-w-56 rounded-lg"
-                side="bottom"
-                align="end"
+                align="start"
+                side="top"
                 sideOffset={4}
               >
                 <DropdownMenuLabel className="p-0 font-normal">
@@ -400,52 +325,51 @@ export default function WorkspaceSideBar({
                     </Avatar>
                     <div className="grid flex-1 text-left text-sm/tight">
                       <span className="truncate font-semibold">{sessionData.user.name}</span>
-                      <span className="truncate text-xs">{sessionData.user.email}</span>
+                      <span className="text-muted-foreground truncate text-xs">
+                        {sessionData.user.email}
+                      </span>
                     </div>
                   </div>
                 </DropdownMenuLabel>
                 <DropdownMenuSeparator />
-                <DropdownMenuGroup>
-                  <DropdownMenuItem onSelect={() => setUpgradeOpen(true)}>
-                    <Sparkles />
-                    Explore plans
-                  </DropdownMenuItem>
-                </DropdownMenuGroup>
+                <DropdownMenuLabel className="text-muted-foreground truncate text-xs">
+                  {currentWorkspace.workspace.name}
+                </DropdownMenuLabel>
                 <DropdownMenuSeparator />
-                <DropdownMenuGroup>
-                  <DropdownMenuItem>
-                    <BadgeCheck />
-                    Account
-                  </DropdownMenuItem>
+                {allWorkspaceData.map((ws) => (
                   <DropdownMenuItem
-                    onSelect={() => onNavigate(`/workspace/${currentWorkspaceId}/settings/billing`)}
+                    key={ws.workspace.id}
+                    onClick={() => {
+                      onNavigate(`/workspace/${ws.workspace.id}`);
+                    }}
+                    className="gap-2 p-2"
                   >
-                    <CreditCard />
-                    Billing
+                    <div className="flex size-6 items-center justify-center rounded-sm border">
+                      <GalleryVerticalEnd className="size-4 shrink-0" />
+                    </div>
+                    {ws.workspace.name}
                   </DropdownMenuItem>
-                  <DropdownMenuItem>
-                    <Bell />
-                    Notifications
-                  </DropdownMenuItem>
-                </DropdownMenuGroup>
+                ))}
                 <DropdownMenuSeparator />
+                <CreateWorkspaceDialog />
+                <DropdownMenuSeparator />
+                <DropdownMenuItem
+                  onSelect={() => onNavigate(`/workspace/${currentWorkspaceId}/settings/general`)}
+                >
+                  <Settings2 />
+                  Settings
+                </DropdownMenuItem>
                 <DropdownMenuItem disabled={isLoggingOut} onSelect={() => void logOut()}>
                   <LogOut />
-                  Log out
+                  Sign out
                 </DropdownMenuItem>
-                <CreateWorkspaceDialog />
               </DropdownMenuContent>
             </DropdownMenu>
           </SidebarMenuItem>
         </SidebarMenu>
       </SidebarFooter>
+      <SidebarResizeHandle />
       <SidebarRail />
-      <UpgradeDialog
-        key={currentWorkspaceId}
-        workspaceId={currentWorkspaceId}
-        open={upgradeOpen}
-        onOpenChange={setUpgradeOpen}
-      />
     </Sidebar>
   );
 }

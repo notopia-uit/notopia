@@ -11,6 +11,7 @@ import { useQueryErrorHandler } from '@notopia-uit/ui/hooks/use-query-error-hand
 import { useQuery } from '@tanstack/react-query';
 import { useState, useEffect } from 'react';
 
+import { AppearanceSettings } from './appearance-settings';
 import {
   AlertDialog,
   AlertDialogAction,
@@ -131,6 +132,9 @@ export function GeneralSettings({ workspaceId }: GeneralSettingsProps) {
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
+
+      <Separator />
+      <AppearanceSettings />
 
       <Separator />
       <WorkspaceExportSection

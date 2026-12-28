@@ -1,9 +1,11 @@
 'use client';
 
 import { getWorkspaceEvents, type GetWorkspaceEventsResponse } from '@notopia-uit/api-gen';
+import { useQueryClient } from '@tanstack/react-query';
 import { createContext, useCallback, useContext, useEffect, useRef } from 'react';
 
 import { fetchAccessTokenClientSide } from '../lib/get-access-token-client-side';
+import { invalidateWorkspaceMembershipOnEvent } from '../lib/workspace-events';
 
 type WorkspaceEventPayload = GetWorkspaceEventsResponse;
 
@@ -20,6 +22,7 @@ export function WorkspaceEventsProvider({
   children: React.ReactNode;
   workspaceId: string;
 }) {
+  const queryClient = useQueryClient();
   const handlersRef = useRef<Set<(event: WorkspaceEventPayload) => void>>(new Set());
 
   const subscribe = useCallback((handler: (event: WorkspaceEventPayload) => void) => {
@@ -45,6 +48,7 @@ export function WorkspaceEventsProvider({
             return fetch(request);
           },
           onSseEvent: (raw) => {
+            void invalidateWorkspaceMembershipOnEvent(queryClient, raw.data);
             handlersRef.current.forEach((handler) => handler(raw.data));
           },
           onSseError: (error) => {
@@ -73,7 +77,7 @@ export function WorkspaceEventsProvider({
       abortController.abort();
       clearTimeout(reconnect);
     };
-  }, [workspaceId]);
+  }, [workspaceId, queryClient]);
 
   return (
     <WorkspaceEventsContext.Provider value={{ subscribe }}>

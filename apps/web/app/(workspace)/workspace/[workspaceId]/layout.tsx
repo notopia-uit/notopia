@@ -6,8 +6,14 @@ import { workspaceResumeCookieName } from '@lib/workspace-landing';
 import { getMyWorkspacesOptions, getWorkspaceTreeOptions } from '@notopia-uit/api-gen/index';
 import { AiProvider } from '@notopia-uit/ui/contexts/ai-context';
 import { HydrationBoundary, dehydrate } from '@tanstack/react-query';
-import { SidebarInset, SidebarProvider, SidebarTrigger } from '@ui/components/shadcn/sidebar';
-import { ModeToggle } from '@ui/components/theme-mode-toggle';
+import { SidebarInset, SidebarProvider } from '@ui/components/shadcn/sidebar';
+import { SidebarReopenButton } from '@ui/components/sidebar-reopen-button';
+import {
+  parseSidebarWidthCookie,
+  SIDEBAR_STATE_COOKIE,
+  SIDEBAR_WIDTH_COOKIE,
+} from '@ui/lib/sidebar-width';
+import { cookies } from 'next/headers';
 import { notFound } from 'next/navigation';
 import { z } from 'zod';
 
@@ -72,6 +78,10 @@ export default async function WorkspaceLayout({ children, params }: WorkspaceLay
     ?.some(({ workspace }) => workspace.id === workspaceId);
   const userId = isMember ? gatewayUserId(accessToken) : undefined;
 
+  const cookieStore = await cookies();
+  const defaultOpen = cookieStore.get(SIDEBAR_STATE_COOKIE)?.value !== 'false';
+  const sidebarWidthPx = parseSidebarWidthCookie(cookieStore.get(SIDEBAR_WIDTH_COOKIE)?.value);
+
   return (
     <AiProvider
       aiApiUrl={`${new URL(apiUrl.includes('://') ? apiUrl : `http://${apiUrl}`).origin}/ai`}
@@ -82,17 +92,17 @@ export default async function WorkspaceLayout({ children, params }: WorkspaceLay
           resumeCookieName={userId ? workspaceResumeCookieName(userId) : undefined}
           meilisearchHost={process.env.MEILISEARCH_HOST}
         >
-          <SidebarProvider defaultOpen={true}>
+          <SidebarProvider
+            defaultOpen={defaultOpen}
+            style={
+              sidebarWidthPx
+                ? ({ '--sidebar-width': `${sidebarWidthPx}px` } as React.CSSProperties)
+                : undefined
+            }
+          >
             <WorkspaceSideBarWrapper currentWorkspaceId={workspaceId} />
             <SidebarInset className="min-w-0">
-              <header className="flex h-16 shrink-0 items-center gap-2 transition-[width,height] ease-linear group-has-data-[collapsible=icon]/sidebar-wrapper:h-12">
-                <div className="flex items-center gap-2 px-4">
-                  <SidebarTrigger className="-ml-1" />
-                </div>
-                <div className="mr-4 ml-auto">
-                  <ModeToggle />
-                </div>
-              </header>
+              <SidebarReopenButton />
               <div>{children}</div>
             </SidebarInset>
           </SidebarProvider>

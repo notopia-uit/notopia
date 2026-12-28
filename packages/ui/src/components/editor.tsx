@@ -5,11 +5,10 @@ import '@notopia-uit/lib/hocuspocus';
 import '@blocknote/core/fonts/inter.css';
 import '@blocknote/shadcn/style.css';
 import type { MyEditor } from '@blocknote/core';
-import { getMyWorkspacesOptions } from '@notopia-uit/api-gen';
 import { NavigationProvider } from '@notopia-uit/ui/contexts/navigation-context';
 import { useEditorState } from '@notopia-uit/ui/hooks/use-editor-state';
+import { useWorkspaceCanEdit } from '@notopia-uit/ui/hooks/use-workspace-can-edit';
 import { getAuthClient } from '@notopia-uit/ui/lib/auth-client';
-import { useQuery } from '@tanstack/react-query';
 import { useEffect, useMemo, useState } from 'react';
 
 import { getDeterministicColor } from './../lib/utils/color';
@@ -43,11 +42,8 @@ export default function Editor({
   const [editorInstance, setEditorInstance] = useState<MyEditor | null>(null);
   const { isModified, isCommitingDocument, handleSave } = useEditorState(noteId);
 
-  const { data: allWorkspaceData } = useQuery({
-    ...getMyWorkspacesOptions({}),
-  });
-  const currentWorkspace = allWorkspaceData?.find((ws) => ws.workspace.id === workspaceId);
-  const isViewer = currentWorkspace?.role === 'viewer';
+  const canEdit = useWorkspaceCanEdit(workspaceId);
+  const isViewer = !canEdit;
 
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
@@ -84,9 +80,7 @@ export default function Editor({
           noteId={noteId}
           workspaceId={workspaceId}
           isViewer={isViewer}
-          canInsertTemplates={
-            currentWorkspace?.role === 'owner' || currentWorkspace?.role === 'editor'
-          }
+          canInsertTemplates={canEdit}
           apiUrl={apiUrl}
           onEditorReady={setEditorInstance}
           showToolbar={false}

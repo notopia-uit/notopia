@@ -1,6 +1,7 @@
 'use client';
 
 import {
+  getMyWorkspacesOptions,
   getWorkspaceMembersOptions,
   NoteUser,
   NoteWorkspaceMember,
@@ -115,6 +116,9 @@ export function WorkspaceMembersView({ workspaceId }: { workspaceId: string }) {
     onSuccess: async () => {
       setPlanError(null);
       await Promise.all([
+        queryClient.invalidateQueries({
+          queryKey: getMyWorkspacesOptions({}).queryKey,
+        }),
         queryClient.invalidateQueries({
           queryKey: getWorkspaceMembersOptions({
             path: { workspaceId },
