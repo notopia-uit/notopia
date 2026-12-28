@@ -1,12 +1,11 @@
 'use client';
 
-import { useListPlansQuery } from '@notopia-uit/api-gen';
 import { LogOut } from 'lucide-react';
 import Link from 'next/link';
+import { usePathname } from 'next/navigation';
 
 import { useLogout } from '../hooks/use-logout';
 import { getAuthClient } from '../lib/auth-client';
-import { formatAllowance, formatMoney } from '../lib/billing';
 import { blogHref, docsHref, sourceHref } from '../lib/landing-links';
 import { Icons } from './icons';
 import { Button } from './shadcn/button';
@@ -27,7 +26,7 @@ const menuItems = [
       { label: 'Real-time collaboration', href: `${docsHref}services/document/` },
     ],
   },
-  { title: 'Pricing' },
+  { title: 'Pricing', href: '/pricing' },
   {
     title: 'Resources',
     links: [
@@ -36,53 +35,10 @@ const menuItems = [
       { label: 'Source', href: sourceHref },
     ],
   },
-];
-const planTiers = ['free', 'plus', 'pro'];
-
-function LandingPricing() {
-  const plans = useListPlansQuery();
-
-  return (
-    <>
-      {plans.data?.length ? (
-        <ul className="divide-y px-2 text-sm">
-          {plans.data
-            .toSorted((a, b) => planTiers.indexOf(a.tier) - planTiers.indexOf(b.tier))
-            .map((plan) => {
-              const prices = plan.prices.filter((price) => price.active);
-              return (
-                <li key={plan.tier} className="py-2">
-                  <p className="font-medium capitalize">{plan.tier}</p>
-                  <p className="text-muted-foreground">
-                    {formatAllowance(plan.limits.members, 'workspace members')}
-                  </p>
-                  {plan.tier === 'free' ? (
-                    <p>No charge</p>
-                  ) : prices.length ? (
-                    prices.map((price) => (
-                      <p key={price.id}>
-                        {formatMoney(price.amount, price.currency)}{' '}
-                        {price.interval === 'lifetime' ? 'one-time' : `/ ${price.interval}`}
-                      </p>
-                    ))
-                  ) : (
-                    <p>Currently unavailable</p>
-                  )}
-                </li>
-              );
-            })}
-        </ul>
-      ) : (
-        <p role="status" className="text-muted-foreground px-2 py-2 text-sm">
-          {plans.isPending ? 'Loading plans…' : 'Pricing is currently unavailable.'}
-        </p>
-      )}
-      <NavigationMenuLink href={`${docsHref}services/billing/`}>Billing docs</NavigationMenuLink>
-    </>
-  );
-}
+] as const;
 
 export default function LandingNavigationBar() {
+  const pathname = usePathname();
   const { data: session } = getAuthClient().useSession();
   const { logOut, isLoggingOut } = useLogout();
 
@@ -95,22 +51,30 @@ export default function LandingNavigationBar() {
       <div className="order-last flex basis-full justify-center sm:order-0 sm:flex-1">
         <NavigationMenu>
           <NavigationMenuList className="gap-1">
-            {menuItems.map(({ title, links }) => (
+            {menuItems.map(({ title, ...item }) => (
               <NavigationMenuItem key={title}>
-                <NavigationMenuTrigger className="text-foreground hover:bg-muted h-auto rounded-lg bg-transparent p-2 text-sm font-medium sm:px-4">
-                  {title}
-                </NavigationMenuTrigger>
-                <NavigationMenuContent className="w-56 md:w-56">
-                  {links ? (
-                    links.map(({ label, href }) => (
-                      <NavigationMenuLink key={href} href={href}>
-                        {label}
-                      </NavigationMenuLink>
-                    ))
-                  ) : (
-                    <LandingPricing />
-                  )}
-                </NavigationMenuContent>
+                {'href' in item ? (
+                  <NavigationMenuLink
+                    asChild
+                    active={pathname === item.href}
+                    className="font-medium sm:px-4"
+                  >
+                    <Link href={item.href}>{title}</Link>
+                  </NavigationMenuLink>
+                ) : (
+                  <>
+                    <NavigationMenuTrigger className="text-foreground hover:bg-muted h-auto rounded-lg bg-transparent p-2 text-sm font-medium sm:px-4">
+                      {title}
+                    </NavigationMenuTrigger>
+                    <NavigationMenuContent className="w-56 md:w-56">
+                      {item.links.map(({ label, href }) => (
+                        <NavigationMenuLink key={href} href={href}>
+                          {label}
+                        </NavigationMenuLink>
+                      ))}
+                    </NavigationMenuContent>
+                  </>
+                )}
               </NavigationMenuItem>
             ))}
           </NavigationMenuList>
