@@ -96,6 +96,9 @@ return {
       { "<localleader>an", "<cmd>Atlas notes<cr>", desc = "Atlas | Notes" },
     },
     opts = function(_, opts)
+      opts.providers = opts.providers or {}
+      opts.providers.github = opts.providers.github or {}
+
       opts.pulls = opts.pulls or {}
 
       opts.pulls.repo_config = vim.tbl_deep_extend("force", opts.pulls.repo_config or {}, {
