@@ -3,7 +3,7 @@
 services:
   ai_postgresql:
     container_name: notopia-ai_postgresql
-    image: postgres:18.7-alpine3.23
+    image: postgres:19.0-alpine3.23
     environment:
       POSTGRES_DB: ${AI_POSTGRESQL_DB:-ai}
       POSTGRES_USER: ${AI_POSTGRESQL_USER:-ai}
