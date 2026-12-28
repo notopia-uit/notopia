@@ -141,7 +141,7 @@ payment_provider: Payment Provider (Stripe sandbox) {
 }
 
 model_provider: Model Provider {
-  label: LLM provider (remote or optional local Ollama)
+  icon: https://cdn.jsdelivr.net/npm/simple-icons@16/icons/opencode.svg
 }
 
 gateway: Gateway {
