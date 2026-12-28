@@ -19,7 +19,7 @@ spec:
               - https://notopia.${PUBLIC_DOMAIN}
               - https://notopia.${LOCAL_DOMAIN}
             allowMethods: [GET, POST, OPTIONS]
-            allowHeaders: [Authorization, Content-Type]
+            allowHeaders: [Authorization, Content-Type, X-Meilisearch-Client]
       backendRefs:
         - name: meilisearch
           port: 7700

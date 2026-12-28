@@ -92,7 +92,7 @@ export const searchNotesFromMeilisearch = async (
     }));
   } catch (error) {
     console.error('Error searching notes from Meilisearch:', error);
-    return [];
+    throw error;
   }
 };
 
@@ -110,7 +110,7 @@ export const searchTagsFromMeilisearch = async (
     return results.facetHits.map((hit) => hit.value);
   } catch (error) {
     console.error('Error searching tags from Meilisearch:', error);
-    return [];
+    throw error;
   }
 };
 
@@ -127,7 +127,7 @@ export const searchNotesByTag = async (
     return results.hits;
   } catch (error) {
     console.error('Error searching notes by tag from Meilisearch:', error);
-    return [];
+    throw error;
   }
 };
 
