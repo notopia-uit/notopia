@@ -50,7 +50,9 @@ func InitializeServer(ctx context.Context) (cli.Runner, func(), error) {
 	viper := config.NewViper()
 	v, err := config.New(validate, viper)
 	if err != nil {
-		cleanup()
+		if cleanup != nil {
+			cleanup()
+		}
 		return nil, nil, err
 	}
 	log := &v.Log
@@ -58,7 +60,9 @@ func InitializeServer(ctx context.Context) (cli.Runner, func(), error) {
 	stdoutHandler := logging.NewStdoutHandler(log, general)
 	loggerProvider, cleanup2, err := otel.NewLoggerProvider(ctx, resource)
 	if err != nil {
-		cleanup()
+		if cleanup != nil {
+			cleanup()
+		}
 		return nil, nil, err
 	}
 	slogHandler := otel.NewSlogHandler(serviceName, loggerProvider)
@@ -66,17 +70,27 @@ func InitializeServer(ctx context.Context) (cli.Runner, func(), error) {
 	sql := &v.Database
 	meterProvider, cleanup3, err := otel.NewMeterProvider(ctx, resource)
 	if err != nil {
-		cleanup2()
-		cleanup()
+		if cleanup2 != nil {
+			cleanup2()
+		}
+		if cleanup != nil {
+			cleanup()
+		}
 		return nil, nil, err
 	}
 	textMapPropagator := otel.NewTextMapPropagator()
 	global := otel.ProvideGlobal(loggerProvider, meterProvider, tracerProvider, textMapPropagator)
 	pool, cleanup4, err := persistence.NewPgPool(ctx, sql, global)
 	if err != nil {
-		cleanup3()
-		cleanup2()
-		cleanup()
+		if cleanup3 != nil {
+			cleanup3()
+		}
+		if cleanup2 != nil {
+			cleanup2()
+		}
+		if cleanup != nil {
+			cleanup()
+		}
 		return nil, nil, err
 	}
 	queries := persistence.NewSQLCQueries(pool)
@@ -90,10 +104,18 @@ func InitializeServer(ctx context.Context) (cli.Runner, func(), error) {
 	configBilling := &v.Billing
 	provider, err := stripe.New(configStripe, configBilling)
 	if err != nil {
-		cleanup4()
-		cleanup3()
-		cleanup2()
-		cleanup()
+		if cleanup4 != nil {
+			cleanup4()
+		}
+		if cleanup3 != nil {
+			cleanup3()
+		}
+		if cleanup2 != nil {
+			cleanup2()
+		}
+		if cleanup != nil {
+			cleanup()
+		}
 		return nil, nil, err
 	}
 	identity := &v.Identity
@@ -103,10 +125,18 @@ func InitializeServer(ctx context.Context) (cli.Runner, func(), error) {
 	loggingLogger := otel.MapSlogToGRPCMiddlewareLogger(logger)
 	authorization, cleanup5, err := service.NewAuthorization(services, loggingLogger, global)
 	if err != nil {
-		cleanup4()
-		cleanup3()
-		cleanup2()
-		cleanup()
+		if cleanup4 != nil {
+			cleanup4()
+		}
+		if cleanup3 != nil {
+			cleanup3()
+		}
+		if cleanup2 != nil {
+			cleanup2()
+		}
+		if cleanup != nil {
+			cleanup()
+		}
 		return nil, nil, err
 	}
 	subscriptionRepo := pgrepo.NewSubscriptionRepo(queries)
@@ -150,20 +180,40 @@ func InitializeServer(ctx context.Context) (cli.Runner, func(), error) {
 	db := persistence.NewPgxPoolStdlib(pool)
 	gooseProvider, err := persistence.NewGooseProvider(db, logger)
 	if err != nil {
-		cleanup5()
-		cleanup4()
-		cleanup3()
-		cleanup2()
-		cleanup()
+		if cleanup5 != nil {
+			cleanup5()
+		}
+		if cleanup4 != nil {
+			cleanup4()
+		}
+		if cleanup3 != nil {
+			cleanup3()
+		}
+		if cleanup2 != nil {
+			cleanup2()
+		}
+		if cleanup != nil {
+			cleanup()
+		}
 		return nil, nil, err
 	}
 	pg, err := persistence.NewPg(pool, gooseProvider)
 	if err != nil {
-		cleanup5()
-		cleanup4()
-		cleanup3()
-		cleanup2()
-		cleanup()
+		if cleanup5 != nil {
+			cleanup5()
+		}
+		if cleanup4 != nil {
+			cleanup4()
+		}
+		if cleanup3 != nil {
+			cleanup3()
+		}
+		if cleanup2 != nil {
+			cleanup2()
+		}
+		if cleanup != nil {
+			cleanup()
+		}
 		return nil, nil, err
 	}
 	ginSlogHandlerFunc := commonhttp.NewGinSlogHandler(log, logger, serviceName, global)
@@ -174,22 +224,44 @@ func InitializeServer(ctx context.Context) (cli.Runner, func(), error) {
 	configServer := &v.Server
 	httpHTTP, cleanup6, err := http.New(ctx, engine, v2, configServer, logger)
 	if err != nil {
-		cleanup5()
-		cleanup4()
-		cleanup3()
-		cleanup2()
-		cleanup()
+		if cleanup5 != nil {
+			cleanup5()
+		}
+		if cleanup4 != nil {
+			cleanup4()
+		}
+		if cleanup3 != nil {
+			cleanup3()
+		}
+		if cleanup2 != nil {
+			cleanup2()
+		}
+		if cleanup != nil {
+			cleanup()
+		}
 		return nil, nil, err
 	}
 	serviceServer := grpc.NewServiceServer(server)
 	grpcGRPC, cleanup7, err := grpc.New(ctx, serviceServer, configServer, loggingLogger, global)
 	if err != nil {
-		cleanup6()
-		cleanup5()
-		cleanup4()
-		cleanup3()
-		cleanup2()
-		cleanup()
+		if cleanup6 != nil {
+			cleanup6()
+		}
+		if cleanup5 != nil {
+			cleanup5()
+		}
+		if cleanup4 != nil {
+			cleanup4()
+		}
+		if cleanup3 != nil {
+			cleanup3()
+		}
+		if cleanup2 != nil {
+			cleanup2()
+		}
+		if cleanup != nil {
+			cleanup()
+		}
 		return nil, nil, err
 	}
 	kafka := &v.Kafka
@@ -197,79 +269,177 @@ func InitializeServer(ctx context.Context) (cli.Runner, func(), error) {
 	loggerAdapter := logging.NewWatermill(logger)
 	eventEvent, err := event.New(kafka, server, watermillKafkaTracer, loggerAdapter, global)
 	if err != nil {
-		cleanup7()
-		cleanup6()
-		cleanup5()
-		cleanup4()
-		cleanup3()
-		cleanup2()
-		cleanup()
+		if cleanup7 != nil {
+			cleanup7()
+		}
+		if cleanup6 != nil {
+			cleanup6()
+		}
+		if cleanup5 != nil {
+			cleanup5()
+		}
+		if cleanup4 != nil {
+			cleanup4()
+		}
+		if cleanup3 != nil {
+			cleanup3()
+		}
+		if cleanup2 != nil {
+			cleanup2()
+		}
+		if cleanup != nil {
+			cleanup()
+		}
 		return nil, nil, err
 	}
 	postgreSQLQueueOffsetsAdapter := outbox.NewOffsetsAdapter()
 	forwarder, cleanup8, err := outbox.NewForwarder(pool, kafka, domainEvent, postgreSQLQueueSchema, postgreSQLQueueOffsetsAdapter, watermillKafkaTracer, loggerAdapter, serviceName, global)
 	if err != nil {
-		cleanup7()
-		cleanup6()
-		cleanup5()
-		cleanup4()
-		cleanup3()
-		cleanup2()
-		cleanup()
+		if cleanup7 != nil {
+			cleanup7()
+		}
+		if cleanup6 != nil {
+			cleanup6()
+		}
+		if cleanup5 != nil {
+			cleanup5()
+		}
+		if cleanup4 != nil {
+			cleanup4()
+		}
+		if cleanup3 != nil {
+			cleanup3()
+		}
+		if cleanup2 != nil {
+			cleanup2()
+		}
+		if cleanup != nil {
+			cleanup()
+		}
 		return nil, nil, err
 	}
 	commonconfigRedis := &v.Redis
 	client, cleanup9, err := redis.NewClient(ctx, commonconfigRedis)
 	if err != nil {
-		cleanup8()
-		cleanup7()
-		cleanup6()
-		cleanup5()
-		cleanup4()
-		cleanup3()
-		cleanup2()
-		cleanup()
+		if cleanup8 != nil {
+			cleanup8()
+		}
+		if cleanup7 != nil {
+			cleanup7()
+		}
+		if cleanup6 != nil {
+			cleanup6()
+		}
+		if cleanup5 != nil {
+			cleanup5()
+		}
+		if cleanup4 != nil {
+			cleanup4()
+		}
+		if cleanup3 != nil {
+			cleanup3()
+		}
+		if cleanup2 != nil {
+			cleanup2()
+		}
+		if cleanup != nil {
+			cleanup()
+		}
 		return nil, nil, err
 	}
 	locker, err := cron.NewRedisLocker(client)
 	if err != nil {
-		cleanup9()
-		cleanup8()
-		cleanup7()
-		cleanup6()
-		cleanup5()
-		cleanup4()
-		cleanup3()
-		cleanup2()
-		cleanup()
+		if cleanup9 != nil {
+			cleanup9()
+		}
+		if cleanup8 != nil {
+			cleanup8()
+		}
+		if cleanup7 != nil {
+			cleanup7()
+		}
+		if cleanup6 != nil {
+			cleanup6()
+		}
+		if cleanup5 != nil {
+			cleanup5()
+		}
+		if cleanup4 != nil {
+			cleanup4()
+		}
+		if cleanup3 != nil {
+			cleanup3()
+		}
+		if cleanup2 != nil {
+			cleanup2()
+		}
+		if cleanup != nil {
+			cleanup()
+		}
 		return nil, nil, err
 	}
 	configCron := &v.Cron
 	cronCron, err := cron2.New(server, locker, configCron, logger)
 	if err != nil {
-		cleanup9()
-		cleanup8()
-		cleanup7()
-		cleanup6()
-		cleanup5()
-		cleanup4()
-		cleanup3()
-		cleanup2()
-		cleanup()
+		if cleanup9 != nil {
+			cleanup9()
+		}
+		if cleanup8 != nil {
+			cleanup8()
+		}
+		if cleanup7 != nil {
+			cleanup7()
+		}
+		if cleanup6 != nil {
+			cleanup6()
+		}
+		if cleanup5 != nil {
+			cleanup5()
+		}
+		if cleanup4 != nil {
+			cleanup4()
+		}
+		if cleanup3 != nil {
+			cleanup3()
+		}
+		if cleanup2 != nil {
+			cleanup2()
+		}
+		if cleanup != nil {
+			cleanup()
+		}
 		return nil, nil, err
 	}
 	healthHealth := health.New(pg, configServer, kafka, client, services)
 	billingServer := billing.NewServer(server, pg, httpHTTP, grpcGRPC, eventEvent, forwarder, cronCron, healthHealth, logger, global)
 	return billingServer, func() {
-		cleanup9()
-		cleanup8()
-		cleanup7()
-		cleanup6()
-		cleanup5()
-		cleanup4()
-		cleanup3()
-		cleanup2()
-		cleanup()
+		if cleanup9 != nil {
+			cleanup9()
+		}
+		if cleanup8 != nil {
+			cleanup8()
+		}
+		if cleanup7 != nil {
+			cleanup7()
+		}
+		if cleanup6 != nil {
+			cleanup6()
+		}
+		if cleanup5 != nil {
+			cleanup5()
+		}
+		if cleanup4 != nil {
+			cleanup4()
+		}
+		if cleanup3 != nil {
+			cleanup3()
+		}
+		if cleanup2 != nil {
+			cleanup2()
+		}
+		if cleanup != nil {
+			cleanup()
+		}
 	}, nil
 }
 
@@ -298,31 +468,51 @@ func InitializeSeeder(ctx context.Context) (cli.Seeder, func(), error) {
 	}
 	meterProvider, cleanup2, err := otel.NewMeterProvider(ctx, resource)
 	if err != nil {
-		cleanup()
+		if cleanup != nil {
+			cleanup()
+		}
 		return nil, nil, err
 	}
 	tracerProvider, cleanup3, err := otel.NewTracerProvider(ctx, resource)
 	if err != nil {
-		cleanup2()
-		cleanup()
+		if cleanup2 != nil {
+			cleanup2()
+		}
+		if cleanup != nil {
+			cleanup()
+		}
 		return nil, nil, err
 	}
 	textMapPropagator := otel.NewTextMapPropagator()
 	global := otel.ProvideGlobal(loggerProvider, meterProvider, tracerProvider, textMapPropagator)
 	pool, cleanup4, err := persistence.NewPgPool(ctx, sql, global)
 	if err != nil {
-		cleanup3()
-		cleanup2()
-		cleanup()
+		if cleanup3 != nil {
+			cleanup3()
+		}
+		if cleanup2 != nil {
+			cleanup2()
+		}
+		if cleanup != nil {
+			cleanup()
+		}
 		return nil, nil, err
 	}
 	queries := persistence.NewSQLCQueries(pool)
 	domainEvent, err := config.NewDefaultDomainEvent()
 	if err != nil {
-		cleanup4()
-		cleanup3()
-		cleanup2()
-		cleanup()
+		if cleanup4 != nil {
+			cleanup4()
+		}
+		if cleanup3 != nil {
+			cleanup3()
+		}
+		if cleanup2 != nil {
+			cleanup2()
+		}
+		if cleanup != nil {
+			cleanup()
+		}
 		return nil, nil, err
 	}
 	postgreSQLQueueSchema := outbox.NewSchemaAdapter()
@@ -338,10 +528,18 @@ func InitializeSeeder(ctx context.Context) (cli.Seeder, func(), error) {
 	configBilling := &seedConfig.Billing
 	provider, err := stripe.New(configStripe, configBilling)
 	if err != nil {
-		cleanup4()
-		cleanup3()
-		cleanup2()
-		cleanup()
+		if cleanup4 != nil {
+			cleanup4()
+		}
+		if cleanup3 != nil {
+			cleanup3()
+		}
+		if cleanup2 != nil {
+			cleanup2()
+		}
+		if cleanup != nil {
+			cleanup()
+		}
 		return nil, nil, err
 	}
 	identity := &seedConfig.Identity
@@ -355,10 +553,18 @@ func InitializeSeeder(ctx context.Context) (cli.Seeder, func(), error) {
 	logger := logging.NewSlog(stdoutHandler, slogHandler, log)
 	seeder := seed.NewSeeder(ensureDefaultsHandler, listPricesHandler, createPriceHandler, ensurePortalConfigurationHandler, configBilling, identity, logger)
 	return seeder, func() {
-		cleanup4()
-		cleanup3()
-		cleanup2()
-		cleanup()
+		if cleanup4 != nil {
+			cleanup4()
+		}
+		if cleanup3 != nil {
+			cleanup3()
+		}
+		if cleanup2 != nil {
+			cleanup2()
+		}
+		if cleanup != nil {
+			cleanup()
+		}
 	}, nil
 }
 
@@ -387,22 +593,34 @@ func InitializeMigrator(ctx context.Context) (cli.Migrator, func(), error) {
 	}
 	meterProvider, cleanup2, err := otel.NewMeterProvider(ctx, resource)
 	if err != nil {
-		cleanup()
+		if cleanup != nil {
+			cleanup()
+		}
 		return nil, nil, err
 	}
 	tracerProvider, cleanup3, err := otel.NewTracerProvider(ctx, resource)
 	if err != nil {
-		cleanup2()
-		cleanup()
+		if cleanup2 != nil {
+			cleanup2()
+		}
+		if cleanup != nil {
+			cleanup()
+		}
 		return nil, nil, err
 	}
 	textMapPropagator := otel.NewTextMapPropagator()
 	global := otel.ProvideGlobal(loggerProvider, meterProvider, tracerProvider, textMapPropagator)
 	pool, cleanup4, err := persistence.NewPgPool(ctx, sql, global)
 	if err != nil {
-		cleanup3()
-		cleanup2()
-		cleanup()
+		if cleanup3 != nil {
+			cleanup3()
+		}
+		if cleanup2 != nil {
+			cleanup2()
+		}
+		if cleanup != nil {
+			cleanup()
+		}
 		return nil, nil, err
 	}
 	db := persistence.NewPgxPoolStdlib(pool)
@@ -413,18 +631,34 @@ func InitializeMigrator(ctx context.Context) (cli.Migrator, func(), error) {
 	logger := logging.NewSlog(stdoutHandler, slogHandler, log)
 	provider, err := persistence.NewGooseProvider(db, logger)
 	if err != nil {
-		cleanup4()
-		cleanup3()
-		cleanup2()
-		cleanup()
+		if cleanup4 != nil {
+			cleanup4()
+		}
+		if cleanup3 != nil {
+			cleanup3()
+		}
+		if cleanup2 != nil {
+			cleanup2()
+		}
+		if cleanup != nil {
+			cleanup()
+		}
 		return nil, nil, err
 	}
 	migrator := persistence.NewMigrator(provider, logger)
 	return migrator, func() {
-		cleanup4()
-		cleanup3()
-		cleanup2()
-		cleanup()
+		if cleanup4 != nil {
+			cleanup4()
+		}
+		if cleanup3 != nil {
+			cleanup3()
+		}
+		if cleanup2 != nil {
+			cleanup2()
+		}
+		if cleanup != nil {
+			cleanup()
+		}
 	}, nil
 }
 

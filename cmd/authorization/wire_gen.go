@@ -48,39 +48,67 @@ func InitializeServer(ctx context.Context) (cli.Runner, func(), error) {
 	logger := logging.NewSlog(stdoutHandler, slogHandler, log)
 	meterProvider, cleanup2, err := otel.NewMeterProvider(ctx, resource)
 	if err != nil {
-		cleanup()
+		if cleanup != nil {
+			cleanup()
+		}
 		return nil, nil, err
 	}
 	tracerProvider, cleanup3, err := otel.NewTracerProvider(ctx, resource)
 	if err != nil {
-		cleanup2()
-		cleanup()
+		if cleanup2 != nil {
+			cleanup2()
+		}
+		if cleanup != nil {
+			cleanup()
+		}
 		return nil, nil, err
 	}
 	textMapPropagator := otel.NewTextMapPropagator()
 	global := otel.ProvideGlobal(loggerProvider, meterProvider, tracerProvider, textMapPropagator)
 	db, cleanup4, err := infra.NewGORMDB(sql, logger, global)
 	if err != nil {
-		cleanup3()
-		cleanup2()
-		cleanup()
+		if cleanup3 != nil {
+			cleanup3()
+		}
+		if cleanup2 != nil {
+			cleanup2()
+		}
+		if cleanup != nil {
+			cleanup()
+		}
 		return nil, nil, err
 	}
 	adapter, err := infra.NewCasbinAdapter(db)
 	if err != nil {
-		cleanup4()
-		cleanup3()
-		cleanup2()
-		cleanup()
+		if cleanup4 != nil {
+			cleanup4()
+		}
+		if cleanup3 != nil {
+			cleanup3()
+		}
+		if cleanup2 != nil {
+			cleanup2()
+		}
+		if cleanup != nil {
+			cleanup()
+		}
 		return nil, nil, err
 	}
 	slogLogger := infra.NewCasbinLogger(logger)
 	transactionalEnforcer, err := app.NewCasbinEnforcer(adapter, slogLogger)
 	if err != nil {
-		cleanup4()
-		cleanup3()
-		cleanup2()
-		cleanup()
+		if cleanup4 != nil {
+			cleanup4()
+		}
+		if cleanup3 != nil {
+			cleanup3()
+		}
+		if cleanup2 != nil {
+			cleanup2()
+		}
+		if cleanup != nil {
+			cleanup()
+		}
 		return nil, nil, err
 	}
 	createWorkspaceHandler := app.NewCreateWorkspaceHandler(transactionalEnforcer)
@@ -90,10 +118,18 @@ func InitializeServer(ctx context.Context) (cli.Runner, func(), error) {
 	watermillKafkaTracer := otel.NewOTELSaramaTracer(tracerProvider)
 	integrationPublisher, cleanup5, err := infra.NewIntegrationPublisher(kafka, loggerAdapter, watermillKafkaTracer, serviceName)
 	if err != nil {
-		cleanup4()
-		cleanup3()
-		cleanup2()
-		cleanup()
+		if cleanup4 != nil {
+			cleanup4()
+		}
+		if cleanup3 != nil {
+			cleanup3()
+		}
+		if cleanup2 != nil {
+			cleanup2()
+		}
+		if cleanup != nil {
+			cleanup()
+		}
 		return nil, nil, err
 	}
 	updateWorkspaceMembersHandler := app.NewUpdateWorkspaceMembersHandler(transactionalEnforcer, integrationPublisher)
@@ -115,31 +151,65 @@ func InitializeServer(ctx context.Context) (cli.Runner, func(), error) {
 	loggingLogger := otel.MapSlogToGRPCMiddlewareLogger(logger)
 	server, cleanup6, err := grpc.NewServer(ctx, service, serverConfig, loggingLogger, global)
 	if err != nil {
-		cleanup5()
-		cleanup4()
-		cleanup3()
-		cleanup2()
-		cleanup()
+		if cleanup5 != nil {
+			cleanup5()
+		}
+		if cleanup4 != nil {
+			cleanup4()
+		}
+		if cleanup3 != nil {
+			cleanup3()
+		}
+		if cleanup2 != nil {
+			cleanup2()
+		}
+		if cleanup != nil {
+			cleanup()
+		}
 		return nil, nil, err
 	}
 	healthHealth := health.New(db, transactionalEnforcer, serverConfig, kafka)
 	authorizationServer, err := authorization.NewServer(ctx, server, healthHealth, logger, global, general, appApp, db)
 	if err != nil {
-		cleanup6()
-		cleanup5()
-		cleanup4()
-		cleanup3()
-		cleanup2()
-		cleanup()
+		if cleanup6 != nil {
+			cleanup6()
+		}
+		if cleanup5 != nil {
+			cleanup5()
+		}
+		if cleanup4 != nil {
+			cleanup4()
+		}
+		if cleanup3 != nil {
+			cleanup3()
+		}
+		if cleanup2 != nil {
+			cleanup2()
+		}
+		if cleanup != nil {
+			cleanup()
+		}
 		return nil, nil, err
 	}
 	return authorizationServer, func() {
-		cleanup6()
-		cleanup5()
-		cleanup4()
-		cleanup3()
-		cleanup2()
-		cleanup()
+		if cleanup6 != nil {
+			cleanup6()
+		}
+		if cleanup5 != nil {
+			cleanup5()
+		}
+		if cleanup4 != nil {
+			cleanup4()
+		}
+		if cleanup3 != nil {
+			cleanup3()
+		}
+		if cleanup2 != nil {
+			cleanup2()
+		}
+		if cleanup != nil {
+			cleanup()
+		}
 	}, nil
 }
 
@@ -173,47 +243,83 @@ func InitializeSeeder(ctx context.Context) (cli.Seeder, func(), error) {
 	logger := logging.NewSlog(stdoutHandler, slogHandler, log)
 	meterProvider, cleanup2, err := otel.NewMeterProvider(ctx, resource)
 	if err != nil {
-		cleanup()
+		if cleanup != nil {
+			cleanup()
+		}
 		return nil, nil, err
 	}
 	tracerProvider, cleanup3, err := otel.NewTracerProvider(ctx, resource)
 	if err != nil {
-		cleanup2()
-		cleanup()
+		if cleanup2 != nil {
+			cleanup2()
+		}
+		if cleanup != nil {
+			cleanup()
+		}
 		return nil, nil, err
 	}
 	textMapPropagator := otel.NewTextMapPropagator()
 	global := otel.ProvideGlobal(loggerProvider, meterProvider, tracerProvider, textMapPropagator)
 	db, cleanup4, err := infra.NewGORMDB(sql, logger, global)
 	if err != nil {
-		cleanup3()
-		cleanup2()
-		cleanup()
+		if cleanup3 != nil {
+			cleanup3()
+		}
+		if cleanup2 != nil {
+			cleanup2()
+		}
+		if cleanup != nil {
+			cleanup()
+		}
 		return nil, nil, err
 	}
 	adapter, err := infra.NewCasbinAdapter(db)
 	if err != nil {
-		cleanup4()
-		cleanup3()
-		cleanup2()
-		cleanup()
+		if cleanup4 != nil {
+			cleanup4()
+		}
+		if cleanup3 != nil {
+			cleanup3()
+		}
+		if cleanup2 != nil {
+			cleanup2()
+		}
+		if cleanup != nil {
+			cleanup()
+		}
 		return nil, nil, err
 	}
 	slogLogger := infra.NewCasbinLogger(logger)
 	transactionalEnforcer, err := app.NewCasbinEnforcer(adapter, slogLogger)
 	if err != nil {
-		cleanup4()
-		cleanup3()
-		cleanup2()
-		cleanup()
+		if cleanup4 != nil {
+			cleanup4()
+		}
+		if cleanup3 != nil {
+			cleanup3()
+		}
+		if cleanup2 != nil {
+			cleanup2()
+		}
+		if cleanup != nil {
+			cleanup()
+		}
 		return nil, nil, err
 	}
 	seeder := seed.NewSeeder(transactionalEnforcer, db, logger)
 	return seeder, func() {
-		cleanup4()
-		cleanup3()
-		cleanup2()
-		cleanup()
+		if cleanup4 != nil {
+			cleanup4()
+		}
+		if cleanup3 != nil {
+			cleanup3()
+		}
+		if cleanup2 != nil {
+			cleanup2()
+		}
+		if cleanup != nil {
+			cleanup()
+		}
 	}, nil
 }
 

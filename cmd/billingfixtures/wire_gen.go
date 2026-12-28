@@ -40,31 +40,51 @@ func InitializeFixtures(ctx context.Context) (*billingfixtures.Fixtures, func(),
 	}
 	meterProvider, cleanup2, err := otel.NewMeterProvider(ctx, resource)
 	if err != nil {
-		cleanup()
+		if cleanup != nil {
+			cleanup()
+		}
 		return nil, nil, err
 	}
 	tracerProvider, cleanup3, err := otel.NewTracerProvider(ctx, resource)
 	if err != nil {
-		cleanup2()
-		cleanup()
+		if cleanup2 != nil {
+			cleanup2()
+		}
+		if cleanup != nil {
+			cleanup()
+		}
 		return nil, nil, err
 	}
 	textMapPropagator := otel.NewTextMapPropagator()
 	global := otel.ProvideGlobal(loggerProvider, meterProvider, tracerProvider, textMapPropagator)
 	pool, cleanup4, err := persistence.NewPgPool(ctx, sql, global)
 	if err != nil {
-		cleanup3()
-		cleanup2()
-		cleanup()
+		if cleanup3 != nil {
+			cleanup3()
+		}
+		if cleanup2 != nil {
+			cleanup2()
+		}
+		if cleanup != nil {
+			cleanup()
+		}
 		return nil, nil, err
 	}
 	queries := persistence.NewSQLCQueries(pool)
 	domainEvent, err := config.NewDefaultDomainEvent()
 	if err != nil {
-		cleanup4()
-		cleanup3()
-		cleanup2()
-		cleanup()
+		if cleanup4 != nil {
+			cleanup4()
+		}
+		if cleanup3 != nil {
+			cleanup3()
+		}
+		if cleanup2 != nil {
+			cleanup2()
+		}
+		if cleanup != nil {
+			cleanup()
+		}
 		return nil, nil, err
 	}
 	postgreSQLQueueSchema := outbox.NewSchemaAdapter()
@@ -77,10 +97,18 @@ func InitializeFixtures(ctx context.Context) (*billingfixtures.Fixtures, func(),
 	logger := logging.NewSlog(stdoutHandler, slogHandler, log)
 	fixtures := billingfixtures.NewFixtures(unitOfWork, logger)
 	return fixtures, func() {
-		cleanup4()
-		cleanup3()
-		cleanup2()
-		cleanup()
+		if cleanup4 != nil {
+			cleanup4()
+		}
+		if cleanup3 != nil {
+			cleanup3()
+		}
+		if cleanup2 != nil {
+			cleanup2()
+		}
+		if cleanup != nil {
+			cleanup()
+		}
 	}, nil
 }
 

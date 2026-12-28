@@ -43,47 +43,83 @@ func InitializeFixtures(ctx context.Context) (*authorizationfixtures.Fixtures, f
 	logger := logging.NewSlog(stdoutHandler, slogHandler, log)
 	meterProvider, cleanup2, err := otel.NewMeterProvider(ctx, resource)
 	if err != nil {
-		cleanup()
+		if cleanup != nil {
+			cleanup()
+		}
 		return nil, nil, err
 	}
 	tracerProvider, cleanup3, err := otel.NewTracerProvider(ctx, resource)
 	if err != nil {
-		cleanup2()
-		cleanup()
+		if cleanup2 != nil {
+			cleanup2()
+		}
+		if cleanup != nil {
+			cleanup()
+		}
 		return nil, nil, err
 	}
 	textMapPropagator := otel.NewTextMapPropagator()
 	global := otel.ProvideGlobal(loggerProvider, meterProvider, tracerProvider, textMapPropagator)
 	db, cleanup4, err := infra.NewGORMDB(sql, logger, global)
 	if err != nil {
-		cleanup3()
-		cleanup2()
-		cleanup()
+		if cleanup3 != nil {
+			cleanup3()
+		}
+		if cleanup2 != nil {
+			cleanup2()
+		}
+		if cleanup != nil {
+			cleanup()
+		}
 		return nil, nil, err
 	}
 	adapter, err := infra.NewCasbinAdapter(db)
 	if err != nil {
-		cleanup4()
-		cleanup3()
-		cleanup2()
-		cleanup()
+		if cleanup4 != nil {
+			cleanup4()
+		}
+		if cleanup3 != nil {
+			cleanup3()
+		}
+		if cleanup2 != nil {
+			cleanup2()
+		}
+		if cleanup != nil {
+			cleanup()
+		}
 		return nil, nil, err
 	}
 	slogLogger := infra.NewCasbinLogger(logger)
 	transactionalEnforcer, err := app.NewCasbinEnforcer(adapter, slogLogger)
 	if err != nil {
-		cleanup4()
-		cleanup3()
-		cleanup2()
-		cleanup()
+		if cleanup4 != nil {
+			cleanup4()
+		}
+		if cleanup3 != nil {
+			cleanup3()
+		}
+		if cleanup2 != nil {
+			cleanup2()
+		}
+		if cleanup != nil {
+			cleanup()
+		}
 		return nil, nil, err
 	}
 	fixtures := authorizationfixtures.NewFixtures(transactionalEnforcer, db, logger)
 	return fixtures, func() {
-		cleanup4()
-		cleanup3()
-		cleanup2()
-		cleanup()
+		if cleanup4 != nil {
+			cleanup4()
+		}
+		if cleanup3 != nil {
+			cleanup3()
+		}
+		if cleanup2 != nil {
+			cleanup2()
+		}
+		if cleanup != nil {
+			cleanup()
+		}
 	}, nil
 }
 
