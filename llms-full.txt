@@ -3615,8 +3615,8 @@ nx run ai:db:status
 For generate/create, pass a path such as
 `nx run ai:db:generate -- database/migrations/DescribeChange`; register the generated class
 in `apps/ai/database/migrations/index.ts`. There is no schema-sync command or automatic
-startup migration. `nx build ai` emits `apps/ai/dist/migrate.cjs` independently of the
-application; operators may run it with `node apps/ai/dist/migrate.cjs` and the five database
+startup migration. `nx build ai` emits `apps/ai/dist/migrate.mjs` independently of the
+application; operators may run it with `node apps/ai/dist/migrate.mjs` and the five database
 variables exported. That runner needs neither model credentials nor Redis.
 
 The application also requires Kafka/Redpanda for workspace cleanup. Configure
@@ -3696,8 +3696,9 @@ an init container per replica, and application pods never synchronize or migrate
 The homelab references the CNPG-generated `cnpg-ai-app` Secret and the existing Redpanda
 broker; it does not copy a database password into the AI application Secret.
 
-Build/prune AI before building its container. Docker checks that `main.cjs` and
-`migrate.cjs` are present and that production `typeorm`, `pg` and `kafkajs` resolve.
+Build/prune AI before building its container. Docker checks that `main.mjs`,
+`telemetry.mjs`, and `migrate.mjs` are present and that production `typeorm`, `pg` and
+`kafkajs` resolve. The application starts with the OpenTelemetry loader and preload.
 The compiled migration runner uses only database configuration. Validate the actual image
 against a disposable database at the configured non-root UID before rollout: artifact and
 chart checks alone cannot establish runtime connectivity or migrations.
