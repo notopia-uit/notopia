@@ -5,7 +5,8 @@ authorship:
 
 # NestJS 12 and Native ESM Migration Plan
 
-**Research snapshot: 2026-11-21. Status: Stages A and B implemented 2026-12-28; live rollout acceptance is pending.**
+**Research snapshot: 2026-11-21. Status: Stages A and B implemented and deployed to homelab on
+2026-12-28; interactive workflow gates remain.**
 
 **Goal:** Manually upgrade NestJS after a compatible stable Nx release, then migrate document, AI,
 and search-worker to native ESM without losing required telemetry or breaking deployment entrypoints.
@@ -532,8 +533,16 @@ At execution time, update this plan with the selected Nx release and actual prob
   trace-correlated Pino log to console exporters.
 - Published `document`, `search-worker`, and `ai` images `dev-2612.28.0309`, pinned them in the
   homelab values, and aligned the manual search seed Job to `seed.mjs` on the matching image.
-- Live collector validation, complete application workflows, and shutdown under live
-  deployment load remain rollout gates.
+- Deployed the ESM commands and images to homelab through Flux. All three HelmReleases are Ready,
+  pods run the ESM loader/preload command with zero restarts, and the migrate/seed hooks and manual
+  search seed Job completed.
+- Live checks passed: all health/readiness/startup endpoints returned 200 with PostgreSQL, Redis,
+  Kafka, Meilisearch, and migrations up; document/AI emitted HTTP and PG spans, and search-worker
+  emitted Kafka consumer spans for `note.updated` and `document.committed`; Pino logs arrived in
+  Loki for all three services, with a document error log's `traceid` matching its Tempo trace.
+- Deployment restarts completed cleanly, and the manual seed Job remains aligned to the ESM image.
+  Authorized live WebSocket edit/commit/revision and AI streaming/cancellation workflows, plus
+  destination failure recovery, were not exercised against the live deployment.
 
 ## References
 
