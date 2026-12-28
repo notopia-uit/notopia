@@ -282,17 +282,17 @@ url = "https://github.com/koalaman/shellcheck/releases/download/v0.11.0/shellche
 url_api = "https://api.github.com/repos/koalaman/shellcheck/releases/assets/279056932"
 
 [[tools.sqlc]]
-version = "1.31.1"
+version = "v1.32.0"
 backend = "aqua:sqlc-dev/sqlc"
-specifiers = ["1.31.1"]
+specifiers = ["v1.32.0"]
 
 [tools.sqlc."platforms.linux-x64"]
-checksum = "sha256:497ae4fcdfa64c5b0c311ffe4c2bd991e43991e82e5367792ed78bc2dca27354"
-url = "https://downloads.sqlc.dev/sqlc_1.31.1_linux_amd64.tar.gz"
+checksum = "sha256:5e7d5d0b13627b92b57f742a7ffeec3bcbf55ffbd99d7df3b70db4a38546fd91"
+url = "https://downloads.sqlc.dev/sqlc_1.32.0_linux_amd64.tar.gz"
 
 [tools.sqlc."platforms.macos-arm64"]
-checksum = "sha256:21602158c99eb1f2bae197a66abfb1941d1e9e50b23125bb193349c6b1acc71e"
-url = "https://downloads.sqlc.dev/sqlc_1.31.1_darwin_arm64.tar.gz"
+checksum = "sha256:24aaddc2fc89f51d041d124b2a11941b88b66ddec31360d616b2b8112c1f2f88"
+url = "https://downloads.sqlc.dev/sqlc_1.32.0_darwin_arm64.tar.gz"
 
 [[tools.yq]]
 version = "4.54.3"
