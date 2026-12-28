@@ -1,4 +1,5 @@
 local root = vim.fn.expand("%:p:h")
+local project_root = vim.fs.root(vim.fn.getcwd(), { ".git", "pnpm-workspace.yaml" }) or vim.fn.getcwd()
 
 ---@module 'lazy'
 ---@type LazySpec
@@ -75,6 +76,7 @@ return {
     ---@type wk.Opts
     opts = {
       spec = {
+        { "<localleader>a", group = "Atlas", icon = { icon = "", color = "blue" } },
         { "<localleader>l", group = "LSP", icon = { icon = "", color = "yellow" } },
       },
     },
@@ -82,6 +84,78 @@ return {
       "spec",
     },
     optional = true,
+  },
+
+  {
+    "emrearmagan/atlas.nvim",
+    keys = {
+      { "<localleader>ar", "<cmd>Atlas review .<cr>", desc = "Atlas | Review current branch PR" },
+      { "<localleader>ap", "<cmd>Atlas pulls .<cr>", desc = "Atlas | Pull requests" },
+      { "<localleader>ad", "<cmd>Atlas diff<cr>", desc = "Atlas | Diff" },
+      { "<localleader>ai", "<cmd>Atlas issues .<cr>", desc = "Atlas | Issues" },
+      { "<localleader>an", "<cmd>Atlas notes<cr>", desc = "Atlas | Notes" },
+    },
+    opts = function(_, opts)
+      opts.pulls = opts.pulls or {}
+
+      opts.pulls.repo_config = vim.tbl_deep_extend("force", opts.pulls.repo_config or {}, {
+        paths = {
+          ["notopia-uit/notopia"] = project_root,
+        },
+        settings = {
+          ["notopia-uit/notopia"] = {
+            merge_method = "squash",
+            delete_source_branch = true,
+          },
+        },
+      })
+
+      opts.pulls.github = opts.pulls.github or {}
+      opts.pulls.github.views = {
+        {
+          name = "This repo",
+          key = "1",
+          layout = "grouped",
+          current_repo = true,
+          search = "is:pr is:open sort:updated-desc",
+        },
+        {
+          name = "Review requested",
+          key = "2",
+          layout = "compact",
+          search = "is:pr is:open review-requested:@me sort:updated-desc",
+        },
+        {
+          name = "My PRs",
+          key = "3",
+          layout = "compact",
+          search = "is:pr author:@me sort:updated-desc",
+        },
+      }
+
+      opts.pulls.diff = opts.pulls.diff or {}
+      opts.pulls.diff.lsp = { enabled = false }
+
+      opts.issues = opts.issues or {}
+      opts.issues.github = opts.issues.github or {}
+      opts.issues.github.views = {
+        {
+          name = "Assigned",
+          key = "1",
+          layout = "plain",
+          current_repo = true,
+          search = "assignee:@me is:open",
+        },
+        {
+          name = "Mentioned",
+          key = "2",
+          layout = "compact",
+          search = "mentions:@me is:open",
+        },
+      }
+
+      return opts
+    end,
   },
 
   {
