@@ -154,3 +154,5 @@ flowchart TD
 ```
 
 Billing failure returns 503 for graph queries. A note graph request above its plan's depth limit is clamped rather than rejected. Search tokens are scoped by the note service; search indexing is asynchronous.
+
+The local graph's **Depth** slider filters the graph already returned by the note service. **No limit** removes the UI depth filter; the plan's depth limit still applies to the data returned by the service.

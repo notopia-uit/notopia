@@ -16,7 +16,7 @@ import {
 } from 'd3';
 import { Text, Graphics, Application, Container, Circle } from 'pixi.js';
 
-import type { D3Config } from './graph';
+import { defaultGraphSettings, type D3Config } from './graph-settings';
 
 type GraphicsInfo = {
   color: string;
@@ -75,7 +75,7 @@ export async function renderGraph(
   graph: HTMLElement,
   currentSlug: string,
   graphData: any,
-  config: Partial<D3Config>,
+  config: Partial<D3Config> = {},
   onNodeClick?: (nodeId: string, nodeType: 'note' | 'tag') => void
 ): Promise<() => void> {
   const visited = getVisited();
@@ -87,19 +87,19 @@ export async function renderGraph(
   removeAllChildren(graph);
 
   const {
-    drag: enableDrag = true,
-    zoom: enableZoom = true,
-    depth = 1,
-    scale = 1.1,
-    repelForce = 0.5,
-    centerForce = 0.3,
-    linkDistance = 30,
-    fontSize = 0.6,
-    opacityScale = 1,
-    removeTags = [],
-    showTags = true,
-    focusOnHover = false,
-    enableRadial = false,
+    drag: enableDrag = defaultGraphSettings.drag,
+    zoom: enableZoom = defaultGraphSettings.zoom,
+    depth = defaultGraphSettings.depth,
+    scale = defaultGraphSettings.scale,
+    repelForce = defaultGraphSettings.repelForce,
+    centerForce = defaultGraphSettings.centerForce,
+    linkDistance = defaultGraphSettings.linkDistance,
+    fontSize = defaultGraphSettings.fontSize,
+    opacityScale = defaultGraphSettings.opacityScale,
+    removeTags = defaultGraphSettings.removeTags,
+    showTags = defaultGraphSettings.showTags,
+    focusOnHover = defaultGraphSettings.focusOnHover,
+    enableRadial = defaultGraphSettings.enableRadial,
   } = config;
 
   // Filter nodes based on showTags and removeTags config

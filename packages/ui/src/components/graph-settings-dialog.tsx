@@ -1,6 +1,6 @@
 'use client';
 
-import { D3Config } from '@notopia-uit/ui/graph-view/graph';
+import { UNLIMITED_GRAPH_DEPTH, type D3Config } from '@notopia-uit/ui/graph-view/graph-settings';
 import { ChevronDown, X } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 
@@ -12,8 +12,8 @@ import { Separator } from './shadcn/separator';
 import { Slider } from './shadcn/slider';
 
 interface GraphSettingsDialogProps {
-  isOpen: boolean;
-  onOpenChange: (open: boolean) => void;
+  isOpen?: boolean;
+  onOpenChange?: (open: boolean) => void;
   isLocalGraph?: boolean;
   currentSettings: Partial<D3Config>;
   onSettingsChange: (settings: Partial<D3Config>) => void;
@@ -22,7 +22,7 @@ interface GraphSettingsDialogProps {
 }
 
 export function GraphSettingsDialog({
-  isOpen,
+  isOpen = true,
   onOpenChange,
   isLocalGraph = false,
   currentSettings,
@@ -79,34 +79,42 @@ export function GraphSettingsDialog({
 
   if (!isOpen) return null;
 
+  const depth = localSettings.depth ?? 0;
+  const depthLabel = depth < 0 ? 'No limit' : String(depth);
+
   return (
     <div className="absolute top-4 right-4 z-20">
-      <div className="bg-background/95 w-80 rounded-lg border shadow-lg backdrop-blur-sm">
-        <div className="flex items-center justify-between border-b p-4">
-          <h3 className="text-sm font-semibold">
-            Graph Settings {isLocalGraph ? '(Local)' : '(Global)'}
-          </h3>
+      <div
+        className={`bg-background/95 rounded-lg border shadow-lg backdrop-blur-sm ${isCollapsed ? 'w-max' : 'w-80'}`}
+      >
+        <div
+          className={`flex items-center ${isCollapsed ? 'gap-1 px-3 py-2' : 'justify-between border-b p-4'}`}
+        >
+          <h3 className="text-sm font-semibold">Graph Settings</h3>
           <div className="flex items-center gap-2">
             <Button
               variant="ghost"
               size="sm"
-              onClick={() => setIsCollapsed(!isCollapsed)}
+              onClick={() => setIsCollapsed((collapsed) => !collapsed)}
               className="size-6 p-0"
-              aria-label={isCollapsed ? 'Expand' : 'Collapse'}
+              aria-expanded={!isCollapsed}
+              aria-label={isCollapsed ? 'Expand graph settings' : 'Collapse graph settings'}
             >
               <ChevronDown
                 className={`size-4 transition-transform ${isCollapsed ? '-rotate-90' : ''}`}
               />
             </Button>
-            <Button
-              variant="ghost"
-              size="sm"
-              onClick={() => onOpenChange(false)}
-              className="size-6 p-0"
-              aria-label="Close settings"
-            >
-              <X className="size-4" />
-            </Button>
+            {onOpenChange && (
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={() => onOpenChange(false)}
+                className="size-6 p-0"
+                aria-label="Close settings"
+              >
+                <X className="size-4" />
+              </Button>
+            )}
           </div>
         </div>
 
@@ -182,23 +190,21 @@ export function GraphSettingsDialog({
                 {isLocalGraph && (
                   <div className="space-y-2">
                     <div className="flex items-center justify-between">
-                      <Label htmlFor="depth" className="text-xs">
-                        Depth
-                      </Label>
+                      <span className="text-xs font-medium">Depth</span>
                       <span className="text-muted-foreground text-xs tabular-nums">
-                        {localSettings.depth ?? 0}
+                        {depthLabel}
                       </span>
                     </div>
                     <Slider
-                      id="depth"
-                      min={-1}
+                      min={UNLIMITED_GRAPH_DEPTH}
                       max={5}
                       step={1}
-                      value={[localSettings.depth ?? 0]}
+                      value={[depth]}
+                      thumbProps={{ 'aria-label': 'Depth', 'aria-valuetext': depthLabel }}
                       onValueChange={([value]) => handleNumericChange('depth', value)}
                     />
                     <p className="text-muted-foreground text-xs">
-                      -1 shows all connected nodes, 0+ shows limited depth
+                      No limit shows all available nodes. 0 shows only the current note.
                     </p>
                   </div>
                 )}

@@ -3,30 +3,21 @@
 import { getWorkspaceGraphOptions, NoteGraph } from '@notopia-uit/api-gen';
 import { GraphSettingsDialog } from '@notopia-uit/ui/components/graph-settings-dialog';
 import { Spinner } from '@notopia-uit/ui/components/shadcn/spinner';
-import { GraphData, GraphNode, GraphLink, D3Config } from '@notopia-uit/ui/graph-view/graph';
-import Graph from '@notopia-uit/ui/graph-view/graph';
+import Graph, {
+  type GraphData,
+  type GraphLink,
+  type GraphNode,
+} from '@notopia-uit/ui/graph-view/graph';
+import {
+  defaultWorkspaceGraphSettings,
+  type D3Config,
+} from '@notopia-uit/ui/graph-view/graph-settings';
 import { QueryErrorFallback } from '@notopia-uit/ui/hooks/query-error-fallback';
 import { useQueryErrorHandler } from '@notopia-uit/ui/hooks/use-query-error-handler';
 import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 
 import { planRestriction } from '../lib/plan-access';
-
-const defaultGlobalGraphSettings: Partial<D3Config> = {
-  drag: true,
-  zoom: true,
-  depth: -1,
-  scale: 0.9,
-  repelForce: 0.5,
-  centerForce: 0.2,
-  linkDistance: 30,
-  fontSize: 0.6,
-  opacityScale: 1,
-  showTags: true,
-  removeTags: [],
-  focusOnHover: true,
-  enableRadial: true,
-};
 
 export function mapDtoNoteData(dto: NoteGraph): GraphData {
   return {
@@ -46,7 +37,9 @@ export function mapDtoNoteData(dto: NoteGraph): GraphData {
 export default function GraphView({ workspaceId }: { workspaceId: string }) {
   const { retry } = useQueryErrorHandler();
   const [showSettings, setShowSettings] = useState(true);
-  const [graphSettings, setGraphSettings] = useState<Partial<D3Config>>(defaultGlobalGraphSettings);
+  const [graphSettings, setGraphSettings] = useState<Partial<D3Config>>(
+    defaultWorkspaceGraphSettings
+  );
   const [showOrphansOnly, setShowOrphansOnly] = useState(false);
 
   const {
@@ -87,12 +80,7 @@ export default function GraphView({ workspaceId }: { workspaceId: string }) {
 
   return (
     <div className="relative size-full">
-      <Graph
-        data={graphData}
-        options={{
-          localGraph: graphSettings,
-        }}
-      />
+      <Graph data={graphData} settings={graphSettings} />
       <GraphSettingsDialog
         isOpen={showSettings}
         onOpenChange={setShowSettings}
