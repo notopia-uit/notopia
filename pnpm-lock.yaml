@@ -420,6 +420,9 @@ catalogs:
     d3:
       specifier: ^7.9.0
       version: 7.9.2
+    d3-force-3d:
+      specifier: ^3.0.9
+      version: 3.0.9
     eslint-plugin-better-tailwindcss:
       specifier: ^4.7.0
       version: 4.10.0
@@ -1725,6 +1728,9 @@ importers:
       d3:
         specifier: 'catalog:'
         version: 7.9.2
+      d3-force-3d:
+        specifier: 'catalog:'
+        version: 3.0.9
       date-fns:
         specifier: ^4.1.0
         version: 4.4.0
@@ -9789,6 +9795,9 @@ packages:
     resolution: {integrity: sha512-E5QCXfaf/uJZEHHiqoWRq+bQEm2PzoVFv2rDC7CZ3wwI0MjfMW3w83J3ubobG4IJj3lShAI5eiPJhOu/8wHofA==}
     engines: {node: '>=12'}
 
+  d3-binarytree@1.0.4:
+    resolution: {integrity: sha512-ujMpBS5cHHooa+pB1yiVXHDjAxOc8mkCTfZa2tkcB8FuYWk14iyc7qHymoY6oiQdsXynrONhq+EUdFfP3Xr8uA==}
+
   d3-brush@3.0.1:
     resolution: {integrity: sha512-L5Glqa/Gb7LU3ndIOMtA5mDzlJ0aXKp5ELP2X09ctWF23jO7+faIUVDbmaIi+D6k3EemXFWn1F3lkfguExoVhA==}
     engines: {node: '>=12'}
@@ -9830,6 +9839,10 @@ packages:
     resolution: {integrity: sha512-1wGF62bgjMRbF6mqbD+6rRWBL2hwWVYQjFO2UP3Wm1nIAvJZKaQxXM5caVY7athoCa8wIq9lCf7g44lPWFk50g==}
     engines: {node: '>=12'}
 
+  d3-force-3d@3.0.9:
+    resolution: {integrity: sha512-Pl6xEMHwAI2+CcelfvXJTRjjzasdDzpR7rm05NOtqK6YgempAdFl/hE6t5H/repbgKvO+PDv5mfTM7NcwjbU8Q==}
+    engines: {node: '>=12'}
+
   d3-force@3.0.1:
     resolution: {integrity: sha512-kAaaHLFebBYwgi5cYBXAI8vKrQFMCD2MEswj2QuPKKbdU1wYLc8WXtS7O8F/b6POCIe3gJjY6hkDstHi1yMETQ==}
     engines: {node: '>=12'}
@@ -9849,6 +9862,9 @@ packages:
   d3-interpolate@3.0.2:
     resolution: {integrity: sha512-IRzGU62DtxhvsnSTWMQIdnoZ6gA+BCWwBon1EJI6SjoN595799b6z/QRBzXfFhE8iupUPp3042yBNo0STPqnzQ==}
     engines: {node: '>=12'}
+
+  d3-octree@1.1.2:
+    resolution: {integrity: sha512-t6kjG7Ib69kbq4UXPS+72nYFQkFzfUsaGlGLS9AzQeZGykIDL8wWlPtlqmiyaCAbLbzWcwiu1VQFil4+KhKGJQ==}
 
   d3-path@1.0.9:
     resolution: {integrity: sha512-VLaYcn81dtHVTjEHd8B+pbe9yHWpXKZUC87PzoFmsFrJqgFwDe/qxfp5MlfsfM1V5E/iVt0MmEbWQ7FVIXh/bg==}
@@ -25056,6 +25072,8 @@ snapshots:
 
   d3-axis@3.0.1: {}
 
+  d3-binarytree@1.0.4: {}
+
   d3-brush@3.0.1:
     dependencies:
       d3-dispatch: 3.0.2
@@ -25097,6 +25115,14 @@ snapshots:
     dependencies:
       d3-dsv: 3.0.2
 
+  d3-force-3d@3.0.9:
+    dependencies:
+      d3-binarytree: 1.0.4
+      d3-dispatch: 3.0.2
+      d3-octree: 1.1.2
+      d3-quadtree: 3.0.2
+      d3-timer: 3.0.2
+
   d3-force@3.0.1:
     dependencies:
       d3-dispatch: 3.0.2
@@ -25114,6 +25140,8 @@ snapshots:
   d3-interpolate@3.0.2:
     dependencies:
       d3-color: 3.1.1
+
+  d3-octree@1.1.2: {}
 
   d3-path@1.0.9: {}
 

@@ -2,7 +2,6 @@ import { Group as TweenGroup, Tween as Tweened } from '@tweenjs/tween.js';
 import {
   SimulationNodeDatum,
   SimulationLinkDatum,
-  Simulation,
   forceSimulation,
   forceManyBody,
   forceCenter,
@@ -16,6 +15,8 @@ import {
 } from 'd3';
 import { Text, Graphics, Application, Container, Circle } from 'pixi.js';
 
+import type { GraphData } from './graph';
+import { createGraphOrbit, nodeSeed } from './graph-orbit';
 import { defaultGraphSettings, type D3Config } from './graph-settings';
 
 type GraphicsInfo = {
@@ -30,6 +31,7 @@ type NodeData = {
   name: string;
   type: 'note' | 'tag';
   weight?: number;
+  z?: number;
 } & SimulationNodeDatum;
 
 type LinkData = {
@@ -65,26 +67,28 @@ function addToVisited(slug: string) {
   localStorage.setItem(localStorageKey, JSON.stringify([...visited]));
 }
 
-export function removeAllChildren(element: HTMLElement) {
-  while (element.firstChild) {
-    element.removeChild(element.firstChild);
-  }
-}
-
 export async function renderGraph(
   graph: HTMLElement,
   currentSlug: string,
-  graphData: any,
-  config: Partial<D3Config> = {},
-  onNodeClick?: (nodeId: string, nodeType: 'note' | 'tag') => void
-): Promise<() => void> {
-  const visited = getVisited();
-
+  graphData: GraphData,
+  {
+    is3D,
+    signal,
+    onNodeClick,
+  }: {
+    is3D: boolean;
+    signal: AbortSignal;
+    onNodeClick?: (nodeId: string, nodeType: 'note' | 'tag') => void;
+  },
+  config: Partial<D3Config> = {}
+) {
   // Wait one frame so next-themes has applied the theme class to <html>
   // This ensures CSS custom properties reflect the current theme
   await new Promise((resolve) => requestAnimationFrame(resolve));
-
-  removeAllChildren(graph);
+  if (signal.aborted) return;
+  const spatialForces = is3D ? await import('d3-force-3d') : undefined;
+  if (signal.aborted) return;
+  const motionPreference = window.matchMedia('(prefers-reduced-motion: reduce)');
 
   const {
     drag: enableDrag = defaultGraphSettings.drag,
@@ -126,80 +130,84 @@ export async function renderGraph(
   });
 
   // Create node map for quick lookup
-  const nodeMap = new Map(filteredNodes.map((node: NodeData) => [node.id, node]));
-  const validNodeIds = new Set(filteredNodes.map((n: NodeData) => n.id));
+  const nodeMap = new Map(filteredNodes.map((node) => [node.id, node]));
 
   const tweens = new Map<string, TweenNode>();
 
   // Filter links to only include valid nodes
   const validLinks = graphData.links.filter(
-    (link: any) => validNodeIds.has(link.source) && validNodeIds.has(link.target)
+    (link) => nodeMap.has(link.source) && nodeMap.has(link.target)
   );
 
-  // Calculate neighborhood based on depth
-  const neighbourhood = new Set<string>();
-
-  // If currentSlug doesn't exist in the filtered nodes, use the first available node
-  let startNode = currentSlug;
-  if (!validNodeIds.has(currentSlug) && validNodeIds.size > 0) {
-    startNode = Array.from(validNodeIds)[0] as string;
+  const neighbors = new Map(filteredNodes.map((node) => [node.id, new Set<string>()]));
+  for (const { source, target } of validLinks) {
+    neighbors.get(source)?.add(target);
+    neighbors.get(target)?.add(source);
   }
 
-  const wl: (string | '__SENTINEL')[] = [startNode, '__SENTINEL'];
-
-  if (depth >= 0) {
-    let currentDepth = depth;
-    while (currentDepth >= 0 && wl.length > 0) {
-      const cur = wl.shift()!;
-      if (cur === '__SENTINEL') {
-        currentDepth--;
-        wl.push('__SENTINEL');
-      } else {
-        neighbourhood.add(cur);
-        const outgoing = validLinks.filter((l: any) => l.source === cur);
-        const incoming = validLinks.filter((l: any) => l.target === cur);
-        wl.push(...outgoing.map((l: any) => l.target), ...incoming.map((l: any) => l.source));
+  const startNode = nodeMap.get(currentSlug) ?? filteredNodes[0];
+  const neighbourhood = new Set<string>(depth < 0 ? nodeMap.keys() : []);
+  if (depth >= 0 && startNode) {
+    const queue = [{ id: startNode.id, distance: 0 }];
+    neighbourhood.add(startNode.id);
+    for (const { id, distance } of queue) {
+      if (distance >= depth) break;
+      for (const neighbor of neighbors.get(id) ?? []) {
+        if (neighbourhood.has(neighbor)) continue;
+        neighbourhood.add(neighbor);
+        queue.push({ id: neighbor, distance: distance + 1 });
       }
     }
-  } else {
-    validNodeIds.forEach((id: any) => neighbourhood.add(id));
   }
 
-  // Build nodes for rendering
-  const nodes: NodeData[] = [...neighbourhood]
-    .map((id: string) => nodeMap.get(id))
-    .filter((node): node is NodeData => node !== undefined);
+  const nodes = new Map<string, NodeData>();
+  for (const id of neighbourhood) {
+    const node = nodeMap.get(id);
+    if (node) nodes.set(id, { ...node });
+  }
 
-  // Build links for rendering
   const processedGraphData: { nodes: NodeData[]; links: LinkData[] } = {
-    nodes,
+    nodes: [...nodes.values()],
     links: validLinks
-      .filter((l: any) => neighbourhood.has(l.source) && neighbourhood.has(l.target))
-      .map((l: any) => ({
-        source: nodes.find((n: NodeData) => n.id === l.source)!,
-        target: nodes.find((n: NodeData) => n.id === l.target)!,
+      .filter(({ source, target }) => nodes.has(source) && nodes.has(target))
+      .map(({ source, target }) => ({
+        source: nodes.get(source)!,
+        target: nodes.get(target)!,
       })),
   };
 
-  const width = graph.offsetWidth;
-  const height = Math.max(graph.offsetHeight, 250);
-
-  // D3 force simulation
-  const simulation: Simulation<NodeData, LinkData> = forceSimulation<NodeData>(
-    processedGraphData.nodes
-  )
-    .force('charge', forceManyBody().strength(-100 * repelForce))
-    .force('center', forceCenter().strength(centerForce))
-    .force('link', forceLink(processedGraphData.links).distance(linkDistance))
-    .force('collide', forceCollide<NodeData>((n) => nodeRadius(n)).iterations(3));
+  let width = graph.offsetWidth;
+  let height = Math.max(graph.offsetHeight, 250);
+  const degree = new Map<string, number>();
+  for (const { source, target } of processedGraphData.links) {
+    degree.set(source.id, (degree.get(source.id) ?? 0) + 1);
+    if (target !== source) degree.set(target.id, (degree.get(target.id) ?? 0) + 1);
+  }
 
   const radius = (Math.min(width, height) / 2) * 0.8;
-  if (enableRadial) simulation.force('radial', forceRadial(radius).strength(0.2));
+  const simulation = spatialForces
+    ? spatialForces
+        .forceSimulation(processedGraphData.nodes, 3)
+        .force('charge', spatialForces.forceManyBody().strength(-100 * repelForce))
+        .force('center', spatialForces.forceCenter().strength(centerForce))
+        .force('link', spatialForces.forceLink(processedGraphData.links).distance(linkDistance))
+        .force('collide', spatialForces.forceCollide(nodeRadius).iterations(3))
+        .force('radial', enableRadial ? spatialForces.forceRadial(radius).strength(0.2) : null)
+    : forceSimulation(processedGraphData.nodes)
+        .force('charge', forceManyBody().strength(-100 * repelForce))
+        .force('center', forceCenter().strength(centerForce))
+        .force('link', forceLink(processedGraphData.links).distance(linkDistance))
+        .force('collide', forceCollide(nodeRadius).iterations(3))
+        .force('radial', enableRadial ? forceRadial(radius).strength(0.2) : null);
 
   // Get CSS variables and convert them to safe hex colors for Pixi.js
   const cssVars = [
     '--primary',
+    '--chart-1',
     '--chart-2',
+    '--chart-3',
+    '--chart-4',
+    '--chart-5',
     '--muted',
     '--muted-foreground',
     '--background',
@@ -245,12 +253,27 @@ export async function renderGraph(
     {} as Record<(typeof cssVars)[number], string>
   );
 
+  const palette = [
+    computedStyleMap['--chart-1'],
+    computedStyleMap['--chart-2'],
+    computedStyleMap['--chart-3'],
+    computedStyleMap['--chart-4'],
+    computedStyleMap['--chart-5'],
+  ];
+
   const color = (d: NodeData) => {
     const isCurrent = d.id === currentSlug;
 
     // If this is the current node, highlight it
     if (isCurrent) {
       return computedStyleMap['--primary'];
+    }
+
+    if (is3D) {
+      const tag = isTagNode(d)
+        ? d.id
+        : [...(neighbors.get(d.id) ?? [])].find((id) => nodes.get(id)?.type === 'tag');
+      if (tag) return palette[nodeSeed(tag) % palette.length];
     }
 
     // All tags get the same tag color
@@ -263,10 +286,7 @@ export async function renderGraph(
   };
 
   function nodeRadius(d: NodeData) {
-    const numLinks = processedGraphData.links.filter(
-      (l) => l.source.id === d.id || l.target.id === d.id
-    ).length;
-    return 2 + Math.sqrt(numLinks);
+    return 2 + Math.sqrt(degree.get(d.id) ?? 0);
   }
 
   let hoveredNodeId: string | null = null;
@@ -309,12 +329,14 @@ export async function renderGraph(
     const tweenGroup = new TweenGroup();
 
     for (const l of linkRenderData) {
-      let alpha = 1;
+      let alpha = is3D ? 0.3 : 1;
       if (hoveredNodeId) {
         alpha = l.active ? 1 : 0.2;
       }
       l.color = l.active ? computedStyleMap['--muted-foreground'] : computedStyleMap['--border'];
-      tweenGroup.add(new Tweened<LinkRenderData>(l).to({ alpha }, 200));
+      tweenGroup.add(
+        new Tweened<LinkRenderData>(l).to({ alpha }, motionPreference.matches ? 0 : 200)
+      );
     }
 
     tweenGroup.getAll().forEach((tw) => tw.start());
@@ -343,7 +365,7 @@ export async function renderGraph(
               alpha: 1,
               scale: { x: activeScale, y: activeScale },
             },
-            100
+            motionPreference.matches ? 0 : 100
           )
         );
       } else {
@@ -353,7 +375,7 @@ export async function renderGraph(
               alpha: n.label.alpha,
               scale: { x: defaultScale, y: defaultScale },
             },
-            100
+            motionPreference.matches ? 0 : 100
           )
         );
       }
@@ -377,7 +399,9 @@ export async function renderGraph(
       if (hoveredNodeId !== null && focusOnHover) {
         alpha = n.active ? 1 : 0.2;
       }
-      tweenGroup.add(new Tweened<Graphics>(n.gfx, tweenGroup).to({ alpha }, 200));
+      tweenGroup.add(
+        new Tweened<Graphics>(n.gfx, tweenGroup).to({ alpha }, motionPreference.matches ? 0 : 200)
+      );
     }
 
     tweenGroup.getAll().forEach((tw) => tw.start());
@@ -400,57 +424,83 @@ export async function renderGraph(
 
   // Initialize Pixi.js
   const app = new Application();
-  await app.init({
-    width,
-    height,
-    antialias: true,
-    autoStart: false,
-    autoDensity: true,
-    backgroundAlpha: 0,
-    preference: 'webgpu',
-    resolution: window.devicePixelRatio,
-    eventMode: 'static',
-  });
+  await app
+    .init({
+      width,
+      height,
+      antialias: true,
+      autoStart: false,
+      autoDensity: true,
+      backgroundAlpha: 0,
+      preference: 'webgl',
+      resolution: window.devicePixelRatio,
+      eventMode: 'static',
+    })
+    .catch((error) => {
+      simulation.stop();
+      throw error;
+    });
+  if (signal.aborted) {
+    simulation.stop();
+    app.destroy({ removeView: true }, { children: true });
+    return;
+  }
   graph.appendChild(app.canvas);
 
   const stage = app.stage;
   stage.interactive = false;
+  const orbit = is3D
+    ? createGraphOrbit(app.canvas, enableDrag, motionPreference, signal)
+    : undefined;
+  if (is3D && (enableDrag || enableZoom)) {
+    app.canvas.tabIndex = 0;
+    const instructions = [
+      enableDrag ? 'Drag or use arrow keys to rotate.' : '',
+      enableZoom ? 'Scroll or use plus and minus to zoom.' : '',
+    ];
+    app.canvas.setAttribute('aria-label', ['3D graph.', ...instructions].filter(Boolean).join(' '));
+  }
 
   const labelsContainer = new Container<Text>({ zIndex: 3, isRenderGroup: true });
   const nodesContainer = new Container<Graphics>({ zIndex: 2, isRenderGroup: true });
   const linkContainer = new Container<Graphics>({ zIndex: 1, isRenderGroup: true });
   stage.addChild(nodesContainer, labelsContainer, linkContainer);
+  const renderedNodes = new Map<string, NodeRenderData>();
 
   // Create nodes
   for (const n of processedGraphData.nodes) {
     const nodeId = n.id;
+    const isCurrent = nodeId === currentSlug;
+    const baseLabelOpacity = is3D && isCurrent ? 1 : 0;
 
     const label = new Text({
       interactive: false,
       eventMode: 'none',
       text: n.name,
-      alpha: 0,
+      alpha: baseLabelOpacity,
       anchor: { x: 0.5, y: 1.2 },
       style: {
         fontSize: fontSize * 15,
         fill: computedStyleMap['--foreground'],
         fontFamily: 'Inter, system-ui, sans-serif',
       },
-      resolution: window.devicePixelRatio * 4,
+      resolution: Math.min(window.devicePixelRatio * 2, 4),
     });
     label.scale.set(1 / scale);
 
-    let oldLabelOpacity = 0;
+    let oldLabelOpacity = baseLabelOpacity;
     const isTag = isTagNode(n);
+    const nodeColor = color(n);
+    const radius = nodeRadius(n) * (is3D ? (isCurrent ? 1.9 : 1.25) : 1);
     const gfx = new Graphics({
       interactive: true,
       label: nodeId,
       eventMode: 'static',
-      hitArea: new Circle(0, 0, nodeRadius(n)),
+      hitArea: new Circle(0, 0, is3D ? Math.max(radius, 6) : radius),
       cursor: 'pointer',
     })
-      .circle(0, 0, nodeRadius(n))
-      .fill({ color: isTag ? computedStyleMap['--muted'] : color(n) })
+      .circle(0, 0, radius)
+      .fill({ color: isTag && !is3D ? computedStyleMap['--muted'] : nodeColor })
       .on('pointerover', (e: any) => {
         updateHoverInfo(e.target.label);
         oldLabelOpacity = label.alpha;
@@ -466,8 +516,16 @@ export async function renderGraph(
         }
       });
 
-    if (isTag) {
-      gfx.stroke({ width: 2, color: computedStyleMap['--chart-2'] });
+    if (isTag || (is3D && isCurrent)) {
+      gfx.stroke({
+        width: is3D ? 1.5 : 2,
+        color: is3D ? computedStyleMap['--foreground'] : computedStyleMap['--chart-2'],
+      });
+    }
+    if (is3D) {
+      gfx
+        .circle(-radius * 0.28, -radius * 0.28, radius * 0.34)
+        .fill({ color: 0xffffff, alpha: 0.4 });
     }
 
     nodesContainer.addChild(gfx);
@@ -477,12 +535,13 @@ export async function renderGraph(
       simulationData: n,
       gfx,
       label,
-      color: color(n),
+      color: nodeColor,
       alpha: 1,
       active: false,
     };
 
     nodeRenderData.push(nodeRenderDatum);
+    renderedNodes.set(nodeId, nodeRenderDatum);
   }
 
   // Create links
@@ -494,7 +553,7 @@ export async function renderGraph(
       simulationData: l,
       gfx,
       color: computedStyleMap['--border'],
-      alpha: 1,
+      alpha: is3D ? 0.3 : 1,
       active: false,
     };
 
@@ -504,7 +563,7 @@ export async function renderGraph(
   let currentTransform = zoomIdentity;
 
   // Handle drag
-  if (enableDrag) {
+  if (enableDrag && !is3D) {
     select<HTMLCanvasElement, NodeData | undefined>(app.canvas).call(
       drag<HTMLCanvasElement, NodeData | undefined>()
         .container(() => app.canvas)
@@ -548,77 +607,124 @@ export async function renderGraph(
     );
   } else {
     for (const node of nodeRenderData) {
-      node.gfx.on('click', () => {
+      node.gfx.on('pointertap', () => {
+        if (orbit && !orbit.canSelect()) return;
         // Handle node click - only trigger for notes, not tags
         if (node.simulationData.type === 'note' && onNodeClick) {
           onNodeClick(node.simulationData.id, node.simulationData.type);
         }
         addToVisited(node.simulationData.id);
-        console.log('Node clicked:', node.simulationData.id);
       });
     }
   }
 
   // Handle zoom
   if (enableZoom) {
-    select<HTMLCanvasElement, NodeData>(app.canvas).call(
-      zoom<HTMLCanvasElement, NodeData>()
-        .extent([
-          [0, 0],
-          [width, height],
-        ])
-        .scaleExtent([0.25, 4])
-        .on('zoom', ({ transform }: any) => {
-          currentTransform = transform;
-          stage.scale.set(transform.k, transform.k);
+    const canvas = select<HTMLCanvasElement, NodeData>(app.canvas);
+    const graphZoom = zoom<HTMLCanvasElement, NodeData>()
+      .extent([
+        [0, 0],
+        [width, height],
+      ])
+      .scaleExtent([0.25, 4])
+      .on('zoom', ({ transform }: any) => {
+        currentTransform = transform;
+        stage.scale.set(transform.k, transform.k);
+        if (is3D) {
+          stage.position.set((width * (1 - transform.k)) / 2, (height * (1 - transform.k)) / 2);
+        } else {
           stage.position.set(transform.x, transform.y);
+        }
 
-          const scaleValue = transform.k * opacityScale;
-          const scaleOpacity = Math.max((scaleValue - 1) / 3.75, 0);
-          const activeNodes = nodeRenderData.filter((n) => n.active).flatMap((n) => n.label);
-
-          for (const label of labelsContainer.children) {
-            if (!activeNodes.includes(label)) {
-              label.alpha = scaleOpacity;
-            }
+        const scaleValue = transform.k * opacityScale;
+        const scaleOpacity = Math.max((scaleValue - 1) / 3.75, 0);
+        for (const node of nodeRenderData) {
+          if (!node.active) {
+            node.label.alpha = is3D && node.simulationData.id === currentSlug ? 1 : scaleOpacity;
           }
-        })
-    );
+        }
+      });
+    if (is3D) {
+      graphZoom.filter((event) => event.type === 'wheel');
+      app.canvas.addEventListener(
+        'keydown',
+        (event) => {
+          if (!['+', '=', '-'].includes(event.key)) return;
+          event.preventDefault();
+          graphZoom.scaleBy(canvas, event.key === '-' ? 0.8 : 1.25);
+        },
+        { signal }
+      );
+    }
+    canvas.call(graphZoom);
   }
 
-  // Animation loop
-  let stopAnimation = false;
+  const resizeObserver = new ResizeObserver(() => {
+    width = graph.offsetWidth;
+    height = Math.max(graph.offsetHeight, 250);
+    app.renderer.resize(width, height);
+    if (is3D) {
+      stage.position.set(
+        (width * (1 - currentTransform.k)) / 2,
+        (height * (1 - currentTransform.k)) / 2
+      );
+    }
+  });
+  resizeObserver.observe(graph);
+  let frame: number;
   function animate(time: number) {
-    if (stopAnimation) return;
+    const size = Math.min(width, height);
+    const project = orbit?.projection(time, size * 1.35);
+    let fit = 1;
+    if (project) {
+      let sceneRadius = 0;
+      for (const {
+        simulationData: { x = 0, y = 0, z = 0 },
+      } of nodeRenderData) {
+        sceneRadius = Math.max(sceneRadius, Math.hypot(x, y, z));
+      }
+      // Fit the rotation's full radius so nodes stay in view from any angle.
+      if (sceneRadius > 0) fit = Math.min(1, (size * 0.39) / sceneRadius);
+    }
 
     for (const n of nodeRenderData) {
-      const { x, y } = n.simulationData;
-      if (!x || !y) continue;
-      n.gfx.position.set(x + width / 2, y + height / 2);
-      if (n.label) {
-        n.label.position.set(x + width / 2, y + height / 2);
+      const { x = 0, y = 0, z = 0 } = n.simulationData;
+      if (project) {
+        const point = project(x * fit, y * fit, z * fit);
+        n.gfx.position.set(point.x + width / 2, point.y + height / 2);
+        n.gfx.scale.set(point.perspective);
+        n.gfx.zIndex = point.depth;
+      } else {
+        n.gfx.position.set(x + width / 2, y + height / 2);
       }
+      n.label.position.copyFrom(n.gfx.position);
     }
 
     for (const l of linkRenderData) {
       const linkData = l.simulationData;
+      const source = renderedNodes.get(linkData.source.id)!.gfx;
+      const target = renderedNodes.get(linkData.target.id)!.gfx;
       l.gfx.clear();
-      l.gfx.moveTo(linkData.source.x! + width / 2, linkData.source.y! + height / 2);
-      l.gfx
-        .lineTo(linkData.target.x! + width / 2, linkData.target.y! + height / 2)
-        .stroke({ alpha: l.alpha, width: 1, color: l.color });
+      l.gfx.moveTo(source.x, source.y);
+      l.gfx.lineTo(target.x, target.y).stroke({ alpha: l.alpha, width: 1, color: l.color });
     }
 
     tweens.forEach((t) => t.update(time));
     app.renderer.render(stage);
-    requestAnimationFrame(animate);
+    frame = requestAnimationFrame(animate);
   }
 
-  requestAnimationFrame(animate);
-
-  // Return cleanup function
-  return () => {
-    stopAnimation = true;
-    app.destroy();
-  };
+  frame = requestAnimationFrame(animate);
+  signal.addEventListener(
+    'abort',
+    () => {
+      cancelAnimationFrame(frame);
+      resizeObserver.disconnect();
+      simulation.stop();
+      tweens.forEach((tween) => tween.stop());
+      select(app.canvas).on('.drag', null).on('.zoom', null);
+      app.destroy({ removeView: true }, { children: true });
+    },
+    { once: true }
+  );
 }
