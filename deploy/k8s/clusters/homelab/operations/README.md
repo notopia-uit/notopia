@@ -37,3 +37,35 @@ it requires the matching image, CNPG database Secret, billing Secret, and
 Valkey credentials. No independent manual billing Job has been validated or
 required yet. Inspect the hook and its result rather than running a second
 seeder blindly.
+
+## Fixtures
+
+Fixtures are development-only fake data and are not part of Flux. Seeds above
+must already be present; the fixture script does not run them.
+
+Run from the repository root after checking the live cluster context:
+
+```sh
+deploy/k8s/clusters/homelab/operations/fixtures.sh all
+```
+
+The script port-forwards CNPG and Meilisearch through `kubectl`, reads
+credentials from the existing Secrets without printing them, and runs the
+repository's local fixture runners: note SQL, document TypeORM fixtures,
+Meilisearch documents through `search-worker:fixtures`, billing fixtures, and
+the homelab authorization memberships. It uses the checked-in generated fixture
+data instead of regenerating it from the submodule. Note fixtures load only
+`fixtures.gen.sql` (the Notopia workspace 110 tree); the local-only workspaces
+111/112 in `fixtures.sql` conflict with the homelab's existing `kevinnitro`
+workspace slug and are omitted.
+
+`fixtures.sh note|document|search|billing|authorization` runs one target.
+Authorization fixture data is applied only with the authorization Deployment
+scaled to zero because its running serve process holds the policy guard; the
+script restores the Deployment and waits for readiness. This causes a brief
+authorization outage. The homelab fixture memberships are in
+`fixtures-authorization.sql`: users 26 (`nguyen NTG`, owner) and 7
+(`Kevin Nitro`, viewer) are added to fixture workspace
+`00000000-0000-4000-8000-000000000110`. Local development fixture IDs 110-112
+are intentionally not loaded because those users do not exist in the homelab
+Authentik.
