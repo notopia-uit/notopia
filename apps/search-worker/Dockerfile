@@ -3,7 +3,8 @@ ENV NODE_ENV=production
 ENV PNPM_HOME="/pnpm"
 ENV PATH="$PNPM_HOME:$PATH"
 WORKDIR /app
-RUN npm install -g pnpm@10.33.2
+# pnpm 12 rejects the pruned workspace_modules lockfile entries; 11.8.0 supports pnpm-workspace patches.
+RUN npm install -g pnpm@11.8.0
 COPY apps/search-worker/dist/ .
 RUN test -s main.mjs && test -s seed.mjs && test -s telemetry.mjs && test -s instrumentation.mjs
 RUN pnpm install --frozen-lockfile --prod
