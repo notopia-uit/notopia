@@ -138,6 +138,8 @@ sequenceDiagram
 
 The member limit blocks growth, not removals or role changes after a downgrade. A protected payer cannot be removed or demoted while billing requires one. Permission is checked before billing gates; billing unavailability returns 503. Membership update and SSE publication are separate side effects, not one transaction.
 
+The browser refreshes the signed-in user's workspace roles when it receives `WorkspaceMembersUpdatedEvent`. The event carries the workspace ID, not the new role. The browser that saved the change refreshes its roles directly because the service does not echo the event to the acting user. Open note editors use the refreshed role without reloading the page.
+
 ## Graphs and search
 
 ```mermaid
