@@ -9,6 +9,7 @@ import {
 import { useQueryClient } from '@tanstack/react-query';
 import { useState, useEffect, useCallback } from 'react';
 
+import { NoteIcon } from './note-icon';
 import { Input } from './shadcn/input';
 
 interface NoteTitleProps {
@@ -65,11 +66,30 @@ export function NoteTitle({ noteId, workspaceId, isEditing = true }: NoteTitlePr
   }, [title, noteData?.name, noteId, renameNote]);
 
   if (!isEditing) {
-    return <div className="text-foreground px-4 py-3 text-2xl font-bold">{title}</div>;
+    return (
+      <div className="text-foreground flex items-center gap-2 px-4 py-3 text-2xl font-bold">
+        <NoteIcon
+          noteId={noteId}
+          workspaceId={workspaceId}
+          icon={noteData?.icon}
+          editable={false}
+          className="size-8 text-2xl"
+          fallbackClassName="size-6"
+        />
+        <span>{title}</span>
+      </div>
+    );
   }
 
   return (
-    <div className="bg-background/95 supports-backdrop-filter:bg-background/60 border-b px-4 py-3 backdrop-blur-sm">
+    <div className="bg-background/95 supports-backdrop-filter:bg-background/60 flex items-center gap-2 border-b px-4 py-3 backdrop-blur-sm">
+      <NoteIcon
+        noteId={noteId}
+        workspaceId={workspaceId}
+        icon={noteData?.icon}
+        className="size-8 text-2xl"
+        fallbackClassName="size-6"
+      />
       <Input
         value={title}
         onChange={handleTitleChange}
@@ -77,7 +97,7 @@ export function NoteTitle({ noteId, workspaceId, isEditing = true }: NoteTitlePr
         onBlur={handleTitleBlur}
         placeholder="Untitled"
         disabled={isRenamingNote}
-        className={`placeholder-muted-foreground border-0 bg-transparent text-2xl font-bold focus-visible:ring-0 focus-visible:ring-offset-0 ${
+        className={`placeholder-muted-foreground min-w-0 flex-1 border-0 bg-transparent text-2xl font-bold focus-visible:ring-0 focus-visible:ring-offset-0 ${
           isFocused ? 'text-foreground' : 'text-foreground'
         }`}
       />

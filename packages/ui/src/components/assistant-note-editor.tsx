@@ -25,6 +25,7 @@ import { getAuthClient } from '../lib/auth-client';
 import { fetchAccessTokenClientSide } from '../lib/get-access-token-client-side';
 import { getDeterministicColor } from '../lib/utils/color';
 import { EditorCore } from './editor-core';
+import { NoteIcon } from './note-icon';
 import { Button } from './shadcn/button';
 import { Spinner } from './shadcn/spinner';
 
@@ -85,7 +86,16 @@ function ConnectedEditor(props: Props) {
   return (
     <section className="flex h-full min-h-0 flex-col" aria-label="Assistant target note">
       <header className="flex flex-wrap items-center gap-2 border-b p-3">
-        <h2 className="min-w-0 flex-1 truncate font-medium">{note?.name ?? 'Opening note…'}</h2>
+        <div className="flex min-w-0 flex-1 items-center gap-2">
+          <NoteIcon
+            noteId={target.noteId}
+            workspaceId={props.workspaceId}
+            icon={note?.icon}
+            className="size-6 text-base"
+            fallbackClassName="size-4"
+          />
+          <h2 className="min-w-0 flex-1 truncate font-medium">{note?.name ?? 'Opening note…'}</h2>
+        </div>
         <Button variant="ghost" disabled={busy || review} onClick={props.onClose}>
           Close
         </Button>
