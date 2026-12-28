@@ -62,7 +62,10 @@ test('homelab supplies existing CNPG-managed credentials and a stable Kafka grou
     NAME: 'dbname',
   })) {
     const entry = env.find((entry) => entry.name === `NOTOPIA_AI_DB_${suffix}`);
-    assert.deepEqual(entry.valueFrom.secretKeyRef, { name: 'cnpg-ai-app', key });
+    assert.deepEqual(entry.valueFrom.secretKeyRef, {
+      name: 'cnpg-notopia-ai-credentials',
+      key,
+    });
     assert.deepEqual(
       job.spec.template.spec.containers[0].env.find((item) => item.name === entry.name),
       entry
@@ -83,8 +86,13 @@ test('homelab supplies existing CNPG-managed credentials and a stable Kafka grou
     false
   );
   const cluster = parseAllDocuments(
-    readFileSync('deploy/k8s/clusters/homelab/infra/cnpg/ai.cluster.yaml', 'utf8')
+    readFileSync('deploy/k8s/clusters/homelab/infra/cnpg/notopia.cluster.yaml', 'utf8')
   )[0].toJS();
-  assert.equal(cluster.metadata.name, 'cnpg-ai');
-  assert.deepEqual(cluster.spec.bootstrap.initdb, { database: 'ai', owner: 'ai' });
+  assert.equal(cluster.metadata.name, 'cnpg-notopia');
+  const database = parseAllDocuments(
+    readFileSync('deploy/k8s/clusters/homelab/infra/cnpg/notopia-ai.database.yaml', 'utf8')
+  )[0].toJS();
+  assert.equal(database.spec.cluster.name, 'cnpg-notopia');
+  assert.equal(database.spec.name, 'ai');
+  assert.equal(database.spec.owner, 'ai');
 });
