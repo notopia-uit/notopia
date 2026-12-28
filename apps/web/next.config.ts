@@ -10,6 +10,10 @@ const nextConfig: NextConfig = {
       fullUrl: true,
     },
   },
+  agentRules: false,
+  experimental: {
+    agentUpgrade: false,
+  },
 };
 
 export default nextConfig;
