@@ -54,7 +54,7 @@ catalog:
   "@nestjs/common": "^12.7.6"
   "@nestjs/config": "^12.1.2"
   "@nestjs/core": "^12.7.6"
-  "@nestjs/locks": "0.0.6"
+  "@nestjs/locks": "1.0.1"
   "@nestjs/microservices": "^12.7.6"
   "@nestjs/platform-express": "^12.7.6"
   "@nestjs/platform-socket.io": "^12.7.6"
