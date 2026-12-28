@@ -49,12 +49,16 @@ export default function LandingHero({
               </Link>
             </Button>
             <Button asChild size="lg" variant="secondary" className="rounded-lg px-6">
-              <Link href="#features">Learn More</Link>
+              <a href="#features">Learn More</a>
             </Button>
           </div>
         </div>
 
-        <div className="from-muted to-muted/40 flex flex-1 flex-col items-center justify-center gap-6 rounded-2xl bg-linear-to-br p-10">
+        <div
+          id="features"
+          tabIndex={-1}
+          className="from-muted to-muted/40 flex flex-1 flex-col items-center justify-center gap-6 rounded-2xl bg-linear-to-br p-10"
+        >
           <div className="flex flex-col gap-3 text-center">
             <h2 className="text-foreground text-2xl font-semibold">Visualize Your Knowledge</h2>
             <p className="text-muted-foreground text-sm/relaxed">
