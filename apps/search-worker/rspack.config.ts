@@ -162,7 +162,6 @@ const config: Configuration = {
     main: './src/main.ts',
     seed: './seed/main.ts',
     telemetry: { import: './src/otel.ts', library: { type: 'module' } },
-    instrumentation: { import: './src/instrumentation.ts', library: { type: 'module' } },
   },
   output: {
     module: true,

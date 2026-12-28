@@ -51,10 +51,9 @@ cascades; every message belongs to a run in the same session.
 CLI pattern: `nx run ai:db:migrate|db:revert|db:status|db:generate|db:create`.
 Pass a migration path to generate/create and register the resulting class explicitly in
 `database/migrations/index.ts`. There is deliberately no schema-sync command.
-The build emits ESM `dist/main.mjs`, `dist/instrumentation.mjs`, `dist/telemetry.mjs` and
-`dist/migrate.mjs`; operators run `main.mjs` with the `instrumentation.mjs` hook and
-`telemetry.mjs` preloads, and run the database-only `migrate.mjs` once before application
-startup without telemetry flags or preload. The AI chart uses one
+The build emits ESM `dist/main.mjs`, `dist/telemetry.mjs` and `dist/migrate.mjs`; operators
+run `main.mjs` with the `telemetry.mjs` preload, and run the database-only `migrate.mjs` once
+before application startup without telemetry flags or preload. The AI chart uses one
 pre-install/pre-upgrade migration Job, never a per-replica init container. Compose provisions
 PostgreSQL on `5436`; local applications still require an explicit migration command.
 Application startup never applies migrations. Serialize releases sharing the database;
@@ -231,10 +230,10 @@ Pino HTTP wraps errors before custom serialization. `common/error-serializer.ts`
 AI uses service digit **6**: HTTP and health share port `8086`; dedicated Redis is
 published on `6376`, PostgreSQL on `5436`. Keep defaults, `.env`, Dockerfile and Traefik
 aligned when changing ports. The image must contain `main.mjs`, `migrate.mjs`,
-`instrumentation.mjs`, `telemetry.mjs` and ESM-resolvable production `typeorm`, `pg`,
-`kafkajs` and `import-in-the-middle`; Docker build checks these artifacts/dependencies.
-`main.mjs` uses `instrumentation.mjs` (which registers synchronous `import-in-the-middle`
-hooks) and `telemetry.mjs` preload; `migrate.mjs` stays database-only with no telemetry flags
+`telemetry.mjs` and ESM-resolvable production `typeorm`, `pg`, `kafkajs` and
+`import-in-the-middle`; Docker build checks these artifacts/dependencies.
+`main.mjs` uses the `telemetry.mjs` preload, which registers synchronous `import-in-the-middle`
+hooks before starting the SDK; `migrate.mjs` stays database-only with no telemetry flags
 or preload.
 The app uses one guarded SIGINT/SIGTERM handler that closes the app before flushing the SDK
 instead of Nest's `enableShutdownHooks`.

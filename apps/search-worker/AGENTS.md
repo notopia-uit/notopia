@@ -27,14 +27,14 @@ to search. See `apps/document/AGENTS.md`.
   must match filters embedded in tokens.
 - `kafka-max-retry.exception-filter.ts` bounds retries — throwing handler retried,
   then dropped. Don't rely on throw to reprocess later.
-- Build emits native ESM: Rspack bundles `main.mjs`, `seed.mjs`, `instrumentation.mjs`,
-  and a separate `telemetry.mjs` (`src/otel.ts`, exports `otelSdk`). Main imports `./otel` as
-  the external `./telemetry.mjs`, so startup shares one SDK module with the preload.
-- `search-worker` startup requires the instrumentation hook and telemetry preloads:
-  `node --import=./instrumentation.mjs --import=./telemetry.mjs main.mjs`
-  `instrumentation.mjs` registers synchronous `import-in-the-middle` hooks via
-  `module.registerHooks()` (Nx `run`/`debug` pass workspace-relative paths in `runtimeArgs`;
-  Docker runs from `/app`). `import-in-the-middle` is a direct production dependency.
+- Build emits native ESM: Rspack bundles `main.mjs`, `seed.mjs`, and a separate
+  `telemetry.mjs` (`src/otel.ts`, exports `otelSdk`). Main imports `./otel` as the external
+  `./telemetry.mjs`, so startup shares one SDK module with the preload.
+- `search-worker` startup requires the telemetry preload:
+  `node --import=./telemetry.mjs main.mjs`. `telemetry.mjs` registers synchronous
+  `import-in-the-middle` hooks via `module.registerHooks()` before starting the SDK (Nx
+  `run`/`debug` pass workspace-relative paths in `runtimeArgs`; Docker runs from `/app`).
+  `import-in-the-middle` is a direct production dependency.
 - `SIGINT`/`SIGTERM` guard awaits `app.close()` (HTTP, Kafka, tombstones) and then
   `otelSdk.shutdown()`; do not add `enableShutdownHooks()` or a second signal listener.
 - `seed/` (`nx run search-worker:seed`, or `node dist/seed.mjs`) ensures Meilisearch index and settings exist; idempotent, required in every environment. Host, master key and note search key UID required. UID must match `NOTOPIA_NOTE_MEILISEARCH_NOTE_SEARCH_KEY_UID`; newly created key values printed only outside production. Seed emits root span without auto-instrumentation to avoid capturing credentials and runs without the main OTel hook/preload flags.

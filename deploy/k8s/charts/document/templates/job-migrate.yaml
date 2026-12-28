@@ -11,4 +11,4 @@
 {{- $_ := set $values "extraEnv" $extra -}}
 {{- $_ := set $values "serviceAccount" (dict "create" false "name" (printf "%s-hook" (include "notopia-common.fullname" . | trunc 58 | trimSuffix "-"))) -}}
 {{- $_ := set $root "Values" $values -}}
-{{ include "notopia-common.hookJob" (dict "root" $root "name" "migrate" "hook" "pre-install,pre-upgrade" "weight" -5 "command" (list "node" "--import=./instrumentation.mjs" "--import=./telemetry.mjs" "migrate.mjs")) }}
+{{ include "notopia-common.hookJob" (dict "root" $root "name" "migrate" "hook" "pre-install,pre-upgrade" "weight" -5 "command" (list "node" "--import=./telemetry.mjs" "migrate.mjs")) }}

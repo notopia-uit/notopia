@@ -5,7 +5,6 @@ import { test } from 'node:test';
 import { parseAllDocuments } from 'yaml';
 
 const telemetryFlags = [
-  '--import=./instrumentation.mjs',
   '--import=./telemetry.mjs',
 ];
 

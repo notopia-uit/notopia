@@ -7,7 +7,7 @@ tests:
   - it: runs the AI server with separate health probes
     template: deployment.yaml
     asserts:
-      - equal: { path: 'spec.template.spec.containers[0].command', value: [node, "--import=./instrumentation.mjs", "--import=./telemetry.mjs", main.mjs] }
+      - equal: { path: 'spec.template.spec.containers[0].command', value: [node, "--import=./telemetry.mjs", main.mjs] }
       - equal: { path: 'spec.template.spec.containers[0].ports[0].containerPort', value: 8086 }
       - equal: { path: 'spec.template.spec.containers[0].startupProbe.httpGet.path', value: /ai/health/startup }
       - equal: { path: 'spec.template.spec.containers[0].livenessProbe.httpGet.path', value: /ai/health/live }

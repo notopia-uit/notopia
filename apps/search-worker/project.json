@@ -46,7 +46,6 @@
       "options": {
         "buildTarget": "search-worker:build:development",
         "runtimeArgs": [
-          "--import=./apps/search-worker/dist/instrumentation.mjs",
           "--import=./apps/search-worker/dist/telemetry.mjs"
         ],
         "inspect": false,
@@ -65,7 +64,6 @@
       "options": {
         "buildTarget": "search-worker:build:development",
         "runtimeArgs": [
-          "--import=./apps/search-worker/dist/instrumentation.mjs",
           "--import=./apps/search-worker/dist/telemetry.mjs"
         ],
         "inspect": "inspect-brk",

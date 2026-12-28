@@ -48,7 +48,6 @@
       "options": {
         "buildTarget": "document:build:development",
         "runtimeArgs": [
-          "--import=./apps/document/dist/instrumentation.mjs",
           "--import=./apps/document/dist/telemetry.mjs"
         ],
         "inspect": false,
@@ -67,7 +66,6 @@
       "options": {
         "buildTarget": "document:build:development",
         "runtimeArgs": [
-          "--import=./apps/document/dist/instrumentation.mjs",
           "--import=./apps/document/dist/telemetry.mjs"
         ],
         "inspect": "inspect-brk",

@@ -46,7 +46,6 @@
       "options": {
         "buildTarget": "ai:build:development",
         "runtimeArgs": [
-          "--import=./apps/ai/dist/instrumentation.mjs",
           "--import=./apps/ai/dist/telemetry.mjs"
         ],
         "inspect": false,
@@ -65,7 +64,6 @@
       "options": {
         "buildTarget": "ai:build:development",
         "runtimeArgs": [
-          "--import=./apps/ai/dist/instrumentation.mjs",
           "--import=./apps/ai/dist/telemetry.mjs"
         ],
         "inspect": "inspect-brk",
