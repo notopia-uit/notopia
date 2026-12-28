@@ -22,7 +22,7 @@ These are **phased progress reports**: they are typically produced about two wee
 
 1. Keep `authorship: [ai]` in YAML frontmatter. Omit `title` and any repeated bold title.
 2. Use one H1 based on the filename: `# YYYY-MM-dd` for the VN report and `# YYYY-MM-dd Detail` for the detail report. The date is the reporting end date.
-3. Directly below the H1, state the reporting period, exclusive baseline commit, and inclusive end commit on the named branch. Localize the labels and follow the reference rules for that report.
+3. Directly below the H1, state the reporting period. For the detail report, also state the exclusive baseline and inclusive end commits on the named branch. The VN report omits commit IDs; follow its reference guide.
 4. Add a short overview of the main outcomes and current status. The rest of the structure is flexible; suggested sections are completed work, testing or ongoing work, and next steps.
 
 Update `docs/src/reports/index.md` for the report written, preserve the user's edits, and do not run the docs build.

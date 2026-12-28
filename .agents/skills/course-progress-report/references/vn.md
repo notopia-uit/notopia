@@ -7,8 +7,8 @@ Viết bản ngắn gọn cho giảng viên từ detail report đã có. Dùng b
 ## 1. Mở đầu
 
 - Lưu tại `docs/src/reports/YYYY-MM-dd.md`. Giữ `authorship` là `ai` trong frontmatter và dùng `# YYYY-MM-dd` làm tiêu đề cấp 1. Không thêm `title` hoặc lặp lại tiêu đề dưới dạng chữ đậm.
-- Ghi **Giai đoạn báo cáo**, **Commit mốc (không bao gồm)** và **Commit cuối trên nhánh tương ứng (bao gồm)**. Dùng cùng phạm vi và commit với bản detail; gắn URL đầy đủ cho cả hai commit.
-- Viết một đoạn tóm tắt ngắn về kết quả chính và tình trạng hiện tại. Không cần viết câu thông báo rằng báo cáo không lặp lại nội dung đã trình bày trước đó.
+- Ghi **Giai đoạn báo cáo** theo cùng phạm vi với bản detail, nhưng không đưa commit ID, commit URL hoặc mốc commit vào bản gửi giảng viên.
+- Viết như email gửi giảng viên: có lời chào, đoạn tóm tắt ngắn, nội dung báo cáo, lời cảm ơn và chữ ký phù hợp. Khi người dùng nói sẽ gửi kèm báo cáo đồ án, nhắc đến tệp đính kèm mà không khẳng định đã thực sự đính kèm hoặc gửi.
 - Viết ở ngôi thứ nhất theo cách xưng hô học viên với giảng viên: dùng “em” cho hành động cá nhân và “chúng em” cho công việc chung của nhóm/dự án; tránh dùng “tôi”. Chỉ dùng chủ ngữ “em”/“chúng em” tự nhiên trong câu văn hoặc đoạn văn mở đầu; không lặp lại “em” ở đầu mọi bullet hay mục danh sách — trong bullet có thể lược chủ ngữ.
 
 ## 2. Nội dung
@@ -37,6 +37,7 @@ Viết câu giải thích bằng tiếng Việt, nhưng giữ nguyên thuật ng
 
 ## 4. Tham chiếu và kiểm tra
 
-- Đặt nguồn cạnh đầu việc tương ứng. Dùng nhãn như `[notopia-uit/notopia#365](https://github.com/notopia-uit/notopia/pull/365)` cho PR. Hash có thể hiện ngắn trong nhãn nhưng phải được gắn URL commit đầy đủ. Tạo URL từ repo và hash đã ghi trong bản detail, không cần mở link.
+- Không đưa commit ID hoặc link commit vào bản tiếng Việt; có thể dẫn PR liên quan bằng nhãn như `[notopia-uit/notopia#365](https://github.com/notopia-uit/notopia/pull/365)`.
+- Khi nhắc đến báo cáo đồ án, gọi là “báo cáo”, ưu tiên nội dung và kết quả thay vì công cụ soạn thảo, thay đổi metadata hay CI. Đưa liên kết [repository báo cáo](https://github.com/notopia-uit/report) khi phù hợp.
 - Giữ các link demo, Gist, issue và tài liệu mà người dùng muốn nhắc tới. Có thể để URL trần nếu không có nhãn phù hợp. Nêu rõ demo chỉ để tham khảo nếu chưa tích hợp.
 - Cập nhật `docs/src/reports/index.md`, giữ nguyên bản detail và các chỉnh sửa của người dùng. Kiểm tra tên file, tiêu đề, số đề mục và liên kết nội bộ; không chạy build docs.
