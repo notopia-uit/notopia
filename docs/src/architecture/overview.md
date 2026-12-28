@@ -134,9 +134,13 @@ services: Services {
     ai_service: AI Service {
       icon: https://cdn.jsdelivr.net/npm/simple-icons@16/icons/nodedotjs.svg
     }
+    database: Database {
+      icon: https://cdn.jsdelivr.net/npm/simple-icons@16/icons/postgresql.svg
+    }
     redis: Redis (quota and continuations) {
       icon: https://cdn.jsdelivr.net/npm/simple-icons@16/icons/redis.svg
     }
+    ai_service -> database
     ai_service -> redis
   }
 

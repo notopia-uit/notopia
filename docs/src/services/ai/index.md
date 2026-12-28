@@ -14,8 +14,9 @@ Container-internal Redis still listens on its standard `6379`.
 It connects a language model to Notopia's authorized note tools. The model provider supplies
 text generation; Notopia supplies workspace permissions, note access, editing and usage limits.
 
-For request and editing sequences, see [AI flows](./flows). For provider credentials and
-examples, see [OpenRouter and OpenCode](./model-providers).
+For selected classes, see [AI service class diagrams](./domain). For request and editing
+sequences, see [AI flows](./flows). For provider credentials and examples, see
+[OpenRouter and OpenCode](./model-providers).
 
 ## Use cases
 
