@@ -201,21 +201,21 @@ checksum = "sha256:10c436258e24693ce8baf13dbffce98b77275797455e8b72510967547f132
 url = "https://github.com/adoptium/temurin26-binaries/releases/download/jdk-26.0.1%2B8/OpenJDK26U-jdk_aarch64_mac_hotspot_26.0.1_8.tar.gz"
 
 [[tools.mockery]]
-version = "3.9.2"
+version = "3.10.0"
 backend = "aqua:vektra/mockery"
-specifiers = ["3.9.2"]
+specifiers = ["3.10.0"]
 
 [tools.mockery."platforms.linux-x64"]
-checksum = "sha256:cdb339d5cc71edd1683f0c60a98d987b3cced062b5b8ea460951d978e68785ec"
+checksum = "sha256:20c27ce89348837cb5a3bf7306f71576355bc7bd3bdb3b56994b095298f4f2bb"
 checksum_source = "mise-versions"
-url = "https://github.com/vektra/mockery/releases/download/v3.9.2/mockery_3.9.2_Linux_x86_64.tar.gz"
-url_api = "https://api.github.com/repos/vektra/mockery/releases/assets/784108742"
+url = "https://github.com/vektra/mockery/releases/download/v3.10.0/mockery_3.10.0_Linux_x86_64.tar.gz"
+url_api = "https://api.github.com/repos/vektra/mockery/releases/assets/967967797"
 
 [tools.mockery."platforms.macos-arm64"]
-checksum = "sha256:9891afe0b5917a07a8acf5970996a05e4968e51cefdfb36ae4eb464846bdac0b"
+checksum = "sha256:9f4ea31cf7fbeb760911767d9dde8ea23c123ce96803b07e589e4939e8376920"
 checksum_source = "mise-versions"
-url = "https://github.com/vektra/mockery/releases/download/v3.9.2/mockery_3.9.2_Darwin_arm64.tar.gz"
-url_api = "https://api.github.com/repos/vektra/mockery/releases/assets/784108740"
+url = "https://github.com/vektra/mockery/releases/download/v3.10.0/mockery_3.10.0_Darwin_arm64.tar.gz"
+url_api = "https://api.github.com/repos/vektra/mockery/releases/assets/967967919"
 
 [[tools.node]]
 version = "26.13.1"
