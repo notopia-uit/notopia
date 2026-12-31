@@ -20,14 +20,10 @@ runs:
       uses: crazy-max/ghaction-github-runtime@v4
 
     - name: Setup pnpm
-      uses: pnpm/action-setup@v6
+      uses: pnpm/setup@v3
       with:
         cache: ${{ inputs.cache == 'true' }}
-
-    - name: Setup Node
-      uses: actions/setup-node@v7
-      with:
-        node-version-file: mise.toml
+        node-version-file: .tool-versions
 
     - name: Setup Go
       if: ${{ inputs.go == 'true' }}
