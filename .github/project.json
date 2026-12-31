@@ -9,7 +9,7 @@
         "default",
         "{projectRoot}/workflows/**/*.yaml",
         "{projectRoot}/actions/**/*.yaml",
-        "mise"
+        "toolVersion"
       ],
       "options": {
         "command": "actionlint"

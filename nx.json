@@ -1,12 +1,17 @@
 {
   "$schema": "./node_modules/nx/schemas/nx-schema.json",
   "namedInputs": {
-    "mise": [
+    "toolVersion": [
+      "{workspaceRoot}/.tool-versions",
       "{workspaceRoot}/mise.toml",
       "{workspaceRoot}/mise.dev.toml",
-      "{workspaceRoot}/mise.ci.toml"
+      "{workspaceRoot}/mise.ci.toml",
+      "{workspaceRoot}/mise.lock",
+      "{workspaceRoot}/mise.dev.lock",
+      "{workspaceRoot}/mise.ci.lock",
+      "{workspaceRoot}/.mise/locks/**/*"
     ],
-    "oapiCodegenVersion": ["mise"],
+    "oapiCodegenVersion": ["toolVersion"],
     "openapiFiles": [
       "{projectRoot}/**/*.md",
       "{projectRoot}/**/*.yaml",
@@ -24,23 +29,23 @@
       "!{workspaceRoot}/pkg/**/*_test.{go}"
     ],
     "goFiles": ["{workspaceRoot}/go.mod", "{workspaceRoot}/go.sum", "{projectRoot}/**/*.go"],
-    "goLint": ["{workspaceRoot}/.golangci.yaml", "mise"],
+    "goLint": ["{workspaceRoot}/.golangci.yaml", "toolVersion"],
     "protoFiles": [
       "{projectRoot}/**/*.proto",
       "{workspaceRoot}/buf.gen.yaml",
       "{workspaceRoot}/buf.mock.yaml",
       "{workspaceRoot}/buf.yaml"
     ],
-    "bufVersion": ["mise"],
-    "sqlcVersion": ["mise"],
-    "mockeryVersion": ["mise"],
-    "goVersion": ["mise"],
+    "bufVersion": ["toolVersion"],
+    "sqlcVersion": ["toolVersion"],
+    "mockeryVersion": ["toolVersion"],
+    "goVersion": ["toolVersion"],
     "chart": [
       "{projectRoot}/**/*",
       { "externalDependencies": ["node-test-junit-reporter"] },
       "{workspaceRoot}/deploy/k8s/charts/notopia-common-chart/**/*",
       "{workspaceRoot}/deploy/k8s/charts/notopia-common-chart/.helmignore",
-      "mise"
+      "toolVersion"
     ],
     "chartSchema": [
       "{projectRoot}/Chart.yaml",

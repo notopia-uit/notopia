@@ -8,6 +8,7 @@
       "goPkgFiles",
       "goFiles",
       "{workspaceRoot}/api/**/*.go",
+      "{workspaceRoot}/api/bundled/*.json",
       "{workspaceRoot}/internal/billing/**/*.go"
     ],
     "sqlc": [
@@ -83,6 +84,7 @@
     "lint": {
       "executor": "nx:run-commands",
       "inputs": ["default", "goLint"],
+      "dependsOn": ["api:bundle"],
       "options": {
         "command": "golangci-lint run ./cmd/billing/... ./internal/billing/...",
         "cwd": "{workspaceRoot}"
@@ -161,7 +163,7 @@
       }
     }
   },
-  "implicitDependencies": ["pkg", "internal/billing"],
+  "implicitDependencies": ["pkg", "api", "internal/billing"],
   "release": {
     "docker": {
       "repositoryName": "notopia-uit/billing"

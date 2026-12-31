@@ -8,6 +8,7 @@
       "goPkgFiles",
       "goFiles",
       "{workspaceRoot}/api/**/*.go",
+      "{workspaceRoot}/api/bundled/*.json",
       "{workspaceRoot}/internal/note/**/*.go"
     ],
     "sqlc": [
@@ -83,6 +84,7 @@
     "lint": {
       "executor": "nx:run-commands",
       "inputs": ["default", "goLint"],
+      "dependsOn": ["api:bundle"],
       "options": {
         "command": "golangci-lint run ./cmd/note/... ./internal/note/...",
         "cwd": "{workspaceRoot}"
@@ -151,7 +153,7 @@
       }
     }
   },
-  "implicitDependencies": ["pkg"],
+  "implicitDependencies": ["pkg", "api"],
   "release": {
     "docker": {
       "repositoryName": "notopia-uit/note"
