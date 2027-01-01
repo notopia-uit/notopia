@@ -397,8 +397,8 @@ catalogs:
       specifier: ^5.0.0
       version: 5.1.2
     '@vue/content-mapper':
-      specifier: 4.0.0-alpha.20
-      version: 4.0.0-alpha.20
+      specifier: 4.0.0-alpha.23
+      version: 4.0.0-alpha.23
     ai:
       specifier: ^6.0.301
       version: 6.0.347
@@ -1478,7 +1478,7 @@ importers:
     devDependencies:
       '@vue/content-mapper':
         specifier: 'catalog:'
-        version: 4.0.0-alpha.20(typescript@7.1.0-beta)
+        version: 4.0.0-alpha.23(typescript@7.1.0-beta)
       get-port:
         specifier: 7.2.0
         version: 7.2.0
@@ -8584,8 +8584,8 @@ packages:
   '@vue/compiler-ssr@3.5.48':
     resolution: {integrity: sha512-rxudMgbXZf8jf0/mUsCtEZd8i/M12aaShdDArimKTMq52saExdGsCR33yt7ylSJHwDFVF3WZp/IGnfRCAMFN1Q==}
 
-  '@vue/content-mapper@4.0.0-alpha.20':
-    resolution: {integrity: sha512-4xpiqCAHkCPX7LzaRi84mjXBNbh2GNepSrsE2eatdbwhZp5D6iLGVRt/DwEjD+UnlYGUOwiRCl/oNcAJGKiR8Q==}
+  '@vue/content-mapper@4.0.0-alpha.23':
+    resolution: {integrity: sha512-8JNiCN4pNG7tyLrNOoEjel8ymr1yYds/M++fSU9aA6ulFndATpCj99oHllANZAe9rz+7k22I2WCXL7U5apArFw==}
     engines: {node: ^20.19.0 || >=22.12.0}
     peerDependencies:
       typescript: '*'
@@ -23848,7 +23848,7 @@ snapshots:
       '@vue/compiler-dom': 3.5.48
       '@vue/shared': 3.5.48
 
-  '@vue/content-mapper@4.0.0-alpha.20(typescript@7.1.0-beta)':
+  '@vue/content-mapper@4.0.0-alpha.23(typescript@7.1.0-beta)':
     dependencies:
       '@mdit-vue/plugin-component': 4.0.0
       '@mdit-vue/plugin-sfc': 4.0.0
