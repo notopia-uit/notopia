@@ -25,16 +25,18 @@ that joins them.
 
 ## CQRS split
 
-|                  | Command (write)                              | Query (read)                                       |
-| ---------------- | -------------------------------------------- | -------------------------------------------------- |
-| App file         | `cmd_*.go`, `commonhandler.Cmd[T]`           | `q_*.go`, `commonhandler.Query[Q, R]`              |
-| Returns          | **`error` only**, no result, no domain model | **app model only**, never a domain model           |
-| Goes through     | `domain.UnitOfWork` → aggregate → repo       | an `app` read-model port, bypasses aggregates      |
-| Port impl        | `infra/persistence/pgrepo`                   | `infra/persistence/pgreadmodel`                    |
-| SQL (`pgsqlc/`)  | `<aggregate>.sql`, locks via `for_update`    | `<aggregate>_read.sql`, `Read…` names, never locks |
-| Transaction      | `uow.Execute` owns it, never in a handler    | none                                               |
+|                 | Command (write)                              | Query (read)                                       |
+| --------------- | -------------------------------------------- | -------------------------------------------------- |
+| App file        | `cmd_*.go`, `commonhandler.Cmd[T]`           | `q_*.go`, `commonhandler.Query[Q, R]`              |
+| Returns         | **`error` only**, no result, no domain model | **app model only**, never a domain model           |
+| Goes through    | `domain.UnitOfWork` → aggregate → repo       | an `app` read-model port, bypasses aggregates      |
+| Port impl       | `infra/persistence/pgrepo`                   | `infra/persistence/pgreadmodel`                    |
+| SQL (`pgsqlc/`) | `<aggregate>.sql`, locks via `for_update`    | `<aggregate>_read.sql`, `Read…` names, never locks |
+| Transaction     | `uow.Execute` owns it, never in a handler    | none                                               |
 
 - Write and read SQL are separate files and separate queries even when they look identical.
+- Transaction owners must always release their connection: defer rollback even on success, and use a
+  bounded cleanup context that remains usable after the request is canceled.
 - A command needing an id for its response gets it from the controller (`ID` input), and the
   controller then answers with a query. Commands never "return" through a field on the struct.
 - Something that must hand back a value (e.g. a provider session URL) is modeled as a query.
@@ -58,13 +60,13 @@ that joins them.
 
 Each boundary has its own types and an explicit mapper; never reuse a wire type across layers.
 
-| Boundary                    | Mapper                                                            |
-| --------------------------- | ----------------------------------------------------------------- |
-| HTTP/gRPC request → command | `controller/*/mapin.go`: wire → **app** types                     |
-| query result → response     | `controller/*/mapout.go`: **app** → wire types                    |
-| SQL row ↔ domain            | `infra/persistence/pgmapper`, shared by `pgrepo` and `pgreadmodel` |
-| SQL enum / jsonb            | sqlc `overrides` (typed columns), `pgmapper` for enums            |
-| domain/app → integration event | `infra` publisher, payload types from `api/share`              |
+| Boundary                       | Mapper                                                             |
+| ------------------------------ | ------------------------------------------------------------------ |
+| HTTP/gRPC request → command    | `controller/*/mapin.go`: wire → **app** types                      |
+| query result → response        | `controller/*/mapout.go`: **app** → wire types                     |
+| SQL row ↔ domain               | `infra/persistence/pgmapper`, shared by `pgrepo` and `pgreadmodel` |
+| SQL enum / jsonb               | sqlc `overrides` (typed columns), `pgmapper` for enums             |
+| domain/app → integration event | `infra` publisher, payload types from `api/share`                  |
 
 ## sqlc
 

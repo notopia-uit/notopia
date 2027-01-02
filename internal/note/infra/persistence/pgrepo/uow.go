@@ -2,9 +2,12 @@ package pgrepo
 
 import (
 	"context"
+	"errors"
 	"log/slog"
 	"sync"
+	"time"
 
+	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgxpool"
 	"github.com/notopia-uit/notopia/internal/note/domain"
 	"github.com/notopia-uit/notopia/internal/note/errs"
@@ -81,21 +84,10 @@ func (u *UnitOfWork) Execute(
 		return errs.NewPersistenceInternal("failed to begin transaction in RunInTx", err)
 	}
 	defer func() {
-		if p := recover(); p != nil {
-			if err = tx.Rollback(ctx); err != nil {
-				slog.ErrorContext(
-					ctx, "failed to rollback transaction after panic in unit of work",
-					slog.Any("error", err),
-				)
-			}
-			panic(p)
-		} else if err != nil {
-			if err = tx.Rollback(ctx); err != nil {
-				slog.ErrorContext(
-					ctx, "failed to rollback transaction after error in unit of work",
-					slog.Any("error", err),
-				)
-			}
+		rollbackCtx, cancel := context.WithTimeout(context.WithoutCancel(ctx), 5*time.Second)
+		defer cancel()
+		if err := tx.Rollback(rollbackCtx); err != nil && !errors.Is(err, pgx.ErrTxClosed) {
+			slog.ErrorContext(ctx, "failed to rollback transaction in unit of work", slog.Any("error", err))
 		}
 	}()
 
