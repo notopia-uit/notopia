@@ -77,7 +77,6 @@ describe('assistant stream handoff', () => {
       model: viewerModel,
       tools: {},
       canEdit: false,
-      maxOutputTokens: 100,
       signal: new AbortController().signal,
       authorize: () => Promise.reject(new Error('Unexpected edit')),
       suspend: () => Promise.reject(new Error('Unexpected handoff')),
@@ -98,7 +97,6 @@ describe('assistant stream handoff', () => {
       task,
       model: model(),
       tools: {},
-      maxOutputTokens: 100,
       signal: new AbortController().signal,
       authorize: () => {
         authorized = true;
@@ -132,7 +130,6 @@ describe('assistant stream handoff', () => {
       task,
       model: model(),
       tools: {},
-      maxOutputTokens: 100,
       signal: new AbortController().signal,
       authorize: () => Promise.reject(new Error('Access denied')),
       suspend: () => Promise.reject(new Error('Must not suspend')),

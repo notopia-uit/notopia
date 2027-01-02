@@ -5,6 +5,7 @@ import { BlockNoteEditor } from '@blocknote/core';
 import { MyEditor } from '@blocknote/core';
 import { en } from '@blocknote/core/locales';
 import { withCollaboration } from '@blocknote/core/yjs';
+import { getMathSlashMenuItems } from '@blocknote/math-block';
 import {
   SuggestionMenuController,
   getDefaultReactSlashMenuItems,
@@ -179,6 +180,7 @@ export const EditorCore = forwardRef<BlockNoteEditor | null, EditorCoreProps>(fu
       const items = [
         ...(assistantChat ? [] : getAISlashMenuItems(editor)),
         ...getDefaultReactSlashMenuItems(editor),
+        ...getMathSlashMenuItems(editor),
       ];
       if (workspaceId && canInsertTemplates && !isViewer) {
         items.push({

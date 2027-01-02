@@ -16,7 +16,6 @@ const config = {
   requestsPerMinute: 20,
   concurrentStreams: 2,
   maxSteps: 3,
-  maxOutputTokens: 100,
 };
 const body = {
   workspaceId,
@@ -24,11 +23,20 @@ const body = {
     { id: 'message', role: 'user' as const, parts: [{ type: 'text' as const, text: 'Help me' }] },
   ],
 };
+const editorBody = {
+  ...body,
+  toolDefinitions: {
+    applyDocumentOperations: {
+      inputSchema: { type: 'object' as const },
+      outputSchema: { type: 'object' },
+    },
+  },
+};
 const tokenUsage = {
   inputTokens: { total: 1, noCache: 1, cacheRead: 0, cacheWrite: 0 },
   outputTokens: { total: 1, text: 1, reasoning: 0 },
 };
-const textResult = () => ({
+const textResult = (finishReason = 'stop') => ({
   stream: simulateReadableStream({
     initialDelayInMs: null,
     chunkDelayInMs: null,
@@ -37,7 +45,11 @@ const textResult = () => ({
       { type: 'text-start', id: 'text' },
       { type: 'text-delta', id: 'text', delta: 'Hello' },
       { type: 'text-end', id: 'text' },
-      { type: 'finish', finishReason: { unified: 'stop', raw: 'stop' }, usage: tokenUsage },
+      {
+        type: 'finish',
+        finishReason: { unified: finishReason, raw: finishReason },
+        usage: tokenUsage,
+      },
     ] as any[],
   }),
 });
@@ -106,6 +118,7 @@ describe('AI stream lifecycle', () => {
       true
     );
     expect(provider.model.doStreamCalls).toHaveLength(2);
+    expect(provider.model.doStreamCalls[0].maxOutputTokens).toBeUndefined();
     expect(usage.reserve).toHaveBeenCalledTimes(1);
     expect(reservation.start).toHaveBeenCalledTimes(1);
     expect(reservation.release).toHaveBeenCalledWith(false);
@@ -122,6 +135,66 @@ describe('AI stream lifecycle', () => {
     expect(errors).not.toHaveLength(0);
     expect(JSON.stringify(errors)).not.toContain('secret');
     expect(reservation.release).toHaveBeenCalledWith(false);
+  });
+  it('reports model output truncation as an editor error instead of a successful finish', async () => {
+    provider.model = new MockLanguageModelV3({ doStream: [textResult('length')] });
+    const { service, reservation } = setup();
+    const chunks = await collect(
+      await service.streamBlockNoteChat(body, 'user', new AbortController().signal)
+    );
+    expect(chunks).toContainEqual({
+      type: 'error',
+      errorText: 'The AI ran out of output tokens. Try a shorter edit or split it into parts.',
+    });
+    expect(chunks.some((chunk) => chunk.type === 'finish')).toBe(false);
+    expect(reservation.release).toHaveBeenCalledWith(false);
+  });
+  it('reports a text-only editor response instead of letting the editor review an empty edit', async () => {
+    provider.model = new MockLanguageModelV3({ doStream: [textResult()] });
+    const { service } = setup();
+    const chunks = await collect(
+      await service.streamBlockNoteChat(editorBody, 'user', new AbortController().signal)
+    );
+    expect(chunks).toContainEqual({
+      type: 'error',
+      errorText: 'The AI did not send any document edits. Try asking for a smaller change.',
+    });
+    expect(chunks.some((chunk) => chunk.type === 'finish')).toBe(false);
+  });
+  it('finishes normally when the model sends document operations', async () => {
+    provider.model = new MockLanguageModelV3({
+      doStream: [
+        {
+          stream: simulateReadableStream({
+            initialDelayInMs: null,
+            chunkDelayInMs: null,
+            chunks: [
+              { type: 'stream-start', warnings: [] },
+              {
+                type: 'tool-call',
+                toolName: 'applyDocumentOperations',
+                toolCallId: 'edit',
+                input: JSON.stringify({
+                  operations: [{ type: 'update', id: 'base$', block: '<p>New content</p>' }],
+                }),
+              },
+              {
+                type: 'finish',
+                finishReason: { unified: 'tool-calls', raw: 'tool_calls' },
+                usage: tokenUsage,
+              },
+            ] as any[],
+          }),
+        },
+      ],
+    });
+    const { service } = setup();
+    const chunks = await collect(
+      await service.streamBlockNoteChat(editorBody, 'user', new AbortController().signal)
+    );
+    expect(chunks.some((chunk) => chunk.type === 'tool-input-available')).toBe(true);
+    expect(chunks.some((chunk) => chunk.type === 'error')).toBe(false);
+    expect(chunks.some((chunk) => chunk.type === 'finish')).toBe(true);
   });
   it('refunds if the client disconnects before a generation starts', async () => {
     const { service, reservation, usage } = setup();

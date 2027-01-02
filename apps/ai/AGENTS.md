@@ -245,8 +245,8 @@ recovery. Drain traffic and fence/expire active tasks before reopening a restore
 
 `NOTOPIA_AI_SERVICES_BILLING_GRPC_URL` joins existing note/authorization endpoints.
 Defaults: `NOTOPIA_AI_REQUESTS_PER_MINUTE=20`, `NOTOPIA_AI_CONCURRENT_STREAMS=2`,
-`NOTOPIA_AI_TIMEOUT_MS=120000`, `NOTOPIA_AI_MAX_OUTPUT_TOKENS=4096` (per model step),
-`NOTOPIA_AI_MAX_STEPS=10`. The timeout covers setup and generation. Model credentials remain
+`NOTOPIA_AI_TIMEOUT_MS=120000`, `NOTOPIA_AI_MAX_STEPS=10`. The timeout covers setup and
+generation. Output token limits are determined by the provider and model. Model credentials remain
 `NOTOPIA_AI_LLM_{BASE_URL,API_KEY,MODEL}`.
 
 - `nx typecheck ai`, `nx lint ai --fix`, `nx test ai`

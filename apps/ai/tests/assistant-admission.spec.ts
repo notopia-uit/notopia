@@ -102,7 +102,6 @@ describe('assistant admission across HTTP requests', () => {
       {
         timeoutMs: 60000,
         maxSteps: 3,
-        maxOutputTokens: 100,
         requestsPerMinute: 20,
         concurrentStreams: 2,
       },

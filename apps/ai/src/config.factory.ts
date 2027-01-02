@@ -77,7 +77,6 @@ export const usageConfig = registerAs(USAGE_CONFIG, () =>
     requestsPerMinute: Number(process.env.NOTOPIA_AI_REQUESTS_PER_MINUTE ?? 20),
     concurrentStreams: Number(process.env.NOTOPIA_AI_CONCURRENT_STREAMS ?? 2),
     timeoutMs: Number(process.env.NOTOPIA_AI_TIMEOUT_MS ?? 120000),
-    maxOutputTokens: Number(process.env.NOTOPIA_AI_MAX_OUTPUT_TOKENS ?? 4096),
     maxSteps: Number(process.env.NOTOPIA_AI_MAX_STEPS ?? 10),
   })
 );

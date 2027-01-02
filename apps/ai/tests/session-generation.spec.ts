@@ -206,7 +206,6 @@ function setup(handoff = false) {
     {
       timeoutMs: 60000,
       maxSteps: 3,
-      maxOutputTokens: 100,
       concurrentStreams: 2,
       requestsPerMinute: 20,
     },

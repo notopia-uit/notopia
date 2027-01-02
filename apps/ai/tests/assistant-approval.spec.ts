@@ -168,7 +168,6 @@ function setup(calls = serverCalls, session = false) {
     {
       timeoutMs: 60000,
       maxSteps: 6,
-      maxOutputTokens: 100,
       requestsPerMinute: 20,
       concurrentStreams: 2,
     },

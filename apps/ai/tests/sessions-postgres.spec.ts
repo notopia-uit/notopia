@@ -401,7 +401,6 @@ describe.skipIf(!process.env.AI_TEST_POSTGRES_URL)(
           redisUrl: process.env.AI_TEST_REDIS_URL!,
           timeoutMs: 60000,
           maxSteps: 3,
-          maxOutputTokens: 100,
           requestsPerMinute: 100,
           concurrentStreams: 2,
         };
