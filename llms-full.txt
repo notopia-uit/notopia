@@ -1746,6 +1746,10 @@ attachments, or tag and reference chips. They are computed locally from BlockNot
 in an already-open note still count while offline, and remote edits count once applied. Totals are
 not stored or synced.
 
+Selecting a note reference opens a read-only preview once the referenced document has synced.
+The preview uses the current editor's WebSocket endpoint and opens a separate authenticated
+connection, so closing it leaves the current note connected, including for references to itself.
+
 ## Commit a document
 
 ```mermaid
