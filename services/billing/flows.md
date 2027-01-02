@@ -175,6 +175,9 @@ refunded. Lifetime purchases are refundable within the policy window; after it e
 cancel-now is rejected. Preview is not a reservation: cancel-now fetches payments and calculates a
 fresh quote. Refunds can remain pending, succeed, fail, or be canceled.
 
+On a successful cancel-now response, the billing page confirms the cancellation, clears any
+checkout or portal return message, and refreshes the workspace's plan in the background.
+
 ### Workspace deletion
 
 The Note service's workspace-deleted event invokes the same local cancellation and asynchronous
