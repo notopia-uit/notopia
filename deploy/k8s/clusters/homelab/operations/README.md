@@ -64,8 +64,13 @@ Authorization fixture data is applied only with the authorization Deployment
 scaled to zero because its running serve process holds the policy guard; the
 script restores the Deployment and waits for readiness. This causes a brief
 authorization outage. The homelab fixture memberships are in
-`fixtures-authorization.sql`: users 26 (`nguyen NTG`, owner) and 7
-(`Kevin Nitro`, viewer) are added to fixture workspace
+`fixtures-authorization.sql`: users 26 (`nguyen NTG`) and 7
+(`Kevin Nitro`) are added as owners to fixture workspace
 `00000000-0000-4000-8000-000000000110`. Local development fixture IDs 110-112
 are intentionally not loaded because those users do not exist in the homelab
 Authentik.
+
+The billing fixture creates fake Stripe customer and payment IDs, not Stripe
+objects. Do not run it when working Stripe billing is required. If the workspace
+has no current subscription, `fixtures.sh all` can recreate that fake billing
+state; run the individual non-billing targets instead.
