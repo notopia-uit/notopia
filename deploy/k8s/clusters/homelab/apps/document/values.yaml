@@ -1,6 +1,6 @@
 # yaml-language-server: $schema=../../../../charts/document/values.schema.json
 image:
-  tag: 'dev-2612.28.0425'
+  tag: 'dev-2701.02.0635'
 otel:
   endpoint: http://alloy-alloy.monitoring.svc:4317
 istio:
