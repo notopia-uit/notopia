@@ -57,22 +57,22 @@ export default function Editor({
 
   return (
     <div className="relative min-h-screen">
-      <div className="sticky top-0 z-40">
-        <NoteTitle noteId={noteId} workspaceId={workspaceId} />
-        <EditorToolbar countEditor={editorInstance ?? undefined}>
-          <EditorToolbarActions
-            noteId={noteId}
-            workspaceId={workspaceId ?? ''}
-            currentEditor={editorInstance}
-            onNavigate={onNavigate}
-            isViewer={isViewer}
-            isModified={isModified}
-            isCommitting={isCommitingDocument}
-            onCommit={handleSave}
-          />
-        </EditorToolbar>
-      </div>
       <NavigationProvider workspaceId={workspaceId ?? ''} onNavigate={onNavigate}>
+        <div className="sticky top-0 z-40">
+          <NoteTitle noteId={noteId} workspaceId={workspaceId} />
+          <EditorToolbar countEditor={editorInstance ?? undefined}>
+            <EditorToolbarActions
+              noteId={noteId}
+              workspaceId={workspaceId ?? ''}
+              currentEditor={editorInstance}
+              onNavigate={onNavigate}
+              isViewer={isViewer}
+              isModified={isModified}
+              isCommitting={isCommitingDocument}
+              onCommit={handleSave}
+            />
+          </EditorToolbar>
+        </div>
         <EditorCore
           sessionUser={sessionUser}
           noteId={noteId}

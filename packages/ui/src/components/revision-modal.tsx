@@ -1,6 +1,6 @@
 'use client';
 
-import type { Block, MyEditor } from '@blocknote/core';
+import type { MyEditor } from '@blocknote/core';
 import { useCreateBlockNote } from '@blocknote/react';
 import { BlockNoteView } from '@blocknote/shadcn';
 import {
@@ -18,6 +18,8 @@ import { History, RotateCcw, Search } from 'lucide-react';
 import { useTheme } from 'next-themes';
 import { useState, useMemo, useCallback } from 'react';
 
+import { createBlockNoteSchema } from '../block-note/block-note';
+import { ErrorBoundary } from './error-boundary';
 import {
   AlertDialog,
   AlertDialogAction,
@@ -41,10 +43,12 @@ interface Revision {
   createdAt: string;
 }
 
-function ReadOnlyRevisionEditor({ initialContent }: { initialContent: Block[] }) {
+function ReadOnlyRevisionEditor({ initialContent }: { initialContent: MyEditor['document'] }) {
   const { resolvedTheme } = useTheme();
+  const schema = useMemo(createBlockNoteSchema, []);
   const editor = useCreateBlockNote({
-    initialContent: initialContent,
+    schema,
+    initialContent,
   });
 
   return (
@@ -267,27 +271,32 @@ export function RevisionModal({ noteId, currentEditor }: RevisionModalProps) {
                     })}
                 </p>
               </div>
-              <div className="min-h-0 flex-1 overflow-y-auto">
-                <div className="p-4">
-                  {selectedRevisionData && (
-                    <ReadOnlyRevisionEditor
-                      initialContent={selectedRevisionData.content as Block[]}
-                    />
-                  )}
+              <ErrorBoundary
+                key={selectedRevisionId}
+                fallbackTitle="Unable to preview this version"
+              >
+                <div className="min-h-0 flex-1 overflow-y-auto">
+                  <div className="p-4">
+                    {selectedRevisionData && (
+                      <ReadOnlyRevisionEditor
+                        initialContent={selectedRevisionData.content as MyEditor['document']}
+                      />
+                    )}
+                  </div>
                 </div>
-              </div>
-              <div className="bg-muted/50 border-t px-6 py-4">
-                <Button
-                  onClick={() => setConfirmApply(true)}
-                  variant="default"
-                  size="sm"
-                  className="gap-2"
-                  disabled={!currentEditor}
-                >
-                  <RotateCcw className="size-4" />
-                  Apply this version
-                </Button>
-              </div>
+                <div className="bg-muted/50 border-t px-6 py-4">
+                  <Button
+                    onClick={() => setConfirmApply(true)}
+                    variant="default"
+                    size="sm"
+                    className="gap-2"
+                    disabled={!currentEditor}
+                  >
+                    <RotateCcw className="size-4" />
+                    Apply this version
+                  </Button>
+                </div>
+              </ErrorBoundary>
             </>
           )}
         </div>
