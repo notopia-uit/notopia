@@ -48,6 +48,7 @@ import {
   FolderOpen,
   FolderPlus,
   Palette,
+  Pencil,
   Trash2,
   X,
 } from 'lucide-react';
@@ -274,8 +275,17 @@ const TreeView: React.FC<{ currentWorkspaceId: string; onNavigate: (href: string
     return unsubscribe;
   }, [subscribe, queryClient, currentWorkspaceId]);
 
+  const updateItemName = useCallback((itemId: TreeItemIndex, name: string) => {
+    setItems((prevItems) => {
+      const item = prevItems[itemId];
+      if (!item) return prevItems;
+      return { ...prevItems, [itemId]: { ...item, data: name } };
+    });
+  }, []);
+
   const { mutate: renameNote } = useRenameNoteMutation({
     onSuccess: (_, variables) => {
+      updateItemName(variables.path.noteId, variables.body.name);
       queryClient.invalidateQueries({
         queryKey: getNoteOptions({ path: { noteId: variables.path.noteId } }).queryKey,
       });
@@ -295,6 +305,14 @@ const TreeView: React.FC<{ currentWorkspaceId: string; onNavigate: (href: string
     },
   });
   const { mutate: renameFolder } = useRenameFolderMutation({
+    onSuccess: (_, variables) => {
+      updateItemName(variables.path.folderId, variables.body.name);
+      queryClient.invalidateQueries({
+        queryKey: getWorkspaceTreeOptions({
+          path: { workspaceId: currentWorkspaceId },
+        }).queryKey,
+      });
+    },
     onError: (error) => {
       showAlert({
         type: 'error',
@@ -1034,6 +1052,14 @@ const TreeView: React.FC<{ currentWorkspaceId: string; onNavigate: (href: string
                           New Folder
                         </ContextMenuItem>
                         <ContextMenuSeparator />
+                        <ContextMenuItem
+                          onClick={() => {
+                            setTimeout(() => context.startRenamingItem(), 0);
+                          }}
+                        >
+                          <Pencil className="mr-2 size-4" />
+                          Rename
+                        </ContextMenuItem>
                         <ContextMenuItem onClick={() => setIconPickerItemId(item.index)}>
                           <Palette className="mr-2 size-4" />
                           Change Icon
