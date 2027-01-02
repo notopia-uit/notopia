@@ -46,6 +46,7 @@
 
 #### AI service
 
+- [BlockNote AI troubleshooting](/services/ai/editor-troubleshooting.md)
 - [AI service flows](/services/ai/flows.md)
 - [AI service class diagram](/services/ai/domain.md)
 - [Model providers: OpenRouter and OpenCode](/services/ai/model-providers.md)

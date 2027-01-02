@@ -3326,6 +3326,10 @@ Stateless initial generation requires workspace read access and an available bil
 allowance. Sending to a shared saved session additionally requires workspace write access.
 The [flows](./flows) describe authorization, accounting, and the handoff to the editor.
 
+For LaTeX in a note, ask BlockNote AI for inline equations (including in table cells)
+or standalone equations. To insert one manually, use **Inline Equation** or **Block Equation**
+from the editor’s slash menu.
+
 ## Architecture
 
 ```text
@@ -3376,7 +3380,7 @@ gRPC, HTTP, KafkaJS, Pino, PostgreSQL and Node runtime instrumentation. Set
 `OTEL_SDK_DISABLED=true` to disable the SDK. Configure `OTEL_SERVICE_NAME` and the OTLP
 exporter through the deployment environment; the local service name is `ai`.
 
-AI SDK v6 generation tracing is enabled for assistant and editor streams through the same
+AI SDK v7 generation tracing is enabled for assistant and editor streams through the same
 OpenTelemetry provider. Spans include model, usage and timing metadata; prompt and response
 recording is disabled. `OTEL_SDK_DISABLED=true` also disables exporting these spans.
 Other telemetry can contain operational metadata, including URLs and database statements.
@@ -3583,7 +3587,6 @@ continuations of that assistant task do not fetch billing again or debit another
 | `NOTOPIA_AI_REQUESTS_PER_MINUTE` | `20`     | Per-user request rate limit                 |
 | `NOTOPIA_AI_CONCURRENT_STREAMS`  | `2`      | Per-user active stream limit                |
 | `NOTOPIA_AI_TIMEOUT_MS`          | `120000` | Bounded request/task lifetime               |
-| `NOTOPIA_AI_MAX_OUTPUT_TOKENS`   | `4096`   | Output budget per model step                |
 | `NOTOPIA_AI_MAX_STEPS`           | `10`     | Model-step budget, cumulative across a task |
 
 ## Local setup
@@ -3675,6 +3678,8 @@ suggestions, Accept or Discard, and Commit accepted changes. Test the editor's i
 ```sh
 curl -f http://api.notopia.localhost/ai/health/ready
 ```
+
+For failed or empty editor edits, see [BlockNote AI troubleshooting](./editor-troubleshooting).
 
 `/ai/health/live` (also `/ai/health`) is dependency-independent after bootstrap.
 `/ai/health/startup` checks applied migration names without writing schema, and fails with
@@ -3774,6 +3779,60 @@ cross-store race guarantees.
 Implementation guidance lives in `apps/ai/AGENTS.md` and `apps/ai/HOW_TO_ADD_TOOLS.md`.
 The internal walkthrough `docs/ai/ASSISTANT_NOTE_EDITING.md` covers the continuation protocol,
 shared browser runner and deterministic collaborative-editor fixture in more detail.
+
+---
+
+---
+url: /notopia/services/ai/editor-troubleshooting.md
+---
+# BlockNote AI troubleshooting
+
+## Empty or truncated edits
+
+Output token limits are determined by the provider and model. If the editor reports that
+AI ran out of output tokens, split a large edit into smaller requests. Reasoning models may
+spend part or all of the available budget before sending document operations.
+
+The editor requires document operations to change a note. A text-only reply or an empty
+edit is reported as a failed edit instead of opening an empty review.
+
+## Known issue: malformed streamed editor operations
+
+On BlockNote `0.55.0`, a live run in the local editor using `openrouter/free` reproduced
+the failure with a prompt for MoMo interview questions and a sorting table with LaTeX
+Big O notation. The HTTP stream returned `200` and streamed reasoning. It then sent
+`applyDocumentOperations` with `operations` as a **string**, while the tool schema
+requires an **array of operation objects**. BlockNote reported:
+`Invalid operation. The type property of an operation is required.`
+No table or equation reached the renderer.
+
+A separate, shorter request timed out before sending an edit. Neither attempt changed
+the saved note.
+
+The scripted browser test renders inline LaTeX in table cells when the same editor
+receives a valid operation array, and opens review only after the stream closes. The
+live failure therefore does not indicate a missing math block or an editor size limit.
+The malformed tool call is still unresolved.
+
+On BlockNote `0.59.0` with AI SDK 7, the scripted browser test renders a table with inline
+LaTeX from an operation array and opens review after the stream finishes. Replaying the
+string-shaped `operations` input still fails without changing the note.
+
+A live comparison used the same representative MoMo prompt and tool schema on both stacks.
+OpenCode Go `muse-ember-1.1` returned a valid operation array on both versions.
+`openrouter/free` sent no edit in either run: the old stack hit the model's output limit
+and the new stack timed out. The request body was identical across versions for each provider.
+
+### Retest after upgrading BlockNote
+
+1. Retry the MoMo interview prompt in the built-in editor AI.
+2. In DevTools, check `/ai/editor/chat` for a `tool-input-available` event with an
+   `operations` array.
+3. Confirm that the table and inline equations render, and that Accept/Revert appears
+   after the stream finishes.
+
+If the model still sends a string, investigate tool-input validation separately from
+equation rendering.
 
 ---
 
