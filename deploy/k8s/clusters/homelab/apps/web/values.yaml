@@ -1,6 +1,6 @@
 # yaml-language-server: $schema=../../../../charts/web/values.schema.json
 image:
-  tag: 'dev-2701.02.0919'
+  tag: 'dev-2701.02.1120'
 otel:
   endpoint: http://alloy-alloy.monitoring.svc:4318
   protocol: http/protobuf
