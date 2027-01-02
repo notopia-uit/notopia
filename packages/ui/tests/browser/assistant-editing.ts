@@ -342,6 +342,46 @@ try {
     throw new Error(`Built-in AI did not render inline LaTeX: ${status()}`);
   ai.rejectChanges();
 
+  const beforeMalformed = JSON.stringify(editor.document);
+  ai.openAIMenuAtBlock('base');
+  const malformedInput = { operations: JSON.stringify(input.operations) };
+  await ai.invokeAI({
+    userPrompt: 'Add a table with inline LaTeX',
+    deleteEmptyCursorBlock: false,
+    transport: {
+      reconnectToStream: () => Promise.resolve(null),
+      sendMessages: () =>
+        Promise.resolve(
+          new ReadableStream<UIMessageChunk>({
+            start(controller) {
+              controller.enqueue({ type: 'start', messageId: 'malformed-edit' });
+              controller.enqueue({
+                type: 'tool-input-start',
+                toolName,
+                toolCallId,
+              });
+              controller.enqueue({
+                type: 'tool-input-delta',
+                toolCallId,
+                inputTextDelta: JSON.stringify(malformedInput),
+              });
+              controller.enqueue({
+                type: 'tool-input-available',
+                toolName,
+                toolCallId,
+                input: malformedInput,
+              });
+              controller.enqueue({ type: 'finish', finishReason: 'tool-calls' });
+              controller.close();
+            },
+          })
+        ),
+    },
+  });
+  if (status() !== 'error' || JSON.stringify(editor.document) !== beforeMalformed)
+    throw new Error(`Malformed operations were not rejected without changes: ${status()}`);
+  ai.rejectChanges();
+
   await verifySessionQueries();
   const { verifySessionView } = await import('./assistant-sessions-view');
   await verifySessionView();

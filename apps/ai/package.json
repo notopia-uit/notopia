@@ -15,6 +15,7 @@
   },
   "dependencies": {
     "@ai-sdk/openai-compatible": "catalog:",
+    "@ai-sdk/otel": "catalog:",
     "@blocknote/xl-ai": "catalog:",
     "@grpc/grpc-js": "catalog:",
     "@nestjs/common": "catalog:",

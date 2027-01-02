@@ -3,6 +3,7 @@ import 'reflect-metadata';
 
 import { type MySchema } from '@blocknote/core';
 import { ServerBlockNoteEditor } from '@blocknote/server-util';
+import { getDocument } from '@blocknote/server-util/dom';
 import { createSchema } from '@notopia-uit/lib-server/block-note';
 
 import datasource from './datasource';
@@ -16,9 +17,7 @@ async function run() {
 
     const blockNoteSchema: MySchema = createSchema();
     // TODO: will do with editor later
-    const editor = ServerBlockNoteEditor.create({
-      schema: blockNoteSchema,
-    });
+    const editor = ServerBlockNoteEditor.create({ schema: blockNoteSchema }, getDocument());
 
     console.log('🏃 Running fixtures...');
     const documentFixtures = new DocumentFixtures(editor);

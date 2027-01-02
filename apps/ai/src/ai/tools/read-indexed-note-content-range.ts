@@ -20,7 +20,7 @@ export const createReadIndexedNoteContentRange = defineServerTool(
       description:
         'Read a bounded range of indexed committed note text, not live editor state. Offsets are zero-based UTF-16 code units. Pass the returned sourceVersion on later reads to reject changed content. A null nextOffset means end of text.',
       inputSchema,
-      execute: ({ noteId, offset, limit, sourceVersion }) =>
+      execute: ({ noteId, offset, limit, sourceVersion }: z.output<typeof inputSchema>) =>
         execute(async () => {
           if (!(await getNote(noteId))) return null;
           const document = await deps.search.readIndexedNoteSnapshot(noteId, deps.workspaceId);

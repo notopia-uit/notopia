@@ -88,7 +88,7 @@ export const toolRegistry = {
 
 export type ToolName = keyof typeof toolRegistry;
 
-type RegisteredTools<Scope extends ServerScope> = {
+export type RegisteredTools<Scope extends ServerScope> = {
   [
     Name in ToolName as (typeof toolRegistry)[Name]['scope'] extends Scope | 'shared' ? Name : never
   ]: (typeof toolRegistry)[Name] extends {

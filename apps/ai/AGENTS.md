@@ -14,7 +14,7 @@ OpenRouter and OpenCode model configuration:
 
 | Module | Role |
 | --- | --- |
-| `ai/` | Explicit editor/assistant/approval/continuation/cancel routes, validation, tools, AI SDK v6 stream |
+| `ai/` | Explicit editor/assistant/approval/continuation/cancel routes, validation, tools, AI SDK v7 stream |
 | `note/` | User-aware note metadata and workspace lookups over gRPC |
 | `authorization/` | Workspace discovery, read/write permission checks |
 | `billing/` | Uncached workspace entitlements and live upgrade plan lookup over gRPC |
@@ -262,5 +262,5 @@ generation. Output token limits are determined by the provider and model. Model 
   and Redis plus a controlled model. Orchestration fault-injection tests run without these
   services, but do not prove cross-store behavior or SQL atomicity.
 
-Keep `@ai-sdk/openai-compatible` on v2 while BlockNote pins AI SDK v6. Config tokens are
+Keep the AI SDK and OpenAI-compatible provider on the majors supported by BlockNote. Config tokens are
 Symbols: `ConfigService.get(SERVICES_CONFIG)` versus `@Inject(servicesConfig.KEY)`.

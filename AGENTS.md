@@ -122,7 +122,7 @@ pkg/                            # Go packages
 
 ### AI
 
-- `apps/ai` serves workspace assistant chat and BlockNote AI using AI SDK v6 and an
+- `apps/ai` serves workspace assistant chat and BlockNote AI using AI SDK v7 and an
   OpenAI-compatible model endpoint. Configure providers through `NOTOPIA_AI_LLM_{BASE_URL,API_KEY,MODEL}`;
   keep credentials in `apps/ai/.env.local`.
 - Note, authorization and billing gRPC enforce workspace access and AI allowance; Meilisearch

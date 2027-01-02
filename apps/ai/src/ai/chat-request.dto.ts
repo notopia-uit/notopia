@@ -183,7 +183,11 @@ export async function parseChatRequest(input: unknown): Promise<BlockNoteChatBod
     }
     const body = requestSchema.parse(input);
     const messages = await validateUIMessages({ messages: body.messages });
-    if (messages.some((message) => message.parts.some((part) => part.type === 'file'))) {
+    if (
+      messages.some((message) =>
+        message.parts.some((part) => part.type === 'file' || part.type === 'reasoning-file')
+      )
+    ) {
       throw new Error('Remote file attachments are not supported');
     }
     const last = messages.at(-1);

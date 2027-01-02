@@ -96,6 +96,18 @@ describe('AI request validation', () => {
         },
       ],
     },
+    {
+      messages: [
+        {
+          id: 'assistant',
+          role: 'assistant',
+          parts: [
+            { type: 'reasoning-file', mediaType: 'image/png', url: 'http://localhost/private' },
+          ],
+        },
+        prompt,
+      ],
+    },
     { messages: [{ ...prompt, role: 'system' }] },
     { messages: [{ ...prompt, parts: [{ type: 'unknown' }] }] },
     { messages: [prompt], workspaceId: 'bad-id' },

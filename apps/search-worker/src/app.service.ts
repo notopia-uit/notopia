@@ -1,5 +1,6 @@
 import type { MyBlock, MySchema } from '@blocknote/core';
 import { ServerBlockNoteEditor } from '@blocknote/server-util';
+import { getDocument } from '@blocknote/server-util/dom';
 import { Inject, Injectable, Logger } from '@nestjs/common';
 import { type EnqueuedTaskPromise, Meilisearch, MeilisearchError } from 'meilisearch';
 
@@ -27,6 +28,7 @@ export type HandleDocumentCommittedParams = Required<Pick<NoteSearch, 'id' | 'ta
 export class AppService {
   private readonly logger = new Logger(AppService.name);
   private static readonly noteIndex = 'notes';
+  private static editorDocument: Document | undefined;
 
   constructor(
     private readonly meili: Meilisearch,
@@ -76,9 +78,10 @@ export class AppService {
       { id: params.id, tags: params.tags },
       'handleDocumentCommitted: extracting content'
     );
-    const editor = ServerBlockNoteEditor.create({
-      schema: this.blocknoteSchema,
-    });
+    const editor = ServerBlockNoteEditor.create(
+      { schema: this.blocknoteSchema },
+      (AppService.editorDocument ??= getDocument())
+    );
     const plainTextContent = await editor.blocksToMarkdownLossy(params.content);
     if (
       await this.upsertUnlessDeleted({

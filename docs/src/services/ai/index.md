@@ -33,6 +33,10 @@ Stateless initial generation requires workspace read access and an available bil
 allowance. Sending to a shared saved session additionally requires workspace write access.
 The [flows](./flows) describe authorization, accounting, and the handoff to the editor.
 
+For LaTeX in a note, ask BlockNote AI for inline equations (including in table cells)
+or standalone equations. To insert one manually, use **Inline Equation** or **Block Equation**
+from the editor’s slash menu.
+
 ## Architecture
 
 ```text
@@ -83,7 +87,7 @@ gRPC, HTTP, KafkaJS, Pino, PostgreSQL and Node runtime instrumentation. Set
 `OTEL_SDK_DISABLED=true` to disable the SDK. Configure `OTEL_SERVICE_NAME` and the OTLP
 exporter through the deployment environment; the local service name is `ai`.
 
-AI SDK v6 generation tracing is enabled for assistant and editor streams through the same
+AI SDK v7 generation tracing is enabled for assistant and editor streams through the same
 OpenTelemetry provider. Spans include model, usage and timing metadata; prompt and response
 recording is disabled. `OTEL_SDK_DISABLED=true` also disables exporting these spans.
 Other telemetry can contain operational metadata, including URLs and database statements.
@@ -290,7 +294,6 @@ continuations of that assistant task do not fetch billing again or debit another
 | `NOTOPIA_AI_REQUESTS_PER_MINUTE` | `20`     | Per-user request rate limit                 |
 | `NOTOPIA_AI_CONCURRENT_STREAMS`  | `2`      | Per-user active stream limit                |
 | `NOTOPIA_AI_TIMEOUT_MS`          | `120000` | Bounded request/task lifetime               |
-| `NOTOPIA_AI_MAX_OUTPUT_TOKENS`   | `4096`   | Output budget per model step                |
 | `NOTOPIA_AI_MAX_STEPS`           | `10`     | Model-step budget, cumulative across a task |
 
 ## Local setup
@@ -382,6 +385,8 @@ suggestions, Accept or Discard, and Commit accepted changes. Test the editor's i
 ```sh
 curl -f http://api.notopia.localhost/ai/health/ready
 ```
+
+For failed or empty editor edits, see [BlockNote AI troubleshooting](./editor-troubleshooting).
 
 `/ai/health/live` (also `/ai/health`) is dependency-independent after bootstrap.
 `/ai/health/startup` checks applied migration names without writing schema, and fails with

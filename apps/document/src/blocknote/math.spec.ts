@@ -1,8 +1,9 @@
 import { ServerBlockNoteEditor } from '@blocknote/server-util';
+import { getDocument } from '@blocknote/server-util/dom';
 import { createSchema } from '@notopia-uit/lib-server/block-note';
 
 it('preserves standalone and table-cell LaTeX through Yjs and search export', async () => {
-  const editor = ServerBlockNoteEditor.create({ schema: createSchema() });
+  const editor = ServerBlockNoteEditor.create({ schema: createSchema() }, getDocument());
   const latex = String.raw`O(n \log n)`;
   const doc = editor.blocksToYDoc([
     { type: 'mathBlock', content: 'E = mc^2' },

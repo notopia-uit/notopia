@@ -4,6 +4,7 @@ import path from 'node:path';
 
 import type { MyBlock, MySchema } from '@blocknote/core';
 import { ServerBlockNoteEditor } from '@blocknote/server-util';
+import { getDocument } from '@blocknote/server-util/dom';
 import { createSchema } from '@notopia-uit/lib-server/block-note';
 
 import { parseFixtureMarkdownToBlocks } from './blocknote-fixture-transform';
@@ -45,6 +46,7 @@ const testCases = [
 ] as const;
 
 describe('fixture markdown parsing', () => {
+  const document = getDocument();
   let schema: MySchema;
   let editor: ServerBlockNoteEditor;
 
@@ -53,7 +55,7 @@ describe('fixture markdown parsing', () => {
   });
 
   beforeEach(() => {
-    editor = ServerBlockNoteEditor.create({ schema });
+    editor = ServerBlockNoteEditor.create({ schema }, document);
   });
 
   test.for(testCases)(

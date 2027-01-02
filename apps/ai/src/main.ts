@@ -1,9 +1,11 @@
 // oxfmt-ignore
 import 'reflect-metadata';
 
+import { OpenTelemetry } from '@ai-sdk/otel';
 import { ConfigService } from '@nestjs/config';
 import { NestFactory } from '@nestjs/core';
 import type { NestExpressApplication } from '@nestjs/platform-express';
+import { registerTelemetry } from 'ai';
 import { Logger } from 'nestjs-pino';
 
 import { AppModule } from './app.module';
@@ -12,6 +14,10 @@ import { AppConfig } from './config';
 import { APP_CONFIG } from './config.factory';
 import { getKafkaConfig } from './kafka.config';
 import { otelSdk } from './otel';
+
+if (process.env.OTEL_SDK_DISABLED !== 'true') {
+  registerTelemetry(new OpenTelemetry());
+}
 
 let app: NestExpressApplication | undefined;
 let shutdown: Promise<void> | undefined;

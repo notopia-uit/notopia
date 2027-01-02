@@ -2,6 +2,7 @@
 @import 'tw-animate-css';
 @import 'shadcn/tailwind.css';
 @import '@blocknote/shadcn/style.css';
+@import '@blocknote/math-block/style.css';
 @import '@blocknote/xl-ai/style.css';
 @source '**/*.{ts,tsx}';
 @source '../node_modules/@blocknote/shadcn';

@@ -1,11 +1,12 @@
-import { tool } from 'ai';
+import { tool, type Tool } from 'ai';
+import type { z } from 'zod';
 
 import { AiError } from '#/common/ai-error';
 
 import { moveNoteInputSchema, moveNoteOutputSchema, type MoveNoteInput } from './move-note.schemas';
 import type { CustomToolDeps } from './tool-context';
 
-export function createMoveNote() {
+export function createMoveNote(): Tool<MoveNoteInput, z.output<typeof moveNoteOutputSchema>> {
   return tool({
     description:
       'Propose moving one note to an existing folder in the active workspace. ' +
