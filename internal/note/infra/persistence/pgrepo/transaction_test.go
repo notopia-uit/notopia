@@ -72,13 +72,14 @@ func TestTransactionsReleaseConnections(t *testing.T) {
 						return callback()
 					})
 				}
-				if scenario == "panic" {
+				switch scenario {
+				case "panic":
 					require.PanicsWithValue(t, expected, func() { _ = run() })
-				} else if scenario == "success" {
+				case "success":
 					require.NoError(t, run())
-				} else if scenario == "publisher error" {
+				case "publisher error":
 					require.Error(t, run())
-				} else {
+				default:
 					require.ErrorIs(t, run(), expected)
 				}
 
