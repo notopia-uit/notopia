@@ -4,6 +4,15 @@
 
 ## Table of Contents
 
+### goal
+
+- [Large goal for graduation thesis](/notopia/goal/large-goal-graduation-thesis.md)
+
+### scripts
+
+- [Untitled](/notopia/scripts/1-capstone-project.md)
+- [Kịch bản Capstone 2](/notopia/scripts/2-capstone-project.md)
+
 ### Architecture
 
 - [Overview](/notopia/architecture/overview.md)
