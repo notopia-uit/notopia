@@ -22,7 +22,7 @@ import { PlanComparison } from './plan-comparison';
 export function BillingSettings({
   workspaceId,
   comparisonOnly = false,
-  returnType = null,
+  returnType: initialReturnType = null,
   source = 'billing',
 }: {
   workspaceId: string;
@@ -34,6 +34,7 @@ export function BillingSettings({
   const { data: session } = getAuthClient().useSession();
   const [cancelOpen, setCancelOpen] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
+  const returnType = notice ? null : initialReturnType;
   const [polling, setPolling] = useState(!!returnType && returnType !== 'cancel');
   const [checkoutIntent] = useState<CheckoutIntent | null>(() => {
     if (typeof window === 'undefined') return null;
@@ -236,11 +237,17 @@ export function BillingSettings({
         <CancelSubscriptionDialog
           workspaceId={workspaceId}
           onClose={() => setCancelOpen(false)}
-          onCancelled={async () => {
-            await state.refresh();
+          onCancelled={() => {
             setNotice(
               'Subscription canceled. Any eligible refund has been requested and may take time to process.'
             );
+            if (returnType) {
+              const url = new URL(window.location.href);
+              url.searchParams.delete('checkout');
+              url.searchParams.delete('portal');
+              window.history.replaceState(null, '', url);
+            }
+            void state.refresh();
           }}
         />
       )}

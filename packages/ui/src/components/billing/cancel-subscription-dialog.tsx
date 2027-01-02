@@ -1,7 +1,11 @@
 'use client';
 
-import { previewCancelNowOptions, useCancelNowMutation } from '@notopia-uit/api-gen';
-import { useQuery } from '@tanstack/react-query';
+import {
+  getWorkspaceBillingOptions,
+  previewCancelNowOptions,
+  useCancelNowMutation,
+} from '@notopia-uit/api-gen';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 
 import { billingError, formatMoney } from '../../lib/billing';
@@ -21,22 +25,25 @@ export function CancelSubscriptionDialog({
   onClose,
 }: {
   workspaceId: string;
-  onCancelled: () => Promise<void>;
+  onCancelled: () => void;
   onClose: () => void;
 }) {
   const path = { workspaceId };
+  const queryClient = useQueryClient();
   const quote = useQuery({ ...previewCancelNowOptions({ path }), staleTime: 0, retry: false });
   const cancel = useCancelNowMutation();
   const [error, setError] = useState<string | null>(null);
   async function confirm() {
     setError(null);
     try {
-      await cancel.mutateAsync({ path });
-      await onCancelled();
-      onClose();
+      const billing = await cancel.mutateAsync({ path });
+      queryClient.setQueryData(getWorkspaceBillingOptions({ path }).queryKey, billing);
     } catch (cause) {
       setError(billingError(cause));
+      return;
     }
+    onClose();
+    onCancelled();
   }
   return (
     <Dialog
