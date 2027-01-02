@@ -27,7 +27,7 @@ catalog:
   "@actions/cache": ~6.3.0
   "@actions/core": ~3.0.1
   "vitepress-plugin-tabs": "0.9.1"
-  "vitepress-plugin-llms": "1.15.0"
+  "vitepress-plugin-llms": "1.16.0"
   "@ai-sdk/openai-compatible": "^3.0.112"
   "@ai-sdk/otel": "^1.0.214"
   "@ai-sdk/react": "^4.0.219"

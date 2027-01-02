@@ -577,8 +577,8 @@ catalogs:
       specifier: ^8.0.12
       version: 8.3.8
     vitepress-plugin-llms:
-      specifier: 1.15.0
-      version: 1.15.0
+      specifier: 1.16.0
+      version: 1.16.0
     vitepress-plugin-tabs:
       specifier: 0.9.1
       version: 0.9.1
@@ -1502,7 +1502,7 @@ importers:
         version: 1.3.1(vite@8.3.8(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(less@4.9.1(supports-color@8.1.1))(sass-embedded@1.108.1)(sass@1.108.1)(terser@5.51.2)(tsx@4.23.16)(yaml@2.9.1))(vitepress@2.0.0-alpha.21(@types/node@26.6.12)(axios@1.21.0(debug@4.4.3(supports-color@8.1.1))(supports-color@8.1.1))(esbuild@0.28.2)(fuse.js@7.5.0)(jiti@2.7.0)(jwt-decode@4.0.0)(less@4.9.1(supports-color@8.1.1))(postcss@8.5.35)(sass-embedded@1.108.1)(sass@1.108.1)(terser@5.51.2)(tsx@4.23.16)(typescript@7.1.0-beta)(yaml@2.9.1))
       vitepress-plugin-llms:
         specifier: 'catalog:'
-        version: 1.15.0(supports-color@8.1.1)
+        version: 1.16.0(supports-color@8.1.1)
       vitepress-plugin-tabs:
         specifier: 'catalog:'
         version: 0.9.1(vitepress@2.0.0-alpha.21(@types/node@26.6.12)(axios@1.21.0(debug@4.4.3(supports-color@8.1.1))(supports-color@8.1.1))(esbuild@0.28.2)(fuse.js@7.5.0)(jiti@2.7.0)(jwt-decode@4.0.0)(less@4.9.1(supports-color@8.1.1))(postcss@8.5.35)(sass-embedded@1.108.1)(sass@1.108.1)(terser@5.51.2)(tsx@4.23.16)(typescript@7.1.0-beta)(yaml@2.9.1))(vue@3.5.48(typescript@7.1.0-beta))
@@ -15356,8 +15356,8 @@ packages:
       vite: '>= 4.0.0'
       vitepress: '>= 1.0.0'
 
-  vitepress-plugin-llms@1.15.0:
-    resolution: {integrity: sha512-WuYhR+WCNJSwSlZFdkisS94/7o1Tt+DSngUgq65zxCDM7CroquAGzuNl3BQhAaXno2uoBTmjzDD47LzRwsFhww==}
+  vitepress-plugin-llms@1.16.0:
+    resolution: {integrity: sha512-T5kqG6ANrzitqMOu7Sl5oAx6K9MNM2KlnafGISPp2YRVkBXC2WQkC/Nhw4aYJWtfk75W/2TjeX4HB41MWoyd/A==}
     engines: {node: '>=18'}
 
   vitepress-plugin-pagefind@0.4.27:
@@ -32007,14 +32007,14 @@ snapshots:
       vite: 8.3.8(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(less@4.9.1(supports-color@8.1.1))(sass-embedded@1.108.1)(sass@1.108.1)(terser@5.51.2)(tsx@4.23.16)(yaml@2.9.1)
       vitepress: 2.0.0-alpha.21(@types/node@26.6.12)(axios@1.21.0(debug@4.4.3(supports-color@8.1.1))(supports-color@8.1.1))(esbuild@0.28.2)(fuse.js@7.5.0)(jiti@2.7.0)(jwt-decode@4.0.0)(less@4.9.1(supports-color@8.1.1))(postcss@8.5.35)(sass-embedded@1.108.1)(sass@1.108.1)(terser@5.51.2)(tsx@4.23.16)(typescript@7.1.0-beta)(yaml@2.9.1)
 
-  vitepress-plugin-llms@1.15.0(supports-color@8.1.1):
+  vitepress-plugin-llms@1.16.0(supports-color@8.1.1):
     dependencies:
       '@11ty/gray-matter': 3.0.0
       markdown-it: 14.3.3
       markdown-title: 1.0.2
       mdast-util-from-markdown: 2.1.0(supports-color@8.1.1)
       millify: 6.1.0
-      minimatch: 11.0.8
+      minimatch: 11.0.23
       path-to-regexp: 6.3.0
       picocolors: 1.1.1
       pretty-bytes: 7.2.0
