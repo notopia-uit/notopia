@@ -11,13 +11,7 @@ import { useMemo } from 'react';
 import { useAuth } from 'react-oidc-context';
 
 function AuthenticatedEditor({ user }: { user: User }) {
-  const schema = useMemo(
-    () =>
-      createBlockNoteSchema({
-        apiUrl: import.meta.env.VITE_API_URL ?? 'api.notopia.localhost',
-      }),
-    []
-  );
+  const schema = useMemo(createBlockNoteSchema, []);
   const provider = useHocuspocusProvider();
   const connectionStatus = useHocuspocusConnectionStatus();
   const editor = useCreateBlockNote(

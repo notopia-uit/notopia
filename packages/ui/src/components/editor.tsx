@@ -21,12 +21,10 @@ export default function Editor({
   noteId,
   workspaceId,
   onNavigate,
-  apiUrl,
 }: {
   noteId: string;
   workspaceId?: string;
   onNavigate: (href: string) => void;
-  apiUrl: string;
 }) {
   const { data: sessionData } = getAuthClient().useSession();
 
@@ -81,7 +79,6 @@ export default function Editor({
           workspaceId={workspaceId}
           isViewer={isViewer}
           canInsertTemplates={canEdit}
-          apiUrl={apiUrl}
           onEditorReady={setEditorInstance}
           showToolbar={false}
         />

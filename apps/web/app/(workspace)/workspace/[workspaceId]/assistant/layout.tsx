@@ -45,7 +45,6 @@ export default async function AssistantLayout({
         workspaceName={membership.workspace.name}
         userId={userId}
         capabilities={assistantCapabilities(membership.role)}
-        apiUrl={apiUrl}
         documentWsUrl={process.env.DOCUMENT_WS_URL || origin.toString()}
       />
       {children}

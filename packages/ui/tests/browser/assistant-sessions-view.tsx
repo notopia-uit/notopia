@@ -79,7 +79,6 @@ export async function verifySessionView() {
             workspaceId="workspace"
             userId="viewer"
             capabilities={{ canRead: true, canWrite, canDelete: true }}
-            apiUrl={location.origin}
             documentWsUrl="ws://unused.test"
             initialSessionId="saved"
           />

@@ -97,7 +97,6 @@ const render = (messages?: UIMessage[]) =>
         <AssistantView
           key={messages ? 'history' : 'live'}
           workspaceId="workspace"
-          apiUrl={location.origin}
           documentWsUrl="ws://unused.test"
           onController={(value) => {
             controller = value;

@@ -17,14 +17,12 @@ export function AssistantBoundary({
   workspaceId,
   userId,
   capabilities,
-  apiUrl,
   documentWsUrl,
   workspaceName,
 }: {
   workspaceId: string;
   userId: string;
   capabilities: AssistantCapabilities;
-  apiUrl: string;
   documentWsUrl: string;
   workspaceName?: string;
 }) {
@@ -72,7 +70,6 @@ export function AssistantBoundary({
           onSessionChange={changed}
           onTitleChange={titleChanged}
           onNavigationGuardChange={bind}
-          apiUrl={apiUrl}
           documentWsUrl={documentWsUrl}
         />
       </div>

@@ -48,7 +48,6 @@ interface EditorCoreProps {
   workspaceId?: string;
   isViewer?: boolean;
   canInsertTemplates?: boolean;
-  apiUrl: string;
   onEditorReady?: (editor: MyEditor) => void;
   assistantChat?: Chat<UIMessage>;
   showBodyCount?: boolean;
@@ -62,7 +61,6 @@ export const EditorCore = forwardRef<BlockNoteEditor | null, EditorCoreProps>(fu
     workspaceId,
     isViewer,
     canInsertTemplates,
-    apiUrl,
     onEditorReady,
     assistantChat,
     showBodyCount,
@@ -71,7 +69,7 @@ export const EditorCore = forwardRef<BlockNoteEditor | null, EditorCoreProps>(fu
   ref
 ) {
   const { resolvedTheme } = useTheme();
-  const mySchema = useMemo(() => createBlockNoteSchema({ apiUrl }), [apiUrl]);
+  const mySchema = useMemo(createBlockNoteSchema, []);
   const transport = useAiTransport({ noteId });
   const provider = useHocuspocusProvider();
   const meilisearchClient = useMeilisearch();

@@ -1,38 +1,31 @@
 'use client';
 
 import { createReactInlineContentSpec } from '@blocknote/react';
-import { HocuspocusProviderWebsocketComponent, HocuspocusRoom } from '@hocuspocus/provider-react';
+import {
+  HocuspocusProviderWebsocketComponent,
+  HocuspocusRoom,
+  useHocuspocusProvider,
+} from '@hocuspocus/provider-react';
 import { useGetNoteQuery } from '@notopia-uit/api-gen';
 import { ReferenceConfig, ReferenceInlineContentSpec } from '@notopia-uit/lib/block-note';
 import { EditorCore } from '@notopia-uit/ui/components/editor-core';
-import { Dialog, DialogContent } from '@notopia-uit/ui/components/shadcn/dialog';
+import {
+  Dialog,
+  DialogContent,
+  DialogTitle,
+  DialogTrigger,
+} from '@notopia-uit/ui/components/shadcn/dialog';
 import { Spinner } from '@notopia-uit/ui/components/shadcn/spinner';
 import { getAuthClient } from '@notopia-uit/ui/lib/auth-client';
 import { fetchAccessTokenClientSide } from '@notopia-uit/ui/lib/get-access-token-client-side';
 import { getDeterministicColor } from '@notopia-uit/ui/lib/utils/color';
-import { useQuery } from '@tanstack/react-query';
 import { useMemo, useState } from 'react';
 
-function ReferencePreview({
-  noteId,
-  open,
-  onOpenChange,
-  previewWsUrl,
-  apiUrl,
-}: {
-  noteId: string;
-  open: boolean;
-  onOpenChange: (open: boolean) => void;
-  previewWsUrl: string;
-  apiUrl: string;
-}) {
+function ReferencePreview({ noteId }: { noteId: string }) {
+  const { websocketProvider } = useHocuspocusProvider().configuration;
   const { data: sessionData } = getAuthClient().useSession();
-
-  const { data: token } = useQuery({
-    queryKey: ['accessToken'],
-    queryFn: fetchAccessTokenClientSide,
-    enabled: open,
-  });
+  const [synced, setSynced] = useState(false);
+  const [error, setError] = useState<string>();
 
   const sessionUser = useMemo(
     () => ({
@@ -43,49 +36,35 @@ function ReferencePreview({
     [sessionData?.user?.name, sessionData?.user?.id, sessionData?.user?.image]
   );
 
-  const handleOpenChange = (open: boolean) => {
-    onOpenChange(open);
-  };
-
   return (
-    <Dialog open={open} onOpenChange={handleOpenChange}>
-      <DialogContent
-        className="flex max-h-[80vh] max-w-4xl flex-col gap-0 overflow-hidden p-0"
-        showCloseButton={true}
+    <HocuspocusProviderWebsocketComponent url={websocketProvider.url}>
+      <HocuspocusRoom
+        name={noteId}
+        token={fetchAccessTokenClientSide}
+        onAuthenticationFailed={() => setError('Could not access the referenced note.')}
+        onClose={() => setError('Lost connection to the referenced note.')}
+        onSynced={() => {
+          setSynced(true);
+          setError(undefined);
+        }}
       >
-        <div className="min-h-75 flex-1 overflow-auto">
-          {open && token ? (
-            <HocuspocusProviderWebsocketComponent url={previewWsUrl}>
-              <HocuspocusRoom name={noteId} token={token}>
-                <EditorCore
-                  key={noteId}
-                  sessionUser={sessionUser}
-                  noteId={noteId}
-                  isViewer={true}
-                  apiUrl={apiUrl}
-                />
-              </HocuspocusRoom>
-            </HocuspocusProviderWebsocketComponent>
-          ) : (
-            <div className="flex h-full min-h-75 items-center justify-center">
-              <Spinner />
-            </div>
-          )}
-        </div>
-      </DialogContent>
-    </Dialog>
+        {error ? (
+          <p role="alert" className="text-muted-foreground p-6">
+            {error}
+          </p>
+        ) : synced ? (
+          <EditorCore sessionUser={sessionUser} noteId={noteId} isViewer />
+        ) : (
+          <div className="flex min-h-75 items-center justify-center">
+            <Spinner aria-label="Loading referenced note" />
+          </div>
+        )}
+      </HocuspocusRoom>
+    </HocuspocusProviderWebsocketComponent>
   );
 }
 
-const ReferenceLink = ({
-  noteId,
-  previewWsUrl,
-  apiUrl,
-}: {
-  noteId: string;
-  previewWsUrl: string;
-  apiUrl: string;
-}) => {
+function ReferenceLink({ noteId }: { noteId: string }) {
   const {
     data: note,
     isPending,
@@ -95,48 +74,39 @@ const ReferenceLink = ({
   });
   const [showPreview, setShowPreview] = useState(false);
 
-  const displayName = isPending ? '' : isError ? 'Unknown Note' : note?.name || 'Untitled Note';
+  const displayName = isPending
+    ? 'Loading note'
+    : isError
+      ? 'Unknown Note'
+      : note?.name || 'Untitled Note';
 
   return (
-    <>
-      <a
-        href={`/note/${noteId}`}
-        className="notopia-reference bg-primary/10 text-primary hover:bg-primary/20 cursor-pointer rounded-sm px-1"
-        data-notopia-ref={noteId}
-        onClick={(e) => {
-          e.preventDefault();
-          setShowPreview(true);
-        }}
+    <Dialog open={showPreview} onOpenChange={setShowPreview}>
+      <DialogTrigger asChild>
+        <button
+          type="button"
+          className="notopia-reference bg-primary/10 text-primary hover:bg-primary/20 cursor-pointer rounded-sm px-1"
+          data-notopia-ref={noteId}
+        >
+          @{displayName}
+        </button>
+      </DialogTrigger>
+      <DialogContent
+        aria-describedby={undefined}
+        className="flex max-h-[80vh] flex-col gap-0 overflow-hidden p-0 sm:max-w-4xl"
       >
-        @{displayName}
-      </a>
-      <ReferencePreview
-        noteId={noteId}
-        open={showPreview}
-        onOpenChange={setShowPreview}
-        previewWsUrl={previewWsUrl}
-        apiUrl={apiUrl}
-      />
-    </>
+        <DialogTitle className="sr-only">{displayName}</DialogTitle>
+        <div className="min-h-75 flex-1 overflow-auto">
+          {showPreview && <ReferencePreview key={noteId} noteId={noteId} />}
+        </div>
+      </DialogContent>
+    </Dialog>
   );
-};
+}
 
-export function createBlockNoteReferenceSpec(options: {
-  apiUrl: string;
-}): ReferenceInlineContentSpec {
-  const { apiUrl } = options;
-  const previewWsUrl = `ws://${apiUrl}/document/ws/document`;
-
+export function createBlockNoteReferenceSpec(): ReferenceInlineContentSpec {
   return createReactInlineContentSpec(ReferenceConfig, {
-    render: (props) => {
-      return (
-        <ReferenceLink
-          noteId={props.inlineContent.props.noteId}
-          previewWsUrl={previewWsUrl}
-          apiUrl={apiUrl}
-        />
-      );
-    },
+    render: (props) => <ReferenceLink noteId={props.inlineContent.props.noteId} />,
     toExternalHTML: (props) => {
       const id = props.inlineContent.props.noteId;
       return (

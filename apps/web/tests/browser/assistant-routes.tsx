@@ -200,7 +200,6 @@ async function verifyRoutes() {
               workspaceId={workspaceId}
               userId="viewer"
               capabilities={{ canRead: true, canWrite: true, canDelete: true }}
-              apiUrl={location.origin}
               documentWsUrl="ws://unused.test"
             />
           </AssistantNavigationProvider>

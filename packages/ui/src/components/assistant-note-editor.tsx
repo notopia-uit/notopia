@@ -32,7 +32,6 @@ import { Spinner } from './shadcn/spinner';
 
 interface Props {
   workspaceId: string;
-  apiUrl: string;
   documentWsUrl: string;
   target: AssistantTarget;
   session: AssistantEditorSession<MyEditor>;
@@ -123,7 +122,6 @@ function ConnectedEditor(props: Props) {
           >
             <EditorCore
               noteId={target.noteId}
-              apiUrl={props.apiUrl}
               isViewer={!canEdit}
               assistantChat={chat}
               onEditorReady={onReady}

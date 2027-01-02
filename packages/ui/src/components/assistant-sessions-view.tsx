@@ -47,7 +47,6 @@ export interface AssistantSessionsViewProps {
   workspaceId: string;
   userId: string;
   capabilities: AssistantCapabilities;
-  apiUrl: string;
   documentWsUrl: string;
   initialSessionId?: string;
   onSessionChange?: (sessionId?: string) => void;
@@ -150,7 +149,6 @@ function SessionWorkspace({
   workspaceId,
   userId,
   capabilities,
-  apiUrl,
   documentWsUrl,
   initialSessionId,
   onSessionChange,
@@ -388,7 +386,6 @@ function SessionWorkspace({
           <AssistantView
             key={selected}
             workspaceId={workspaceId}
-            apiUrl={apiUrl}
             documentWsUrl={documentWsUrl}
             conversation={{
               id: selected,

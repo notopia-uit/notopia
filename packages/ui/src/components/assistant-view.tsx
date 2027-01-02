@@ -212,7 +212,6 @@ function NotePicker({
 
 export function AssistantView({
   workspaceId,
-  apiUrl,
   documentWsUrl,
   conversation,
   onController,
@@ -220,7 +219,6 @@ export function AssistantView({
   historyControls,
 }: {
   workspaceId: string;
-  apiUrl: string;
   documentWsUrl: string;
   conversation?: AssistantConversation;
   onController?: (controller: AssistantController) => void;
@@ -520,7 +518,6 @@ export function AssistantView({
               <AssistantNoteEditor
                 key={target.sessionId}
                 workspaceId={workspaceId}
-                apiUrl={apiUrl}
                 documentWsUrl={documentWsUrl}
                 target={target}
                 session={session}

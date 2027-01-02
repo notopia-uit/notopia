@@ -4,14 +4,14 @@ import { createReactInlineMathSpec, createReactMathBlockSpec } from '@blocknote/
 import { createBlockNoteReferenceSpec } from './reference';
 import { createBlockNoteTagSpec } from './tag';
 
-export function createBlockNoteSchema(options: { apiUrl: string }) {
+export function createBlockNoteSchema() {
   return OriginalBlockNoteSchema.create().extend({
     blockSpecs: {
       mathBlock: createReactMathBlockSpec(),
     },
     inlineContentSpecs: {
       math: createReactInlineMathSpec(),
-      reference: createBlockNoteReferenceSpec(options),
+      reference: createBlockNoteReferenceSpec(),
       tag: createBlockNoteTagSpec(),
     },
   });
