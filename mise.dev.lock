@@ -20,21 +20,21 @@ url_api = "https://api.github.com/repos/go-delve/delve/releases/assets/553080498
 provenance = "github-attestations"
 
 [[tools."github:rustfs/cli"]]
-version = "0.1.40"
+version = "0.1.41"
 backend = "github:rustfs/cli"
 specifiers = ["latest"]
 
 [tools."github:rustfs/cli"."platforms.linux-x64"]
-checksum = "sha256:46294b16cca5261ea489e033d7957b78ee22b77454936596a5eaec19909feff0"
+checksum = "sha256:b56416baad1bf88793c9ed6a1d418c5e05567c9c30ebbd5507c06b70a911e4fb"
 checksum_source = "mise-versions"
-url = "https://github.com/rustfs/cli/releases/download/v0.1.40/rustfs-cli-linux-amd64-gnu-v0.1.40.tar.gz"
-url_api = "https://api.github.com/repos/rustfs/cli/releases/assets/913643013"
+url = "https://github.com/rustfs/cli/releases/download/v0.1.41/rustfs-cli-linux-amd64-gnu-v0.1.41.tar.gz"
+url_api = "https://api.github.com/repos/rustfs/cli/releases/assets/980152111"
 
 [tools."github:rustfs/cli"."platforms.macos-arm64"]
-checksum = "sha256:292e8e39170bcfa4292ae53d1fb5b4825d403cc923f1ff4ad927249546b5c111"
+checksum = "sha256:9e73e5664374ca23ffe31c71f84d331da8cef9ef372c5147ccaa14bb5237ca13"
 checksum_source = "mise-versions"
-url = "https://github.com/rustfs/cli/releases/download/v0.1.40/rustfs-cli-macos-arm64-v0.1.40.tar.gz"
-url_api = "https://api.github.com/repos/rustfs/cli/releases/assets/913643007"
+url = "https://github.com/rustfs/cli/releases/download/v0.1.41/rustfs-cli-macos-arm64-v0.1.41.tar.gz"
+url_api = "https://api.github.com/repos/rustfs/cli/releases/assets/980152113"
 
 [[tools.golangci-lint]]
 version = "2.15.0"
