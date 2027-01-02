@@ -31,7 +31,6 @@ import {
   TooltipProvider,
   TooltipTrigger,
 } from '@notopia-uit/ui/components/shadcn/tooltip';
-import { useWorkspaceEvents } from '@notopia-uit/ui/contexts/workspace-events-context';
 import { QueryErrorFallback } from '@notopia-uit/ui/hooks/query-error-fallback';
 import { useAlert } from '@notopia-uit/ui/hooks/use-alert';
 import { useQueryErrorHandler } from '@notopia-uit/ui/hooks/use-query-error-handler';
@@ -259,21 +258,6 @@ const TreeView: React.FC<{ currentWorkspaceId: string; onNavigate: (href: string
   const tree = useRef<TreeRef>(null);
 
   const { showAlert } = useAlert();
-
-  const { subscribe } = useWorkspaceEvents();
-
-  useEffect(() => {
-    const unsubscribe = subscribe((event) => {
-      if (event.event === 'WorkspaceItemsUpdatedEvent') {
-        queryClient.invalidateQueries({
-          queryKey: getWorkspaceTreeOptions({
-            path: { workspaceId: currentWorkspaceId },
-          }).queryKey,
-        });
-      }
-    });
-    return unsubscribe;
-  }, [subscribe, queryClient, currentWorkspaceId]);
 
   const updateItemName = useCallback((itemId: TreeItemIndex, name: string) => {
     setItems((prevItems) => {

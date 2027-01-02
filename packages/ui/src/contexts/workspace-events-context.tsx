@@ -5,7 +5,10 @@ import { useQueryClient } from '@tanstack/react-query';
 import { createContext, useCallback, useContext, useEffect, useRef } from 'react';
 
 import { fetchAccessTokenClientSide } from '../lib/get-access-token-client-side';
-import { invalidateWorkspaceMembershipOnEvent } from '../lib/workspace-events';
+import {
+  invalidateWorkspaceItemsOnEvent,
+  invalidateWorkspaceMembershipOnEvent,
+} from '../lib/workspace-events';
 
 type WorkspaceEventPayload = GetWorkspaceEventsResponse;
 
@@ -49,6 +52,7 @@ export function WorkspaceEventsProvider({
           },
           onSseEvent: (raw) => {
             void invalidateWorkspaceMembershipOnEvent(queryClient, raw.data);
+            void invalidateWorkspaceItemsOnEvent(queryClient, workspaceId, raw.data);
             handlersRef.current.forEach((handler) => handler(raw.data));
           },
           onSseError: (error) => {
