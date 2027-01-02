@@ -37,19 +37,21 @@ url_api = "https://api.github.com/repos/bufbuild/buf/releases/assets/664187486"
 provenance = "minisign"
 
 [[tools.d2]]
-version = "0.7.1"
+version = "v0.12.2"
 backend = "aqua:d2lang/d2"
-specifiers = ["0.7.1"]
+specifiers = ["v0.12.2"]
 
 [tools.d2."platforms.linux-x64"]
-checksum = "sha256:eb172adf59f38d1e5a70ab177591356754ffaf9bebb84e0ca8b767dfb421dad7"
-url = "https://github.com/d2lang/d2/releases/download/v0.7.1/d2-v0.7.1-linux-amd64.tar.gz"
-url_api = "https://api.github.com/repos/d2lang/d2/releases/assets/284023615"
+checksum = "sha256:27655339b1e04f793376067a4da81e72fc8b1ac3a215831b1cfb2c0916eff45f"
+url = "https://github.com/d2lang/d2/releases/download/v0.12.2/d2-v0.12.2-linux-amd64.tar.gz"
+url_api = "https://api.github.com/repos/d2lang/d2/releases/assets/978089787"
+provenance = "github-attestations"
 
 [tools.d2."platforms.macos-arm64"]
-checksum = "sha256:80de85f3b0ac7d9569acac0780ed65dd994ea78969b6b230c58bbb2c6113465b"
-url = "https://github.com/d2lang/d2/releases/download/v0.7.1/d2-v0.7.1-macos-arm64.tar.gz"
-url_api = "https://api.github.com/repos/d2lang/d2/releases/assets/284023623"
+checksum = "sha256:91b40b0e5316b5cad99283795a2c5f8a05de6efaecc177cec244f89f62319591"
+url = "https://github.com/d2lang/d2/releases/download/v0.12.2/d2-v0.12.2-macos-arm64.tar.gz"
+url_api = "https://api.github.com/repos/d2lang/d2/releases/assets/978091882"
+provenance = "github-attestations"
 
 [[tools."github:dadav/helm-schema"]]
 version = "0.24.0"
